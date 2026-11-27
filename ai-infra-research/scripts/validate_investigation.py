@@ -5,11 +5,14 @@ import hashlib
 import json
 import re
 import posixpath
-from package_investigation import ROOT, SKILLS, standalone_references
+import subprocess
+import sys
+from package_investigation import ENGINEERING, ROOT, SKILLS, distribution_files, standalone_references
 
 
 def validate_archive_links(archive):
     files = set(archive.namelist())
+    assert len(files) == len(archive.namelist()), "duplicate archive entries"
     for name in files:
         if not (name.endswith("/SKILL.md") or "/references/" in name and name.endswith(".md")):
             continue
@@ -30,25 +33,45 @@ for name in SKILLS:
     with ZipFile(ROOT / "methods" / (name + ".zip")) as archive:
         validate_archive_links(archive)
         assert name + "/SKILL.md" in archive.namelist(), name
-        for file in folder.rglob("*"):
-            rel = file.relative_to(folder)
-            if file.is_file() and not any(p.startswith(".") or p == "__pycache__" for p in rel.parts):
-                assert archive.read(str(Path(name) / rel)) == file.read_bytes(), file
+        expected = set()
+        for file in distribution_files(folder):
+            target = str(Path(name) / file.relative_to(folder))
+            expected.add(target)
+            assert archive.read(target) == file.read_bytes(), file
         for source, target in standalone_references(folder):
+            expected.add(str(target))
             assert archive.read(str(target)) == source.read_bytes(), target
+        assert set(archive.namelist()) == expected, name
 with ZipFile(ROOT / "methods/ai-infra-investigation-workflow.zip") as archive:
     validate_archive_links(archive)
     assert {n.split("/")[0] for n in archive.namelist()} == set(SKILLS)
+    expected = set()
     for name in SKILLS:
         folder = ROOT / "methods" / name
-        for file in folder.rglob("*"):
-            rel = file.relative_to(folder)
-            if file.is_file() and not any(p.startswith(".") or p == "__pycache__" for p in rel.parts):
-                assert archive.read(str(Path(name) / rel)) == file.read_bytes(), file
+        for file in distribution_files(folder):
+            target = str(Path(name) / file.relative_to(folder))
+            expected.add(target)
+            assert archive.read(target) == file.read_bytes(), file
+    assert set(archive.namelist()) == expected
+assert (ROOT / "methods/ai-infra-skill-workflow.zip").read_bytes() == (
+    ROOT / "methods/ai-infra-investigation-workflow.zip"
+).read_bytes()
+subprocess.run([
+    sys.executable, str(ROOT / "methods/ai-infra-investigation" / ENGINEERING / "scripts/validate_package.py"),
+], check=True)
 base = ROOT / "methods/ai-infra-glyphs/assets"
 for item in json.loads((base / "source-manifest.json").read_text())["files"]:
     raw = (base / item["file"]).read_bytes()
     assert hashlib.sha256(raw).hexdigest() == item["sha256"]
     assert raw == (ROOT / item["source"]).read_bytes(), item["source"]
-print("PASS: six Skill references, standalone/bundle byte equality, formal glyph source hashes")
+catalog = json.loads((ROOT / "catalog/assets.json").read_text())
+for asset in catalog["assets"]:
+    if asset.get("type") != "method":
+        continue
+    for source in asset.get("sources", []):
+        if source.get("repository") == "ai-infra":
+            target = ROOT.parent / source["path"]
+            assert target.is_file(), source["path"]
+            assert hashlib.sha256(target.read_bytes()).hexdigest() == source["sha256"], (asset["id"], source["path"])
+print("PASS: six Skill references, standalone/bundle byte equality, formal glyph & catalog method hashes")
 print("Not covered: skill routing in a new agent task, rendered UI, cross-operator mapping")

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek V4 · 运行链路核查</title>
+<style>
+body{margin:0;background:#f8f8f8;color:#202420;font:16px/1.6 system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:32px 20px}
+h1,h2{line-height:1.25;margin:0 0 12px}section{background:white;padding:20px 24px;margin:12px 0;border-radius:12px;scroll-margin-top:12px}
+section:target{background:#f5efb3}a{color:#234c39}a:focus-visible,summary:focus-visible{outline:none;background:#f5efb3;text-decoration:underline}
+summary{cursor:pointer}code,pre{overflow-wrap:anywhere}pre{white-space:pre-wrap;font-size:.85em}
+</style><main><h1>DeepSeek V4 · 运行链路核查</h1>
+<p>从 Host dispatch 定位调用与 Runner，逐段核对原始 Trace 字段。物理设备归属和芯片内部执行时间未观测。</p>
+<section id="raw-1110" tabindex="-1"><h2>node.dispatch</h2><p><code>raw-1110</code> · 原始记录 <code>traceEvents[1110]</code></p><p><a href="#raw-1112">chip.run</a> · 字段已核对<br>原始 run_id、dispatch_id 一致。</p><details><summary>查看原始事件</summary><pre>{
+  &quot;name&quot;: &quot;node.dispatch&quot;,
+  &quot;ph&quot;: &quot;X&quot;,
+  &quot;ts&quot;: 12049078446747.367,
+  &quot;dur&quot;: 55.161,
+  &quot;pid&quot;: 2983082,
+  &quot;tid&quot;: 2985465,
+  &quot;args&quot;: {
+    &quot;inv&quot;: 8,
+    &quot;hid&quot;: &quot;d3688db5bb1359a2&quot;,
+    &quot;depth&quot;: 0,
+    &quot;attrs&quot;: &quot;run_id=8 task_slot=0 group_index=0 worker_id=0 dispatch_id=8 endpoint_kind=local_mailbox prepare_only=0 role=scheduler slot_id=0 generation=8&quot;,
+    &quot;os_tid&quot;: 2985465,
+    &quot;run_id&quot;: 8,
+    &quot;task_slot&quot;: 0,
+    &quot;group_index&quot;: 0,
+    &quot;worker_id&quot;: 0,
+    &quot;dispatch_id&quot;: 8,
+    &quot;endpoint_kind&quot;: &quot;local_mailbox&quot;,
+    &quot;prepare_only&quot;: 0,
+    &quot;role&quot;: &quot;scheduler&quot;,
+    &quot;slot_id&quot;: 0,
+    &quot;generation&quot;: 8,
+    &quot;original_pid&quot;: 1532371
+  },
+  &quot;cat&quot;: &quot;strace.host&quot;
+}</pre></details></section><section id="raw-1112" tabindex="-1"><h2>chip.run</h2><p><code>raw-1112</code> · 原始记录 <code>traceEvents[1112]</code></p><p><a href="#raw-1269">chip.run.runner_run</a> · 字段已核对<br>原始 PID、TID、inv 一致，同一进程时间窗包含 Runner。</p><details><summary>查看原始事件</summary><pre>{
+  &quot;name&quot;: &quot;chip.run&quot;,
+  &quot;ph&quot;: &quot;X&quot;,
+  &quot;ts&quot;: 12049078448341.316,
+  &quot;dur&quot;: 4515933.301,
+  &quot;pid&quot;: 2983083,
+  &quot;tid&quot;: 2970171,
+  &quot;args&quot;: {
+    &quot;inv&quot;: 8,
+    &quot;hid&quot;: &quot;b806c3703ace30e4&quot;,
+    &quot;depth&quot;: 0,
+    &quot;attrs&quot;: &quot;run_id=8 dispatch_id=8 slot_id=0 generation=8 run_epoch=8&quot;,
+    &quot;os_tid&quot;: 2970171,
+    &quot;run_id&quot;: 8,
+    &quot;dispatch_id&quot;: 8,
+    &quot;slot_id&quot;: 0,
+    &quot;generation&quot;: 8,
+    &quot;run_epoch&quot;: 8,
+    &quot;original_pid&quot;: 2970171
+  },
+  &quot;cat&quot;: &quot;strace.host&quot;
+}</pre></details></section><section id="raw-1269" tabindex="-1"><h2>chip.run.runner_run</h2><p><code>raw-1269</code> · 原始记录 <code>traceEvents[1269]</code></p><details><summary>查看原始事件</summary><pre>{
+  &quot;name&quot;: &quot;chip.run.runner_run&quot;,
+  &quot;ph&quot;: &quot;X&quot;,
+  &quot;ts&quot;: 12049078513057.78,
+  &quot;dur&quot;: 4351863.797,
+  &quot;pid&quot;: 2983083,
+  &quot;tid&quot;: 2970171,
+  &quot;args&quot;: {
+    &quot;inv&quot;: 8,
+    &quot;hid&quot;: &quot;b806c3703ace30e4&quot;,
+    &quot;depth&quot;: 1,
+    &quot;attrs&quot;: &quot;&quot;,
+    &quot;os_tid&quot;: 2970171,
+    &quot;original_pid&quot;: 2970171
+  },
+  &quot;cat&quot;: &quot;strace.host&quot;
+}</pre></details></section><h2>采集来源</h2><p>trace_view_pto_tp1_dp16_8k_16b.json<br>SHA256 <code>04acfb37b21f44f5225b48d2fc6c914cac95aa5cee093cd1dfdfa7bc713a19d2</code></p><p><a href="../trace-evidence-graph.json">查看证据图 JSON</a> · <a href="../deepseek-trace-excerpt.json">查看原始事件摘录</a></p></main></html>

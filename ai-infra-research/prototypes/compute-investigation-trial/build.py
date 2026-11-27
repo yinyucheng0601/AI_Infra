@@ -2,6 +2,10 @@
 import argparse,hashlib,json,pathlib,subprocess
 parser=argparse.ArgumentParser()
 parser.add_argument("--refresh-evidence",action="store_true")
+parser.add_argument("--unpack-configs",type=pathlib.Path,help="Compact FP16 Unpack configurations")
+parser.add_argument("--unpack-out",type=pathlib.Path,help="Local Unpack HTML output")
+parser.add_argument("--unpack-kernel",type=pathlib.Path,help="Pinned raw Unpack Kernel source")
+parser.add_argument("--unpack-adapter",type=pathlib.Path,help="Unpack CLI from an installed Skill")
 args=parser.parse_args()
 from pathlib import Path
 import sys
@@ -32,6 +36,19 @@ assert sync['revision']==data['sources']['unpack']['revision']
 assert all(e['sha256']==sync['sourceSha256'] for e in data['sources']['unpack']['evidence'] if '/op_kernel/' in e['file'])
 assert hashlib.sha256(sync['source'].encode()).hexdigest()==sync['sourceSha256']
 data['unpackSync']=sync
+if bool(args.unpack_configs)!=bool(args.unpack_out) or ((args.unpack_kernel or args.unpack_adapter) and not args.unpack_configs):
+ parser.error("provide both --unpack-configs and --unpack-out")
+if args.unpack_configs:
+ kernel=args.unpack_kernel or ROOT.parent/'sync-audit-trial/sources/unpack.cpp'
+ adapter=args.unpack_adapter or BASE/'methods/ai-infra-investigation/scripts/engineering/scripts/adapt_unpack.py'
+ result=subprocess.check_output([sys.executable,'-B',str(adapter),'--kernel',str(kernel),
+                                 '--configs',str(args.unpack_configs)],text=True)
+ projection=json.loads(result)
+ if len(sync['audit']['findings'])<2 or sync['audit']['findings'][1]['line']!=430:
+  raise ValueError("The stored scan does not identify sync-1 at L430")
+ if (projection['revision'],projection['sourceSha256'])!=(sync['revision'],sync['sourceSha256']):
+  raise ValueError("Unpack adapter and scan source revisions differ")
+ data['unpackProjection']=projection
 op_library=BASE/'reports/llm-compute/diagram-legend-library'
 op_lines=(op_library/'build.cjs').read_text().splitlines()
 op_adapter=(op_library/'op-icons.js').read_text()+'\n'+ '\n'.join(next(line for line in op_lines if line.startswith('const '+name+'=')) for name in ['opGlyph','opNode'])+'\n'
@@ -40,12 +57,14 @@ lines=sync['source'].splitlines()
 def sync_excerpt(ident,start,end):
  return dict(id=ident,file='op/Unpack/op_kernel/unpack.cpp',start=start,end=end,text='\n'.join(f'{i+1:4}  {v}' for i,v in enumerate(lines) if start<=i+1<=end),url=sync['origin']+f'#L{start}-L{end}',sha256=sync['sourceSha256'])
 entries=[('sync-dispatch',630,670),('sync-L366',346,391),('sync-L430',412,433),('sync-L554',518,591)]
+if args.unpack_configs:
+ entries.extend([('sync-compact-tail',441,451),('sync-compact-scalar',498,503)])
 for route,steps in {'compact':{'copy-in':(395,409),'ready':(204,225),'compute':(412,425),'visible':(227,246),'copy-out':(423,433),'fallback':(490,513)},'packed':{'copy-in':(539,555),'ready':(550,555),'compute':(557,575),'visible':(574,577),'copy-out':(578,591),'fallback':(518,537)}}.items():
  for key,(start,end) in steps.items():entries.append(('sync-step-'+route+'-'+key,start,end))
 data['sources']['unpack']['evidence']=[e for e in data['sources']['unpack']['evidence'] if not e['id'].startswith('sync-')]+[sync_excerpt(*e) for e in entries]
 glyph=BASE/'reports/llm-compute/diagram-legend-library/visual-system.js'
 glass=BASE/'methods/design-spatial-systems-ui/assets/liquid-glass-controls'
-for key in ['unpack','expand']:
+for key in (['unpack'] if args.unpack_out else ['unpack','expand']):
  template=(ROOT/'spatial.html').read_text().replace('/*__SYNC_MODEL__*/',(ROOT/'sync-model.js').read_text()).replace('/*__OP_RENDERER__*/',op_adapter)
  tutorial=(ROOT/'tutorial.html').read_text()
  topic='拆分索引、输出布局与任务核分配' if key=='unpack' else '广播索引、阶段缓冲与对齐请求范围'
@@ -58,6 +77,11 @@ for key in ['unpack','expand']:
  template=template.replace('/*__GLASS_CSS__*/','/*\n'+(glass/'LICENSE').read_text()+'\n*/\n'+(glass/'liquid-glass.css').read_text()).replace('/*__GLASS_JS__*/',(glass/'liquid-glass.js').read_text())
  html=template.replace('/*__GLYPHS__*/',glyph.read_text()).replace('/*__MODEL__*/',(ROOT/'model.js').read_text()).replace('/*__DATA__*/','const DATA='+json.dumps(data,ensure_ascii=False).replace('</','<\\/')+';').replace('__INITIAL__',key)
  html=enhance(html,'compute')
- (ROOT/f'{key}.html').write_text(html)
-(ROOT/'index.html').write_text((ROOT/'unpack.html').read_text())
-print('Built Unpack / Expand and index.')
+ output=args.unpack_out or ROOT/f'{key}.html'
+ output.parent.mkdir(parents=True,exist_ok=True)
+ output.write_text(html)
+if args.unpack_out:
+ print(f'Built validated Unpack investigation: {args.unpack_out}')
+else:
+ (ROOT/'index.html').write_text((ROOT/'unpack.html').read_text())
+ print('Built Unpack / Expand and index.')

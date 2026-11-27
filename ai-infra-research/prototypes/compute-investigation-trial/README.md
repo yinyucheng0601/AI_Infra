@@ -36,3 +36,22 @@ rtk node ai-infra-research/prototypes/compute-investigation-trial/verify-audit.c
 
 
 同步核查已集成在 Unpack：`unpack.html?sync=1` 直接打开核查层。`unpack-sync.json` 固定扫描器、源码指纹与三个原始候选；`sync-model.js` 按源码分支推导当前元素 / Task 的关联。标量 fallback 和未确认的 compact 尾行不绑定 vector 候选。图中连线是源码调用次序，不是设备时间线。运行 `node verify-sync.cjs` 验证归属、源码 helper、选择 / 视角和交接。旧 sync-audit-trial 入口仅保留兼容跳转，样例留在测试材料。
+
+## 从源码和配置构建本地 Unpack 调查页
+
+安装工程包的 `requirements.txt` 后，可把 Compact FP16 配置与已固定版本的
+Kernel 源码交给 v1.3 Adapter。页面仍由同一个工作台模板生成。
+
+```sh
+rtk python3 ai-infra-research/prototypes/compute-investigation-trial/build.py \
+  --unpack-configs ai-infra-research/methods/ai-infra-investigation/scripts/engineering/examples/unpack-configs.json \
+  --unpack-out outputs/unpack-source-investigation/unpack.html
+rtk node ai-infra-research/prototypes/compute-investigation-trial/verify-sync.cjs \
+  outputs/unpack-source-investigation/unpack.html
+```
+
+默认读取仓库已保存的原始 Kernel，也可通过 `--unpack-kernel` 提供同指纹文件。
+新增案例 `2065 × 5` 的两个 Task 绑定到同一源码步骤的不同区间。切换预设、点选 Task、
+打开 L430 后可从源码窗口回到当前配置的 Task。尾行显示证据断点。
+本页使用源码步骤轴，新配置可导出调查上下文。已保存的复核结果仅用于原配置回放。
+`verify-sync.cjs` 用 DOM 替身检查工作台行为，并独立核查新案例 10,325 个元素映射。

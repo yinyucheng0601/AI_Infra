@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
  const nodes=new Map(),globalEvents={};
  const node=id=>{if(!nodes.has(id))nodes.set(id,{id,hidden:['inspector','sourceWindow','info','tooltip'].includes(id),value:id==='question'?'核对当前映射':'',style:{},attrs:{},events:{},classList:{add(){},remove(){}},setAttribute(k,v){this.attrs[k]=String(v)},getAttribute(k){return this.attrs[k]},addEventListener(k,v){this.events[k]=v},focus(){},appendChild(){},insertBefore(child,before){this.lastInsert={child:child.id,before:before.id}},querySelector(){return {focus(){}}},getBoundingClientRect(){return {left:800,top:86}},setPointerCapture(){}});return nodes.get(id)};
  const ctx=vm.createContext({document:{getElementById:node,addEventListener(){},querySelectorAll(){return []},documentElement:{},createElement(){return {click(){}}}},innerWidth:1440,innerHeight:900,window:{addEventListener(k,v){globalEvents[k]=v}},navigator:{},getComputedStyle(){return {getPropertyValue(){return "150ms"}}},console,setTimeout(){},Blob,URL});
- const html=fs.readFileSync(__dirname+'/unpack.html','utf8');const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+ const html=fs.readFileSync(process.argv[2]||__dirname+'/unpack.html','utf8');const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
  // Last script is the unchanged Liquid Glass runtime, which requires an actual browser.
  for(const script of scripts.slice(0,-1))vm.runInContext(script,ctx);
 const read=code=>vm.runInContext(code,ctx);
@@ -85,3 +85,50 @@ const archiveCount=exported().reviewArchive.length;
 read('receiveSyncReplay(newer, newer, "result")');
 assert.equal(exported().reviewArchive.length,archiveCount);
 console.log('PASS: four sync-1 replay outcomes, cross-config hint, launch ownership after selection changes, stale and duplicate returns, and original scan preservation. DOM substitute only.');
+
+if(process.argv[2]){
+ const config=read('configs.findIndex(c=>c.id==="compact-2065x5")');
+ assert(config>=6);
+ node('config').onchange({target:{value:config}});
+ assert.equal(read('model.id'),'compact-2065x5');
+ assert.deepEqual(JSON.parse(read('JSON.stringify(model.tasks.map(t=>[t.start,t.count]))')),[[0,2048],[2048,17]]);
+ assert.equal(exported().sourcePath.binding.task,0);
+ const M=require('./model.js'),cfg=JSON.parse(read('JSON.stringify(configs[state.config])')),m=M.unpack(cfg);
+ for(let row=0;row<2065;row++)for(let output=0;output<5;output++){
+  const element=M.unpackElement(m,output,row);
+  assert.equal(element.src,row*5+output);
+  assert.equal(element.task.index,row<2048?0:1);
+ }
+ node('pos').onchange({target:{value:2048}});
+ read('locateSyncFinding("sync-1")');
+ assert.equal(read('state.config'),config);
+ assert.equal(exported().sourcePath.binding.task,1);
+ assert.equal(exported().sourcePath.binding.rowEnd,2064);
+ assert.equal(exported().sourcePath.axis,'source-step');
+ assert(exported().sourcePath.edges.every(e=>e.from.scope===e.to.scope));
+ assert(exported().sourcePath.evidence.some(e=>e.locator==='L412-L433'));
+ assert.equal(exported().reviewHandoff.task,1);
+ assert.equal(read('startSyncReplay()'),null);
+ assert(node('auditResults').innerHTML.includes('Task 1 · 行 [2048, 2064)'));
+ assert(!node('simulateReview').innerHTML.includes('data-review-outcome'));
+ node('auditResults').onclick({target:{closest:s=>s==='[data-open-source-path]'?{dataset:{openSourcePath:'sync-L430'}}:null}});
+ assert(node('sourceCode').textContent.includes('DataCopyPad(yGm[rowStart]'));
+ assert(node('sourceMeta').innerHTML.includes('定位当前 Task'));
+ node('sourceMeta').onclick({target:{closest:s=>s==='[data-return-to-task]'?{}:null}});
+ assert.equal(exported().reviewHandoff.task,1);
+ assert.equal(read('state.config'),config);
+
+ node('pos').onchange({target:{value:2064}});
+ assert.deepEqual(exported().sourcePath.gap.rows,[2064,2065]);
+ assert.equal(exported().sourcePath.binding,undefined);
+ assert.equal(exported().reviewHandoff,null);
+ assert(node('auditResults').innerHTML.includes('未绑定 L430'));
+ node('auditResults').onclick({target:{closest:s=>s==='[data-open-source-path]'?{dataset:{openSourcePath:'sync-compact-tail'}}:null}});
+ assert(node('sourceCode').textContent.includes('lastVectorRows == 0'));
+ assert(!node('sourceMeta').innerHTML.includes('定位当前 Task'));
+ node('config').onchange({target:{value:1}});
+ assert.equal(read('model.id'),'matrix-compact');
+ assert.equal(exported().sourcePath.binding.task,0);
+ assert.notEqual(exported().sourcePath.scope,read('projectedCases["compact-2065x5"].scope'));
+ console.log('PASS: same workbench with two source-derived configs, two new Task bindings, L430 round trip, tail evidence gap, no replay leakage. DOM substitute only.');
+}

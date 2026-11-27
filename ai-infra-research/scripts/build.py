@@ -151,7 +151,7 @@ if __name__ == '__main__':
     from collect_trial_patterns import collect as collect_trial_patterns
     collect_trial_patterns()
     from package_investigation import package as package_investigation
-    from package_investigation import standalone_references
+    from package_investigation import SKILLS, standalone_references
     package_investigation()
     packages = [('methods/llm-compute-diagrams', 'methods/llm-compute-diagrams.zip')]
     data = json.loads((ROOT / 'catalog/assets.json').read_text())
@@ -159,6 +159,8 @@ if __name__ == '__main__':
     packages.extend((a['packagePath'], a['downloadUrl']) for a in data['assets'] if a.get('packagePath'))
     for package_path, download_url in packages:
         skill_root = ROOT / package_path
+        if skill_root.parent == ROOT / 'methods' and skill_root.name in SKILLS and download_url == f'methods/{skill_root.name}.zip':
+            continue
         with ZipFile(ROOT / download_url, 'w', ZIP_DEFLATED) as archive:
             for file in sorted(skill_root.rglob('*')):
                 if file.is_file() and not any(part.startswith('.') for part in file.relative_to(skill_root).parts):
