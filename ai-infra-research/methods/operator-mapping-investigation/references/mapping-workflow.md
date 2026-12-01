@@ -46,7 +46,7 @@ agent 应固定版本，建立并验证集合与访问映射，复用画布和�
 
 ## 固定 Compact FP16 Unpack
 
-命中固定 Kernel 的二维 axis 1 FP16 时，使用同组 ai-infra-investigation 的工程工具 `scripts/adapt_unpack.py`。Kernel 必须通过完整指纹核对，配置支持 1–4096 行、2–15 列；失败时保留未经确认的分支与原因。输出传递 case、Task、源码步骤、候选绑定、Kernel SHA256 及尾行缺口。切换 case 时重新绑定 Task 和源码，保留未绑定范围，已有复核回放仅用于原上下文。工作台及复跑命令见总入口工程工具参考。静态推导、复核结果及设备观测单独记账。
+命中固定 Kernel 的二维 axis 1 FP16 时，使用同组 ai-infra-visualization 的工程工具 `scripts/adapt_unpack.py`。Kernel 必须通过完整指纹核对，配置支持 1–4096 行、2–15 列；失败时保留未经确认的分支与原因。输出传递 case、Task、源码步骤、候选绑定、Kernel SHA256 及尾行缺口。切换 case 时重新绑定 Task 和源码，保留未绑定范围，已有复核回放仅用于原上下文。工作台及复跑命令见总入口工程工具参考。静态推导、复核结果及设备观测单独记账。
 
 ## 主动核查与外部候选
 

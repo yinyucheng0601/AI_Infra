@@ -19,4 +19,4 @@
 
 ## 工程 Trace 证据
 
-同组 ai-infra-investigation 提供 PyPTO 批量事件规范化和锁定 DeepSeek V4 投影。批量用原始记录索引区分匿名事件，保留缺失值。DeepSeek 投影必须通过原始采集 SHA256 和 1.1 图校验，原始索引、PID/TID、关联原生字段及单位随记录保留。仅在可比时钟比较区间；Host Runner 窗口只证明主机观测，物理放置与设备计时需另有采集。先明确可核查的运行关系，再选择 Traceview。
+同组 ai-infra-visualization 提供 PyPTO 批量事件规范化和锁定 DeepSeek V4 投影。批量用原始记录索引区分匿名事件，保留缺失值。DeepSeek 投影必须通过原始采集 SHA256 和 1.1 图校验，原始索引、PID/TID、关联原生字段及单位随记录保留。仅在可比时钟比较区间；Host Runner 窗口只证明主机观测，物理放置与设备计时需另有采集。先明确可核查的运行关系，再选择 Traceview。

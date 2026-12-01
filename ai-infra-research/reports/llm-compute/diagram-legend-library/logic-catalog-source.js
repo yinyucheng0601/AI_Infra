@@ -35,7 +35,7 @@
       group: '2', name: 'Tensor（GM / DDR）', api: 'LogicGlyphs.dataObject',
       what: '片外的一片数据。实心角色色 + 网格纹理；标签写 shape 与 dtype，格子数不编码数量。',
       split: ['逻辑上的一片数据', '它占的那段存储 —— 后者是 MemRef 地址条'],
-      origin: 'reuse', note: '直接沿用 PathGridGlyphs.tensor 的实心网格画法，只补上 dtype 与存储空间的角色色分工。',
+      origin: 'reuse', note: '实心网格按 dtype 与存储空间区分，并保留有效区边界。',
       g: () => [G.dataObject({ x: 8, y: 14, w: 180, h: 60, label: 'k_cache', shape: '[128, 128]', dtype: 'BF16', space: 'gm' }), 196, 90]
     },
     {

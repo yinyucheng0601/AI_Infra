@@ -21,7 +21,7 @@ for(const asset of catalog.assets.filter(a=>a.type==='method'))test('Skill detai
  assert.ok(runtime.skillReadmes[asset.id]);
  assert.ok(node('detailView').innerHTML.includes(runtime.skillReadmes[asset.id]));
  assert.ok(!node('detailView').innerHTML.includes('skill-start'));
- if(asset.id==='ai-infra-investigation'){
+ if(asset.id==='ai-infra-visualization'){
   const workflow=fs.readFileSync(path.join(root,'../outputs/workflow-editor.html'),'utf8');
   assert.equal(runtime.investigationWorkflow,workflow.replaceAll('../ai-infra-research/methods/','methods/'));
   assert.ok(node('detailView').innerHTML.includes('srcdoc="'+C.escapeHtml(runtime.investigationWorkflow)+'"'));

@@ -11,7 +11,7 @@ import re
 from urllib.parse import unquote, urlsplit, quote
 
 ROOT = Path(__file__).resolve().parents[1]
-STATIC_EXT = {'.html', '.htm', '.css', '.js', '.mjs', '.json', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm', '.wasm'}
+STATIC_EXT = {'.html', '.htm', '.css', '.js', '.mjs', '.json', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.woff', '.woff2', '.ttf', '.otf', '.mp4', '.webm', '.wasm', '.md'}
 
 
 def safe_file(root, relative):
@@ -32,10 +32,12 @@ class ResourceParser(HTMLParser):
         a = dict(attrs)
         if tag in ('script', 'img', 'iframe', 'source', 'video', 'audio') and a.get('src'):
             self.refs.append(a['src'])
+        if tag == 'a' and 'data-preview-entry' in a and a.get('href'):
+            self.refs.append(a['href'])
         if tag == 'link' and a.get('href'):
             related = a.get('rel')
             if related in ('stylesheet', 'icon', 'preload', 'modulepreload') or (
-                related == 'alternate' and a.get('type') == 'application/json'
+                related == 'alternate' and a.get('type') in ('application/json', 'text/markdown')
             ):
                 self.refs.append(a['href'])
         if a.get('style'):
@@ -168,14 +170,24 @@ class Preview:
         self.files, self.diagnostics, self.asset_checks = {}, {}, {}
         report_entries = [a['sources'][0]['path'].removeprefix('ai-infra-research/') for a in self.assets if a['sources'][0]['repository'] == 'ai-infra' and a['sources'][0]['path'].startswith(('ai-infra-research/reports/', 'ai-infra-research/patterns/'))]
         report_entries.extend(a['content'] for a in self.assets if a['type'] == 'pattern')
+        report_entries.extend(a['templateEntry'] for a in self.assets if 'templateEntry' in a)
         report_entries.extend(e['content'] for a in self.assets for e in a.get('entries', []))
+        report_entries.extend(path for a in self.assets for path in a.get('integrationResources', {}).get('usageContract', []))
         report_files, _, _ = collect_files(ROOT, report_entries)
         self.files.update({'/' + p: file for p, file in report_files.items()})
         skill_files = ['patterns.html', 'skills.html', 'methods/llm-compute-diagrams.zip', 'methods/llm-compute-diagrams/assets/reference-guide.html']
         skill_files.append('methods/observability-design-style/observability-design-system.md')
         skill_files.extend(path.relative_to(ROOT).as_posix() for path in
-                           (ROOT / 'methods/ai-infra-investigation/references').glob('*.md'))
+                           (ROOT / 'methods/ai-infra-visualization/references').glob('*.md'))
         skill_files.extend(a['downloadUrl'] for a in self.assets if a.get('packagePath'))
+        skill_files.extend(a['workflowBundleUrl'] for a in self.assets if a.get('workflowBundleUrl'))
+        for asset in self.assets:
+            if asset['type'] != 'method' or not asset.get('readmePath'):
+                continue
+            skill_files.extend((asset['content'], asset['readmePath']))
+            example = Path(asset['readmePath']).parent / 'assets/readme-example.png'
+            skill_files.append(example.as_posix())
+        skill_files.append('methods/README.md')
         self.files.update({'/' + p: ROOT / p for p in skill_files if (ROOT / p).is_file()})
         for repo, root in config.get('repositories', {}).items():
             entries = [s['path'] for a in self.assets for s in a['sources'] if s['repository'] == repo]

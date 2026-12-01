@@ -15,11 +15,12 @@
   const encodePath = value => value.split('/').map(encodeURIComponent).join('/');
   function parseState(search, assets) {
     const q = new URLSearchParams(search);
+    const asset = q.get('asset');
     return {
       topic:topics.some(t=>t.id===q.get('topic'))?q.get('topic'):'all',
       domain:assets.some(a=>a.domains.includes(q.get('domain')))?q.get('domain'):'all',
       form:assets.some(a=>a.form===q.get('form'))?q.get('form'):'all',
-      query:q.get('q')||'', asset:q.get('asset')||''
+      query:q.get('q')||'', asset:asset==='ai-infra-investigation'?'ai-infra-visualization':asset||''
     };
   }
   function stateQuery(state) {

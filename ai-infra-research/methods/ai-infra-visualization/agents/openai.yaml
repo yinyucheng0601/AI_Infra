@@ -1,0 +1,11 @@
+interface:
+  display_name: 计算可视化
+  short_description: 调度 AI Infra 领域分析、正式图元、证据工作台与 Spatial Systems UI 交付可核查视图
+  default_prompt: 使用 $ai-infra-visualization 根据提供的源码、配置、Trace 或 Demo，定义并交付可核查的 AI Infra 可视化工具。
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

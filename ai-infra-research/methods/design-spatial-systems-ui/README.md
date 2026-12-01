@@ -53,7 +53,7 @@
 
 ## 相关入口
 
-- [总 workflow](../ai-infra-investigation/README.md)
+- [总 workflow](../ai-infra-visualization/README.md)
 - [完整执行指令](SKILL.md)
 - [仓库与维护关系](../README.md)
 

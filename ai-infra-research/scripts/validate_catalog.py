@@ -2,6 +2,7 @@
 import json
 import re
 from pathlib import Path
+from runpy import run_path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -71,6 +72,8 @@ def validate(data):
             assert isinstance(a.get('publicationReview'), str) and a['publicationReview'].strip(), 'public requires review'
     for a in assets:
         assert all(i in ids and i != a['id'] for i in a['related']), 'unknown or self-related id'
+    resolver = ROOT / 'methods/ai-infra-visualization/scripts/resolve_template.py'
+    run_path(str(resolver))['registrations'](ROOT, data)
     return len(assets)
 
 
