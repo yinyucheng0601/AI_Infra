@@ -1606,6 +1606,58 @@
       "author": "Yucheng"
     },
     {
+      "id": "training-pain-visualization",
+      "title": "训练痛点可视化",
+      "type": "pattern",
+      "form": "交互 Pattern",
+      "summary": "在同一 2.5D Rank 画布上调查 MoE 专家负载、EP Dispatch 逻辑流量和 Rank 显存压力。",
+      "designValue": "从 Rank 总览定位负载或显存异常，点选后核对 Token 分配、流量来源和当前 HBM 账本，沿用训练回放的选择与上下文。",
+      "outline": [
+        "EP 负载与 Expert 命中记录",
+        "EP 流量与来源 Rank 的 Token ID",
+        "HBM 余量与整步分类堆叠时间线"
+      ],
+      "domains": [
+        "AI Infra",
+        "Distributed Training",
+        "MoE",
+        "Visualization"
+      ],
+      "topics": [
+        "training",
+        "operators",
+        "experience",
+        "visual"
+      ],
+      "media": [
+        "web"
+      ],
+      "status": "validated",
+      "visibility": "public",
+      "content": "patterns/training-pain-visualization/index.html",
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/training-pain-visualization/index.html",
+          "sha256": "b02e7912b22d375bcabb77a9e14299cfc8ab28850240f5a5b94651c04df97b95",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "publicationReview": "2026-12-01：用户授权以「训练痛点可视化」收录到 Library 并发布。",
+      "validation": [
+        "Chrome 1440×900、390×844 验证原播放轴、Rank 选择与三个调查入口。EP 命中和逻辑流量对回当前 Dispatch 分配，HBM 数值对回原 Atlas 当前内存账本。",
+        "Token 及内存数据来自训练 Atlas 回放模型。"
+      ],
+      "related": [
+        "training-visualization-integrated-v2",
+        "npu-memory-atlas-training",
+        "training-graph"
+      ],
+      "reviewedAt": "2026-12-01",
+      "author": "Yucheng"
+    },
+    {
       "id": "training-visualization-integrated-v2",
       "title": "训练可视化 整合新版",
       "type": "pattern",
