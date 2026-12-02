@@ -46,6 +46,7 @@
     </div>
     <details class="dispatch-method">
       <summary data-wb-tip="展开当前视图的计算口径">计数口径与来源</summary>
+      <p id="overlap-window-totals" hidden></p>
       <p id="dispatch-method-text"></p>
       <div class="dispatch-links">
         <a href="${training}full-graph-source.js" data-wb-tip="打开原计算图 Dispatch 的 moeRoute 入口">Dispatch 源码 ↗</a>
@@ -70,6 +71,15 @@
   graphEntry.setAttribute('aria-label', '训练观察场景');
   graphEntry.prepend(sceneSelector, sceneOptions);
   sceneOptions.append(graphButton, toggle, flowToggle, memoryToggle, overlapToggle, gradientToggle);
+  const caseEntry = document.createElement('button');
+  caseEntry.id = 'dispatch-case-entry';
+  caseEntry.type = 'button';
+  caseEntry.className = 'ub-warning ub-warning--compact';
+  caseEntry.innerHTML = '<span class="ub-warning-status"><span aria-hidden="true">⚠</span><strong>Dispatch 晚到</strong></span><span class="ub-warning-action">定位</span>';
+  caseEntry.dataset.wbTip = '问题 · L19 前向微批 2';
+  caseEntry.setAttribute('aria-controls', panel.id);
+  caseEntry.hidden = true;
+  $('ep-progress').append(caseEntry);
   document.body.append(panel);
 
   const compactScenes = matchMedia('(max-width: 1220px)');
@@ -145,6 +155,85 @@
   let memoryChartKey = '';
   let overlapTrace = null;
   const memoryValue = gb => `${gb.toFixed(gb < .1 && gb !== 0 ? 3 : 2)} GB`;
+
+  const caseLayer = 19;
+  const caseRank = 38;
+  const caseLabels = ['正常对照', 'Dispatch 晚到', '高负载对照'];
+  const caseWaitUs = [0, 80, 2];
+  const caseRoutes = new Map();
+  const nativeRoute = TrainingModel.route;
+  const caseConfigMatches = config => Object.entries(RankAtlasModel.baseline)
+    .every(([name, value]) => config[name] === value);
+
+  // The overloaded samples intentionally share assignments to isolate the timing change.
+  TrainingModel.route = (config, rank, layer, mb = 0) => {
+    if (layer !== caseLayer || mb < 1 || mb > 2 || !caseConfigMatches(config) ||
+        !TrainingModel.epMembers(config, rank).includes(caseRank)) {
+      return nativeRoute(config, rank, layer, mb);
+    }
+    if (!caseRoutes.has(mb)) {
+      const {config: routingConfig, pp, edp, tp} = nativeRoute(config, rank, layer, mb);
+      const hot = caseRoutes.get(1) || EPTeachingModel.event({config: routingConfig, pp, edp, tp, layer, mb: 1, hot: true});
+      caseRoutes.set(mb, {...hot, mb});
+    }
+    return caseRoutes.get(mb);
+  };
+
+  function investigationCase(rank, layer, mb) {
+    if (!caseConfigMatches(atlasConfig) || rank !== caseRank || layer !== caseLayer || !caseLabels[mb]) return null;
+    const event = TrainingModel.route(atlasConfig, rank, layer, mb);
+    const expert = summarize(event).get(rank).experts[0].id;
+    const sources = event.assignments.flatMap((routes, index) => {
+      const source = event.ids[index];
+      if (source === rank) return [];
+      const tokens = routes.flatMap((route, token) => route.includes(expert) ? [token] : []);
+      return [{source, tokens}];
+    }).sort((a,b) => b.tokens.length - a.tokens.length || a.source - b.source);
+    return {id: `moe-l19-mb${mb + 1}`, mb, expert, ...sources[0],
+      wait: caseWaitUs[mb]};
+  }
+
+  function caseCaption(sample, showHeading = true) {
+    if (!caseConfigMatches(atlasConfig)) return '';
+    return `<div class="investigation-case">
+      ${showHeading ? '<p><strong>问题 · Dispatch 晚到</strong> <span>合成案例</span></p>' : ''}
+      <div class="investigation-case-options" role="group" aria-label="Dispatch 晚到案例对照">
+        ${caseLabels.map((label, mb) => `<button type="button" data-case-mb="${mb}" aria-pressed="${sample?.mb === mb}">${label}</button>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  function syncCaseEntry() {
+    caseEntry.hidden = mode === 'comm' || !caseConfigMatches(atlasConfig);
+    if (caseEntry.hidden) return;
+    const timeline = $('timeline');
+    const cursor = atlasConfig.layers * 2 + caseLayer;
+    const progress = cursor / Number(timeline.max);
+    caseEntry.style.left = `calc(${progress * 100}% + ${4 - 8 * progress}px)`;
+    if (Number(timeline.value) === cursor && selectedRank === caseRank) {
+      caseEntry.setAttribute('aria-current', 'step');
+    } else {
+      caseEntry.removeAttribute('aria-current');
+    }
+  }
+
+  function seekCase(mb) {
+    if (!caseConfigMatches(atlasConfig) || !caseLabels[mb]) return;
+    workbench.state.inspect = false;
+    selectedRank = relationRank = caseRank;
+    const timeline = $('timeline');
+    timeline.value = String(mb * atlasConfig.layers * 2 + caseLayer);
+    timeline.dispatchEvent(new Event('input', {bubbles:true}));
+    panel.scrollTop = 0;
+    content.querySelector(`[data-case-mb="${mb}"]`)?.focus({preventScroll:true});
+  }
+
+  caseEntry.onclick = () => {
+    if (!workbench.state.query && !['expert', 'traffic', 'overlap'].includes(metric) &&
+        TrainingComposition.primary === 'rank') setMetric('overlap');
+    seekCase(1);
+    caseEntry.focus({preventScroll:true});
+  };
 
   // This is the same config, Rank, Layer and microbatch tuple used by
   // RankComputeGraph and TrainingFullGraph.moeRoute in the host.
@@ -301,13 +390,18 @@
     const peak = Math.max(...[...loads.values()].map(value => value.total));
     const peakRanks = event.ids.filter(id => loads.get(id).total === peak);
     const cp = RankAtlasModel.rank(rank, atlasConfig).cp;
+    const sample = process.phase === 'forward' ? investigationCase(rank, layer, process.mb) : null;
     content.innerHTML = `
       <p class="dispatch-scope">Step ${step} · 微批 ${event.mb+1} · L${layer} · ${process.backward ? '反向查看前向分配' : '前向分配'}<br>
         PP${event.pp} · CP${cp} · TP${event.tp} · EP${event.ids.length} / 副本 ${event.edp}</p>
-      <p>整次分配 · 每 Rank ${count} token × Top-${event.config.topk}<br>
-        <span class="dispatch-key"></span> 高于组均值 ${format(mean)} · 峰值 ${peakRanks.map(id => 'R'+id).join(' / ')} ${format(peak)}</p>
-      <div class="dispatch-rank-summary"><strong>R${rank} · ${format(total)} ${sources ? '个跨 Rank Token' : '次命中'}</strong><span>${contrast(total)}</span></div>
-      ${sources ? trafficDetails(sources, rank) : `<div class="dispatch-experts" aria-label="当前 Rank 的 Expert 命中数">${experts.map(({id,total}) => `
+      ${caseCaption(sample)}
+      <div class="investigation-metrics">
+        <div><span>R${rank} · ${sources ? '跨 Rank Token' : 'Expert 命中'}</span><strong class="investigation-value">${format(total)}</strong><small>${contrast(total)}</small></div>
+        <div><span>EP 组峰值</span><strong>${format(peak)}</strong><small>${peakRanks.map(id => 'R'+id).join(' / ')}</small></div>
+      </div>
+      <p class="investigation-caption"><i class="dispatch-key"></i> 高于组均值 ${format(mean)} · 每 Rank ${count} Token × Top-${event.config.topk}</p>
+      <p class="investigation-chart-title">${sources ? `来源 → R${rank}` : 'Expert 命中分布'} <small>条长按列表峰值</small></p>
+      ${sources ? trafficDetails(sources, rank, sample) : `<div class="dispatch-experts" aria-label="当前 Rank 的 Expert 命中数">${experts.map(({id,total}) => `
         <button type="button" data-expert-id="${id}" aria-pressed="${id===inspectedExpert}"
           data-wb-tip="核对 E${id} 的 ${total} 次路由命中">
           <span>E${id}</span><meter min="0" max="${experts[0].total || 1}" value="${total}" aria-hidden="true"></meter>
@@ -315,7 +409,7 @@
       ${inspectedExpert === null ? '' : evidence(inspectedExpert)}`}`;
   }
 
-  function trafficDetails(sources, target) {
+  function trafficDetails(sources, target, sample) {
     if (!sources.length) return '<p>当前 Rank 无跨 Rank 接收。</p>';
     const selected = sources.find(link => link.source === inspectedSource);
     return `<div class="dispatch-experts" aria-label="按来源 Rank 的逻辑 Token 数">${sources.map(({source,ids}) => `
@@ -328,15 +422,20 @@
         <button type="button" data-close-flow aria-label="收起流量记录" data-wb-tip="回到当前来源 Rank">×</button></div>
         <p><strong data-flow-count>${selected.ids.length}</strong> 个逻辑 Token · ${selected.hits} 次专家命中</p>
         <code>assignments[source][token] → R${target}</code>
-        <p>Token ID</p><p data-flow-tokens>${selected.ids.join(', ')}</p></section>` : ''}`;
+        <p>Token ID</p><p data-flow-tokens>${selected.ids.join(', ')}</p>
+        ${sample?.source === selected.source ? `<p>Tile B · E${sample.expert} · ${sample.tokens.length} 个 Token</p>
+        <p data-case-tokens>${sample.tokens.join(', ')}</p>` : ''}</section>` : ''}`;
   }
 
   function mountMemoryInspector() {
     memoryChartKey = '';
     content.innerHTML = `
       <p class="dispatch-scope" id="memory-position"></p>
-      <div class="dispatch-rank-summary"><strong id="memory-remaining"></strong><span id="memory-capacity"></span></div>
-      <p id="memory-scan"></p>
+      <div class="investigation-metrics">
+        <div><span>HBM 余量</span><strong class="investigation-value" id="memory-remaining"></strong><small id="memory-capacity"></small></div>
+        <div><span id="memory-min-label"></span><strong id="memory-min-value"></strong><small id="memory-min-ranks"></small></div>
+      </div>
+      <p class="investigation-chart-title">单步 HBM 占用 <small id="memory-scan"></small></p>
       <svg class="memory-history" viewBox="0 0 300 113" role="img" aria-label="Atlas 回放的 HBM 占用时间线">
         <g id="memory-history-bands"></g>
         <line x1="37" x2="297" y1="10" y2="10" class="memory-history-axis"/>
@@ -361,10 +460,14 @@
       .sort(([a, first], [b, second]) => first.values[7] - second.values[7] || a - b);
     const tightest = ordered.slice(0, 4);
     $('memory-position').textContent = `R${rank} · Step ${step} · ${st.phase}${st.layer === null ? '' : ` · μb ${st.mb} · L${st.layer}`}`;
-    $('memory-remaining').textContent = `${memoryValue(values[7])} 余量`;
+    $('memory-remaining').textContent = `${memoryValue(values[7])}`;
     $('memory-capacity').textContent = `总容量 ${HBM} GB`;
     const tied = ordered.filter(([, memory]) => Math.abs(memory.values[7] - ordered[0][1].values[7]) < 1e-9).length;
-    $('memory-scan').textContent = `活动占用 ${memoryValue(active)}${scope === 'all' ? ` · ${tied > 1 ? `${tied} 个 Rank 并列最小余量` : `最小余量 R${tightest[0][0]}`}` : ''}`;
+    $('memory-min-label').textContent = scope === 'all' ? '最小余量' : '活动占用';
+    $('memory-min-value').textContent = memoryValue(scope === 'all' ? ordered[0][1].values[7] : active);
+    $('memory-min-ranks').textContent = scope === 'all'
+      ? (tied > 1 ? `${tied} 个 Rank 并列` : `R${tightest[0][0]}`) : `R${rank}`;
+    $('memory-scan').textContent = scope === 'all' ? `活动占用 ${memoryValue(active)}` : '';
     content.querySelectorAll('[data-memory-value]').forEach(cell => {
       cell.textContent = memoryValue(values[+cell.dataset.memoryValue]);
     });
@@ -508,10 +611,12 @@
   const timeValue = value => `${value.toLocaleString('en-US', {maximumFractionDigits:3})} μs`;
   function mockOverlap(step, rank, layer, microbatch) {
     const jitter = (rank % 16) * 2 + ((47 - layer) % 4 + 4) % 4 * 9 + (microbatch % 4) * 13;
-    const arrival = 152 + jitter;
+    const sample = investigationCase(rank, layer, microbatch);
+    const arrival = sample ? 136 + sample.wait : 152 + jitter;
+    const dispatchName = sample ? `Dispatch · Tile B · R${sample.source} → R${rank} / E${sample.expert}` : 'Dispatch · Tile B';
     const rows = [
       ['dispatch-a', 'dispatch', 'Dispatch · Tile A', 'comm', 0, 64],
-      ['dispatch-b', 'dispatch', 'Dispatch · Tile B', 'comm', 64, arrival],
+      ['dispatch-b', 'dispatch', dispatchName, 'comm', 64, arrival],
       ['gemm-a', 'gemm', 'Expert GEMM · Tile A', 'compute', 64, 136],
       ['wait-b', 'wait', '等待 Tile B 到齐', 'compute', 136, arrival, 'dispatch-b'],
       ['gemm-b', 'gemm', 'Expert GEMM · Tile B', 'compute', arrival, arrival + 98],
@@ -520,14 +625,30 @@
     ];
     return {
       clockId: 'mock-window-local-us',
-      events: rows.map(([id, phase, name, stream, startUs, endUs, blockedBy]) =>
-        ({id, phase, name, stream, startUs, endUs, blockedBy})),
-      run: {id: 'mock-moe-forward', iteration: step, pass: 'mock-forward', source: 'Mock Trace'}
+      events: rows.filter(row => row[4] < row[5]).map(([id, phase, name, stream, startUs, endUs, blockedBy]) =>
+        ({id, phase, name, stream, startUs, endUs, blockedBy,
+          routing: sample && (id === 'dispatch-b' || id === 'wait-b')
+            ? `R${sample.source} → R${rank} / E${sample.expert} · ${sample.tokens.length} 个 Token · ID ${sample.tokens.join(', ')}`
+            : ''})),
+      sample,
+      run: {id: sample?.id || 'mock-moe-forward', iteration: step, pass: 'mock-forward', source: 'Mock Trace'}
     };
   }
 
+  function overlapFinding(sample) {
+    if (!sample) return '';
+    if (sample.mb === 1) return `<div class="overlap-finding">
+      <strong>Dispatch B 晚到，E${sample.expert} 等待 ${timeValue(sample.wait)}</strong>
+      <p>R${sample.source} → R${caseRank} · 点等待条查证</p>
+    </div>`;
+    return `<div class="overlap-finding">
+      <strong>${caseLabels[sample.mb]} · ${sample.wait ? `Expert GEMM 仅等待 ${timeValue(sample.wait)}` : 'Expert GEMM 无等待'}</strong>
+      <p>${sample.mb === 2 ? '相同路由，Dispatch B 更早到齐。' : 'Dispatch B 到齐后直接开始计算。'}</p>
+    </div>`;
+  }
+
   function drawOverlap(window, run, isMock) {
-    const {events, clockId} = window;
+    const {events, clockId, sample} = window;
     const compute = events.filter(event => event.phase === 'gemm');
     const comm = events.filter(event => event.phase === 'dispatch' || event.phase === 'combine');
     const waits = events.filter(event => event.phase === 'wait');
@@ -540,9 +661,26 @@
     const chart = content.querySelector('.overlap-chart');
     chart.classList.add('overlap-timed');
     const summary = content.querySelector('.overlap-summary');
-    summary.textContent = complete
-      ? `${isMock ? 'Mock Trace · ' : ''}通信 ${timeValue(total)} · 重叠 ${timeValue(covered)} · 未覆盖 ${timeValue(Math.max(0, total - covered))}`
-      : `缺少 ${phaseOrder.filter(phase => !events.some(event => event.phase === phase)).map(phase => overlapPhases[phase]).join(' / ')} 计时，无法计算完整重叠`;
+    chart.querySelector('.overlap-source').textContent = isMock ? 'Mock Trace' : '导入 Trace';
+    if (complete && total > 0) {
+      const rate = (covered / total).toLocaleString('zh-CN', {style: 'percent', maximumFractionDigits: 1});
+      summary.querySelector('.overlap-rate').textContent = rate;
+      summary.querySelector('.overlap-rate-group').hidden = false;
+      summary.querySelector('[data-overlap-covered]').textContent = timeValue(covered);
+      summary.querySelector('[data-overlap-total]').textContent = timeValue(total);
+      summary.querySelector('[data-overlap-uncovered]').textContent = timeValue(total - covered);
+      if (sample) {
+        summary.hidden = true;
+        const windowTotals = $('overlap-window-totals');
+        windowTotals.textContent = `窗口汇总 · 通信覆盖率 ${rate} · 重叠 ${timeValue(covered)} / 通信 ${timeValue(total)} · 未覆盖 ${timeValue(total - covered)}`;
+        windowTotals.hidden = false;
+      }
+    } else {
+      const missing = phaseOrder.filter(phase => !events.some(event => event.phase === phase));
+      summary.querySelector('.overlap-totals').textContent = missing.length
+        ? `缺少 ${missing.map(phase => overlapPhases[phase]).join(' / ')} 计时`
+        : '通信时长为 0，覆盖率不适用';
+    }
     const axis = content.querySelector('.overlap-axis');
     axis.innerHTML = `<span>0 μs</span><span>${timeValue(span / 2)}</span><span>${timeValue(span)}</span>`;
     const evidence = content.querySelector('.overlap-evidence');
@@ -577,7 +715,12 @@
         button.style.setProperty('--event-start', `${startPercent}%`);
         button.style.setProperty('--event-width', `${widthPercent}%`);
         const caption = document.createElement('span');
-        caption.textContent = event.phase === 'wait' ? '等待' : label;
+        if (sample && (event.id === 'dispatch-b' || event.id === 'wait-b')) {
+          caption.textContent = event.phase === 'wait' ? `等待 ${timeValue(sample.wait)}` : 'Dispatch B';
+          if (sample.mb === 1) button.dataset.caseIssue = 'true';
+        } else {
+          caption.textContent = sample && event.id === 'dispatch-a' ? 'Dispatch A' : event.phase === 'wait' ? '等待' : label;
+        }
         button.append(caption);
         button.onclick = () => {
           select(button);
@@ -593,6 +736,10 @@
           ];
           evidence.querySelectorAll('dd').forEach((node, index) => { node.textContent = fields[index]; });
           evidence.querySelector('.overlap-dependency').hidden = event.phase !== 'wait';
+          const routing = evidence.querySelector('.overlap-routing');
+          routing.hidden = !event.routing;
+          routing.textContent = event.routing || '';
+          if (event.routing) evidence.scrollIntoView({block:'nearest'});
         };
         row.element.append(button);
       }
@@ -613,6 +760,7 @@
     const nextKey = JSON.stringify([fingerprint, lookup, process.phase, mode]);
     if (nextKey === key) return;
     key = nextKey;
+    $('overlap-window-totals').hidden = true;
     const imported = active && fingerprint === overlapTrace?.config ? overlapTrace.byEvent.get(lookup) : null;
     const mock = active && !imported ? mockOverlap(step, rank, layer, process.mb) : null;
     const position = `R${rank} · Step ${step}${layer === null ? '' : ` · μb ${process.mb + 1} · L${layer}`}`;
@@ -621,22 +769,37 @@
       ? '当前是 Dense 层，没有 Expert Dispatch / Combine'
       : '此视图覆盖 MoE 前向，请定位到前向 MoE 层。';
     content.innerHTML = `
-      <p class="dispatch-scope" data-overlap-context="${lookup}">${position}${active ? ' · 前向' : ''}</p>
-      <p class="overlap-summary"></p>
+      <div class="overlap-context-row">
+        <p class="dispatch-scope" data-overlap-context="${lookup}">${position}${active ? ' · 前向' : ''}</p>
+        ${caseCaption(mock?.sample, false)}
+      </div>
+      ${overlapFinding(mock?.sample)}
+      <div class="overlap-summary"${active ? '' : ' hidden'}>
+        <div class="overlap-rate-group" hidden>
+          <div class="overlap-metric-primary"><span>通信覆盖率</span><strong class="overlap-rate"></strong></div>
+          <div><span>重叠</span><strong data-overlap-covered></strong></div>
+          <div><span>通信总时长</span><strong data-overlap-total></strong></div>
+          <div><span>未覆盖</span><strong data-overlap-uncovered></strong></div>
+        </div>
+        <p class="overlap-totals"></p>
+      </div>
+      <p class="overlap-empty"${active ? ' hidden' : ''}></p>
       <div class="overlap-chart" aria-label="计算与通信泳道">
+        <span class="overlap-source"></span><div class="overlap-axis"></div>
         <span>Compute</span><div class="overlap-lane" data-overlap-lane="compute">Expert GEMM</div>
         <span>Comm</span><div class="overlap-lane" data-overlap-lane="comm">Dispatch → Combine</div>
-        <div class="overlap-axis"></div>
       </div>
       <section class="overlap-evidence dispatch-evidence" hidden>
         <strong></strong><dl>
           <dt>起止</dt><dd></dd><dt>Stream / 时钟</dt><dd></dd><dt>采集</dt><dd></dd><dt>原始记录</dt><dd></dd>
           <div class="overlap-dependency" hidden><dt>依赖记录</dt><dd></dd></div>
-        </dl>
+        </dl><p class="overlap-routing" hidden></p>
       </section>`;
-    content.querySelector('.overlap-summary').textContent = status;
+    content.querySelector('.overlap-empty').textContent = status;
     if (active) {
-      content.querySelector('.dispatch-scope').append(` · EP 组 R${group.join(' / R')}`);
+      const scope = content.querySelector('.dispatch-scope');
+      if (mock?.sample) scope.dataset.wbTip = `EP 组 R${group.join(' / R')}`;
+      else scope.append(` · EP 组 R${group.join(' / R')}`);
       if (rank !== selectedRank) content.querySelector('.dispatch-scope').append(` · 跟随回放至 PP ${layerStage + 1}`);
     } else {
       content.querySelector('.overlap-chart').hidden = true;
@@ -655,6 +818,8 @@
     gradientToggle.setAttribute('aria-pressed', String(value === 'gradient'));
     if (window.GradientAnomalyPattern && value !== 'gradient') window.GradientAnomalyPattern.close();
     panel.hidden = !metric;
+    $('overlap-window-totals').hidden = true;
+    syncCaseEntry();
     panel.dataset.metric = value || '';
     inspectedExpert = inspectedSource = null;
     panel.scrollTop = 0;
@@ -671,7 +836,7 @@
         window.GradientAnomalyPattern.open(content, $('dispatch-title'), $('dispatch-method-text'), () => setMetric(null));
       }
       $('dispatch-method-text').textContent = value === 'overlap'
-        ? '按 Rank、Step、Layer、微批和并行配置对齐设备记录。通信时长取 Dispatch、Combine 区间的并集。重叠时长取该并集与 Expert GEMM 时间的交集。'
+        ? '按 Rank、Step、Layer、微批和并行配置对齐设备记录。通信时长取 Dispatch、Combine 区间的并集。重叠时长取该并集与 Expert GEMM 时间的交集。通信覆盖率为重叠时长除以通信时长。斜纹表示有依赖记录的等待。'
         : value === 'memory'
         ? '标签单位为 GB，标出余量最小的 4 张卡和所选 Rank。同值时按 Rank ID 排序。Atlas 回放账本按活动占用与进程预留计算余量，预留中的可复用空间单独列出。'
         : value === 'traffic'
@@ -738,6 +903,11 @@
     if (metric) setMetric(null, false);
   });
   panel.addEventListener('click', e => {
+    const caseButton = e.target.closest('[data-case-mb]');
+    if (caseButton) {
+      seekCase(Number(caseButton.dataset.caseMb));
+      return;
+    }
     if (e.target.closest('[data-dispatch-close]')) setMetric(null);
     const expert = e.target.closest('[data-expert-id]');
     const source = e.target.closest('[data-flow-source]');
@@ -757,11 +927,44 @@
       selectSource(+line.dataset.flowLine);
     }
   });
+  const graphPath = $('operator-path');
+  const graphSearch = $('query-op');
+  const graphSearchStatus = document.createElement('p');
+  graphSearchStatus.className = 'graph-search-status';
+  graphSearchStatus.setAttribute('role', 'status');
+  graphSearchStatus.hidden = true;
+  graphPath.before(graphSearchStatus);
+  graphPath.addEventListener('click', event => {
+    if (event.target.closest('.cg-search-result')) graphSearch.value = '';
+  });
+
+  function syncGraphSearch() {
+    const query = graphSearch.value.trim();
+    const searchingOperators = query && !/^e\s*\d+$/i.test(query);
+    graphSearchStatus.hidden = !searchingOperators;
+    if (!searchingOperators) return;
+    const results = graphPath.querySelectorAll('.cg-search-result');
+    const message = results.length ? `${results.length} 个匹配算子` : '当前配置没有匹配的算子';
+    if (graphSearchStatus.textContent !== message) graphSearchStatus.textContent = message;
+    for (const result of results) {
+      if (result.querySelector('.graph-result-kind')) continue;
+      const kind = document.createElement('span');
+      kind.className = 'graph-result-kind';
+      const id = result.dataset.op;
+      kind.textContent = id === 'dispatch' || id === 'combine' ? 'EP 通信'
+        : id.includes('norm') ? '归一化' : id === 'embed' ? '嵌入' : '计算';
+      result.append(kind);
+    }
+  }
   // After the host redraws or seeks, resolve its current record and decorate its
   // existing Rank nodes. Native Rank picking, zoom and drag are untouched.
   const renderHost = render;
   render = function () {
     renderHost();
+    syncCaseEntry();
+    if (workbench.state.query) syncGraphSearch();
     sync();
   };
+  syncDock();
+  syncCaseEntry();
 })();

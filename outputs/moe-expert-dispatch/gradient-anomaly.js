@@ -110,10 +110,10 @@
       <div class="gradient-layout">
         <div class="dispatch-card" style="margin-top:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--ui-muted);">
-            <span>Layer × Step 梯度范数</span>
+            <span>Layer × Step 梯度范数 · 16 层 / 24 步合成样本</span>
             <span style="display:flex;gap:8px;align-items:center;">
-              <span><i style="display:inline-block;width:8px;height:8px;background:rgba(255,107,107,0.85);border-radius:2px;margin-right:3px"></i>爆炸</span>
-              <span><i style="display:inline-block;width:8px;height:8px;background:rgba(110,168,254,0.72);border-radius:2px;margin-right:3px"></i>消失</span>
+              <span><i style="display:inline-block;width:8px;height:8px;background:rgba(255,107,107,0.85);border-radius:2px;margin-right:3px"></i>L2 ≥ ${EXPLODE_THRESHOLD.toFixed(1)}</span>
+              <span><i style="display:inline-block;width:8px;height:8px;background:rgba(110,168,254,0.72);border-radius:2px;margin-right:3px"></i>L2 ≤ ${VANISH_THRESHOLD}</span>
             </span>
           </div>
           <svg viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;display:block;">
@@ -122,25 +122,13 @@
           </svg>
         </div>
         <div class="dispatch-card" style="margin-top:0;">
-          <div style="font-size:11px;color:var(--ui-muted);">选中单元</div>
-          <div style="font-size:16px;font-weight:600;margin-top:2px;">Layer ${layer} · Step ${step + 1}</div>
-          <div style="margin-top:5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <span style="padding:2px 7px;border-radius:999px;font-size:10px;background:rgba(255,255,255,0.1);color:${st.cls === 'explode' ? '#ff8787' : st.cls === 'vanish' ? '#8ec5ff' : '#e8e8e8'};">${st.text}</span>
-            <span style="font-family:ui-monospace,monospace;font-size:11px;color:var(--ui-muted);">L2=${norm} (${Number(deltaPct) >= 0 ? '+' : ''}${deltaPct}%)</span>
+          <p class="dispatch-scope">L${layer} · Step ${step + 1}</p>
+          <div class="investigation-metrics">
+            <div><span>梯度 L2 范数</span><strong class="investigation-value">${norm}</strong><small>${st.text}</small></div>
+            <div><span>较上一步</span><strong>${step ? `${Number(deltaPct) >= 0 ? '+' : ''}${deltaPct}%` : '—'}</strong></div>
           </div>
-          <div style="margin:10px 0 4px;">
-            <div style="font-size:10px;color:var(--ui-muted);margin-bottom:4px;">参数梯度分布直方图</div>
-            <svg viewBox="0 0 220 56" style="width:100%;height:56px;background:rgba(0,0,0,0.22);border-radius:8px;padding:3px;">${bars}</svg>
-          </div>
-          <table class="gradient-stats">
-            <thead><tr><th>统计项</th><th>数值</th></tr></thead>
-            <tbody>
-              <tr><td>P50 中位梯度</td><td>${(norm * 0.42).toFixed(3)}</td></tr>
-              <tr><td>P95 梯度</td><td>${(norm * 0.86).toFixed(3)}</td></tr>
-              <tr><td>Max 峰值</td><td>${(norm * 1.18).toFixed(3)}</td></tr>
-              <tr><td>较上一步变化</td><td>${Number(deltaPct) >= 0 ? '+' : ''}${deltaPct}%</td></tr>
-            </tbody>
-          </table>
+          <p class="investigation-chart-title">参数梯度分布 <small>由选中范数合成</small></p>
+          <svg viewBox="0 0 220 56" role="img" aria-label="选中单元的合成梯度分布" style="width:100%;height:56px;">${bars}</svg>
         </div>
       </div>`;
 
