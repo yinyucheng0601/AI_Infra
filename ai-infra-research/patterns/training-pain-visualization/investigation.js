@@ -404,7 +404,10 @@
   }
 
   function toggleMetric(value) {
-    if (metric !== value && workbench.state.query) $('graph-mode').click();
+    if (metric !== value) {
+      if (workbench.state.query) $('graph-mode').click();
+      TrainingComposition.setPrimary(false, false);
+    }
     setMetric(metric === value ? null : value);
   }
   toggle.onclick = () => toggleMetric('expert');
@@ -440,4 +443,5 @@
     renderHost();
     sync();
   };
+  TrainingComposition.setPrimary(true, false);
 })();

@@ -108,8 +108,11 @@ body:has(#dispatch-inspector[data-metric=memory]:not([hidden])) #memory-legend {
 }
 body:has(#dispatch-inspector[data-metric=memory]:not([hidden])) #memory-legend button { min-height: 28px; }
 
+body.stack-primary .training-graph-entry.bar { display: flex !important; }
+
 @media (min-width: 761px) {
-  body:not(.stack-primary) #ep-playback.training-progress { left: var(--dispatch-dock-end, 135px); }
+  body #ep-playback.training-progress,
+  body.stack-primary #ep-playback.training-progress { left: var(--dispatch-dock-end, 135px); }
 }
 @media (max-width: 760px) {
   .training-graph-entry :is(#graph-mode,#dispatch-toggle,#dispatch-flow-toggle,#memory-pressure-toggle) { padding-inline: 8px; }
