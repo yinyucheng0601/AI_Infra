@@ -4,7 +4,10 @@ for(const name of ['unpack']){
  const nodes=new Map(),globalEvents={};
  const node=id=>{if(!nodes.has(id))nodes.set(id,{id,hidden:['inspector','sourceWindow','info','tooltip'].includes(id),value:id==='question'?'核对当前映射':'',style:{},attrs:{},events:{},classList:{add(){},remove(){}},setAttribute(k,v){this.attrs[k]=String(v)},getAttribute(k){return this.attrs[k]},addEventListener(k,v){this.events[k]=v},focus(){},appendChild(){},insertBefore(child,before){this.lastInsert={child:child.id,before:before.id}},querySelector(){return {focus(){}}},getBoundingClientRect(){return {left:800,top:86}},setPointerCapture(){}});return nodes.get(id)};
  const ctx=vm.createContext({document:{getElementById:node,addEventListener(){},querySelectorAll(){return []},documentElement:{},createElement(){return {click(){}}}},innerWidth:1440,innerHeight:900,window:{addEventListener(k,v){globalEvents[k]=v}},navigator:{},getComputedStyle(){return {getPropertyValue(){return "150ms"}}},console,setTimeout(){},Blob,URL});
- const html=fs.readFileSync(__dirname+'/index.html','utf8');const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+ const path=process.argv.includes('--catalog')
+  ? __dirname+'/../../patterns/unpack-case3-inspector/index.html'
+  : __dirname+'/index.html';
+ const html=fs.readFileSync(path,'utf8');const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
  // Last script is the unchanged Liquid Glass runtime, which requires an actual browser.
  for(const script of scripts.slice(0,-1))vm.runInContext(script,ctx);
  const read=code=>vm.runInContext(code,ctx);let transform=node('world').attrs.transform;

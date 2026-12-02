@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../inference-layer-stack.html'),'utf8');
 const model=html.split('/* EXECUTION_MODEL_START')[1].split('/* EXECUTION_MODEL_END */')[0];
-const context={};vm.createContext(context);
+const context={PagedAttentionBinding:require('../../ai-infra-research/patterns/paged-attention-graph/page-stack-binding.js')};vm.createContext(context);
 vm.runInContext('/* EXECUTION_MODEL_START'+model+'\nglobalThis.model=PAExecution;',context);
 const adapter=context.model;
 for(const [length,pages,stacks] of [[1,1,1],[128,1,1],[129,2,1],[512,4,1],[513,5,2],[1025,9,3],[3584,28,7]]){

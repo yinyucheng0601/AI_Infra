@@ -91,11 +91,13 @@
     const source=`${a.author} · ${a.sources[0].url?'官网':C.projects[a.sources[0].repository]}`;
     const href=a.type==='method'&&!/^https?:\/\//i.test(a.sources[0].url||'')?detailHref(a):C.sourceHref(a,config);
     const entries=a.entries||[];
+    const contract=a.type==='pattern'&&a.integrationResources?.usageContract?.[0];
+    const contractLink=contract?'<a class="card-entry" href="'+esc((config.mode==='pto'?config.serviceBase:'')+C.encodePath(contract))+'"><span>模板契约</span></a>':'';
     const entryLinks=entries.map(e=>`<a class="card-entry" href="${esc((config.mode==='pto'?config.serviceBase:'')+C.encodePath(e.content))}" aria-label="${esc(e.description)}"><span>${esc(e.label)}</span><span class="entry-tip" role="tooltip">${esc(e.description)}</span></a>`).join('');
-    return `<article class="card-demo report-card${entries.length?' has-entries':''}">
+    return `<article class="card-demo report-card${entries.length||contractLink?' has-entries':''}">
       <div class="card-demo-header"><h3 class="card-demo-title"><a href="${esc(href)}">${esc(a.title)}</a>${isSkills&&a.skillRole?`<span class="skill-role">${esc(a.skillRole)}</span>`:''}</h3><span class="card-kind">${esc(a.form)}</span></div>
       <a class="card-visual-link" href="${esc(href)}" tabindex="-1" aria-hidden="true"><div class="card-visual">${coverArt(a)}</div></a>
-      ${entries.length?`<nav class="card-entries" aria-label="${esc(a.title)} · 页面入口">${entryLinks}</nav>`:''}
+      ${entries.length||contractLink?`<nav class="card-entries" aria-label="${esc(a.title)} · 页面入口">${entryLinks}${contractLink}</nav>`:''}
       <div class="card-demo-footer card-footer"><span class="card-source">${esc(source)}</span></div></article>`;
   }
   function syncUrl(push=false) {
@@ -107,8 +109,8 @@
     if(a?.type==='method'){
       document.title=a.title+' · AI Infra Skill';
       const readme=config.skillReadmes?.[a.id]||`<h1 id="detailTitle">${esc(a.title)}</h1><p>${esc(a.summary)}</p>`;
-      const workflow=a.id==='ai-infra-investigation'&&config.investigationWorkflow
-        ? `<section class="skill-workflow" aria-labelledby="skill-workflow-title"><h2 id="skill-workflow-title">Skill 架构与工作流</h2><iframe title="AI Infra Skill 架构、总 Workflow 与 Set / Wait 案例" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" loading="lazy" srcdoc="${esc(config.investigationWorkflow)}"></iframe></section>`
+      const workflow=a.id==='ai-infra-visualization'&&config.investigationWorkflow
+        ? `<section class="skill-workflow" aria-labelledby="skill-workflow-title"><h2 id="skill-workflow-title">总 Workflow 与案例</h2><iframe title="AI Infra 总 Workflow 与 Set / Wait 案例" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" loading="lazy" srcdoc="${esc(config.investigationWorkflow)}"></iframe></section>`
         : '';
       $('detailView').innerHTML=`<div class="skill-readme-page"><a class="skill-back" href="skills.html">← Skill 库</a><article class="skill-readme">${readme}${workflow}<details class="readme-instructions"><summary>展开当前版本的完整 Skill 指令</summary><pre class="skill-source">${esc(config.skillTexts?.[a.id]||'')}</pre></details></article></div>`;
       return;
@@ -161,7 +163,7 @@
   const activeLibrary=$(isSkills?'skillsTab':isPatterns?'patternsTab':'knowledgeTab');
   if(isSkills){document.querySelector('.category-scroll').hidden=true;$('galleryControls').classList.add('skills-controls');}
   activeLibrary.classList.add('is-selected');activeLibrary.setAttribute('aria-current','page');
-  if(isSkills){$('pageTitle').textContent='AI Infra Skills';document.querySelector('#galleryHero .hero-description').textContent='将实践沉淀为可复用的技能，让技术理解与设计表达持续积累。';$('searchInput').placeholder='搜索 Skill、用途、关键词…';$('collection').setAttribute('aria-label','Skill 内容');}
+  if(isSkills){$('pageTitle').textContent='AI Infra Skills';document.querySelector('#galleryHero .hero-description').textContent='从源码、配置或 Trace 出发，按计算可视化流程选择领域能力、复用 Pattern，并用实际操作验收成品。';$('searchInput').placeholder='搜索 Skill、用途、关键词…';$('collection').setAttribute('aria-label','Skill 内容');}
   if(isPatterns){$('pageTitle').textContent='AI Infra Patterns';document.querySelector('#galleryHero .hero-description').textContent='积累可复用的可视化与交互模式，从具体场景探索设计表达。';$('searchInput').placeholder='搜索 Pattern、摘要、关键词…';$('collection').setAttribute('aria-label','Pattern 内容');}
   render();
   if(isPatterns){$('connectionStatus').textContent=`共 ${assets.length} 个 Pattern`;return;}

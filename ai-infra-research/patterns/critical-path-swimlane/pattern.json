@@ -25,8 +25,14 @@
     "version": 1,
     "axis": "trace-time",
     "layout": "investigation-workbench",
-    "controls": ["zoom", "inspector"],
-    "traceEvidenceControls": ["eventEvidence", "playback"],
+    "controls": [
+      "zoom",
+      "inspector"
+    ],
+    "traceEvidenceControls": [
+      "eventEvidence",
+      "playback"
+    ],
     "reference": "README.md"
   },
   "sourceParity": "semantic extraction; source module unchanged; shared scale and lane identities retained",
@@ -38,5 +44,17 @@
   },
   "dependencies": [
     "liquid-glass/liquid-glass.js"
-  ]
+  ],
+  "usageContract": "template.md",
+  "template": {
+    "id": "critical-path-swimlane",
+    "input": "Trace steps, lanes, and scoped event evidence",
+    "binding": "workbench.js",
+    "instances": [
+      {
+        "entry": "index.html",
+        "data": "trace-data.js"
+      }
+    ]
+  }
 }

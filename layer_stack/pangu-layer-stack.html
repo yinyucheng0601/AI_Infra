@@ -165,6 +165,7 @@ html,body{height:100%;overflow:hidden}main{height:100dvh;padding:0;display:block
 <div class="detail-layout"><div><div class="whole-scroll"><svg id="whole-matrix" viewBox="0 0 2110 2110" role="img" aria-label="选中层的全部4096个模拟采样值，放大查看数字"></svg></div><div class="detail-readout" id="sample-readout" aria-live="polite">悬停或点击格子查看精确数值</div></div><aside class="inspect"><section class="diagnosis" id="diagnosis" aria-live="polite"></section><h3>采样统计</h3><dl id="whole-stats" aria-live="polite"></dl></aside></div>
 <details class="detail-foot"><summary>数据与模型说明</summary><div>异常数据与参考快照均为模拟，阈值仅用于交互演示，不是通用训练标准。“前向传播示例”使用扰动递推演示影响扩大与衰减；“单层异常示例”不模拟传播。所有计算均为教学近似，不是盘古整网实测。只检查展示的采样点，不能排除未采样位置异常。<br>尺寸由 hidden_size=2560、q_lora_rank=1024 推导；激活设定单样本 T=32768。右图一次呈现覆盖整个张量范围的 4096 个模拟采样值，不是数百万元素的全量实测。统计值来自同一组采样值。<a href="https://huggingface.co/openpangu/openPangu-2.0-Flash/blob/main/config.json" target="_blank" rel="noopener">公开配置参考</a> · 49 层沿用训练文档设定，未将公开模型视为相同版本。</div></details>
 </section></div></main>
+<script src="layer-neighbor-dock.js"></script>
 <script src="layer-data.js"></script>
 <script>
 (()=>{
@@ -203,8 +204,8 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const displayedPositions=[],sideRmsLabels=[];
 const sideRmsGroup=document.getElementById('side-rms');
 function position(l,focus=focusPosition){
- // Keep horizontal coordinates invariant; selection only raises its layer.
- return {x:170+l*layerStepX,y:365-l*layerStepY-(l===selected?150:0)};
+ const x=170+l*layerStepX,y=365-l*layerStepY;
+ return window.layerNeighborDock(x,y,l-focus);
 }
 // Test the label footprint / top-left corner against foreground parallelograms.
 // Painter order is L48 ... L0, so only lower-index planes can occlude this layer.
@@ -257,7 +258,7 @@ function requestGeometry(){
  if(reducedMotion.matches){if(animationFrame)cancelAnimationFrame(animationFrame);animationFrame=0;lastFrameTime=0;focusPosition=hovered??selected;for(const l of layers)displayedPositions[l]=position(l,focusPosition);paintGeometry();return;}
  if(!animationFrame)animationFrame=requestAnimationFrame(animateGeometry);
 }
-function previewLayer(l){if(hovered===l)return;hovered=l;paintGeometry();if(l===null)document.getElementById('hover-preview').hidden=true}
+function previewLayer(l){if(hovered===l)return;hovered=l;requestGeometry();if(l===null)document.getElementById('hover-preview').hidden=true}
 // Only physical pointer movement selects a new hover target, so geometry moving
 // underneath a stationary cursor cannot trigger a pointerenter feedback loop.
 function bindDockSurface(surface){

@@ -1,0 +1,13 @@
+{
+  "id": "pangu-moe-dispatch",
+  "name": "openPangu · MoE 分支选择",
+  "type": "source-decision-pattern",
+  "entry": "pattern.html",
+  "data": "evidence-graph.json",
+  "renderer": "pattern.js",
+  "viewStyles": "pattern.css",
+  "offlineData": "offline-data.js",
+  "inputs": ["on_ascend950", "tp_size > 1", "moe_comm_strategy"],
+  "reference": "../model-architecture-v41/vendor/patterns/model-architecture-v41/pattern.html",
+  "status": "local-preview"
+}

@@ -1,0 +1,215 @@
+[
+  {
+    "repo": "pypto-lib",
+    "number": 974,
+    "path": "models/deepseek_v4_flash_mtp/qkv_proj_rope.py",
+    "patch": {
+      "patch": {
+        "filename": "models/deepseek_v4_flash_mtp/qkv_proj_rope.py",
+        "patch": "@@ -151,15 +151,25 @@ def qkv_proj_rope(\n         q_rope_sin_signed[qrp_t0 : qrp_t0 + Q_ROPE_T_TILE, :] = qrp_sin_signed\n         q_rope_swap_idx[qrp_t0 : qrp_t0 + Q_ROPE_T_TILE, :] = qrp_swap_idx\n \n-    # Split-K qr_proj partials are reduced in ascending K order.\n+    # Split-K qr_proj (M=t_dim, K=D=4096, N=Q_LORA=1024). QR_N_TILE=128 gives\n+    # eight N-groups; QR_OK=2 expands them to 16 cube blocks and atomic-adds the\n+    # K partials into a zero-seeded output. Auto-dep on qr_fp32 orders the seed\n+    # before every atomic RMW. Seeded on-core (not create_tensor init_value=0):\n+    # AICPU init serializes on the scheduler/orchestration path and roughly\n+    # doubles the decode orch window, whereas the on-core memset overlaps.\n     qr_fp32 = pl.create_tensor([t_matmul, Q_LORA], dtype=pl.FP32)\n-    qr_partial_rows = QR_OK * t_matmul\n-    qr_partials = pl.create_tensor([qr_partial_rows, Q_LORA], dtype=pl.FP32)\n     qr_i8_matmul = pl.create_tensor([t_matmul, Q_LORA], dtype=pl.INT8)\n+    with pl.at(level=pl.Level.CORE_GROUP, name_hint=\"qr_proj_seed\"):\n+        for tc in pl.range(t_matmul // QR_M_TILE):\n+            ts0 = tc * QR_M_TILE\n+            for nb in pl.range(Q_LORA // QR_N_TILE):\n+                nseed0 = nb * QR_N_TILE\n+                qr_fp32[ts0 : ts0 + QR_M_TILE, nseed0 : nseed0 + QR_N_TILE] = pl.full(\n+                    [QR_M_TILE, QR_N_TILE], dtype=pl.FP32, value=0.0\n+                )\n     for qbg_idx in pl.spmd((Q_LORA // QR_N_TILE) * QR_OK, name_hint=\"qr_proj_matmul\", allow_early_resolve=True):\n         q_a_col0 = (qbg_idx // QR_OK) * QR_N_TILE\n-        qr_split = qbg_idx % QR_OK\n-        qr_k_base = qr_split * QR_K_SLICE\n+        qr_k_base = (qbg_idx % QR_OK) * QR_K_SLICE\n         for tc in pl.range(t_matmul // QR_M_TILE):\n             t0 = tc * QR_M_TILE\n             q_acc = pl.create_tensor([QR_M_TILE, QR_N_TILE], dtype=pl.FP32)\n@@ -172,26 +182,7 @@ def qkv_proj_rope(\n                     q_acc = pl.matmul(q_x_chunk_bf16, w_chunk, out_dtype=pl.FP32)\n                 else:\n                     q_acc = pl.matmul_acc(q_acc, q_x_chunk_bf16, w_chunk)\n-            qr_partials = pl.assemble(qr_partials, q_acc, [qr_split * t_matmul + t0, q_a_col0])\n-\n-    for qr_reduce_idx in pl.spmd(\n-        (t_matmul // QR_M_TILE) * (Q_LORA // QR_N_TILE),\n-        name_hint=\"qr_proj_reduce\",\n-        allow_early_resolve=True,\n-    ):\n-        qr_t0 = (qr_reduce_idx // (Q_LORA // QR_N_TILE)) * QR_M_TILE\n-        qr_col0 = (qr_reduce_idx % (Q_LORA // QR_N_TILE)) * QR_N_TILE\n-        qr_total = qr_partials[qr_t0 : qr_t0 + QR_M_TILE, qr_col0 : qr_col0 + QR_N_TILE]\n-        for qr_split in pl.range(1, QR_OK):\n-            qr_partial_t0 = qr_split * t_matmul + qr_t0\n-            qr_total = pl.add(\n-                qr_total,\n-                qr_partials[\n-                    qr_partial_t0 : qr_partial_t0 + QR_M_TILE,\n-                    qr_col0 : qr_col0 + QR_N_TILE,\n-                ],\n-            )\n-        qr_fp32 = pl.assemble(qr_fp32, qr_total, [qr_t0, qr_col0])\n+            qr_fp32 = pl.assemble(qr_fp32, q_acc, [t0, q_a_col0], atomic=pl.AtomicType.Add)\n \n     # Two passes per block: pass 1 computes amax; pass 2 recomputes norm and quantizes.\n     for tg_idx in pl.spmd(t_dim // T_TILE, name_hint=\"qr_rms_norm_quant\", allow_early_resolve=True):\n@@ -302,18 +293,25 @@ def qkv_proj_rope(\n                 q_rope_bf16 = pl.cast(q_rope_rot, target_type=pl.BF16, mode=\"rint\")\n                 q_flat[tg : tg + Q_ROPE_T_TILE, h0 + NOPE_DIM : h0 + NOPE_DIM + ROPE_DIM] = q_rope_bf16\n \n-    # Split-K kv_proj partials are reduced in ascending K order.\n+    # Split-K kv_proj uses four 128-column N-groups and KV_OK=4, again producing\n+    # 16 cube blocks. KV is off the critical path, so more K splits only add atomic\n+    # contention without shortening decode.\n     kv_fp32 = pl.create_tensor([t_matmul, HEAD_DIM], dtype=pl.FP32)\n-    kv_partial_rows = KV_OK * t_matmul\n-    kv_partials = pl.create_tensor([kv_partial_rows, HEAD_DIM], dtype=pl.FP32)\n+    with pl.at(level=pl.Level.CORE_GROUP, name_hint=\"kv_proj_seed\"):\n+        for tc in pl.range(t_matmul // KV_M_TILE):\n+            kts0 = tc * KV_M_TILE\n+            for nb in pl.range(HEAD_DIM // KV_N_TILE):\n+                kvseed0 = nb * KV_N_TILE\n+                kv_fp32[kts0 : kts0 + KV_M_TILE, kvseed0 : kvseed0 + KV_N_TILE] = pl.full(\n+                    [KV_M_TILE, KV_N_TILE], dtype=pl.FP32, value=0.0\n+                )\n     # `late_dep` is a dummy barrier hung off the rms_norm TaskId: kv_proj is off the\n     # critical path, so it resolves one hop after rms_norm and lets qr_proj_matmul\n     # take the cores first.\n     with pl.spmd((HEAD_DIM // KV_N_TILE) * KV_OK, name_hint=\"kv_proj_matmul\", deps=[late_dep]) as _kv_tid:\n         kbg = pl.tile.get_block_idx()\n         kv_col0 = (kbg // KV_OK) * KV_N_TILE\n-        kv_split = kbg % KV_OK\n-        kv_k_base = kv_split * KV_K_SLICE\n+        kv_k_base = (kbg % KV_OK) * KV_K_SLICE\n         for tc in pl.range(t_matmul // KV_M_TILE):\n             t0 = tc * KV_M_TILE\n             kv_acc = pl.create_tensor([KV_M_TILE, KV_N_TILE], dtype=pl.FP32)\n@@ -326,26 +324,7 @@ def qkv_proj_rope(\n                     kv_acc = pl.matmul(kv_x_chunk_bf16, wkv_chunk, out_dtype=pl.FP32)\n                 else:\n                     kv_acc = pl.matmul_acc(kv_acc, kv_x_chunk_bf16, wkv_chunk)\n-            kv_partials = pl.assemble(kv_partials, kv_acc, [kv_split * t_matmul + t0, kv_col0])\n-\n-    for kv_reduce_idx in pl.spmd(\n-        (t_matmul // KV_M_TILE) * (HEAD_DIM // KV_N_TILE),\n-        name_hint=\"kv_proj_reduce\",\n-        allow_early_resolve=True,\n-    ):\n-        kv_t0 = (kv_reduce_idx // (HEAD_DIM // KV_N_TILE)) * KV_M_TILE\n-        kv_col0 = (kv_reduce_idx % (HEAD_DIM // KV_N_TILE)) * KV_N_TILE\n-        kv_total = kv_partials[kv_t0 : kv_t0 + KV_M_TILE, kv_col0 : kv_col0 + KV_N_TILE]\n-        for kv_split in pl.range(1, KV_OK):\n-            kv_partial_t0 = kv_split * t_matmul + kv_t0\n-            kv_total = pl.add(\n-                kv_total,\n-                kv_partials[\n-                    kv_partial_t0 : kv_partial_t0 + KV_M_TILE,\n-                    kv_col0 : kv_col0 + KV_N_TILE,\n-                ],\n-            )\n-        kv_fp32 = pl.assemble(kv_fp32, kv_total, [kv_t0, kv_col0])\n+            kv_fp32 = pl.assemble(kv_fp32, kv_acc, [t0, kv_col0], atomic=pl.AtomicType.Add)\n \n     # Fused KV RMSNorm + interleaved (CANN A3) RoPE. One spmd task per [KV_RMS_T_TILE, HEAD_DIM]\n     # row block computes the per-row inv_rms once (pass 1) and consumes it locally for"
+      }
+    },
+    "reviews": {
+      "reviews": []
+    }
+  },
+  {
+    "repo": "pypto-serving",
+    "number": 89,
+    "path": "tests/test_deepseek_v4_accuracy.py",
+    "patch": {
+      "patch": {
+        "filename": "tests/test_deepseek_v4_accuracy.py",
+        "patch": "@@ -31,11 +31,11 @@\n ROOT = Path(__file__).resolve().parents[1]\n MODEL_ID = \"dsv4-flash-w8a8\"\n PROMPT = \"Huawei is\"\n-MAX_NEW_TOKENS = 6\n-EXPECTED_TEXT = \" a leading global provider of ICT\"\n+MAX_NEW_TOKENS = 10\n+EXPECTED_TEXT = \" a leading global information and communications technology (ICT)\"\n \n STARTUP_TIMEOUT_SECONDS = 600\n-OVERALL_TIMEOUT_SECONDS = 1650\n+OVERALL_TIMEOUT_SECONDS = int(os.environ.get(\"PYPTO_DSV4_OVERALL_TIMEOUT_SECONDS\", \"1650\"))\n HEARTBEAT_SECONDS = 30\n \n \n@@ -87,6 +87,7 @@ def _server_command(model_dir: Path, devices: tuple[int, ...], port: int) -> lis\n         \"512\",\n         \"--long-prefill-token-threshold\",\n         \"2048\",\n+        \"--enable-mtp\",\n         \"--no-enable-prefix-caching\",\n         \"--port\",\n         str(port),"
+      }
+    },
+    "reviews": {
+      "reviews": [
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABGCYq4g",
+          "state": "COMMENTED",
+          "body": "**Actionable comments posted: 4**\n\n<details>\n<summary>🧹 Nitpick comments (1)</summary><blockquote>\n\n<details>\n<summary>python/core/types.py (1)</summary><blockquote>\n\n`252-254`: _📐 Maintainability & Code Quality_ | _🔵 Trivial_ | _⚡ Quick win_\n\n**Encode the new `StepOutput` contract in its annotation.**\n\nThe raw `dict` annotation prevents type checking of the newly introduced single-or-multiple-token values.\n\n<details>\n<summary>Proposed fix</summary>\n\n```diff\n class StepOutput:\n     \"\"\"Result returned from worker process after executing a batch step.\"\"\"\n-    new_tokens: dict  # {request_id: int | list[int]}\n+    new_tokens: dict[str, int | list[int]]\n     error: str | None = None\n```\n</details>\n\n<details>\n<summary>🤖 Prompt for AI Agents</summary>\n\n```\nVerify each finding against current code. Fix only still-valid issues, skip the\nrest with a brief reason, keep changes minimal, and validate.\n\nIn `@python/core/types.py` around lines 252 - 254, Update the new_tokens\nannotation in StepOutput to explicitly map request IDs to either a single\ninteger token or a list of integer tokens, replacing the untyped dict while\npreserving the existing contract.\n```\n\n</details>\n\n<!-- cr-comment:v1:3a8784302ab3a094d8a41f02 -->\n\n</blockquote></details>\n\n</blockquote></details>\n\n<details>\n<summary>🤖 Prompt for all review comments with AI agents</summary>\n\n```\nVerify each finding against current code. Fix only still-valid issues, skip the\nrest with a brief reason, keep changes minimal, and validate.\n\nInline comments:\nIn `@examples/model/deepseek_v4/runner/npu_executor.py`:\n- Around line 279-281: Update the _enable_mtp initialization in the NPU executor\nso MTP defaults to enabled when enable_mtp is None and PYPTO_DSV4_ENABLE_MTP is\nunset, while preserving explicit constructor values and environment overrides.\n\nIn `@examples/model/deepseek_v4/runner/npu_runner.py`:\n- Around line 1660-1667: Update the MTP acceptance progress logger in the\ndecode-step logging path to keep aggregate counters and acceptance rate at INFO\nwhile moving the draft and main token ID fields to a DEBUG-level log. Preserve\nthe existing aggregate metrics and avoid emitting generated token IDs at INFO on\nevery speculative step.\n- Around line 1899-1901: Update _embedding_rows to cache the contiguous CPU\nembedding table after the first load, or reuse the executor’s existing embedding\ncache, so subsequent _main_speculative_batch and _advance_mtp_draft calls do not\ninvoke load_tensor(\"embed.weight\") again. Preserve the existing token selection\nand dtype conversion behavior.\n\nIn `@python/core/scheduler.py`:\n- Around line 329-349: Update the scheduling logic around computed_tokens and\nthe token-output loops so speculative accounting reflects only tokens appended\nbefore _check_finish(request) stops processing. Move num_computed_tokens\nadvancement and _cache_completed_blocks(request) until after processing, derive\nthe increment from the retained token count, and preserve the prefill\nprompt-completion checks.\n\n---\n\nNitpick comments:\nIn `@python/core/types.py`:\n- Around line 252-254: Update the new_tokens annotation in StepOutput to\nexplicitly map request IDs to either a single integer token or a list of integer\ntokens, replacing the untyped dict while preserving the existing contract.\n```\n\n</details>\n\n<details>\n<summary>🪄 Autofix (Beta)</summary>\n\nFix all unresolved CodeRabbit comments on this PR:\n\n- [ ] <!-- {\"checkboxId\": \"4b0d0e0a-96d7-4f10-b296-3a18ea78f0b9\"} --> Push a commit to this branch (recommended)\n- [ ] <!-- {\"checkboxId\": \"ff5b1114-7d8c-49e6-8ac1-43f82af23a33\"} --> Create a new PR with the fixes\n\n</details>\n\n---\n\n<details>\n<summary>ℹ️ Review info</summary>\n\n<details>\n<summary>⚙️ Run configuration</summary>\n\n**Configuration used**: Organization UI\n\n**Review profile**: CHILL\n\n**Plan**: Pro\n\n**Run ID**: `0c600688-e838-48b5-b847-75c12c2f584c`\n\n</details>\n\n<details>\n<summary>📥 Commits</summary>\n\nReviewing files that changed from the base of the PR and between 20edb521a15a8ef1c3c6586872dee97a6a9726c9 and 46de870e3c2ed4aab78502eb55130c22e4b99a34.\n\n</details>\n\n<details>\n<summary>📒 Files selected for processing (10)</summary>\n\n* `examples/model/deepseek_v4/runner/npu_executor.py`\n* `examples/model/deepseek_v4/runner/npu_runner.py`\n* `examples/model/deepseek_v4/runner/weight_loader.py`\n* `pypto-lib`\n* `python/core/scheduler.py`\n* `python/core/serving_worker.py`\n* `python/core/tokenizer.py`\n* `python/core/types.py`\n* `tests/test_deepseek_v4.py`\n* `tests/test_deepseek_v4_accuracy.py`\n\n</details>\n\n</details>\n\n<!-- This is an auto-generated comment by CodeRabbit for review status -->",
+          "submitted_at": "2026-07-15T01:32:48Z",
+          "author": {
+            "login": "coderabbitai",
+            "name": "coderabbitai",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/347564?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABGCXjyQ",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-07-15T01:47:10Z",
+          "author": {
+            "login": "ndleslx",
+            "name": "ndleslx",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/272206464?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABGC0kBw",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-07-15T03:41:26Z",
+          "author": {
+            "login": "high-cloud",
+            "name": "high-cloud",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/33686919?u=4823c22ed483f6b4f9549b7c5c46326b7a7dee21&v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABGC5aSQ",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-07-15T03:41:44Z",
+          "author": {
+            "login": "coderabbitai",
+            "name": "coderabbitai",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/347564?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABGC5bjA",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-07-15T03:41:51Z",
+          "author": {
+            "login": "coderabbitai",
+            "name": "coderabbitai",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/347564?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABGE82gQ",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-07-15T09:38:18Z",
+          "author": {
+            "login": "high-cloud",
+            "name": "high-cloud",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/33686919?u=4823c22ed483f6b4f9549b7c5c46326b7a7dee21&v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABGFLilw",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-07-15T10:06:50Z",
+          "author": {
+            "login": "high-cloud",
+            "name": "high-cloud",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/33686919?u=4823c22ed483f6b4f9549b7c5c46326b7a7dee21&v=4",
+            "id": null
+          }
+        }
+      ]
+    }
+  },
+  {
+    "repo": "pypto-serving",
+    "number": 120,
+    "path": "tests/test_deepseek_v4_accuracy.py",
+    "patch": {
+      "patch": {
+        "filename": "tests/test_deepseek_v4_accuracy.py",
+        "patch": "@@ -34,6 +34,14 @@\n MAX_NEW_TOKENS = 10\n EXPECTED_TEXT = \" a leading global information and communications technology (ICT)\"\n \n+# Keep one case for each compiled DeepSeek MTP decode shape. K=1 exercises the\n+# fused path; K=3 selects the S=4/B=4 standalone tile; and K=9 selects the\n+# S=8/B=2 tile while forcing verification to span more than one eight-draft\n+# chunk. Multi-request state is covered by the focused unit guards below this\n+# hardware matrix, without coupling this feature guard to serving concurrency.\n+MTP_CASES = (1, 3, 9)\n+MTP_CASE_IDS = (\"k1-fused\", \"k3-s4-b4\", \"k9-s8-b2-chunked\")\n+\n STARTUP_TIMEOUT_SECONDS = int(os.environ.get(\"PYPTO_DSV4_STARTUP_TIMEOUT_SECONDS\", \"1800\"))\n OVERALL_TIMEOUT_SECONDS = int(os.environ.get(\"PYPTO_DSV4_OVERALL_TIMEOUT_SECONDS\", \"2400\"))\n HEARTBEAT_SECONDS = 30\n@@ -57,7 +65,12 @@ def _unused_local_port() -> int:\n         return int(sock.getsockname()[1])\n \n \n-def _server_command(model_dir: Path, devices: tuple[int, ...], port: int) -> list[str]:\n+def _server_command(\n+    model_dir: Path,\n+    devices: tuple[int, ...],\n+    port: int,\n+    num_speculative_tokens: int,\n+) -> list[str]:\n     # Keep these serving options aligned with docs/dev/model/deepseek-v4.md.\n     # CI substitutes only the checkpoint, task-submit devices, and free port.\n     return [\n@@ -83,12 +96,13 @@ def _server_command(model_dir: Path, devices: tuple[int, ...], port: int) -> lis\n         \"--max-model-len\",\n         \"260\",\n         \"--max-num-seqs\",\n-        \"1\",\n+        \"8\",\n         \"--max-num-batched-tokens\",\n         \"512\",\n         \"--long-prefill-token-threshold\",\n         \"2048\",\n-        \"--enable-mtp\",\n+        \"--num-speculative-tokens\",\n+        str(num_speculative_tokens),\n         \"--no-enable-prefix-caching\",\n         \"--port\",\n         str(port),\n@@ -252,20 +266,28 @@ def _print_server_log(log_path: Path) -> None:\n     print(content, flush=True)\n \n \n-def test_deepseek_v4_http_completion_matches_expected_text(tmp_path: Path) -> None:\n+@pytest.mark.parametrize(\n+    \"num_speculative_tokens\",\n+    MTP_CASES,\n+    ids=MTP_CASE_IDS,\n+)\n+def test_deepseek_v4_http_completion_matches_expected_text(\n+    tmp_path: Path,\n+    num_speculative_tokens: int,\n+) -> None:\n     model_dir_env = os.environ.get(\"PYPTO_DSV4_MODEL_DIR\")\n     model_dir = Path(model_dir_env) if model_dir_env else None\n     if model_dir is None or not model_dir.is_dir():\n         pytest.fail(f\"PYPTO_DSV4_MODEL_DIR not set or not a directory: {model_dir}\")\n     devices = _task_devices()\n     port = _unused_local_port()\n-    log_path = tmp_path / \"deepseek-v4-server.log\"\n+    log_path = tmp_path / f\"deepseek-v4-k{num_speculative_tokens}-server.log\"\n     deadline = time.monotonic() + OVERALL_TIMEOUT_SECONDS\n \n     try:\n         with log_path.open(\"w\", encoding=\"utf-8\") as server_log:\n             process = subprocess.Popen(\n-                _server_command(model_dir, devices, port),\n+                _server_command(model_dir, devices, port, num_speculative_tokens),\n                 cwd=ROOT,\n                 stdout=server_log,\n                 stderr=subprocess.STDOUT,\n@@ -275,13 +297,13 @@ def test_deepseek_v4_http_completion_matches_expected_text(tmp_path: Path) -> No\n             try:\n                 _wait_for_health(process, port, deadline)\n                 response = _request_completion(process, port, deadline)\n-                print(f\"DeepSeek completion response: {response}\", flush=True)\n-\n+                print(f\"DeepSeek K={num_speculative_tokens} completion: {response}\", flush=True)\n                 assert response.get(\"model\") == MODEL_ID\n                 choices = response.get(\"choices\")\n                 assert isinstance(choices, list) and len(choices) == 1\n                 assert choices[0].get(\"text\") == EXPECTED_TEXT\n                 assert choices[0].get(\"finish_reason\") == \"length\"\n+                assert response.get(\"usage\", {}).get(\"completion_tokens\") == MAX_NEW_TOKENS\n             finally:\n                 _stop_process_group(process)\n     except BaseException:\n@@ -312,6 +334,18 @@ def poll():\n         _request_completion(RunningProcess(), 1, time.monotonic() + 1)\n \n \n+def test_server_command_uses_explicit_mtp_depth_and_serving_capacity(tmp_path) -> None:\n+    command = _server_command(tmp_path, tuple(range(8)), 12345, 9)\n+\n+    assert \"--enable-mtp\" not in command\n+    assert command[command.index(\"--num-speculative-tokens\") + 1] == \"9\"\n+    assert command[command.index(\"--max-num-seqs\") + 1] == \"8\"\n+\n+\n+def test_mtp_matrix_covers_fused_standalone_and_chunked_shapes() -> None:\n+    assert MTP_CASES == (1, 3, 9)\n+\n+\n def test_stop_process_group_suppresses_final_wait_timeout(monkeypatch, capsys) -> None:\n     class StuckProcess:\n         pid = 123"
+      }
+    },
+    "reviews": {
+      "reviews": [
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABHchGkw",
+          "state": "COMMENTED",
+          "body": "**Actionable comments posted: 1**\n\n<details>\n<summary>🧹 Nitpick comments (3)</summary><blockquote>\n\n<details>\n<summary>pypto_serving/model/deepseek/npu_runner.py (1)</summary><blockquote>\n\n`2331-2340`: _🚀 Performance & Scalability_ | _🔵 Trivial_ | _⚡ Quick win_\n\n**Per-step INFO acceptance log on the decode hot path.**\n\nThis emits one INFO line for every decode iteration; at K=9 with a busy batch it dominates the log and adds formatting/I/O to the step. The per-request summary already lands in `release_finished_requests`. Consider DEBUG or a periodic/counter-gated emit.\n\n<details>\n<summary>♻️ Suggested change</summary>\n\n```diff\n-        logger.info(\n-            \"DeepSeekV4 MTP acceptance progress: accepted=%d proposed=%d rate=%.2f%%\",\n+        logger.debug(\n+            \"DeepSeekV4 MTP acceptance progress: accepted=%d proposed=%d rate=%.2f%%\",\n             self._mtp_accepted_tokens,\n             self._mtp_proposed_tokens,\n```\n</details>\n\n<details>\n<summary>🤖 Prompt for AI Agents</summary>\n\n```\nVerify each finding against current code. Fix only still-valid issues, skip the\nrest with a brief reason, keep changes minimal, and validate.\n\nIn `@pypto_serving/model/deepseek/npu_runner.py` around lines 2331 - 2340, Change\nthe acceptance-progress log in the decode path to DEBUG or gate it behind a\nperiodic/counter-based condition so it does not emit on every iteration.\nPreserve the existing counters and percentage calculation, and keep per-request\nsummary reporting in release_finished_requests unchanged.\n```\n\n</details>\n\n<!-- cr-comment:v1:657ec316751e827dac55f364 -->\n\n</blockquote></details>\n<details>\n<summary>tests/test_deepseek_v4.py (1)</summary><blockquote>\n\n`195-206`: _📐 Maintainability & Code Quality_ | _🔵 Trivial_ | _💤 Low value_\n\n**Consider covering the fully-exhausted-context case.**\n\n`_mtp_draft_count` can legitimately return 0, which drives the `num_drafts == 0` branch in `_propose_mtp_tokens` and the single-column path in `_verify_mtp_drafts`. Neither is exercised here; a case with `seq_len == max_seq_len` would pin that behavior.\n\n<details>\n<summary>🤖 Prompt for AI Agents</summary>\n\n```\nVerify each finding against current code. Fix only still-valid issues, skip the\nrest with a brief reason, keep changes minimal, and validate.\n\nIn `@tests/test_deepseek_v4.py` around lines 195 - 206, Extend\ntest_deepseek_mtp_draft_depth_is_capped_by_remaining_context or add a focused\ntest covering a batch sequence length equal to model.runtime.max_seq_len. Assert\n_mtp_draft_count returns 0, exercising the fully exhausted context and the\ndownstream zero-draft/single-column behavior without changing existing\nnonzero-cap coverage.\n```\n\n</details>\n\n<!-- cr-comment:v1:b86f3e5adbd0a0dd146be532 -->\n\n</blockquote></details>\n<details>\n<summary>pypto_serving/cli/main.py (1)</summary><blockquote>\n\n`176-177`: _📐 Maintainability & Code Quality_ | _🔵 Trivial_ | _💤 Low value_\n\n**Error message ignores the legacy alias path.**\n\n`_resolve_num_speculative_tokens` maps a bare `--enable-mtp` to 1, so a non-DeepSeek run with only `--enable-mtp` fails with a message naming a flag the user never passed. Consider mentioning both flags.\n\n<details>\n<summary>♻️ Suggested wording</summary>\n\n```diff\n-    elif num_speculative_tokens:\n-        raise ValueError(\"--num-speculative-tokens is only supported for DeepSeek V4\")\n+    elif num_speculative_tokens:\n+        raise ValueError(\n+            \"--num-speculative-tokens/--enable-mtp is only supported for DeepSeek V4\"\n+        )\n```\n</details>\n\n<details>\n<summary>🤖 Prompt for AI Agents</summary>\n\n```\nVerify each finding against current code. Fix only still-valid issues, skip the\nrest with a brief reason, keep changes minimal, and validate.\n\nIn `@pypto_serving/cli/main.py` around lines 176 - 177, Update the ValueError in\nthe _resolve_num_speculative_tokens path to mention both\n--num-speculative-tokens and the legacy --enable-mtp alias, so users receive an\naccurate message when either flag triggers the unsupported configuration.\n```\n\n</details>\n\n<!-- cr-comment:v1:65f355679d549c8ed052a466 -->\n\n</blockquote></details>\n\n</blockquote></details>\n\n<details>\n<summary>🤖 Prompt for all review comments with AI agents</summary>\n\n```\nVerify each finding against current code. Fix only still-valid issues, skip the\nrest with a brief reason, keep changes minimal, and validate.\n\nInline comments:\nIn `@pypto_serving/serving/server/serving_worker.py`:\n- Around line 249-252: Update the `_last_tokens` field comment in `__init__` to\nstate that only the latest token is retained for async placeholder resolution,\nmatching the `recent[-1:]` behavior in the token-update method.\n\n---\n\nNitpick comments:\nIn `@pypto_serving/cli/main.py`:\n- Around line 176-177: Update the ValueError in the\n_resolve_num_speculative_tokens path to mention both --num-speculative-tokens\nand the legacy --enable-mtp alias, so users receive an accurate message when\neither flag triggers the unsupported configuration.\n\nIn `@pypto_serving/model/deepseek/npu_runner.py`:\n- Around line 2331-2340: Change the acceptance-progress log in the decode path\nto DEBUG or gate it behind a periodic/counter-based condition so it does not\nemit on every iteration. Preserve the existing counters and percentage\ncalculation, and keep per-request summary reporting in release_finished_requests\nunchanged.\n\nIn `@tests/test_deepseek_v4.py`:\n- Around line 195-206: Extend\ntest_deepseek_mtp_draft_depth_is_capped_by_remaining_context or add a focused\ntest covering a batch sequence length equal to model.runtime.max_seq_len. Assert\n_mtp_draft_count returns 0, exercising the fully exhausted context and the\ndownstream zero-draft/single-column behavior without changing existing\nnonzero-cap coverage.\n```\n\n</details>\n\n<details>\n<summary>🪄 Autofix (Beta)</summary>\n\nFix all unresolved CodeRabbit comments on this PR:\n\n- [ ] <!-- {\"checkboxId\": \"4b0d0e0a-96d7-4f10-b296-3a18ea78f0b9\"} --> Push a commit to this branch (recommended)\n- [ ] <!-- {\"checkboxId\": \"ff5b1114-7d8c-49e6-8ac1-43f82af23a33\"} --> Create a new PR with the fixes\n\n</details>\n\n---\n\n<details>\n<summary>ℹ️ Review info</summary>\n\n<details>\n<summary>⚙️ Run configuration</summary>\n\n**Configuration used**: Organization UI\n\n**Review profile**: CHILL\n\n**Plan**: Pro Plus\n\n**Run ID**: `3647e323-c56e-4dc3-a924-006f9126a56a`\n\n</details>\n\n<details>\n<summary>📥 Commits</summary>\n\nReviewing files that changed from the base of the PR and between 627df90bd5c9424eb32e0e513de46ee96e9c3c29 and 19ec0671f32f4b816a30b209c89bc648158bcf61.\n\n</details>\n\n<details>\n<summary>📒 Files selected for processing (11)</summary>\n\n* `docs/dev/model/deepseek-v4.md`\n* `pypto_serving/cli/main.py`\n* `pypto_serving/config/types.py`\n* `pypto_serving/model/deepseek/npu_executor.py`\n* `pypto_serving/model/deepseek/npu_runner.py`\n* `pypto_serving/serving/engine/async_engine.py`\n* `pypto_serving/serving/sched/scheduler.py`\n* `pypto_serving/serving/server/ipc.py`\n* `pypto_serving/serving/server/serving_worker.py`\n* `tests/test_batching.py`\n* `tests/test_deepseek_v4.py`\n\n</details>\n\n<details>\n<summary>💤 Files with no reviewable changes (1)</summary>\n\n* pypto_serving/config/types.py\n\n</details>\n\n</details>\n\n<!-- This is an auto-generated comment by CodeRabbit for review status -->",
+          "submitted_at": "2026-07-28T07:00:01Z",
+          "author": {
+            "login": "coderabbitai",
+            "name": "coderabbitai",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/347564?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABHlJq3Q",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-07-29T03:21:43Z",
+          "author": {
+            "login": "hashiqiqixian",
+            "name": "hashiqiqixian",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/146359063?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABHlJu0A",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-07-29T03:21:59Z",
+          "author": {
+            "login": "coderabbitai",
+            "name": "coderabbitai",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/347564?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABITNQxQ",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-08-04T08:02:53Z",
+          "author": {
+            "login": "superxf",
+            "name": "superxf",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/85154308?u=b1ee14b4cccaf00bf374da0308d419c9d6bfaede&v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABIbhPpA",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-08-05T03:17:40Z",
+          "author": {
+            "login": "hashiqiqixian",
+            "name": "hashiqiqixian",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/146359063?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOSe3Nnc8AAAABIbhZ_Q",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-08-05T03:18:26Z",
+          "author": {
+            "login": "hashiqiqixian",
+            "name": "hashiqiqixian",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/146359063?v=4",
+            "id": null
+          }
+        }
+      ]
+    }
+  }
+]

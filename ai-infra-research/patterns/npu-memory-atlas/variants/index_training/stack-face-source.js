@@ -2,20 +2,7 @@
 (()=>{
 'use strict';
 const colors={activation:'#B1EF6B',weight:'#BCA0F3',gradient:'#79D4F2'};
-function matrix(x,y,w,h,color,seed=0,anomalySamples=[],rows=2){
- const padding=6,gap=3,iw=w-padding*2,ih=h-padding*2;
- const cols=Math.max(2,Math.round((iw+gap)/((ih-gap*(rows-1))/rows+gap)));
- const cell=Math.min((iw-gap*(cols-1))/cols,(ih-gap*(rows-1))/rows);
- const dx=(iw-cell)/(cols-1),dy=(ih-cell)/(rows-1);
- const alertBins=new Set(anomalySamples.map(index=>Math.floor(Math.floor(index/64)*rows/64)*cols+Math.floor(index%64*cols/64)));
- let a=`<rect class="tensor-outline" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#111" stroke="${color}"/>`;
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
-  const alert=alertBins.has(r*cols+c),opacity=alert?1:.22+((r*17+c*7+seed*3)%5)/50;
-  a+=`<rect class="grid-cell" x="${x+padding+c*dx}" y="${y+padding+r*dy}" width="${cell}" height="${cell}" fill="${alert?'#FD5644':color}" opacity="${opacity}"/>`;
- }
- return a;
-}
-
+const {render:renderTensor}=window.PtoTensorRoleGlyph;
 const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
 defs.innerHTML='<marker id="stack-face-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#777" stroke-width="1.3"/></marker>';
 document.getElementById('scene').prepend(defs);
@@ -26,11 +13,13 @@ function render({layer,mode,ready,rms,detailed=false,anomalySamples=[],dense=0,t
   const active=id===`query-${mode}`&&ready;
   const alerts=active?anomalySamples:[];
   const caption=label;
-  return `<g data-node="${id}" class="stack-tensor ${kind}${detail?' stack-detail':''}${alerts.length?' has-alert':''}"><title>${escape(label)}${alerts.length?' · '+alerts.length+' 个采样点超阈值':''}</title>${matrix(x-w/2,y,w,h,colors[kind],layer,alerts)}<text x="${x}" y="${y+h/2}" class="tensor-label">${escape(caption)}</text></g>`;
+  const glyph=renderTensor({variant:'tensor',id,label:caption,color:colors[kind],width:w,height:h});
+  return `<g data-node="${id}" class="stack-tensor ${kind}${detail?' stack-detail':''}${alerts.length?' has-alert':''}"><title>${escape(label)}${alerts.length?' · '+alerts.length+' 个采样点超阈值':''}</title><g transform="translate(${x-w/2} ${y})">${glyph}${alerts.length?`<text class="stack-alert-mark" x="${w-8}" y="12" text-anchor="end">!</text>`:''}</g></g>`;
  };
- const op=(id,y,label,detail=false)=>`<g data-node="${id}" class="${detail?'stack-detail':''}"><rect class="op" x="60" y="${y-12}" width="160" height="24" rx="12"/><text class="op-label" x="140" y="${y}">${label}</text></g>`;
+ const opCategories={'attn-read':'norm','q-down':'linear',mla:'attention','ffn-read':'norm',ffn:layer<dense?'activation':'router'};
+ const op=(id,y,label)=>`<g data-node="${id}">${window.PtoOpGlyph.render({id,category:opCategories[id],label,x:60,y:y-12,width:160,height:24,compact:true})}</g>`;
  const edge=(d,kind='',detail=false)=>`<path class="stack-edge ${kind}${detail?' stack-detail':''}" d="${d}" marker-end="url(#stack-face-arrow)"/>`;
- const add=y=>`<g class="stack-residual-add"><circle cx="140" cy="${y}" r="9"/><path class="add-mark" d="M136 ${y}h8 M140 ${y-4}v8"/></g>`;
+ const add=y=>`<g class="stack-residual-add">${window.PtoOpGlyph.renderResidual({variant:'add',cx:140,cy:y,diameter:18})}</g>`;
  // Lay out only visible nodes, with equal edge-to-edge gaps and a stable total height.
  const sequence=[['input',26],...(detailed?[['attn-read',24]]:[]),['q-down',24],['query-activation',28],['mla',24],['attn-add',18],['between',28],...(detailed?[['ffn-read',24]]:[]),['ffn',24],['ffn-add',18],['output',26]];
  const gap=(364-sequence.reduce((sum,[,h])=>sum+h,0))/(sequence.length-1),layout={};

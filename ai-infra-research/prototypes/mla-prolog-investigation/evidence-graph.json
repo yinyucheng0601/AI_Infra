@@ -1,0 +1,1539 @@
+{
+  "revision": "f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+  "repository": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases",
+  "directory": "17-deepseek-mla-prolog",
+  "case": "mla-prolog-v1-bf16-cache",
+  "evidence": {
+    "formula": {
+      "file": "docs/MlaProlog算子设计介绍.md",
+      "start": 151,
+      "end": 166,
+      "label": "V1 计算公式",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/docs/MlaProlog%E7%AE%97%E5%AD%90%E8%AE%BE%E8%AE%A1%E4%BB%8B%E7%BB%8D.md#L151-L166",
+      "sourceSha256": "dfcbbbd1b535cc23aa2219b3f29b62187f00507d958727a11f24cbb8d0151faa",
+      "lines": [
+        "结合前序章节的流程图，整个MlaProlog的完整计算公式如下：",
+        "",
+        "$$",
+        "q^N = RmsNorm(x \\cdot W^{DQ}) \\cdot W^{UQ} \\cdot W^{UK} \\tag{a}",
+        "$$",
+        "",
+        "$$",
+        "q^R = ROPE(RmsNorm(x \\cdot W^{DQ}) \\cdot W^{QR}) \\tag{b}",
+        "$$",
+        "",
+        "$$",
+        "k^R = ROPE(x \\cdot W^{KR}) \\tag{c}",
+        "$$",
+        "",
+        "$$",
+        "c^{KV} = RmsNorm(x \\cdot W^{DKV}) \\tag{d}"
+      ]
+    },
+    "query-weight": {
+      "file": "docs/MlaProlog算子设计介绍.md",
+      "start": 252,
+      "end": 273,
+      "label": "Query 拼接投影",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/docs/MlaProlog%E7%AE%97%E5%AD%90%E8%AE%BE%E8%AE%A1%E4%BB%8B%E7%BB%8D.md#L252-L273",
+      "sourceSha256": "dfcbbbd1b535cc23aa2219b3f29b62187f00507d958727a11f24cbb8d0151faa",
+      "lines": [
+        "",
+        "  - 静态量化：当前仅支持Perchannel量化，该量化是指按列量化，对输入tensor的每一列用一个scale进行量化。",
+        "",
+        "### MatmulQcQr",
+        "",
+        "对归一化的$C^q$矩阵乘上Query上采样矩阵$W^{UQ}$得到$q^C$矩阵。",
+        "",
+        "$$",
+        "q^C = c_{norm}^Q \\cdot W^{UQ} \\tag{9}",
+        "$$",
+        "",
+        "对归一化的$C^q$矩阵乘以$W^{QR}$矩阵得到用于位置编码计算的$q^R$矩阵。",
+        "",
+        "$$",
+        "q^R = c_{norm}^Q \\cdot W^{QR} \\tag{10}",
+        "$$",
+        "",
+        "同样利用矩阵乘法的性质，$W^{UQ}$和$W^{QR}$矩阵可以横向拼接成一个矩阵$[W^{UQ}|W^{QR}]$来计算，该拼接矩阵对应接口文档的$weightDkvKr$参数。",
+        "",
+        "$$",
+        "q^Cq^R = c_{norm}^Q \\cdot [W^{UQ}|W^{QR}] = [c_{norm}^Q \\cdot W^{UQ}|c_{norm}^Q \\cdot W^{QR}] \\tag{11}",
+        "$$"
+      ]
+    },
+    "entry": {
+      "file": "code/mla_prolog/op_kernel/mla_prolog.cpp",
+      "start": 55,
+      "end": 77,
+      "label": "BF16 非量化入口",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/mla_prolog.cpp#L55-L77",
+      "sourceSha256": "2309ef39ee78bc47cb1bdbc7d082cfe965e99143cbd50eb2a37f2943aa8c1bc3",
+      "lines": [
+        "        return;",
+        "    }    ",
+        "    constexpr auto cacheMode = static_cast<CACHE_MODE>(CacheMode);",
+        "    constexpr auto actualSeqLenMode = static_cast<ACTUAL_SEQ_MODE>(ActualSeqLenMode);",
+        "    constexpr auto splitMMode = static_cast<SPLIT_M_MODE>(SplitMMode);",
+        "    constexpr uint32_t cvRatio = CvMode == ASCENDC_TPL_MIX_AIC_1_1 ? 1 : 2;",
+        "",
+        "",
+        "    GET_TILING_DATA_WITH_STRUCT(optiling::MlaPrologTilingData, tilingDataIn, tiling);",
+        "    const optiling::MlaPrologTilingData *__restrict tilingData = nullptr;",
+        "    const optiling::MlaPrologBaseParams *__restrict tilingDataBaseParams = &tilingDataIn.baseParams;",
+        "",
+        "        TPipe pipe;",
+        "    ",
+        "    if constexpr (static_cast<SCENARIO>(Scenario) == SCENARIO::NO_QUANT) {",
+        "        MlaPrologVecS1CubS2<MLAPType<bfloat16_t, bfloat16_t, bfloat16_t, cacheMode,",
+        "            EnableDequantOpt, EnableGroupComputeOpt, ",
+        "            emptyMode, actualSeqLenMode, false, cvRatio>> op(&pipe, tilingData, tilingDataBaseParams);",
+        "        op.Init(tokenX, weightDq, weightUqQr, weightUk, weightDkvKr, rmsnormGammaCq, rmsnormGammaCkv, ropeSin,",
+        "                ropeCos, cacheIndex, kvCacheOut, krCacheOut, dequantScaleX, dequantScaleWDq, dequantScaleWUqQr,",
+        "                dequantScaleWDkvKr, quantScaleCkv, quantScaleCkr, smoothScalesCq, nullptr, nullptr,",
+        "                queryOut, queryRopeOut, nullptr, nullptr, nullptr, workspace);",
+        "        op.Process();"
+      ]
+    },
+    "host": {
+      "file": "code/mla_prolog/op_host/mla_prolog_tiling.cpp",
+      "start": 317,
+      "end": 405,
+      "label": "四组 Matmul 分核",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_host/mla_prolog_tiling.cpp#L317-L405",
+      "sourceSha256": "e9f1bd9f6f99166f02d3946bcb7cfc0277a35cb1a0e8e6abec9347ed8dd0b191",
+      "lines": [
+        "ge::graphStatus MlaPrologTiling::FillMatmul1Tiling()",
+        "{",
+        "    auto dataType = context_->weightDq.desc->GetDataType();",
+        "    singlecoreHeadSizeCq_ =",
+        "        CalcSingleCoreN(baseShapeInfo_.hcqSize, aicNum_, BLOCK_SIZE / DTYPE_TO_SIZE.at(dataType));",
+        "    singlecoreHeadSizeCq_ = std::max(singlecoreHeadSizeCq_, 64U); // 64：最大使用24核",
+        "    mm1BlockNum_ = CeilDiv(baseShapeInfo_.hcqSize, singlecoreHeadSizeCq_);",
+        "    return ge::GRAPH_SUCCESS;",
+        "}",
+        "",
+        "// singlecoreHeadSizeCkvKr =  HeadSizeCkvDr / mm2CoreNum // 576 / 9 == 64",
+        "// mm2.m = stepBatchSize",
+        "// mm2.n = singlecoreHeadSizeCkvKr",
+        "// mm2.k = headSizeX // size of He",
+        "// mm2.baseN = n",
+        "// mm2.baseK = 256",
+        "ge::graphStatus MlaPrologTiling::FillMatmul2Tiling()",
+        "{",
+        "    if (scenarioInfo_.emptyTensorMode_ == EMPTY_TENSOR_MODE::EMPTY_CACHE) {",
+        "        return ge::GRAPH_SUCCESS;",
+        "    }",
+        "    if (scenarioInfo_.splitMFlag_ == 1U) {",
+        "        singlecoreHeadSizeCkvKr_ = baseShapeInfo_.hckvSize + baseShapeInfo_.drSize;",
+        "        mm2BlockNum_ = aicNum_;",
+        "    } else if (aicNum_ >= 9U) { // 9是经验值",
+        "        uint32_t baseN = 64U;",
+        "        mm2BlockNum_ = (baseShapeInfo_.hckvSize + baseShapeInfo_.drSize) / baseN;",
+        "        singlecoreHeadSizeCkvKr_ = baseN;",
+        "    } else {",
+        "        auto dataType = context_->weightDkvKr.desc->GetDataType();",
+        "        singlecoreHeadSizeCkvKr_ = CalcSingleCoreN(baseShapeInfo_.hckvSize + baseShapeInfo_.drSize, aicNum_,",
+        "                                                   BLOCK_SIZE / DTYPE_TO_SIZE.at(dataType));",
+        "        mm2BlockNum_ = CeilDiv(baseShapeInfo_.hckvSize + baseShapeInfo_.drSize, singlecoreHeadSizeCkvKr_);",
+        "    }",
+        "    return ge::GRAPH_SUCCESS;",
+        "}",
+        "",
+        "// singlecoreHeadSizeQcQr = headNum * (dimHeadSizeQc + dimHeadRope) / mm3CoreNum  = 32 * (128 + 64) / 24",
+        "// mm3.m = stepBatchSize",
+        "// mm3.n = singlecoreHeadSizeQcQr   // 256",
+        "// mm3.k = headSizeCq // size of Hcq   1536",
+        "// mm3.baseN = 64  //",
+        "// mm3.baseK = 256 //",
+        "ge::graphStatus MlaPrologTiling::FillMatmul3Tiling()",
+        "{",
+        "    auto dataType = context_->weightUqQr.desc->GetDataType();",
+        "    auto oriM = baseShapeInfo_.nSize * (baseShapeInfo_.dSize + baseShapeInfo_.drSize);",
+        "    if (enableGroupComputeOpt_) {",
+        "        // 算力分组场景下G=8，dimHeadSizeQc跨8核切，dimHeadSizeQr跨4核切；matmulQc和matmulQr的singleN都取128",
+        "        singlecoreHeadSizeQcQr_ =",
+        "            CalcSingleCoreN(baseShapeInfo_.nSize * baseShapeInfo_.dSize,",
+        "                GROUP_COMPUTE_CUBE_NUM_PER_GROUP, baseShapeInfo_.dSize);",
+        "    } else if (enableDequantOpt_) {",
+        "        // dequant流水掩盖场景，dimHeadSizeQc + dimHeadRope不跨核",
+        "        singlecoreHeadSizeQcQr_ = CalcSingleCoreN(oriM, aicNum_, baseShapeInfo_.dSize + baseShapeInfo_.drSize);",
+        "    } else {",
+        "        // headnum * (dimHeadSizeQc + dimHeadRope) 合轴切",
+        "        singlecoreHeadSizeQcQr_ = CalcSingleCoreN(oriM, aicNum_, BLOCK_SIZE / DTYPE_TO_SIZE.at(dataType));",
+        "    }",
+        "    mm3BlockNum_ = CeilDiv(oriM, singlecoreHeadSizeQcQr_);",
+        "",
+        "    if (scenarioInfo_.splitMFlag_ == 1U) {",
+        "        singlecoreHeadSizeQcQr_ = oriM;",
+        "        mm3BlockNum_ = aicNum_;",
+        "    }",
+        "",
+        "    return ge::GRAPH_SUCCESS;",
+        "}",
+        "",
+        "// mm4.m = stepBatchSize",
+        "// mm4.n = headSizeCkv  // 512",
+        "// mm4.k = dimHeadSizeQc // size of Qc  128",
+        "// mm4.baseN = 128  //",
+        "// mm4.baseK = 128 //",
+        "// mm4.Kstride = dimHeadSizeQc + dimHeadRope",
+        "ge::graphStatus MlaPrologTiling::FillMatmul4Tiling()",
+        "{",
+        "    if (scenarioInfo_.splitMFlag_ == 1U) {",
+        "        singlecoreNumHeadSize_ = baseShapeInfo_.nSize;",
+        "        mm4BlockNum_ = aicNum_;",
+        "    } else {",
+        "        singlecoreNumHeadSize_ = CeilDiv(baseShapeInfo_.nSize, aicNum_);",
+        "        mm4BlockNum_ = CeilDiv(baseShapeInfo_.nSize, singlecoreNumHeadSize_);",
+        "    }",
+        "",
+        "    return ge::GRAPH_SUCCESS;",
+        "}",
+        "",
+        "ge::graphStatus MlaPrologTiling::ProcessBaseInputs()"
+      ]
+    },
+    "host-layout": {
+      "file": "code/mla_prolog/op_host/mla_prolog_tiling.cpp",
+      "start": 201,
+      "end": 219,
+      "label": "Cache shape 与页大小",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_host/mla_prolog_tiling.cpp#L201-L219",
+      "sourceSha256": "e9f1bd9f6f99166f02d3946bcb7cfc0277a35cb1a0e8e6abec9347ed8dd0b191",
+      "lines": [
+        "    baseShapeInfo_.headSizeQc = baseShapeInfo_.dSize * baseShapeInfo_.nSize;",
+        "    baseShapeInfo_.headSizeQr = baseShapeInfo_.drSize * baseShapeInfo_.nSize;",
+        "    baseShapeInfo_.headSizeUqQr = baseShapeInfo_.headSizeQc + baseShapeInfo_.headSizeQr;",
+        "    if (context_->kvCache.shape->GetStorageShape().GetDimNum() == MLA_PROLOG_DIM_NUM_3) {",
+        "        baseShapeInfo_.blockNum = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_0);",
+        "        baseShapeInfo_.nkvSize = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_1);",
+        "        baseShapeInfo_.dtileSize = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_2);",
+        "    } else {",
+        "        baseShapeInfo_.blockNum = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_0);",
+        "        baseShapeInfo_.blockSize = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_1);",
+        "        baseShapeInfo_.nkvSize = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_2);",
+        "        baseShapeInfo_.dtileSize = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_3);",
+        "    }",
+        "    if (context_->weightDkvKr.shape->GetStorageShape().GetDimNum() == MLA_PROLOG_DIM_NUM_4) {",
+        "        baseShapeInfo_.hckvSize =",
+        "            context_->weightDkvKr.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_0) * ",
+        "                context_->weightDkvKr.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_3) - ",
+        "                baseShapeInfo_.drSize; ",
+        "    } else {"
+      ]
+    },
+    "host-fields": {
+      "file": "code/mla_prolog/op_host/mla_prolog_tiling.cpp",
+      "start": 450,
+      "end": 476,
+      "label": "Host → Kernel 字段",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_host/mla_prolog_tiling.cpp#L450-L476",
+      "sourceSha256": "e9f1bd9f6f99166f02d3946bcb7cfc0277a35cb1a0e8e6abec9347ed8dd0b191",
+      "lines": [
+        "    baseParams_->mSubCoreNum = mSubCoreNum_;",
+        "    baseParams_->tokenSize = baseShapeInfo_.tSize;",
+        "    baseParams_->seq1Size = baseShapeInfo_.s1Size;",
+        "    baseParams_->seq2Size = baseShapeInfo_.s2Size;",
+        "    baseParams_->headSizeX = baseShapeInfo_.heSize;",
+        "    baseParams_->headSizeCq = baseShapeInfo_.hcqSize;",
+        "    baseParams_->headSizeCkv = baseShapeInfo_.hckvSize;",
+        "    baseParams_->dtileSize = baseShapeInfo_.dtileSize;",
+        "    baseParams_->headSizeQc = baseShapeInfo_.headSizeQc;",
+        "    baseParams_->headSizeQr = baseShapeInfo_.headSizeQr;",
+        "    baseParams_->headSizeKr = baseShapeInfo_.drSize;",
+        "    baseParams_->numHeadSize = baseShapeInfo_.nSize;",
+        "    baseParams_->numHeadKvSize = baseShapeInfo_.nkvSize;",
+        "    baseParams_->dimHeadSizeQc = baseShapeInfo_.dSize;",
+        "    baseParams_->dimHeadRope = baseShapeInfo_.drSize;",
+        "    baseParams_->blockNum = baseShapeInfo_.blockNum;",
+        "    baseParams_->blockSize = baseShapeInfo_.blockSize;",
+        "    baseParams_->mm1BlockNum = mm1BlockNum_;",
+        "    baseParams_->mm2BlockNum = mm2BlockNum_;",
+        "    baseParams_->mm3BlockNum = mm3BlockNum_;",
+        "    baseParams_->mm4BlockNum = mm4BlockNum_;",
+        "    baseParams_->mm1SingleCoreN = singlecoreHeadSizeCq_;",
+        "    baseParams_->mm2SingleCoreN = singlecoreHeadSizeCkvKr_;",
+        "    baseParams_->mm3SingleCoreN = singlecoreHeadSizeQcQr_;",
+        "    baseParams_->mm4SingleCoreBatch = singlecoreNumHeadSize_;",
+        "    baseParams_->vectorBlockNum = vectorBlockNum_;",
+        "    baseParams_->reciprocalCq = reciprocalCq_;"
+      ]
+    },
+    "host-key": {
+      "file": "code/mla_prolog/op_host/mla_prolog_tiling.cpp",
+      "start": 552,
+      "end": 580,
+      "label": "TilingKey 与 CV 比例",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_host/mla_prolog_tiling.cpp#L552-L580",
+      "sourceSha256": "e9f1bd9f6f99166f02d3946bcb7cfc0277a35cb1a0e8e6abec9347ed8dd0b191",
+      "lines": [
+        "ge::graphStatus MlaPrologTiling::GenTilingKey() const",
+        "{",
+        "    uint8_t typeValue = 0;",
+        "    uint8_t quantType = 0;",
+        "    if (scenarioInfo_.quantMode_ == QUANT_MODE::NO_QUANT) {",
+        "        typeValue = 1U;",
+        "    } else {",
+        "        typeValue = 2U;",
+        "        // kvCache量化场景，对应tiling key为1(半量化:0 + kv量化:1)或3(全量化:2 + kv量化:1)",
+        "        // 全量化场景，对应tiling key为2+0(全量化:2)或2+1（全量化:2+ kv量化:1）",
+        "        // 非量化和半量化场景，对应tiling key为0",
+        "        quantType = static_cast<uint8_t>(scenarioInfo_.quantMode_);",
+        "    }",
+        "",
+        "    uint8_t cvMode = ASCENDC_TPL_MIX_AIC_1_2; // 默认cv 1:2模式",
+        "    if (aivNum_ == aicNum_) {",
+        "        cvMode = ASCENDC_TPL_MIX_AIC_1_1; // cv 1:1模式",
+        "    }",
+        "",
+        "    if (cvMode == ASCENDC_TPL_MIX_AIC_1_1 &&",
+        "            (scenarioInfo_.quantMode_ != QUANT_MODE::NO_QUANT ||",
+        "            (scenarioInfo_.cacheMode_ != CACHE_MODE::PA_BSND && scenarioInfo_.cacheMode_ != CACHE_MODE::PA_NZ))) {",
+        "        OP_LOGE(context_->opName,",
+        "            \"CV1:1 mode only support quantMode is in {NO_QUANT} and cacheMode is in {PA_BSND,PA_NZ}, quantMode is %d, cacheMode is %u.\",",
+        "            scenarioInfo_.quantMode_, scenarioInfo_.cacheMode_);",
+        "        return ge::GRAPH_FAILED;",
+        "    }",
+        "",
+        "    if (scenarioInfo_.emptyTensorMode_ == EMPTY_TENSOR_MODE::EMPTY_QUERY) {"
+      ]
+    },
+    "host-limit": {
+      "file": "code/mla_prolog/op_host/mla_prolog_tiling_check.cpp",
+      "start": 193,
+      "end": 221,
+      "label": "维度与页大小约束",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_host/mla_prolog_tiling_check.cpp#L193-L221",
+      "sourceSha256": "5c65fbd09bd72eb78909ab9ff05243750d3a0150733c2d5d16e4c7b84e591192",
+      "lines": [
+        "            HCQ_SIZE, baseShapeInfo_.hcqSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    const std::set<uint32_t> supportedNSize {1, 2, 4, 8, 16, 32, 64, 128};",
+        "    OP_CHECK_IF((supportedNSize.find(baseShapeInfo_.nSize) == supportedNSize.end()),",
+        "        OP_LOGE(context_.opName, \"N allows only %s, but got %u.\",",
+        "            ConvertContainerToString(supportedNSize).c_str(), baseShapeInfo_.nSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    OP_CHECK_IF(baseShapeInfo_.hckvSize != HCKV_SIZE,",
+        "        OP_LOGE(context_.opName, \"Hckv allows only %u, got %u.\",",
+        "            HCKV_SIZE, baseShapeInfo_.hckvSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    OP_CHECK_IF(baseShapeInfo_.dSize != D_SIZE,",
+        "        OP_LOGE(context_.opName, \"D allows only %u, got %u.\",",
+        "            D_SIZE, baseShapeInfo_.dSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    OP_CHECK_IF(baseShapeInfo_.drSize != DR_SIZE,",
+        "        OP_LOGE(context_.opName, \"Dr allows only %u, got %u.\",",
+        "            DR_SIZE, baseShapeInfo_.drSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    OP_CHECK_IF(baseShapeInfo_.nkvSize != NKV_SIZE,",
+        "        OP_LOGE(context_.opName, \"Nkv allows only %u, got %u.\",",
+        "            NKV_SIZE, baseShapeInfo_.nkvSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    if (scenarioInfo_.cacheMode_ != CACHE_MODE::BSND && scenarioInfo_.cacheMode_ != CACHE_MODE::TND) {",
+        "        OP_CHECK_IF(baseShapeInfo_.blockSize < MIN_BLOCK_SIZE || baseShapeInfo_.blockSize > MAX_BLOCK_SIZE || baseShapeInfo_.blockSize % ALIGN_BLOCK_SIZE != 0,",
+        "            OP_LOGE(context_.opName, \"BlockSize must be within [%u, %u] and a multiple of %u, got %u.\",",
+        "                MIN_BLOCK_SIZE, MAX_BLOCK_SIZE, ALIGN_BLOCK_SIZE, baseShapeInfo_.blockSize),",
+        "            return ge::GRAPH_FAILED);",
+        "    }"
+      ]
+    },
+    "workspace": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 636,
+      "end": 675,
+      "label": "GM workspace 分配",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L636-L675",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        " * workspace管理",
+        " * 1. 常驻：dequantTool_.deQuantScaleCqGm_ stepBs * 32 Byte",
+        " * 2. 中间结果：",
+        " *      tokenXGm_──────>mmCkvKrResGm_",
+        " *          |           [stepBS, HCkv + Dr]",
+        " *          |           (bf16 | int32)",
+        " *          └─────────>mmCqResGm_──────>rmsNormCqResGm_──────>mmQcQrResGm_──────>mmQcQrResDequantGm_──────>mmQnResGm_",
+        " *                     [stepBS, HCq]    [stepBS, HCq]     [stepBS, N1, D + Dr]   [stepBS, N1, D]           [stepBS, N1, HCkv]",
+        " *                     (bf16 | int32)   (bf16 | int8)     (bf16 | int32)         (bf16)                    (bf16)",
+        " */",
+        "template<typename MLAPT>",
+        "__aicore__ inline void MlaPrologVecS1CubS2<MLAPT>::WorkspaceInit(__gm__ uint8_t *workspace) {",
+        "    int64_t workspaceOffset = 0;",
+        "    if constexpr (std::is_same<rmsNormCqOutputType, FP8E4M3>::value) {",
+        "        dequantScaleCqSize_ = baseParams_->headSizeCq / FP8_E4M3_BLOCK_SIZE;",
+        "    }",
+        "    dequantScaleCqSize_ = Align(dequantScaleCqSize_, BYTE_BLOCK);",
+        "    if constexpr (MLAPT::enableGroupComputeOpt || MLAPT::enableDequantOpt) {",
+        "        dequantTool_.deQuantScaleCqGm_.SetGlobalBuffer((__gm__ dequantScaleType *)(workspace + workspaceOffset));",
+        "        workspaceOffset += baseParams_->stepBatchSize * dequantScaleCqSize_;",
+        "    }",
+        "",
+        "    mmCkvKrResGm_.SetGlobalBuffer((__gm__ mmCkvKrOutputType *)(workspace + workspaceOffset));",
+        "    workspaceOffset += static_cast<int64_t>(baseParams_->stepBatchSize) *",
+        "                       static_cast<int64_t>(baseParams_->headSizeCkv + baseParams_->dimHeadRope) *",
+        "                       static_cast<int64_t>(sizeof(mmCkvKrOutputType));",
+        "",
+        "    mmCqResGm_.SetGlobalBuffer((__gm__ mmCqOutputType *)(workspace + workspaceOffset));",
+        "",
+        "    if (baseParams_->queryNormFlag == 0U) {",
+        "        // 全量化场景下`mmCqResGm_`与`rmsNormCqResGm_`的dtype不同，无法共用workspace，此处需要偏移`mmCqResGm_`占用的大小；",
+        "        if constexpr (!std::is_same<rmsNormCqOutputType, mmCqOutputType>::value) {",
+        "            workspaceOffset += static_cast<int64_t>(baseParams_->stepBatchSize) *",
+        "                               static_cast<int64_t>(baseParams_->headSizeCq) *",
+        "                               static_cast<int64_t>(sizeof(mmCqOutputType));",
+        "        }",
+        "        // 不返回queryNorm时，rmsNormCq结果放在workspace",
+        "        rmsNormCqResGm_.SetGlobalBuffer((__gm__ rmsNormCqOutputType *)(workspace + workspaceOffset));",
+        "        workspaceOffset += static_cast<int64_t>(baseParams_->stepBatchSize) *",
+        "                           static_cast<int64_t>(baseParams_->headSizeCq) * sizeof(rmsNormCqOutputType);"
+      ]
+    },
+    "cube": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 809,
+      "end": 845,
+      "label": "AIC 生产与 Set",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L809-L845",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        "    int64_t dequantScaleXOffset = batchOffset * static_cast<int64_t>(baseParams_->headSizeX) / 32;",
+        "    // MatmulCq ──> RmsNorm(Cq)",
+        "    // [32, 7168] * [7168, 1536] = [32, 1536]",
+        "    if constexpr (std::is_same<mmInputType, FP8E4M3>::value) {",
+        "        MatmulSplitN<mmInputType, mmCqOutputType, dequantScaleType>(mmCqResGm_[aicOffset.cqResOffset], tokenXGm_[tokenXOffset], weightDqGm_[aicOffset.weightDqOffset],",
+        "            mmCqParam_, UsedBlockParams{0, baseParams_->mm1BlockNum}, dequantScaleXGm_[dequantScaleXOffset], dequantScaleWDqGm_[aicOffset.dequantScaleWDqOffset]);",
+        "    } else {",
+        "        MatmulSplitN<mmInputType, mmCqOutputType, dequantScaleType>(mmCqResGm_[aicOffset.cqResOffset], tokenXGm_[tokenXOffset], weightDqGm_[aicOffset.weightDqOffset],",
+        "            mmCqParam_, UsedBlockParams{0, baseParams_->mm1BlockNum});",
+        "    }",
+        "    CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_FIX>(FINISH_MM_CQ);",
+        "    // MatmulCkvKr ──> RmsNorm(Ckv)",
+        "    //            └──> Rope(Kr)",
+        "    // [32, 7168] * [7168, 512+64] = [32, 576]",
+        "    CrossCoreWaitFlag(FINISH_VEC_CKVKR);",
+        "    if constexpr (std::is_same<mmInputType, FP8E4M3>::value) {",
+        "        MatmulSplitN<mmInputType, mmCkvKrOutputType, dequantScaleType, true>(mmCkvKrResGm_[aicOffset.ckvKrResOffset],",
+        "            tokenXGm_[tokenXOffset], weightDkvKrGm_[aicOffset.weightDkvKrOffset], mmCkvKrParam_,",
+        "            UsedBlockParams{0, baseParams_->mm2BlockNum}, dequantScaleXGm_[dequantScaleXOffset],",
+        "            dequantScaleWDkvkrGm_[aicOffset.dequantScaleWDkvKrOffset]);",
+        "    } else {",
+        "        MatmulSplitN<mmInputType, mmCkvKrOutputType, dequantScaleType, true>(mmCkvKrResGm_[aicOffset.ckvKrResOffset],",
+        "            tokenXGm_[tokenXOffset], weightDkvKrGm_[aicOffset.weightDkvKrOffset], mmCkvKrParam_,",
+        "            UsedBlockParams{0, baseParams_->mm2BlockNum});",
+        "    }",
+        "    CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_FIX>(FINISH_MM_CKVKR);",
+        "    CrossCoreWaitFlag(FINISH_VEC_RMSNORM_CQ);",
+        "",
+        "    if constexpr (std::is_same<mmInputType, FP8E4M3>::value) {",
+        "        MatmulQcQr(aicOffset);",
+        "    } else {",
+        "        MatmulAndSyncQcQr(aicOffset);",
+        "    }",
+        "    if constexpr (std::is_same<mmQcQrInputType, FP8E4M3>::value) {",
+        "        WaitFlag<HardEvent::MTE1_MTE2>(SCALE_EVENT); // FP8场景下Scale不做db，需要等scale用完才能做mmQn",
+        "    }",
+        "    PreloadQnAndSync(aicOffset, mmQnLoops);"
+      ]
+    },
+    "vector": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 863,
+      "end": 921,
+      "label": "AIV 等待与消费",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L863-L921",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        "    int64_t tokenIndex = batchOffset + aivOffset.curBlockTokenOffset;",
+        "    int64_t rmsNormCqResOffset;",
+        "    if (baseParams_->queryNormFlag == 1U) {",
+        "        rmsNormCqResOffset = tokenIndex * baseParams_->headSizeCq;",
+        "    } else {",
+        "        rmsNormCqResOffset = aivOffset.rmsNormCqOffset;",
+        "    }",
+        "    if (batchOffset == 0) {",
+        "        // 只需要搬运一次",
+        "        CopyGlobalParams();",
+        "    }",
+        "    CopyInSinCos(tokenIndex, aivOffset.curVecToken, batchOffset, curStepBatchSize);",
+        "    CrossCoreWaitFlag(FINISH_MM_CQ);",
+        "    WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "    RmsNormCq(tokenIndex, aivOffset.rmsNormCqOffset, rmsNormCqResOffset,",
+        "        aivOffset.curVecToken, aivOffset.curBlockTokenOffset);",
+        "    // 由于RmsNormCq和MatmulQcQr的分核策略不一样，需要等所有vector上的RmsNormCq执行完成后才能启动MatmulQcQr",
+        "    // 需要所有vector核上的RmsNormCq执行完成后，才发起MatmulQcQr的执行",
+        "    WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "",
+        "    // 聚合全部scale结果",
+        "    if constexpr ((MLAPT::enableDequantOpt || MLAPT::enableGroupComputeOpt) && (std::is_same<rmsNormCqOutputType, int8_t>::value)) {",
+        "        DataCopy(dequantTool_.deQuantScaleCqLocal_, dequantTool_.deQuantScaleCqGm_, ALIGN_BLOCK_SIZE / sizeof(float) * baseParams_->stepBatchSize);",
+        "    }",
+        "    CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_MTE3>(FINISH_VEC_RMSNORM_CQ);",
+        "    CrossCoreWaitFlag(FINISH_MM_CKVKR);",
+        "    WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "    RmsNormRopeScatterCkvKr(tokenIndex, aivOffset.rmsNormCkvOffset, aivOffset.ropeKrOffset, aivOffset.curVecToken);",
+        "    CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_MTE3>(FINISH_VEC_CKVKR);",
+        "",
+        "    // 根据不同分支条件处理",
+        "    if constexpr (MLAPT::enableGroupComputeOpt) {",
+        "        CrossCoreWaitFlag(FINISH_MM_QC);",
+        "        DequantQcSplitNGroupCase(aivOffset.mmQnPreDequantOffset, aivOffset.mmQnPreDequantResOffset, aivOffset.qcScaleOffsetSplitN);",
+        "        CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_MTE3>(FINISH_VEC_DEQUANT_QC);",
+        "        CrossCoreWaitFlag(FINISH_MM_QR);",
+        "        RopeQrSplitNGroupCase(aivOffset.ropeQrSplitNOffset, aivOffset.ropeQrResSplitNOffset);",
+        "    } else {",
+        "        if constexpr (MLAPT::enableDequantOpt) {",
+        "            DequantAndRopeSplitNSyncMMQcQr(aivOffset.mmQnPreDequantOffset, aivOffset.mmQnPreDequantResOffset,",
+        "                aivOffset.ropeQrOffset, aivOffset.ropeQrResOffset);",
+        "        } else if constexpr (std::is_same<mmQcQrInputType, int8_t>::value) {",
+        "            CrossCoreWaitFlag(FINISH_MM_QCQR);",
+        "            WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "            DequantQc(aivOffset.mmQnPreDequantOffset, aivOffset.mmQnPreDequantResOffset, aivOffset.curVecToken, aivOffset.curBlockTokenOffset);",
+        "            WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "            CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_MTE3>(FINISH_VEC_DEQUANT_QC);",
+        "            RopeQr(aivOffset.ropeQrOffset, aivOffset.ropeQrResOffset, aivOffset.curVecToken, aivOffset.curBlockTokenOffset);",
+        "        } else if constexpr (std::is_same<mmQcQrInputType, FP8E4M3>::value) {",
+        "            CrossCoreWaitFlag(FINISH_MM_QCQR);",
+        "            WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "            CastQc(aivOffset.mmQnPreDequantOffset, aivOffset.mmQnPreDequantResOffset, aivOffset.curVecToken);",
+        "            WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "            CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_MTE3>(FINISH_VEC_DEQUANT_QC);",
+        "            RopeQr(aivOffset.ropeQrOffset, aivOffset.ropeQrResOffset, aivOffset.curVecToken, aivOffset.curBlockTokenOffset);",
+        "        } else {",
+        "            CrossCoreWaitFlag(FINISH_MM_QCQR);",
+        "            WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "            RopeQr(aivOffset.ropeQrOffset, aivOffset.ropeQrResOffset, aivOffset.curVecToken, aivOffset.curBlockTokenOffset);"
+      ]
+    },
+    "split": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 974,
+      "end": 989,
+      "label": "Vector 分 token 与切片偏移",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L974-L989",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        "    curStepVecFrontListNum_ = curVectorBlockNum_ % static_cast<uint32_t>(vectorCoreNum_);",
+        "    curStepVecFrontToken_ = curStepVecFrontListNum_ == 0 ? curStepVecBackToken_ : curStepVecBackToken_ + 1;",
+        "",
+        "    aivOffset.curVecToken = blockIdx_ < curStepVecFrontListNum_ ? curStepVecFrontToken_ : curStepVecBackToken_;",
+        "    aivOffset.curBlockTokenOffset = blockIdx_ < curStepVecFrontListNum_ ? blockIdx_ * aivOffset.curVecToken : blockIdx_ * aivOffset.curVecToken + curStepVecFrontListNum_;",
+        "    aivOffset.rmsNormCqOffset = baseParams_->headSizeCq * aivOffset.curBlockTokenOffset;  //  1536 * idx",
+        "    aivOffset.rmsNormCkvOffset = (baseParams_->headSizeCkv + baseParams_->dimHeadRope) * aivOffset.curBlockTokenOffset;  // (512 + 64) * idx",
+        "    aivOffset.ropeKrOffset = baseParams_->headSizeCkv + aivOffset.rmsNormCkvOffset;  // 512 + (512 + 64) * idx",
+        "    if constexpr (!MLAPT::enableDequantOpt) {",
+        "        aivOffset.mmQnPreDequantOffset = (baseParams_->headSizeQc + baseParams_->headSizeQr) * aivOffset.curBlockTokenOffset;",
+        "        aivOffset.mmQnPreDequantResOffset = baseParams_->headSizeQc * aivOffset.curBlockTokenOffset;",
+        "        aivOffset.ropeQrOffset = static_cast<int64_t>(baseParams_->dimHeadSizeQc) + static_cast<int64_t>(baseParams_->numHeadSize) *",
+        "                        static_cast<int64_t>(baseParams_->dimHeadSizeQc + baseParams_->dimHeadRope) * aivOffset.curBlockTokenOffset; // 128 + 32 * (128 + 64) * idx",
+        "        aivOffset.ropeQrResOffset = static_cast<int64_t>(baseParams_->headSizeQr) * (aivOffset.curBlockTokenOffset + batchOffset); //32 * 64 * idx;    // 按BS合轴切分step",
+        "    }",
+        ""
+      ]
+    },
+    "kv-write": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 1547,
+      "end": 1566,
+      "label": "Ckv 写回",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L1547-L1566",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        "        RmsNormNormal<mmCkvKrOutputType, rmsNormGammaType, rmsNormComputType, rmsNormCkvOutputType>(",
+        "            outputLocal, mmCkvKrResGm_[rmsNormAndScatterCkvParams.offset], rmsnormGammaCkvLocal_, dequantScaleWDkvKrLocal_,",
+        "            dequantScaleXLocal, rmsNormShareTmpUb, rmsNormParams);",
+        "    }",
+        "",
+        "    SetFlag<HardEvent::V_MTE3>(EVENT_ID0);",
+        "    WaitFlag<HardEvent::V_MTE3>(EVENT_ID0);",
+        "    // Scatter(Ckv)",
+        "    // RmsNorm(Ckv) ──> Scatter(Ckv) ──> kv_cache_out",
+        "    if constexpr ((MLAPT::cacheMode == CACHE_MODE::PA_NZ) ||",
+        "        (MLAPT::cacheMode == CACHE_MODE::PA_BSND) || (MLAPT::cacheMode == CACHE_MODE::ND)) {",
+        "        int64_t paTokenIndex;",
+        "        if constexpr (MLAPT::cacheMode == CACHE_MODE::ND) {",
+        "            paTokenIndex = rmsNormAndScatterCkvParams.tokenIndex;",
+        "        } else {",
+        "            paTokenIndex = cacheIndexGm_(rmsNormAndScatterCkvParams.tokenIndex);",
+        "        }",
+        "        ScatterCache<kvCacheType, (MLAPT::cacheMode == CACHE_MODE::PA_NZ)>(kvCacheGm_, outputLocal,",
+        "            ScatterCacheParams{baseParams_->blockSize, paTokenIndex, vectorRow_,",
+        "                baseParams_->headSizeCkv, baseParams_->dtileSize});"
+      ]
+    },
+    "kr-write": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 1636,
+      "end": 1670,
+      "label": "Kr 写回",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L1636-L1670",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        "        RopePostQuantPerChannel(outputKrLocal, inputLocal, quantScaleCkrLocal_, sharedBuf, vectorRow_ * baseParams_->dimHeadRope);",
+        "    } else {",
+        "        RotaryPosEmbPerTensor<mmCkvKrOutputType, ropeComputType, krCacheType>(outputKrLocal, mmCkvKrResGm_[ropeAndScatterKrParams.offset],",
+        "            cosLocal, sinLocal, ropeShareTmpUb, ropeParams);",
+        "    }",
+        "    SetFlag<HardEvent::V_MTE3>(EVENT_ID0);",
+        "    WaitFlag<HardEvent::V_MTE3>(EVENT_ID0);",
+        "    // scatter(Kr)",
+        "    // Rope(Kr) ──> Scatter(Kr) ──> kr_cache_out",
+        "    int64_t paTokenIndex;",
+        "    if constexpr ((MLAPT::cacheMode == CACHE_MODE::PA_NZ) ||",
+        "        (MLAPT::cacheMode == CACHE_MODE::PA_BSND) || (MLAPT::cacheMode == CACHE_MODE::ND)) {",
+        "        if constexpr (MLAPT::cacheMode == CACHE_MODE::ND) {",
+        "            paTokenIndex = ropeAndScatterKrParams.tokenIndex;",
+        "        } else {",
+        "            paTokenIndex = cacheIndexGm_(ropeAndScatterKrParams.tokenIndex);",
+        "        }",
+        "        if (isPertile && baseParams_->ckvkrRepoMode == 1U) {",
+        "            int64_t startOffset;",
+        "            if constexpr ((MLAPT::cacheMode == CACHE_MODE::PA_NZ)) {",
+        "                constexpr uint8_t col0 = ALIGN_BLOCK_SIZE / sizeof(kvCacheType);",
+        "                startOffset = CeilDiv(baseParams_->headSizeCkv, col0) * col0 * baseParams_->blockSize; // 列方向的偏移",
+        "            } else {",
+        "                startOffset = baseParams_->headSizeCkv;",
+        "            }",
+        "            LocalTensor<kvCacheType> outputKrInt8Tensor = outputKrLocal.template ReinterpretCast<kvCacheType>();",
+        "            ScatterCache<kvCacheType, (MLAPT::cacheMode == CACHE_MODE::PA_NZ)>(kvCacheGm_[startOffset],",
+        "                outputKrInt8Tensor,",
+        "                ScatterCacheParams{baseParams_->blockSize, paTokenIndex, vectorRow_,",
+        "                    static_cast<int64_t>(baseParams_->dimHeadRope * sizeof(krCacheType)), baseParams_->dtileSize});",
+        "        } else {",
+        "            ScatterCache<krCacheType, (MLAPT::cacheMode == CACHE_MODE::PA_NZ)>(krCacheGm_, outputKrLocal,",
+        "                ScatterCacheParams{baseParams_->blockSize, paTokenIndex,",
+        "                    vectorRow_, baseParams_->dimHeadRope, baseParams_->dimHeadRope});",
+        "        }"
+      ]
+    },
+    "scatter": {
+      "file": "code/mla_prolog/op_kernel/service_scatter_cache.h",
+      "start": 44,
+      "end": 72,
+      "label": "Scatter 地址、步长与跳过条件",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/service_scatter_cache.h#L44-L72",
+      "sourceSha256": "3e4385b4de756919b49146cb050d6948e47a511a81c9b9d518d4dbc95ace14be",
+      "lines": [
+        "struct ScatterCacheParams {",
+        "    int64_t blockSize;",
+        "    int64_t paTokenIndex;",
+        "    int64_t row;",
+        "    int64_t col;",
+        "    int64_t stride;",
+        "    int64_t seqLength;",
+        "    int64_t tokenIndex;",
+        "};",
+        "",
+        "template <typename T, bool isNz>",
+        "__aicore__ inline void ScatterCache(const GlobalTensor<T>& cacheGm, const LocalTensor<T>& inputLocal,",
+        "                                    const ScatterCacheParams& scatterCacheParams) {",
+        "    if (scatterCacheParams.paTokenIndex < 0) {",
+        "        return;",
+        "    }",
+        "    if constexpr (!isNz) {",
+        "        DataCopy(cacheGm[scatterCacheParams.paTokenIndex * scatterCacheParams.stride],",
+        "                inputLocal, scatterCacheParams.col);",
+        "    } else {",
+        "        constexpr uint8_t col0 = ALIGN_BLOCK_SIZE / sizeof(T);",
+        "        int64_t cacheOffset = scatterCacheParams.paTokenIndex / scatterCacheParams.blockSize *",
+        "                            scatterCacheParams.blockSize * scatterCacheParams.stride +",
+        "                            scatterCacheParams.paTokenIndex % scatterCacheParams.blockSize * col0;",
+        "        DataCopyParams copyParams {static_cast<uint16_t>(scatterCacheParams.col / col0),",
+        "                                1, 0, static_cast<uint16_t>(scatterCacheParams.blockSize - 1)};",
+        "        DataCopy(cacheGm[cacheOffset], inputLocal, copyParams);",
+        "    }",
+        "}"
+      ]
+    },
+    "rope": {
+      "file": "code/mla_prolog/op_kernel/service_rotary_position_embedding.h",
+      "start": 41,
+      "end": 109,
+      "label": "RoPE 搬运与旋转",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/service_rotary_position_embedding.h#L41-L109",
+      "sourceSha256": "18f32d12c378066efdeabc50b5813b3fa68fa2a4ac115bd1a829cc198b7aa7ec",
+      "lines": [
+        "__aicore__ inline void RotaryPosEmbPerTensor(LocalTensor<O>& outputLocal, const GlobalTensor<T>& inputGm, const LocalTensor<C>& cosLocal,",
+        "                                    const LocalTensor<C>& sinLocal, LocalTensor<uint8_t>& shareTmpUb,",
+        "                                    Rectangle ropeParams,",
+        "                                    LocalTensor<float> channelDeqScaleLocal = LocalTensor<float>(), LocalTensor<float> scale = LocalTensor<float>()) {",
+        "",
+        "    int64_t cnt = ropeParams.row * ropeParams.col;",
+        "    LocalTensor<T> kLocal = shareTmpUb.ReinterpretCast<T>();",
+        "    int64_t baseOffset;",
+        "    if constexpr (std::is_same<T, int32_t>::value){",
+        "        baseOffset = cnt;",
+        "    } else {",
+        "        // C是ropeComputType始终是float类型，如果T是bf16类型其偏移只用float一半即可",
+        "        baseOffset = cnt >> 1;",
+        "    }",
+        "    LocalTensor<C> kFp32Local = shareTmpUb.ReinterpretCast<C>()[baseOffset];",
+        "",
+        "    DataCopyExtParams copyParams{",
+        "        static_cast<uint16_t>(ropeParams.row),",
+        "        static_cast<uint32_t>(ropeParams.col * sizeof(T)),",
+        "        static_cast<uint32_t>((ropeParams.stride - ropeParams.col) * sizeof(T)),",
+        "        0, 0};",
+        "    DataCopyPadExtParams<T> padParams{false, 0, 0, 0};",
+        "    if constexpr (std::is_same<T, float>::value) {",
+        "        DataCopyPad(kFp32Local, inputGm, copyParams, padParams);",
+        "    } else {",
+        "        DataCopyPad(kLocal, inputGm, copyParams, padParams);",
+        "    }",
+        "    SetFlag<HardEvent::MTE2_V>(EVENT_ID0);",
+        "    WaitFlag<HardEvent::MTE2_V>(EVENT_ID0);",
+        "    LocalTensor<C> ropeShareUB = shareTmpUb.ReinterpretCast<C>()[baseOffset + cnt];",
+        "    // RotaryPosEmb内部需要 2*cnt",
+        "    LocalTensor<C> kFp32OutputLocal = shareTmpUb.ReinterpretCast<C>()[baseOffset + cnt * 3];",
+        "    uint64_t rsvdCnt = 0;",
+        "",
+        "    if constexpr (std::is_same<T, int32_t>::value) { // 反量化",
+        "        Rectangle rectangleParams {",
+        "            (uint32_t)1,   // row",
+        "            (uint32_t)cnt, // col",
+        "            (uint32_t)cnt  // columnStride",
+        "        };",
+        "        Dequant(kFp32Local, kLocal, channelDeqScaleLocal, scale, rectangleParams);",
+        "        AscendC::PipeBarrier<PIPE_V>();",
+        "    } else if constexpr (std::is_same<T, bfloat16_t>::value) {",
+        "        Cast(kFp32Local, kLocal, RoundMode::CAST_NONE, cnt);",
+        "        AscendC::PipeBarrier<PIPE_V>();",
+        "    }",
+        "    if constexpr (std::is_same<O,C>::value) {",
+        "        RotaryPosEmb(outputLocal, kFp32Local, cosLocal, sinLocal, ropeShareUB.template ReinterpretCast<uint8_t>(), ropeParams.row, ropeParams.col, 0);",
+        "        AscendC::PipeBarrier<PIPE_V>();",
+        "    } else {",
+        "        RotaryPosEmb(kFp32OutputLocal, kFp32Local, cosLocal, sinLocal, ropeShareUB.template ReinterpretCast<uint8_t>(), ropeParams.row, ropeParams.col, 0);",
+        "        AscendC::PipeBarrier<PIPE_V>();",
+        "        Cast(outputLocal, kFp32OutputLocal, RoundMode::CAST_RINT, cnt);",
+        "        AscendC::PipeBarrier<PIPE_V>();",
+        "    }",
+        "}",
+        "",
+        "/**",
+        " * @brief RotaryPosEmbPerHead 进行row行col列的RotaryPosEmb",
+        "          每行的量化系数，sin/cos均不同",
+        "          C：ropeComputType，float",
+        " * @param outputLocal 输出tensor",
+        " * @param inputGm 输入tensor",
+        " * @param cosLocal cos系数",
+        " * @param sinLocal sin系数",
+        " * @param shareTmpUb 临时buffer",
+        " * @param ropeParams 描述待处理数据的排布，包括",
+        "          row 行数",
+        "          col 列数"
+      ]
+    },
+    "rope-pairs": {
+      "file": "code/mla_prolog/op_kernel/service_rope.h",
+      "start": 24,
+      "end": 72,
+      "label": "RoPE 奇偶提取与合成",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/service_rope.h#L24-L72",
+      "sourceSha256": "5436b1abb8d55d470017dc10443ae561cede803911c425b223259844eff57b42",
+      "lines": [
+        " * @param cosLocal cos系数tensor [(row - 1) * sinCosRepStride + col]",
+        " * @param sinLocal sin系数tensor [(row - 1) * sinCosRepStride + col] - 1 应已在sin中",
+        " * @param shareTmpUb 临时buffer 内部需要的空间为 [2 * row * col * sizeof(C)]",
+        " * @param row 待处理的行数",
+        " * @param col 待处理的列数  col <= 512 / sizeof(C)",
+        " * @param sinCosRepStride 行与行之间sin/cos系数的偏移，单位为元素个数。",
+        " */",
+        "template <typename C>",
+        "__aicore__ inline void RotaryPosEmb(const LocalTensor<C> &outputLocal, const LocalTensor<C> &inputLocal, const LocalTensor<C> &cosLocal,",
+        "                                    const LocalTensor<C> &sinLocal, const LocalTensor<uint8_t> &shareTmpUb, uint64_t row, uint64_t col,",
+        "                                    uint8_t sinCosRepStride) {",
+        "    uint64_t cnt = row * col;",
+        "    uint64_t rsvdCnt = 0;",
+        "    LocalTensor<C> reArrLocal = shareTmpUb.ReinterpretCast<C>();",
+        "    LocalTensor<C> outputLocalSinTmp = shareTmpUb.ReinterpretCast<C>()[cnt];",
+        "    GatherMaskParams gatherMaskParams = {",
+        "        1,   // repeatTimes",
+        "        1,   // src0BlockStride",
+        "        0,   // src0RepeatStride",
+        "        0    // src1RepeatStride",
+        "    };",
+        "    // 取奇数索引元素",
+        "    GatherMask(reArrLocal, inputLocal, 1, true,",
+        "               col * row, gatherMaskParams, rsvdCnt);",
+        "    // 取偶数索引元素",
+        "    GatherMask(reArrLocal[cnt >> 1], inputLocal, 2, true,",
+        "               col * row, gatherMaskParams, rsvdCnt);",
+        "    AscendC::PipeBarrier<PIPE_V>();",
+        "    uint8_t blockNumPerRow = col / (ALIGN_BLOCK_SIZE / sizeof(C));",
+        "    uint8_t blockNumPerRowHalf = blockNumPerRow >> 1;",
+        "    uint8_t blockNumSinCosRepStride = sinCosRepStride / (ALIGN_BLOCK_SIZE / sizeof(C));",
+        "    BinaryRepeatParams mulParams = {",
+        "        1, // dstBlkStrideIn",
+        "        1, // src0BlkStrideIn",
+        "        1, // src1BlkStrideIn",
+        "        blockNumPerRow, // dstRepStrideIn",
+        "        blockNumPerRowHalf, // src0RepStrideIn",
+        "        blockNumSinCosRepStride // src1RepStrideIn",
+        "    };",
+        "    Mul(outputLocal, reArrLocal, cosLocal, col >> 1, row, mulParams);",
+        "    Mul(outputLocal[col >> 1], reArrLocal[cnt >> 1], cosLocal[col >> 1],",
+        "                 col >> 1, row, mulParams);",
+        "    Mul(outputLocalSinTmp, reArrLocal[cnt >> 1], sinLocal,",
+        "                 col >> 1, row, mulParams);",
+        "    Mul(outputLocalSinTmp[col >> 1], reArrLocal, sinLocal[col >> 1],",
+        "                 col >> 1, row, mulParams);",
+        "    AscendC::PipeBarrier<PIPE_V>();",
+        "    Add(outputLocal, outputLocal, outputLocalSinTmp, cnt);",
+        "}"
+      ]
+    },
+    "cache-doc": {
+      "file": "docs/MlaProlog算子设计介绍.md",
+      "start": 435,
+      "end": 454,
+      "label": "逻辑槽位与 ND / NZ 布局",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/docs/MlaProlog%E7%AE%97%E5%AD%90%E8%AE%BE%E8%AE%A1%E4%BB%8B%E7%BB%8D.md#L435-L454",
+      "sourceSha256": "dfcbbbd1b535cc23aa2219b3f29b62187f00507d958727a11f24cbb8d0151faa",
+      "lines": [
+        "### KVCache",
+        "",
+        "在计算得到输入$x$对应的Key/Value结果后，将Key/Value的结果更新到KVCache的对应位置。当前引入cacheIndex来标识计算结果在KVCache中的存储位置。cacheIndex是一个2维的Tensor，shape为[B, S]，标识Query中每个Token的目标更新位置。当前KVCache主要支持非PA（Page Attention）场景、PA场景（ND格式存储和NZ格式存储）。",
+        "",
+        "PA场景",
+        "",
+        "- KVCache使用ND格式存储，其更新流程如图3所示。",
+        "  - 假设Query中Token/序列长度为S1，cacheIndex中第二维的某个具体数值代表了本轮计算得到的KVCache要更新到KVCache的第几行；如图中的11代表要更新到第11行的位置，该位置位于Block2。",
+        "  - 图3 KVCacheScatter操作（PA场景-ND格式）",
+        "  ![KVCacheScatter_PA_ND](./fig/KVCacheScatter_PA_ND.jpg)",
+        "- KVCache使用NZ格式存储，其更新流程如图4所示。数据分形格式的介绍可以参考官网指南-[数据排布格式](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/80RC3alpha003/devguide/opdevg/ascendcopdevg/atlas_ascendc_10_0104.html)。",
+        "  - 当前按NZ格式存储KVCache时，是将整个Block存储成NZ格式；小块内是以行为主(Row Major)的排布，形状如Z字型；块与块之间是以列为主的排布，形状如N字形。将完整的H(Hidden States)按32B长度的小块进行分块后，在ND格式下连续存储的小块，在NZ格式下需要跳$32B * BlockSize$存储，即需要设置stride为$32B * BlockSize$。",
+        "  - 图4 KVCacheScatter操作（PA场景-NZ格式）",
+        "  ![PA_NZ](./fig/PA_NZ.jpg)",
+        "",
+        "### KRCache",
+        "",
+        "在计算得到输入$x$对应的KeyRope结果后，将KeyRope结果更新到KRCache的对应位置。当前引入cacheIndex来标识计算结果在KRCache中的存储位置。",
+        "",
+        "KRCache的更新逻辑同KVCache。"
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "x",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "Token X",
+      "subtitle": "BF16 · 7168",
+      "detail": "入口 token 向量",
+      "evidence": [
+        "entry",
+        "cube"
+      ]
+    },
+    {
+      "id": "wdq",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "weight",
+      "label": "WᴰQ",
+      "subtitle": "7168 × 1536",
+      "detail": "Query 降秩权重",
+      "evidence": [
+        "formula",
+        "cube"
+      ]
+    },
+    {
+      "id": "wdkvkr",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "weight",
+      "label": "WᴰKV | WᴷR",
+      "subtitle": "7168 × 576",
+      "detail": "KV latent 与旋转 key 的拼接投影权重",
+      "evidence": [
+        "formula",
+        "cube"
+      ]
+    },
+    {
+      "id": "wuqqr",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "weight",
+      "label": "WᵁQ | WQᴿ",
+      "subtitle": "拼接权重",
+      "detail": "Query content 与 Query RoPE 的拼接投影权重",
+      "evidence": [
+        "query-weight",
+        "entry"
+      ]
+    },
+    {
+      "id": "wuk",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "weight",
+      "label": "WᵁK",
+      "subtitle": "128 × 512 / head",
+      "detail": "乘在 qC 上，结果写入 Query",
+      "evidence": [
+        "formula",
+        "cube"
+      ]
+    },
+    {
+      "id": "gamma-cq",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "γCq",
+      "subtitle": "1536",
+      "detail": "Query RMSNorm 参数",
+      "evidence": [
+        "entry"
+      ]
+    },
+    {
+      "id": "gamma-ckv",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "γCkv",
+      "subtitle": "512",
+      "detail": "KV RMSNorm 参数",
+      "evidence": [
+        "entry",
+        "kv-write"
+      ]
+    },
+    {
+      "id": "sin-cos",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "sin / cos",
+      "subtitle": "64 / token",
+      "detail": "Qr、Kr 的位置编码输入",
+      "evidence": [
+        "entry",
+        "vector",
+        "rope"
+      ]
+    },
+    {
+      "id": "mm1",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "matmul",
+      "label": "MatmulCq",
+      "subtitle": "Cube · WᴰQ",
+      "detail": "沿 Cq 列分核，生产 Query latent",
+      "evidence": [
+        "cube",
+        "host",
+        "host-fields"
+      ]
+    },
+    {
+      "id": "norm-q",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "reduce",
+      "label": "RMSNorm Cq",
+      "subtitle": "Vector · Query latent",
+      "detail": "等待 FINISH_MM_CQ 后归一化，再通知 Cube",
+      "evidence": [
+        "vector",
+        "cube"
+      ]
+    },
+    {
+      "id": "mm3",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "matmul",
+      "label": "MatmulQcQr",
+      "subtitle": "Cube · 拼接投影",
+      "detail": "产生 qC 和 qR 两部分",
+      "evidence": [
+        "query-weight",
+        "cube",
+        "host"
+      ]
+    },
+    {
+      "id": "mm4",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "matmul",
+      "label": "MatmulQn",
+      "subtitle": "Cube · qC × WᵁK",
+      "detail": "WUk 用于 Query 路径，非 Cache 写回的输入",
+      "evidence": [
+        "formula",
+        "cube",
+        "host"
+      ]
+    },
+    {
+      "id": "rope-q",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "elementwise",
+      "label": "RoPE Qr",
+      "subtitle": "Vector · qR",
+      "detail": "由 Query 投影的旋转分量生成 Query Rope",
+      "evidence": [
+        "formula",
+        "vector",
+        "rope"
+      ]
+    },
+    {
+      "id": "query",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "Query",
+      "subtitle": "qN · 512 / head",
+      "detail": "Query content 输出",
+      "evidence": [
+        "formula",
+        "cube"
+      ]
+    },
+    {
+      "id": "query-rope",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "Query Rope",
+      "subtitle": "qR · 64 / head",
+      "detail": "位置编码后的 Query 分量",
+      "evidence": [
+        "formula",
+        "vector"
+      ]
+    },
+    {
+      "id": "mm2",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "matmul",
+      "label": "MatmulCkvKr",
+      "subtitle": "Cube · 拼接投影",
+      "detail": "将 token 投影成 [Ckv | Kr]，写入 GM workspace",
+      "evidence": [
+        "cube",
+        "host",
+        "host-fields"
+      ]
+    },
+    {
+      "id": "workspace",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "memory",
+      "label": "CkvKr workspace",
+      "subtitle": "GM",
+      "detail": "每行前 512 个元素为 Ckv，后 64 个元素为 Kr",
+      "evidence": [
+        "workspace",
+        "split",
+        "vector"
+      ]
+    },
+    {
+      "id": "norm-kv",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "reduce",
+      "label": "RMSNorm Ckv",
+      "subtitle": "Vector · 列 [0, 512)",
+      "detail": "归一化 latent 后写回 KV Cache",
+      "evidence": [
+        "split",
+        "kv-write"
+      ]
+    },
+    {
+      "id": "rope-k",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "elementwise",
+      "label": "RoPE Kr",
+      "subtitle": "Vector · 列 [512, 576)",
+      "detail": "读取同一 workspace 的 Kr 切片，提取奇偶分量并结合 sin / cos 合成",
+      "evidence": [
+        "split",
+        "rope",
+        "rope-pairs",
+        "kr-write"
+      ]
+    },
+    {
+      "id": "kv",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "memory",
+      "label": "KV Cache",
+      "subtitle": "Ckv · 512 元素",
+      "detail": "内容分量写回目标",
+      "evidence": [
+        "kv-write",
+        "scatter",
+        "host-layout",
+        "host-limit"
+      ]
+    },
+    {
+      "id": "kr",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "memory",
+      "label": "KR Cache",
+      "subtitle": "Kr · 64 元素",
+      "detail": "旋转分量写回目标",
+      "evidence": [
+        "kr-write",
+        "scatter",
+        "host-layout",
+        "host-limit"
+      ]
+    },
+    {
+      "id": "cache-index",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "cacheIndex",
+      "subtitle": "INT64",
+      "detail": "Paged 布局中每个 token 的逻辑目标槽位",
+      "evidence": [
+        "kv-write",
+        "kr-write",
+        "cache-doc"
+      ]
+    },
+    {
+      "id": "cv-set",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "barrier",
+      "label": "Cube Set",
+      "subtitle": "PIPE_FIX",
+      "detail": "FINISH_MM_CKVKR，拼接结果就绪",
+      "evidence": [
+        "cube",
+        "vector"
+      ]
+    },
+    {
+      "id": "cv-wait",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "barrier",
+      "label": "Vector Wait",
+      "subtitle": "FINISH_MM_CKVKR",
+      "detail": "等待 Cube，随后执行 Vector 全核同步并读取 GM",
+      "evidence": [
+        "vector",
+        "cube"
+      ]
+    },
+    {
+      "id": "vec-done",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "barrier",
+      "label": "Vector Set",
+      "subtitle": "PIPE_MTE3",
+      "detail": "FINISH_VEC_CKVKR，Cube 在下一次写同一 workspace 前等待",
+      "evidence": [
+        "cube",
+        "vector"
+      ]
+    },
+    {
+      "id": "host-tiling",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "parameter",
+      "label": "Host tiling",
+      "subtitle": "TilingKey · baseParams",
+      "detail": "分核、页大小和向量参数通过 tiling 数据传递；具体核号取决于平台和配置",
+      "evidence": [
+        "host",
+        "host-layout",
+        "host-fields",
+        "host-key"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "x"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm1"
+      },
+      "type": "data",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "wdq"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm1"
+      },
+      "type": "parameter",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm1"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-q"
+      },
+      "type": "data",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "gamma-cq"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-q"
+      },
+      "type": "parameter",
+      "evidence": "entry",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-q"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm3"
+      },
+      "type": "data",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "wuqqr"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm3"
+      },
+      "type": "parameter",
+      "evidence": "entry",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm3"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm4"
+      },
+      "type": "slice",
+      "evidence": "formula",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "wuk"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm4"
+      },
+      "type": "parameter",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm3"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-q"
+      },
+      "type": "slice",
+      "evidence": "query-weight",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "sin-cos"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-q"
+      },
+      "type": "parameter",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm4"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "query"
+      },
+      "type": "data",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-q"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "query-rope"
+      },
+      "type": "data",
+      "evidence": "formula",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "x"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm2"
+      },
+      "type": "data",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "wdkvkr"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm2"
+      },
+      "type": "parameter",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm2"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "workspace"
+      },
+      "type": "data",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "workspace"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-kv"
+      },
+      "type": "slice",
+      "evidence": "split",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "workspace"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-k"
+      },
+      "type": "slice",
+      "evidence": "split",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "sin-cos"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-k"
+      },
+      "type": "parameter",
+      "evidence": "rope",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "gamma-ckv"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-kv"
+      },
+      "type": "parameter",
+      "evidence": "kv-write",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-kv"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kv"
+      },
+      "type": "write",
+      "evidence": "kv-write",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-k"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kr"
+      },
+      "type": "write",
+      "evidence": "kr-write",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cache-index"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kv"
+      },
+      "type": "mapping",
+      "evidence": "scatter",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cache-index"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kr"
+      },
+      "type": "mapping",
+      "evidence": "scatter",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm2"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cv-set"
+      },
+      "type": "control",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cv-set"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cv-wait"
+      },
+      "type": "control",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cv-wait"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-kv"
+      },
+      "type": "control",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cv-wait"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-k"
+      },
+      "type": "control",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kv"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "vec-done"
+      },
+      "type": "control",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kr"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "vec-done"
+      },
+      "type": "control",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "host-tiling"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm2"
+      },
+      "type": "configuration",
+      "evidence": "host-fields",
+      "status": "confirmed-source"
+    }
+  ],
+  "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+  "schema": "mla-source-evidence.v1"
+}

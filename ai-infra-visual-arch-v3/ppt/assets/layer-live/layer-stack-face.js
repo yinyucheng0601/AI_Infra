@@ -1,7 +1,8 @@
 /* A compact layer face, sharing the Front view's tensor renderer and node IDs. */
 (()=>{
 'use strict';
-const {matrix,colors}=window.LayerFront.glyphs;
+const {colors}=window.LayerFront.glyphs;
+const {render:renderTensor}=window.PtoTensorRoleGlyph;
 const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
 defs.innerHTML='<marker id="stack-face-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#777" stroke-width="1.3"/></marker>';
 document.getElementById('scene').prepend(defs);
@@ -12,7 +13,8 @@ function render({layer,mode,ready,rms,detailed=false,anomalySamples=[]}){
   const active=id===`query-${mode}`&&ready;
   const alerts=active?anomalySamples:[];
   const caption=query?(active&&Number.isFinite(rms)?rms.toFixed(4):'—'):label;
-  return `<g data-node="${id}" class="stack-tensor ${kind}${detail?' stack-detail':''}${alerts.length?' has-alert':''}"><title>${escape(label)}${alerts.length?' · '+alerts.length+' 个采样点超阈值':''}</title>${matrix(x-w/2,y,w,h,colors[kind],layer,alerts)}<text x="${x}" y="${y+h/2}" class="tensor-label">${escape(caption)}</text></g>`;
+  const glyph=renderTensor({variant:'tensor',id,label:caption,color:colors[kind],width:w,height:h});
+  return `<g data-node="${id}" class="stack-tensor ${kind}${detail?' stack-detail':''}${alerts.length?' has-alert':''}"><title>${escape(label)}${alerts.length?' · '+alerts.length+' 个采样点超阈值':''}</title><g transform="translate(${x-w/2} ${y})">${glyph}${alerts.length?`<text class="stack-alert-mark" x="${w-8}" y="12" text-anchor="end">!</text>`:''}</g></g>`;
  };
  const op=(id,y,label,detail=false)=>`<g data-node="${id}" class="${detail?'stack-detail':''}"><rect class="op" x="60" y="${y-12}" width="160" height="24" rx="12"/><text class="op-label" x="140" y="${y}">${label}</text></g>`;
  const edge=(d,kind='',detail=false)=>`<path class="stack-edge ${kind}${detail?' stack-detail':''}" d="${d}" marker-end="url(#stack-face-arrow)"/>`;

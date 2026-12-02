@@ -1,5 +1,7 @@
 # PanGu · Layer Atlas
 
+[带 L0 源码参考的正式入口](pangu-layer-atlas/index.html?layer=0&reference=openpangu-92b) · [模板契约](pangu-layer-atlas/TEMPLATE.md)
+
 以 49 层空间堆叠联动张量采样、训练阶段与 Rank 内存，提供从模型总览到矩阵详情的交互 Pattern。
 
 ## 交互内容

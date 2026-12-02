@@ -8,14 +8,14 @@ Repository source: `methods/llm-compute-diagrams/assets/approved-glyphs/`.
 | Local computation | diagram-legend-library ir-op, pypto-compilation-guide/index.html op() (neutral gray) |
 | Communication | system-op.svg, communication variant, with requested bidirectional arrow badge |
 | Residual addition | system-add.svg, add variant |
-| Activation, parameter, gradient tensors | 01.4 data roles (data-4), training-parallel-communication-v1.html tensorNode / dataTiles |
+| Activation, parameter, gradient tensors | Formal role Tensor (data-1), diagram-legend-library/tensor-role-glyph.js |
 
 `approved-glyphs.js` embeds the residual and communication base fragments and adapts
-the OP and data-role renderer rules so the file:// page works without fetch.
+the OP rules. Both offline HTML entry points load the formal Tensor renderer as a local script.
 It is not a byte-identical copy of every source. `glyph-provenance.json` records
-the current upstream renderer function hashes; `audit-graph.cjs` checks them.
+the current upstream renderer file and function hashes; `audit-graph.cjs` checks them.
 The legacy `sources` array documents the embedded static fragments, including
-`data-2` matrix support; the live tensor uses `data-4` renderer rules.
+`data-2` matrix support. The shard overlay retains explicit partition geometry and ownership.
 The computation capsule reuses the library op() geometry and function badge,
 with neutral gray colors. Communication retains its capsule and dashed outline,
 and adds a black circular badge with bidirectional arrows. Labels shift right

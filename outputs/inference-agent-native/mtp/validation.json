@@ -1,0 +1,32 @@
+{
+  "source": {
+    "status": "passed",
+    "method": "verify.py compares against captured issue and comments",
+    "coverage": "2 first divergence indices, 8 exact logits, 5 retest comparisons, hashes, versions, and 4 unknown window fields"
+  },
+  "catalog": {"status": "passed", "curatedAssets": 57},
+  "browser": {
+    "status": "passed",
+    "environment": "Local Chrome, file URL",
+    "desktop": [1440, 900],
+    "desktopChecks": [
+      "49 canonical positions and 4 same-ID links",
+      "filled selection and correct paired token",
+      "logit inspector, source, and copied handoff or selectable fallback",
+      "camera preserved when closing inspector",
+      "ordinary position, keyboard navigation, and first-divergence jump",
+      "original and retest modes",
+      "tutorial open, prompt copy or selectable fallback, and close",
+      "zoom, drag, and Fit"
+    ],
+    "narrow": [390, 844],
+    "narrowChecks": ["compact canvas layout", "bottom controls do not overlap"],
+    "shellChecks": ["computed Liquid Glass SVG backdrop filter", "computed panel RGBA", "single custom tooltip path"],
+    "runtimeErrors": 0,
+    "screenshot": "preview.png",
+    "visualReviewScope": "desktop default",
+    "userAcceptance": "pending"
+  },
+  "deviceRerun": "not run",
+  "agentRuntime": "handoff JSON only"
+}

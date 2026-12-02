@@ -1,0 +1,83 @@
+{
+  "id": "qwen3-14b-tp2",
+  "model": "Qwen3-14B",
+  "layerCount": 40,
+  "tp": 2,
+  "invocations": [
+    {
+      "id": "invocation-0",
+      "stage": "prefill",
+      "decodeIndex": null,
+      "rank": 0,
+      "startUs": 0.0,
+      "durationUs": 327777.12,
+      "blockNum": 20,
+      "mixBlockNum": 40,
+      "tokenPosition": null,
+      "tokenId": null
+    },
+    {
+      "id": "invocation-1",
+      "stage": "decode",
+      "decodeIndex": 1,
+      "rank": 0,
+      "startUs": 333127.75,
+      "durationUs": 330057.38,
+      "blockNum": 20,
+      "mixBlockNum": 40,
+      "tokenPosition": null,
+      "tokenId": null
+    },
+    {
+      "id": "invocation-2",
+      "stage": "decode",
+      "decodeIndex": 2,
+      "rank": 0,
+      "startUs": 669168.75,
+      "durationUs": 364083.06,
+      "blockNum": 20,
+      "mixBlockNum": 40,
+      "tokenPosition": null,
+      "tokenId": null
+    },
+    {
+      "id": "invocation-3",
+      "stage": "decode",
+      "decodeIndex": 3,
+      "rank": 0,
+      "startUs": 1039091.5,
+      "durationUs": 329108.9,
+      "blockNum": 20,
+      "mixBlockNum": 40,
+      "tokenPosition": null,
+      "tokenId": null
+    },
+    {
+      "id": "invocation-4",
+      "stage": "decode",
+      "decodeIndex": 4,
+      "rank": 0,
+      "startUs": 1373544.0,
+      "durationUs": 330171.36,
+      "blockNum": 20,
+      "mixBlockNum": 40,
+      "tokenPosition": null,
+      "tokenId": null
+    }
+  ],
+  "promptLength": null,
+  "kvPageSize": null,
+  "physicalPageMapping": null,
+  "missing": [
+    "prompt length",
+    "generated token IDs/text",
+    "physical KV mapping",
+    "rank1 fine capture"
+  ],
+  "provenance": {
+    "invocationOrder": "collector order: prefill then four decode calls",
+    "captures": "Independent L2 and torch process lifetimes; no shared timeline",
+    "rank1": "Declared TP participant; no copied rank0 metrics"
+  },
+  "sourceSha256": "838721abe83ca4ecbff02ec38d5f96c467a2a1f389d94485d4b4b14b241b9d47"
+}

@@ -132,10 +132,6 @@ html,body{height:100%;overflow:hidden}main{height:100dvh;padding:0;display:block
 .view-dial svg{display:block;width:148px;height:148px;overflow:visible}
 .dial-ring{fill:none;stroke:#666;stroke-width:1}.dial-label{fill:#888;font:9px ui-monospace,monospace;text-anchor:middle}.dial-marker{fill:#ddd}.cube-face{stroke:#ddd;stroke-width:1.2;stroke-linejoin:round}.view-dial button:hover .dial-ring{stroke:#bbb}.view-dial button:hover .cube-face{stroke:#fff}.dial-name{display:block;color:#ddd;font-size:11px;letter-spacing:1.5px;margin-top:2px}.path-demo{top:278px}
 @media(max-width:600px){.view-dial{top:105px;right:12px;width:108px}.view-dial button,.view-dial svg{width:108px;height:108px}.path-demo{top:265px;right:18px}}
-</style>
-<link rel="stylesheet" href="layer-front.css">
-<link rel="stylesheet" href="layer-stack-face.css">
-<style>
 body.architecture-only{background:#111}
 .architecture-only main{padding:0;display:block}
 .architecture-only main>:not(.workspace-split),.architecture-only .workspace-split>:not(.atlas-pane),.architecture-only .atlas-pane>:not(.view),.architecture-only .view>:not(#scene){display:none!important}
@@ -145,7 +141,13 @@ body.architecture-only{background:#111}
 .architecture-only.architecture-autoplay .ground-rail{display:initial!important}
 .architecture-only *{animation:none!important;transition:none!important}
 .architecture-only .plane .outline{stroke:#666!important;stroke-width:1!important;fill:#131313!important}
-</style></head>
+
+</style>
+<link rel="stylesheet" href="layer-front.css">
+<link rel="stylesheet" href="layer-stack-face.css">
+<link rel="stylesheet" href="inference-controls/liquid-glass.css">
+<link rel="stylesheet" href="canvas-layout.css">
+</head>
 <body>
 <main>
 <header class="compact-header"><h1>Layer Atlas <span>/ 92B Omni MoE</span></h1><span class="run-context">Step 1280</span></header>
@@ -159,12 +161,11 @@ body.architecture-only{background:#111}
 </svg></button><span class="dial-name" id="view-name" aria-live="polite">2.5D</span></div>
 <div id="data-state" class="data-state" data-state="loading" role="status" aria-live="polite">正在加载采样数据…</div>
 <div class="atlas-toolbar">
-<div class="matrix-tabs" role="group" aria-label="训练阶段与观测张量"><button type="button" data-mode="activation" aria-pressed="true" title="前向计算的投影输出，单样本 Microbatch 03">前向 · 激活</button><button type="button" data-mode="gradient" aria-pressed="false" title="累积、归约并解除 loss scaling 后，裁剪前的参数梯度">反向 · 参数梯度</button><button type="button" data-mode="weight" aria-pressed="false" title="优化器更新后的权重快照；权重也参与前向与反向计算">优化器 · 权重</button></div>
+<div class="matrix-tabs" data-liquid-glass="control" role="group" aria-label="训练阶段与观测张量"><button type="button" data-mode="activation" aria-pressed="true" title="前向计算的投影输出，单样本 Microbatch 03">前向 · 激活</button><button type="button" data-mode="gradient" aria-pressed="false" title="累积、归约并解除 loss scaling 后，裁剪前的参数梯度">反向 · 参数梯度</button><button type="button" data-mode="weight" aria-pressed="false" title="优化器更新后的权重快照；权重也参与前向与反向计算">优化器 · 权重</button></div>
 <div class="legend"><span>低</span><span class="ramp"></span><span>高</span><button type="button" class="help" id="matrix-help" aria-label="幅度与异常图例说明">ⓘ<span class="tip" role="tooltip" id="matrix-tip"></span></button><span id="legend-metric" class="sr"></span></div>
-<button id="jump-alert" class="alert-jump" title="定位异常层；橙红表示采样值超出规则阈值"><span id="alert-summary" aria-live="polite"></span><span aria-hidden="true"> ↗</span></button>
 
 </div>
-<section class="identity" aria-label="当前观察对象"><h2 id="identity-layer">L18</h2><h3 id="identity-name">Query / 输出激活</h3><p id="identity-shape">32768 × 1024</p><p id="identity-context">STEP 1280 · MICROBATCH 03</p><button id="open-inspector" class="text-action" aria-expanded="false" aria-controls="tensor-inspector">查看矩阵 ↗</button><button id="open-layer-front" class="text-action">查看层内图 ↗</button></section><div class="sampling-note">MLA · Dense / MoE</div><div id="hover-preview" class="hover-preview" hidden></div><div class="workspace-split"><section class="atlas-pane" aria-label="全部模型层总览"><div class="view"><details class="path-demo" id="path-demo"><summary>路径演示</summary><div class="propagation-controls" id="propagation-controls"><button id="prop-play" type="button">播放路径</button><button id="prop-reset" type="button">重置</button><label for="prop-step">查看层</label><input id="prop-step" type="range" min="18" max="48" value="18" aria-label="传播路径中查看的层"><span id="prop-progress"></span><button type="button" class="help" aria-label="传播模拟说明">ⓘ<span class="tip" role="tooltip">前向教学模拟：L18 注入局部扰动，后层扰动由前层扰动递推，并在特征方向混合；先放大再衰减。所有层始终显示同一份完整传播结果，播放仅逐层定位，不改变数据。权重与参数梯度保留各自独立的单层异常示例，未声称与这次激活扰动存在因果关系。不是盘古整网的真实前向计算。</span></button></div></details><svg id="scene" viewBox="-352 -210 2220 1260" role="group" aria-label="盘古 LLM 全部 49 层的 2.5D 堆叠图；通过下方层编号可选择任意层"><g id="guides" aria-hidden="true"></g><g id="planes"></g><g id="annotation"></g><g id="side-rms" aria-hidden="true" pointer-events="none"></g><g id="flow-ports"></g></svg></div>
+<section class="identity" aria-label="当前观察对象"><h2 id="identity-layer">L18</h2><h3 id="identity-name">Query / 输出激活</h3><p id="identity-shape">32768 × 1024</p><p id="identity-context">STEP 1280 · MICROBATCH 03</p><div class="identity-actions"><button id="open-inspector" class="text-action" aria-expanded="false" aria-controls="tensor-inspector">查看矩阵 ↗</button><button id="jump-alert" class="alert-jump" title="定位异常层；橙红表示采样值超出规则阈值"><span id="alert-summary" aria-live="polite"></span><span aria-hidden="true"> ↗</span></button></div></section><div class="sampling-note">MLA · Dense / MoE</div><div id="hover-preview" class="hover-preview" hidden></div><div class="workspace-split"><section class="atlas-pane" aria-label="全部模型层总览"><div class="view"><details class="path-demo" id="path-demo"><summary>路径演示</summary><div class="propagation-controls" id="propagation-controls"><button id="prop-play" type="button">播放路径</button><button id="prop-reset" type="button">重置</button><label for="prop-step">查看层</label><input id="prop-step" type="range" min="18" max="48" value="18" aria-label="传播路径中查看的层"><span id="prop-progress"></span><button type="button" class="help" aria-label="传播模拟说明">ⓘ<span class="tip" role="tooltip">前向教学模拟：L18 注入局部扰动，后层扰动由前层扰动递推，并在特征方向混合；先放大再衰减。所有层始终显示同一份完整传播结果，播放仅逐层定位，不改变数据。权重与参数梯度保留各自独立的单层异常示例，未声称与这次激活扰动存在因果关系。不是盘古整网的真实前向计算。</span></button></div></details><svg id="scene" viewBox="-352 -210 2220 1260" role="group" aria-label="盘古 LLM 全部 49 层的 2.5D 堆叠图；通过下方层编号可选择任意层"><g id="guides" aria-hidden="true"></g><g id="planes"></g><g id="annotation"></g><g id="side-rms" aria-hidden="true" pointer-events="none"></g><g id="flow-ports"></g></svg></div>
 <div class="bottom"><div class="mb-process" id="mb-process"><span id="mb-progress" class="sr"></span><button class="text-action playback-icon" id="mb-next" aria-label="暂停" title="暂停"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playback-symbol" d="M8 5v14M16 5v14"/></svg></button><button class="text-action playback-icon" id="mb-reset" aria-label="重置视图并重新播放" title="重置视图并重新播放"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a8 8 0 1 1 0 7M5 3v6h6"/></svg></button></div><div id="selected-summary" class="sr" aria-live="polite"></div><div class="bar-heading"><span><span id="bar-metric">权重幅度 RMS</span> <button type="button" class="help" id="bar-help" aria-label="柱状图说明">ⓘ<span class="tip" role="tooltip" id="bar-tip"></span></button></span><span id="rms-range"></span></div><div class="layer-scroll"><nav id="layer-list" class="layer-list" aria-label="层导航 L0 至 L48，点击或拖动选择模型层"></nav></div>
 
 
@@ -177,17 +178,18 @@ body.architecture-only{background:#111}
 <div class="detail-layout"><div><div class="whole-scroll"><svg id="whole-matrix" viewBox="0 0 2110 2110" role="img" aria-label="选中层的全部4096个模拟采样值，放大查看数字"></svg></div><div class="detail-readout" id="sample-readout" aria-live="polite">悬停或点击格子查看精确数值</div></div><aside class="inspect"><section class="diagnosis" id="diagnosis" aria-live="polite"></section><h3>采样统计</h3><dl id="whole-stats" aria-live="polite"></dl></aside></div>
 <details class="detail-foot"><summary>数据与模型说明</summary><div>异常数据与参考快照均为模拟，阈值仅用于交互演示，不是通用训练标准。“前向传播示例”使用扰动递推演示影响扩大与衰减；“单层异常示例”不模拟传播。所有计算均为教学近似，不是盘古整网实测。只检查展示的采样点，不能排除未采样位置异常。<br>尺寸由 hidden_size=2560、q_lora_rank=1024 推导；激活设定单样本 T=32768。右图一次呈现覆盖整个张量范围的 4096 个模拟采样值，不是数百万元素的全量实测。统计值来自同一组采样值。<a href="https://huggingface.co/openpangu/openPangu-2.0-Flash/blob/main/config.json" target="_blank" rel="noopener">公开配置参考</a> · 49 层沿用训练文档设定，未将公开模型视为相同版本。</div></details>
 </section></div></main>
+<script src="layer-neighbor-dock.js"></script>
 <script src="layer-data.js"></script>
+<script src="visual-system.js"></script>
+<script src="op-icons.js"></script>
+<script src="tensor-role-glyph.js"></script>
+<script src="op-glyph.js"></script>
 <script src="layer-front.js"></script>
 <script src="layer-stack-face.js"></script>
 <script>
 (()=>{
 'use strict';
 const NS='http://www.w3.org/2000/svg';
-const architectureOnly=new URLSearchParams(location.search).get('presentation')==='architecture';
-const architectureAutoplay=architectureOnly&&new URLSearchParams(location.search).get('autoplay')==='1';
-if(architectureOnly)document.body.classList.add('architecture-only');
-if(architectureAutoplay)document.body.classList.add('architecture-autoplay');
 // Foreshorten the horizontal basis for perceptually narrower matrix cells.
 let projectionX=.72,projectionY=.46*projectionX;
 const planeWidth=362,planeHeight=462;
@@ -208,6 +210,11 @@ const mbTickMs=32,mbTotalTicks=4*2*49,mbFinishMs=14244;
 let stepDemo=true;
 const stepTensorCache=new Map();
 const mbFactors=[.7,.9,1.1,1.3],demoLearningRate=.01;
+const architectureOnly=new URLSearchParams(location.search).get('presentation')==='architecture';
+const architectureAutoplay=architectureOnly&&new URLSearchParams(location.search).get('autoplay')==='1';
+if(architectureOnly)document.body.classList.add('architecture-only');
+if(architectureAutoplay)document.body.classList.add('architecture-autoplay');
+
 let selected=0,mode='activation',scenario='propagation',showAnomaly=!architectureOnly;const layers=[],buttons=[],cells=[],groups=[],labels=[],bars=[],textures=[];let summaries=[],blocks=[],maximum=1,currentData=[],blockLimit=1;
 const modes={weight:{name:'权重',code:'W',axes:'输出维度 × 输入维度'},gradient:{name:'参数梯度',code:'dL/dW',axes:''},activation:{name:'激活',code:'H',axes:'Token × 特征维度 · 单样本示意'}};
 function el(tag,attrs={},text){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n}
@@ -221,8 +228,8 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const displayedPositions=[],sideRmsLabels=[];
 const sideRmsGroup=document.getElementById('side-rms');
 function position(l,focus=focusPosition){
- // Keep horizontal coordinates invariant; selection only raises its layer.
- return {x:170+l*layerStepX,y:365-l*layerStepY-((!architectureOnly||architectureAutoplay)&&l===selected?210:0)};
+ const x=170+l*layerStepX,y=365-l*layerStepY;
+ return selected<0?{x,y}:window.layerNeighborDock(x,y,l-focus);
 }
 // Test the label footprint / top-left corner against foreground parallelograms.
 // Painter order is L48 ... L0, so only lower-index planes can occlude this layer.
@@ -275,7 +282,7 @@ function requestGeometry(){
  if(reducedMotion.matches){if(animationFrame)cancelAnimationFrame(animationFrame);animationFrame=0;lastFrameTime=0;focusPosition=hovered??selected;for(const l of layers)displayedPositions[l]=position(l,focusPosition);paintGeometry();return;}
  if(!animationFrame)animationFrame=requestAnimationFrame(animateGeometry);
 }
-function previewLayer(l){if(hovered===l)return;hovered=l;paintGeometry();if(l===null)document.getElementById('hover-preview').hidden=true}
+function previewLayer(l){if(hovered===l)return;hovered=l;requestGeometry();if(l===null)document.getElementById('hover-preview').hidden=true}
 // Only physical pointer movement selects a new hover target, so geometry moving
 // underneath a stationary cursor cannot trigger a pointerenter feedback loop.
 function bindDockSurface(surface){
@@ -291,13 +298,19 @@ function bindDockSurface(surface){
 }
 
 for(let l=0;l<49;l++){
- const g=el('g',{'class':'plane','data-layer':l});g.append(el('title',{},`Layer ${l} · MLA + ${l<2?'Dense FFN':'MoE'} · 双击查看层内图`));g.append(el('rect',{x:0,y:0,width:planeWidth,height:planeHeight,fill:'#131313',stroke:'#393939','class':'outline'}));
+ const g=el('g',{'class':'plane','data-layer':l,role:'button',tabindex:0,'aria-label':`查看 L${l} 层内图`});g.append(el('title',{},`Layer ${l} · MLA + ${l<2?'Dense FFN':'MoE'} · 点击查看层内图`));g.append(el('rect',{x:0,y:0,width:planeWidth,height:planeHeight,fill:'#131313',stroke:'#393939','class':'outline'}));
  const rmsLabel=el('text',{'font-family':'monospace','font-size':30,fill:'#ddd','dominant-baseline':'middle','class':'side-rms-value'});sideRmsLabels.push(rmsLabel);sideRmsGroup.append(rmsLabel);
  const label=el('text',{fill:'#a0a0a0','font-size':13,'font-family':'monospace','text-anchor':'end','class':'external-layer-number'},String(l));label.dataset.layer=String(l);label.style.cursor='pointer';label.addEventListener('click',()=>choose(l));labels.push(label);
  const matrix=el('g',{'data-matrix':l,transform:'translate(0 60)'});cells[l]=[];
  const texture=el('image',{x:40,y:92,width:260,height:260,'preserveAspectRatio':'none','pointer-events':'none'});textures.push(texture);
  g.append(el('text',{x:24,y:25,fill:'#aaa','font-size':12,'font-family':'monospace','pointer-events':'none','class':'layer-rms-label'},'RMS'),el('text',{x:24,y:42,fill:'#eee','font-size':26,'font-family':'monospace','class':'layer-rms-value','pointer-events':'none'},'—'));
- g.append(matrix);g.addEventListener('click',()=>choose(l));g.addEventListener('dblclick',()=>applyView(1));groups.push(g);layers.push(l);
+ g.append(matrix);
+ const enter=()=>{if(!enteringLayer){choose(l);openLayerFront(g)}};
+ g.addEventListener('click',enter);
+ g.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'&&event.key!==' ')return;
+  event.preventDefault();enter();
+ });groups.push(g);layers.push(l);
  const b=document.createElement('button');b.type='button';b.dataset.layer=String(l);b.className='layer-button';const track=document.createElement('span');track.className='bar-track';track.setAttribute('aria-hidden','true');const bar=document.createElement('span');bar.className='layer-bar';const numberLabel=document.createElement('span');numberLabel.className='bar-value';bar.append(numberLabel);track.append(bar);bars.push(bar);const number=document.createElement('span');number.className='layer-number';number.textContent="L"+l;b.append(track,number);b.setAttribute('aria-label',`Layer ${l}`);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>choose(l));nav.append(b);buttons.push(b);
 }
 // Fixed painter order preserves the layer sequence while the dock wave moves.
@@ -591,7 +604,6 @@ function playMBFrame(now){
  followMBLayer(state.layer);
  }
  if(lossChanged)drawWeightRail();
- if(elapsed>=mbFinishMs&&embeddedPlayback){startMB(true);return;}
  if(elapsed>=mbFinishMs){mbPlaying=false;mbElapsed=mbFinishMs;weightUpdated=true;mbRow=9;mode='weight';syncModeTabs();drawMatrices();redraw();return;}
  mbFrame=requestAnimationFrame(playMBFrame);
 }
@@ -719,7 +731,7 @@ function renderObservation(){
 }
 document.querySelectorAll('[data-observation]').forEach(b=>b.addEventListener('click',()=>{observation=b.dataset.observation;drawDetail();renderObservation()}));
 
-function choose(l){if(mbPlaying)pauseMB();selected=Math.max(0,Math.min(48,l));hovered=null;if(observation.startsWith('root'))observation='query';redraw()}
+function choose(l){if(enteringLayer)return;if(mbPlaying)pauseMB();selected=Math.max(0,Math.min(48,l));hovered=null;if(observation.startsWith('root'))observation='query';redraw()}
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',async()=>{pauseMB();stopPropagation();mode=b.dataset.mode;observation='query';document.querySelectorAll('[data-mode]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));if(await syncScenarioData()){drawMatrices();redraw()}}));
 document.getElementById('jump-alert').addEventListener('click',()=>{const next=layers.find(l=>l>selected&&alertCount(l)>0)??layers.find(l=>alertCount(l)>0);if(next!==undefined)choose(next)});
 nav.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();choose(selected+(e.key==='ArrowRight'?1:-1));buttons[selected].focus()}});
@@ -739,13 +751,41 @@ bindMagnifier(whole);
 const inspector=document.getElementById('tensor-inspector'),openInspector=document.getElementById('open-inspector');
 function syncIdentity(){
  document.getElementById('identity-layer').textContent='L'+selected;
+ frontLayer.textContent='L'+selected;
  document.getElementById('identity-context').textContent=mode==='weight'?`OPTIMIZER STEP 1280 · ${weightUpdated?'更新后':'累积 '+mbCompleted+'/4 · 更新前'}`:stepDemo?`STEP 1280 · MICROBATCH ${String(observedMB()+1).padStart(2,'0')}`:'STEP 1280 · MICROBATCH 03';
  document.getElementById('identity-name').textContent=observation==='query'?'Query / '+(mode==='activation'?'输出激活':modes[mode].name):document.getElementById('detail-title').textContent;
  document.getElementById('identity-shape').textContent=document.getElementById('detail-shape').textContent;
  window.LayerFront.update(layerFaceState(selected));
 }
 window.addEventListener('layer-front:inspect-query',()=>{if(mbPlaying)pauseMB();observation='query';redraw();inspector.hidden=false;openInspector.setAttribute('aria-expanded','true');});
-document.getElementById('open-layer-front').addEventListener('click',()=>applyView(1));
+const frontBack=document.createElement('button');
+frontBack.type='button';
+frontBack.textContent='返回模型总览';
+const frontHost=document.getElementById('layer-front');
+frontHost.classList.add('atlas-front-layout');
+const frontTools=frontHost.querySelector('.front-tools');
+const frontInfo=frontHost.querySelector('#front-info-button');
+const breadcrumb=document.createElement('nav');
+breadcrumb.setAttribute('aria-label','层内图导航');
+const frontLayer=document.createElement('span');
+breadcrumb.append(frontBack,document.createTextNode(' › '),frontLayer);
+frontHost.querySelector('.front-heading').prepend(breadcrumb);
+frontTools.dataset.liquidGlass='control';
+frontInfo.dataset.liquidGlass='icon';
+frontInfo.setAttribute('aria-label','图例与计算结构');
+frontInfo.textContent='ⓘ';
+frontHost.querySelector('.front-heading').append(frontInfo);
+frontHost.querySelector('#front-evidence').dataset.liquidGlass='panel';
+frontBack.addEventListener('click',()=>closeLayerFront());
+frontHost.addEventListener('click',event=>{
+ if(event.target.closest('#layer-frame-close'))closeLayerFront();
+});
+frontHost.addEventListener('keydown',event=>{
+ if((event.key==='Enter'||event.key===' ')&&event.target.closest('#layer-frame-close')){
+  event.preventDefault();
+  closeLayerFront();
+ }
+});
 openInspector.addEventListener('click',()=>{if(mbPlaying){pauseMB();redraw()}inspector.hidden=false;openInspector.setAttribute('aria-expanded','true');document.getElementById('close-inspector').focus()});
 function closeInspector(){hideMagnifier();if(inspector.classList.contains('expanded')){inspector.classList.remove('expanded');document.getElementById('expand-inspector').textContent='放大查看 ↗';return}inspector.hidden=true;openInspector.setAttribute('aria-expanded','false');openInspector.focus()}
 document.getElementById('close-inspector').addEventListener('click',closeInspector);
@@ -773,7 +813,60 @@ const viewPresets=[
  {name:'Side',px:.035,py:0,stepY:0,angle:90,cube:['M49 49H99V99H49Z','M49 49H99V99H49Z','M49 49H99V99H49Z']}
 ];
 let viewIndex=0;
-document.getElementById('cycle-view').addEventListener('click',()=>applyView((viewIndex+1)%viewPresets.length));
+let overview=null;
+let enteringLayer=false;
+async function openLayerFront(trigger){
+ if(viewIndex===1||enteringLayer)return;
+ enteringLayer=true;
+ if(mbPlaying){pauseMB();redraw()}
+ overview={index:viewIndex,box:zoomScene.getAttribute('viewBox'),zoom:sceneZoom,trigger};
+ previewLayer(null);
+ document.getElementById('hover-preview').hidden=true;
+ if(!reducedMotion.matches){
+  const layer=selected;
+  const from=overview.box.trim().split(/\s+/).map(Number);
+  const aspect=from[2]/from[3];
+  const height=Math.min(from[3],Math.max(planeHeight*1.5,planeWidth*1.3/aspect));
+  const width=height*aspect;
+  await new Promise(resolve=>{
+   const start=performance.now();
+   function frame(now){
+    const progress=reducedMotion.matches?1:Math.min(1,(now-start)/500);
+    const eased=1-(1-progress)**3;
+    const point=displayedPositions[layer]??position(layer);
+    const target=[point.x+(planeWidth*(1+projectionX)-width)/2,
+     point.y+(planeHeight+planeWidth*projectionY-height)/2,width,height];
+    zoomScene.setAttribute('viewBox',from.map((value,i)=>value+(target[i]-value)*eased).join(' '));
+    if(progress<1)requestAnimationFrame(frame);
+    else resolve();
+   }
+   requestAnimationFrame(frame);
+  });
+ }
+ applyView(1);
+ enteringLayer=false;
+ frontHost.querySelector('#layer-frame-close')?.focus();
+}
+function closeLayerFront(nextView=overview?.index){
+ if(viewIndex!==1||!overview)return;
+ const saved=overview;
+ overview=null;
+ applyView(nextView);
+ if(nextView===saved.index){
+  zoomScene.setAttribute('viewBox',saved.box);
+  sceneZoom=saved.zoom;
+ }
+ saved.trigger.focus();
+}
+document.getElementById('cycle-view').addEventListener('click',()=>{
+ if(enteringLayer)return;
+ if(viewIndex===1)closeLayerFront(2);
+ else if(viewIndex===0)openLayerFront(document.getElementById('cycle-view'));
+ else applyView(0);
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&viewIndex===1&&inspector.hidden&&document.getElementById('front-node-info').hidden)closeLayerFront();
+},true);
 function applyView(index){
  viewIndex=index;const v=viewPresets[viewIndex];
  document.body.classList.toggle('front-view',v.name==='Front');
@@ -807,6 +900,7 @@ function resetSceneView(){
 }
 zoomScene.addEventListener('wheel',event=>{
  event.preventDefault();
+ if(enteringLayer)return;
  const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
  const next=Math.max(.5,Math.min(4,sceneZoom*Math.exp(-Math.max(-160,Math.min(160,delta))*.0015)));
  if(next===sceneZoom)return;
@@ -839,7 +933,9 @@ async function boot(){
  hiddenResults.forEach((result,boundary)=>{if(result.status!=='missing')hiddenSnapshots.set(boundary,result)});
  if(await syncScenarioData()){architectureReady=true;if(parent===window||(architectureAutoplay&&embeddedPlayback))startMB(true);paintGeometry();if(parent!==window)parent.postMessage({type:'layer-demo-ready'},location.origin)}
 }
+
 boot();
 })();
 </script>
+<script src="inference-controls/liquid-glass.js"></script>
 </body></html>

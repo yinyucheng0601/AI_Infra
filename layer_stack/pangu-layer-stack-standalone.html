@@ -85,6 +85,15 @@ main{padding:18px 24px 20px}.compact-header{align-items:center;justify-content:s
 <div class="detail-foot">异常数据与参考快照均为模拟，阈值仅用于交互演示，不是通用训练标准。“前向传播示例”使用扰动递推演示影响扩大与衰减；“单层异常示例”不模拟传播。所有计算均为教学近似，不是盘古整网实测。只检查展示的采样点，不能排除未采样位置异常。<br>尺寸由 hidden_size=2560、q_lora_rank=1024 推导；激活设定单样本 T=32768。右图一次呈现覆盖整个张量范围的 4096 个模拟采样值，不是数百万元素的全量实测。柱高为同一组采样值的 RMS。<a href="https://huggingface.co/openpangu/openPangu-2.0-Flash/blob/main/config.json" target="_blank" rel="noopener">公开配置参考</a> · 49 层沿用训练文档设定，未将公开模型视为相同版本。</div>
 </section></div></main>
 <script>
+// BEGIN GENERATED NEIGHBOR DOCK
+// Smoothly open the stack around the current layer in SVG coordinates.
+window.layerNeighborDock = function(x, y, distance) {
+  const spread = (1 - Math.tanh(distance / .9)) / 2;
+  const lift = 180 * Math.exp(-.5 * (distance / .55) ** 2);
+  return {x:x - 220 * spread, y:y + 66 * spread - lift};
+};
+// END GENERATED NEIGHBOR DOCK
+
 (()=>{
 'use strict';
 const NS='http://www.w3.org/2000/svg';
@@ -109,9 +118,8 @@ let hovered=null,focusPosition=selected,animationFrame=0,lastFrameTime=0;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const displayedPositions=[];
 function position(l,focus=focusPosition){
- const d=l-focus,fraction=hovered!==null?(1-Math.tanh(d/.9))/2:(l<selected?1:l===selected?.5:0);
- const lift=hovered!==null?180*Math.exp(-.5*Math.pow(d/.55,2)):(l===selected?180:0);
- return {x:170+l*20-220*fraction,y:365-l*6+66*fraction-lift};
+ const x=170+l*20,y=365-l*6;
+ return window.layerNeighborDock(x,y,l-focus);
 }
 // Test the label footprint / top-left corner against foreground parallelograms.
 // Painter order is L48 ... L0, so only lower-index planes can occlude this layer.

@@ -1,0 +1,556 @@
+{
+  "catalog_sha256": "be3d5c62e68e38fcafd86d619d911a646d0a5761721558c44a9540e1fd66b476",
+  "assets": 57,
+  "patterns": [
+    {
+      "id": "training-graph",
+      "entry": "patterns/training-graph/index.html",
+      "exists": true,
+      "sha256": "c3e40755ba3cc3744e4679fbc22a0038a5da4ff0d59e88f02b20aad051a5287d",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/training-graph/index.html",
+          "sha256": "0f921aa9718a754bad1c4a5b6f10c407be9d495c45cb5911a0e935f22e8971c0",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "entry_hash_matches_catalog": false
+    },
+    {
+      "id": "reduction-memory-inspector",
+      "entry": "patterns/reduction-memory-inspector/index.html",
+      "exists": true,
+      "sha256": "e505ecd47cc4f6bd9c3730ce6f7365beb2a0f5acbe2d600595b2b370a2f07851",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/logsumexp-case5/index.html",
+          "sha256": "e505ecd47cc4f6bd9c3730ce6f7365beb2a0f5acbe2d600595b2b370a2f07851",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "expand-broadcast-inspector",
+      "entry": "patterns/expand-broadcast-inspector/index.html",
+      "exists": true,
+      "sha256": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/expand-broadcast-inspector/index.html",
+          "sha256": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/compute-investigation-trial/expand.html",
+          "sha256": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "unpack-layout-inspector",
+      "entry": "patterns/unpack-layout-inspector/index.html",
+      "exists": true,
+      "sha256": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/unpack-layout-inspector/index.html",
+          "sha256": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/compute-investigation-trial/unpack.html",
+          "sha256": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "paged-attention-graph",
+      "entry": "patterns/paged-attention-graph/Design/Toolkit Studio/graph-style-preview.html",
+      "exists": true,
+      "sha256": "a8243eb6c44edb0ac12f37f62bb00fa455d4dbced9214f703e8a88262aea377e",
+      "declared_sources": [
+        {
+          "repository": "pypto",
+          "path": "Design/Toolkit Studio/graph-style-preview.html",
+          "sha256": "a95ee8fcdc6ba46c205ada322e322cb11d80aa62544057c64998fe7e6bc796a4",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "entry_hash_matches_catalog": false
+    },
+    {
+      "id": "model-architecture-v41",
+      "entry": "patterns/model-architecture-v41/index.html",
+      "exists": true,
+      "sha256": "1548c4200fa93dedd9a749e0f3f2d7da927de4db42d44cf947953af9bbdbebc5",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/model-architecture-v41/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "1548c4200fa93dedd9a749e0f3f2d7da927de4db42d44cf947953af9bbdbebc5"
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v41/pattern.html",
+          "url": null,
+          "revision": null,
+          "sha256": "9669da0e55bfce30423f730bbe3896a53542a0397d056cd1a3735a71707e5a5b"
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v41/adapter.js",
+          "url": null,
+          "revision": null,
+          "sha256": "2b2bb9e496b3b56efea125bda17063bb36ac87eb4898f57da08c469527ae4de6"
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v41/model_architecture_graph.json",
+          "url": null,
+          "revision": null,
+          "sha256": "0ac91a91527cb80dc4966c7e626cc9c479e1cbd70730a7650d5a37f09239f204"
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/model-architecture-v4/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "8c2e613ab418071800fb58c7255a44ad51ccfd2523989a3f206961f80be69804"
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v4/pattern.html",
+          "url": null,
+          "revision": null,
+          "sha256": "4204c4fe27f8842c4093bba5375547cf52e2975f1c665e7d977c047918f4f2e6"
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v4/pattern.js",
+          "url": null,
+          "revision": null,
+          "sha256": "259589933d8b241f123e521c253356bdaefca5f001a7b06ce803c7a837c0d81e"
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v4/pattern.css",
+          "url": null,
+          "revision": null,
+          "sha256": "889354268812028b196ba5134e35af1c8b74f88533c981c06232daa408b784f9"
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v4/preview.js",
+          "url": null,
+          "revision": null,
+          "sha256": "c4a167ddf208937df911b31b27550d8f5beedccecebdf6b05d79f6dfac657fe3"
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "csa-swimlane",
+      "entry": "patterns/csa-swimlane/index.html",
+      "exists": true,
+      "sha256": "3f0be081e98f9c69ad39bfd5728a7b2b7605285246bd188b5cf4194a2cf66858",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "3f0be081e98f9c69ad39bfd5728a7b2b7605285246bd188b5cf4194a2cf66858"
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/view.js",
+          "url": null,
+          "revision": null,
+          "sha256": "4212b57121037e1e274eaa802cb37de25de4d8c5e3ee1ab14effa9cffc03b4dc"
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/analysis.js",
+          "url": null,
+          "revision": null,
+          "sha256": "b77c2c97a5cc9aed23c93d9c5ae73bbe33d7674b5296e4859a8c443991bd7d21"
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/import.js",
+          "url": null,
+          "revision": null,
+          "sha256": "6cc36e61d1cd04759616571a36b9a02f6f136b2d40cc25f647ddf1bc2f87c011"
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/data.js",
+          "url": null,
+          "revision": null,
+          "sha256": "0d69458d185687268b95b45d1b736ff0b79a496d1c9b2b2e97d669a8739243a6"
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "critical-path-swimlane",
+      "entry": "patterns/critical-path-swimlane/index.html",
+      "exists": true,
+      "sha256": "d85e4fe050d5fefe390f2078a8f5fa5fd348e6892857fb7873411f8fc61ebfc5",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/critical-path-swimlane/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "7135addb0b4627d6eb9e40780089af2dc8f69a30dd906aa089dff33ec8c50c9d"
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/critical-path-swimlane/pattern.js",
+          "url": null,
+          "revision": null,
+          "sha256": "2f830de5077fd0dd80880307a0d7509791d701cbe5e1fd6e95b840484ac0c54b"
+        },
+        {
+          "repository": "PyPTO3-main",
+          "path": "Data/serving-strace-swimlane(2).json",
+          "sha256": "6216131acbd07fbe453279e729296e88276efcdf690b31d4d6d9d1ea36aebb60",
+          "url": "https://github.com/yinyucheng0601/PyPTO3/blob/5547283136bca92467a9b02dd0a02697e39fc4d4/Data/serving-strace-swimlane(2).json",
+          "revision": "5547283136bca92467a9b02dd0a02697e39fc4d4"
+        },
+        {
+          "repository": "PyPTO3-main",
+          "path": "Design/execution-triage-workbench/home.js",
+          "sha256": "dd3ced4ca616b8577a216e8eaea6e3f26d524c7a6494bd3c1badee6d419b2add",
+          "url": "https://github.com/yinyucheng0601/PyPTO3/blob/5547283136bca92467a9b02dd0a02697e39fc4d4/Design/execution-triage-workbench/home.js",
+          "revision": "5547283136bca92467a9b02dd0a02697e39fc4d4"
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/critical-path-swimlane/workbench.js",
+          "url": null,
+          "revision": null,
+          "sha256": "be4fdac03ac0e58907cae21666b450bfc936815c81576039f2827e258eef001e"
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/critical-path-swimlane/evidence-view.js",
+          "url": null,
+          "revision": null,
+          "sha256": "f1774592e574cbe2daafe213bad5b12c3a1931161a7e9fe09aa7daf06f0310ea"
+        }
+      ],
+      "entry_hash_matches_catalog": false
+    },
+    {
+      "id": "memory-inspector",
+      "entry": "patterns/memory-inspector/index.html",
+      "exists": true,
+      "sha256": "3f41434c096ededee3a9ebd90e12e837c31cec00358cf1b5b117e40bce527a9a",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/memory-inspector/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "3f41434c096ededee3a9ebd90e12e837c31cec00358cf1b5b117e40bce527a9a"
+        },
+        {
+          "repository": "PyPTO3-main",
+          "path": "Design/pass-error-cases/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "8d57de3d75d41fe0c042cc7925602ff904eeb06f6ad2cc2f5f24bf6b41e5d33c"
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "pass-error-cases",
+      "entry": "patterns/pass-error-cases/index.html",
+      "exists": true,
+      "sha256": "088db958199061fe31781c68a5c15905e1d88272a9e101399b5d8433466dcdf3",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/pass-error-cases/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "ecf3836a5af3b28b3282fb343781ac062462c868d79fd306c61bdce5a5a0845c"
+        },
+        {
+          "repository": "PyPTO3-main",
+          "path": "Design/pass-error-cases/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "ecf3836a5af3b28b3282fb343781ac062462c868d79fd306c61bdce5a5a0845c"
+        }
+      ],
+      "entry_hash_matches_catalog": false
+    },
+    {
+      "id": "atlas-950-anatomy",
+      "entry": "patterns/atlas-950-anatomy.md",
+      "exists": true,
+      "sha256": "47814fd403e274105760d58d17f9a24f87c95ff7e99fe939d7f777f90ee0fe12",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "atlas-950-anatomy/index.html",
+          "revision": null,
+          "sha256": "277fe86c3d94647eaabcdffa08f7550d4068ebe5d3d6f9521555c742dce43963"
+        }
+      ],
+      "entry_hash_matches_catalog": false
+    },
+    {
+      "id": "csa-pass-field",
+      "entry": "patterns/csa-pass-field/index.html",
+      "exists": true,
+      "sha256": "b166a67dd1148e16064bb09c5d329b342abcce1f47d6725438da4cd16e4dc6d2",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-pass-field/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "b166a67dd1148e16064bb09c5d329b342abcce1f47d6725438da4cd16e4dc6d2"
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "diagram-legend-library",
+      "entry": "reports/llm-compute/diagram-legend-library/index.html",
+      "exists": true,
+      "sha256": "3ad38df6b34839e92916ce58f7571355c11edd649dab1df094c505a78ed8053c",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/reports/llm-compute/diagram-legend-library/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "69860fd1f593fe3b876cb18bc4c52289da556160d0f38fd86b5eca01911b03a5"
+        }
+      ],
+      "entry_hash_matches_catalog": false
+    },
+    {
+      "id": "atlas-950-explorer",
+      "entry": "patterns/atlas-950-explorer.md",
+      "exists": true,
+      "sha256": "d0431566d0f00c56d092c7214dbfa503974d575c769d676c49814224a7802822",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "atlas-950-explorer/index.html",
+          "revision": null,
+          "sha256": "556f6923cdd6afe3da93182185f65fccd7e231a331563d5e27de8c24eb653d13"
+        }
+      ],
+      "entry_hash_matches_catalog": false
+    },
+    {
+      "id": "inference-layer-stack",
+      "entry": "patterns/inference-layer-stack/index.html",
+      "exists": true,
+      "sha256": "6c59e38797907d9fae0b5846ef679f0d30b755e213c5c90f1f585c5cdc80b2c1",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "layer_stack/inference-layer-stack.html",
+          "revision": null,
+          "sha256": "8770b84d7bd74ab89d64ea502e91c07952bb02eb05a2eb5573f456c9cbef4a01"
+        }
+      ],
+      "entry_hash_matches_catalog": false
+    },
+    {
+      "id": "pangu-layer-atlas-2",
+      "entry": "patterns/pangu-layer-atlas-2.md",
+      "exists": true,
+      "sha256": "2de5bbc84da253ddee4a5be18307cbefe33b659f310073f42ccf5f182626ae00",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "layer_stack/pangu-layer-stack_2.html",
+          "revision": null,
+          "sha256": "4f67a132107c1eed53204b1ab7f17d97d00d53e3e414e1fe642cfc89b4fefdd2"
+        }
+      ],
+      "entry_hash_matches_catalog": false
+    },
+    {
+      "id": "pangu-layer-atlas",
+      "entry": "patterns/pangu-layer-atlas.md",
+      "exists": true,
+      "sha256": "e6496660407b7d3b4404327a921e19b35cc56a0545115eb471f07bf436d23b84",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "layer_stack/pangu-layer-stack_副本.html",
+          "revision": null,
+          "sha256": "24f6e149fef5736772e4874e5da3103fc98d1febc93b096a306010b0ed0991cf"
+        }
+      ],
+      "entry_hash_matches_catalog": false
+    },
+    {
+      "id": "training-visualization-integrated-v2",
+      "entry": "patterns/npu-memory-atlas/variants/index_training.html",
+      "exists": true,
+      "sha256": "1e96b9354d52569f95839a1c64150ac1cfcfc20c61b87e890d2b5333a2e48259",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_training.html",
+          "sha256": "1e96b9354d52569f95839a1c64150ac1cfcfc20c61b87e890d2b5333a2e48259",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "npu-memory-atlas-training",
+      "entry": "patterns/npu-memory-atlas/variants/index_comm.html",
+      "exists": true,
+      "sha256": "4895539ee7180b2bab3c1f5f24847f5cb4ed711a55a883887e391d633415ad21",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm.html",
+          "revision": null,
+          "sha256": "4895539ee7180b2bab3c1f5f24847f5cb4ed711a55a883887e391d633415ad21"
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "unpack-case3-inspector",
+      "entry": "patterns/unpack-case3-inspector/index.html",
+      "exists": true,
+      "sha256": "de54b568a836c38389aec08eeacffbf8fe5bd837cbd3ddf269a8631916698f34",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/unpack-case3-inspector/index.html",
+          "sha256": "de54b568a836c38389aec08eeacffbf8fe5bd837cbd3ddf269a8631916698f34",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/unpack-case3/index.html",
+          "sha256": "ca8d14d2573e479e6001890f79bbf77826c743c41f21b8b962833e99c08154d1",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "scale-broadcast-inspector",
+      "entry": "patterns/scale-broadcast-inspector/index.html",
+      "exists": true,
+      "sha256": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/scale-broadcast-inspector/index.html",
+          "sha256": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/scale-investigation-trial/index.html",
+          "sha256": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "rsfa-performance-comparison",
+      "entry": "patterns/rsfa-performance-comparison/index.html",
+      "exists": true,
+      "sha256": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/rsfa-performance-comparison/index.html",
+          "sha256": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/rsfa-performance-trial/index.html",
+          "sha256": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    },
+    {
+      "id": "rmsnorm-residency-reuse",
+      "entry": "patterns/rmsnorm-residency-reuse/index.html",
+      "exists": true,
+      "sha256": "2c9fa21e4c3967991cfe3be242cac13d965d5ac3aaa2ff3e40247a35a44ff55d",
+      "declared_sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/rmsnorm-performance-investigation/index.html",
+          "sha256": "2c9fa21e4c3967991cfe3be242cac13d965d5ac3aaa2ff3e40247a35a44ff55d",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/fused-add-rmsnorm-independent/index.html",
+          "sha256": "fc36808ef8c1b960fe36fcadc78b62772199b5372157ce8a926dad3c6352cd94",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/layernorm-v4-950/index.html",
+          "sha256": "eb3dc912f2657e2e27e1319833132880e56094fa734726058bd80ca9cb005b07",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "entry_hash_matches_catalog": true
+    }
+  ]
+}

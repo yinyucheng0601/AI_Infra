@@ -1,0 +1,13 @@
+{
+  "id": "rsfa-performance-comparison",
+  "entry": "index.html",
+  "usageContract": "TEMPLATE.md",
+  "template": {
+    "id": "matched-performance-comparison",
+    "input": "One benchmark capture, with comparable path and case identifiers, implementation records, duration in ms, samples, and source provenance",
+    "binding": "comparison-binding.js",
+    "instances": [
+      {"entry": "index.html", "data": "source/ablation_raw_data.json"}
+    ]
+  }
+}

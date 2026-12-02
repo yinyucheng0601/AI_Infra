@@ -1,6 +1,6 @@
 const fs=require("fs"),vm=require("vm"),assert=require("assert"),path=require("path");
 const root=process.argv[2]||__dirname,ctx=vm.createContext({window:{},console});
-for(const f of ["canonical.js","content.js","graph-model.js","graph-layout.js","expert-glyph.js","training-graph.js","rank-pattern/planner.js","rank-model.js","deployment-model.js"])vm.runInContext(fs.readFileSync(path.join(root,f),"utf8"),ctx);
+for(const f of ["../../reports/llm-compute/diagram-legend-library/tensor-role-glyph.js","canonical.js","content.js","graph-model.js","graph-layout.js","expert-glyph.js","training-graph.js","rank-pattern/coordinate-binding.js","rank-pattern/planner.js","rank-model.js","deployment-model.js"])vm.runInContext(fs.readFileSync(path.join(root,f),"utf8"),ctx);
 let count=0;
 for(const tp of [1,2,4])for(const ep of [1,2,4].filter(e=>e<=8/tp))for(const experts of [4,8,16,32,64])for(let token=0;token<8;token++)for(const focus of [0,7])for(const mode of ["tp","cache","dispatch","return","dp","edp"]){
 const p={tp,ep,experts,token,sp:true,cache:"shard",ffn:"moe"};

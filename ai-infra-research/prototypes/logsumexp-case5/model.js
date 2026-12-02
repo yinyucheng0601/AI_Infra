@@ -6,23 +6,13 @@
   const params = {dtype:'float32',shape,strides,axes:[0,1],outputShape:[53,39],testOutputShape:[2067],tileLen:1,tileNum:2067,shapeLen:4,dimLen:2,hostStrides:[55809,2067],tilingKey:2,blockDim:1,outerTileLen:8,outerTileNum:4,outerTailTileLen:7,innerTileLen:16,innerTileNum:1,innerTailTileLen:11,tileElemBase:7};
   const assumption = '条件：有效轴按 dim=[3,2]、tileDim=[1,0] 分类；dim 尾部未初始化，实际 API/硬件访问尚未验证。';
   function integer(v,max,name) { if (!Number.isInteger(v)||v<0||v>=max) throw new RangeError(name); }
-  function offset(a,b,c,d) { return ((a*27+b)*53+c)*39+d; }
-  function decode(n) { if(n<0||n>=total) return null; return [Math.floor(n/55809),Math.floor(n/2067)%27,Math.floor(n/39)%53,n%39]; }
+  const bindReduction = root.bindReduction || require('../_shared/reduction-mapping.js');
+  const {offset, decode, group} = bindReduction({
+    shape, elementBytes:4, blockBytes:32, innerTile:16, hasComputeSum:true
+  });
   function members(c,d) {
     integer(c,53,'c');integer(d,39,'d');
     return Array.from({length:189},(_,q)=>{const a=Math.floor(q/27),b=q%27; return {a,b,c,d,offset:offset(a,b,c,d),bytes:offset(a,b,c,d)*4,inner:b<16?0:1};});
-  }
-  function group(c,outer,inner) {
-    integer(c,53,'c');integer(outer,5,'outer');integer(inner,2,'inner');
-    const b0=inner?16:0,L=inner?11:16,d0=outer*8,validLanes=outer===4?7:8;
-    const src=[[d0,d0+7,0,1,39],[c,c,0,1,53],[b0,b0+L-1,0,1,27],[0,6,0,1,7]];
-    const dst=[[0,7,0,1,8],[0,0,0,1,1],[0,L-1,0,1,L],[0,6,0,1,7]];
-    const slots=[];
-    for(let a=0;a<7;a++)for(let b=b0;b<b0+L;b++)for(let lane=0;lane<8;lane++) {
-      const n=offset(a,b,c,d0+lane),q=a*L+b-b0;
-      slots.push({a,b,c,d:d0+lane,lane,offset:n,bytes:n*4,local:q*8+lane,localBytes:(q*8+lane)*4,work:q,consumed:lane<validLanes,legalCoordinate:d0+lane<39,inAllocation:n<total,alias:decode(n)});
-    }
-    return {id:`c${c}/d${d0}/b${b0}`,c,outer,inner,b0,L,d0,validLanes,src,dst,slots,computeLen:7*L,repeat:Math.ceil(7*L/8),requested:7*L*8,writtenBytes:7*L*32,yOffset:c*39+d0};
   }
   function element(c,d,a,b) {
     integer(a,7,'a');integer(b,27,'b');integer(c,53,'c');integer(d,39,'d');

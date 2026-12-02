@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prefix Cache 恢复证据</title>
+<style>
+:root{color-scheme:dark;background:#141517;color:#edf0f5;font:16px/1.55 system-ui,sans-serif}
+body{width:min(100% - 36px,980px);margin:52px auto}
+h1{font-size:clamp(30px,5vw,50px);letter-spacing:-.04em;margin:0}
+p{color:#c4c7ce}a{color:#c9dcff}
+button{background:#282b31;color:inherit;border:0;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#dcf692;color:#141517}
+:focus-visible{text-decoration:underline;text-underline-offset:4px;outline:none}
+[data-tip]{position:relative}
+[data-tip]:is(:hover,:focus-visible)::after{content:attr(data-tip);position:absolute;z-index:2;top:calc(100% + 4px);left:0;background:#eee;color:#151515;padding:4px 8px;border-radius:4px;font-size:13px;width:max-content;max-width:200px}
+#scopes{display:flex;gap:8px;flex-wrap:wrap}
+#flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px;margin:30px 0}
+article{border-top:1px solid #51555d;padding:18px 0}
+article h2{margin:0 0 10px}
+article strong{display:block;font-size:22px}
+output{display:block;min-height:4em;margin-top:18px}
+</style>
+<main>
+<p>DeepSeek V4 Flash · Prefix Cache · 案例回放</p>
+<h1>HBM 回收后实际发生了 LOAD 吗？</h1>
+<p>选择部署和 revision，核查对应设备记录覆盖的恢复条件。</p>
+<nav id="scopes" aria-label="部署条件"></nav>
+<p id="topology"></p>
+<section id="flow" aria-label="按修订对照"></section>
+<button id="verify" data-tip="按所选 revision 和拓扑列出发布验证所需产物">核查发布资格</button>
+<output id="result" aria-live="polite"></output>
+<p><a id="source" data-tip="打开原始测试摘要">PR #319 · Device qualification</a></p>
+</main>
+<script src="cache-data.js"></script>
+<script src="cache.js"></script>
+</html>

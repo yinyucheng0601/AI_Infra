@@ -6,7 +6,7 @@ const path = require('node:path');
 const M = require('./rank-model.js');
 const box = { RankAtlasModel: M };
 vm.createContext(box);
-for (const file of ['approved-glyphs.js', 'compute-graph.js'])
+for (const file of ['../../../../'+require('./glyph-provenance.json').sources[0].file, 'approved-glyphs.js', 'compute-graph.js'])
   vm.runInContext(fs.readFileSync(path.join(__dirname, file), 'utf8'), box);
 const G = box.RankComputeGraph, B = {...M.baseline};
 let failures = 0;
@@ -72,7 +72,8 @@ check('All weight consumers have connected graph nodes; rendering is pure',()=>{
 check('Current upstream glyph renderer provenance',()=>{
  const crypto=require('node:crypto'),provenance=require('./glyph-provenance.json');
  for(const source of provenance.sources){const text=fs.readFileSync(path.resolve(__dirname,'../../../..',source.file),'utf8');
-  for(const [name,hash] of Object.entries(source.functions)){
+  if(source.sha256)assert.equal(crypto.createHash('sha256').update(text).digest('hex'),source.sha256,source.file);
+  for(const [name,hash] of Object.entries(source.functions||{})){
    const line=text.split('\n').find(line=>line.startsWith('function '+name+'('));
    assert(line);assert.equal(crypto.createHash('sha256').update(line).digest('hex'),hash,source.file+':'+name);
   }

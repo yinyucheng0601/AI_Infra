@@ -1,0 +1,13 @@
+{
+  "id": "memory-inspector",
+  "entry": "index.html",
+  "usageContract": "TEMPLATE.md",
+  "template": {
+    "id": "static-pass-memory-inspector",
+    "input": "MI-01 AllocateMemoryAddr snapshot plus a function, optional memory space and tile or source line",
+    "binding": "memory-binding.js",
+    "instances": [
+      {"entry": "index.html", "data": "demo.html"}
+    ]
+  }
+}

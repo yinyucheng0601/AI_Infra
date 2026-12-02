@@ -159,8 +159,8 @@
   background-color:#F8F8F8;
   --v4-report-value:#578700;
   --v4-report-parameter:#8550c8;
-  --v4-report-compute:#d2d2d2;
-  --v4-report-ink:#202020;
+  --v4-report-compute:#d5d5d5;
+  --v4-report-ink:#161616;
 }
 .pto-dv4-architecture.is-report-architecture .pto-model-graphviz-node[data-report-kind='compute'] > rect {
   fill:var(--v4-report-compute) !important;
@@ -257,3 +257,10 @@
 :root[data-theme='dark'] .is-report-architecture .pto-model-graphviz-edge[data-report-residual='true']:not(.is-flow-hover) { stroke:#a0a0a0 !important; stroke-width:2px !important; }
 :root[data-theme='dark'] .is-report-architecture .v4-report-residual-label { fill:#a0a0a0; }
 .is-report-architecture .pto-model-graphviz-node.is-flow-hover .v4-report-residual-label { fill:var(--v4-report-value); }
+
+:root[data-theme='dark'] .is-report-architecture .pto-model-graphviz-cluster[data-report-foldable='true'] > rect:first-child {
+  fill:#1b1b1b; fill-opacity:1; stroke:none;
+}
+:root[data-theme='dark'] .is-report-architecture .pto-model-graphviz-cluster[data-report-foldable='true'][data-report-depth='1'] > rect:first-child {
+  fill:#242424;
+}

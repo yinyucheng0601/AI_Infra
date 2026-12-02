@@ -1,0 +1,1712 @@
+[
+  {
+    "path": "ai-infra-research/methods/ai-infra-glyphs/assets/filled-tensor-preview.html",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          21
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/scripts/package_investigation.py"
+  },
+  {
+    "path": "ai-infra-research/methods/ai-infra-glyphs/assets/legend-library.html",
+    "candidates": {
+      "shared call": {
+        "count": 14,
+        "first_lines": [
+          94
+        ]
+      },
+      "style": {
+        "count": 42,
+        "first_lines": [
+          94
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/scripts/package_investigation.py"
+  },
+  {
+    "path": "ai-infra-research/methods/ai-infra-glyphs/assets/tensor-role-glyph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          7
+        ]
+      },
+      "shared call": {
+        "count": 2,
+        "first_lines": [
+          34,
+          36
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/scripts/package_investigation.py"
+  },
+  {
+    "path": "ai-infra-research/methods/llm-compute-diagrams/assets/approved-legend-library.html",
+    "candidates": {
+      "style": {
+        "count": 42,
+        "first_lines": [
+          70
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Bundled source-reference snapshot; new Tensor calls use the renderer in the same Skill package."
+  },
+  {
+    "path": "ai-infra-research/methods/llm-compute-diagrams/assets/filled-tensor-preview.html",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          21
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/reports/llm-compute/diagram-legend-library/filled-tensor-preview.html"
+  },
+  {
+    "path": "ai-infra-research/methods/llm-compute-diagrams/assets/keynote-light/legend-library.html",
+    "candidates": {
+      "style": {
+        "count": 42,
+        "first_lines": [
+          95
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Approved Keynote snapshot with its own palette and source manifest."
+  },
+  {
+    "path": "ai-infra-research/methods/llm-compute-diagrams/assets/tensor-role-glyph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          7
+        ]
+      },
+      "shared call": {
+        "count": 2,
+        "first_lines": [
+          34,
+          36
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/reports/llm-compute/diagram-legend-library/tensor-role-glyph.js"
+  },
+  {
+    "path": "ai-infra-research/patterns/model-architecture-qwen3-14b/decorate.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          56
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/pattern.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          1059
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/decorate.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          57
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/approved-glyphs.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          37
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          40
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/compute-graph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          76
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Delegates ordinary Tensor and explicit partition rendering to approved-glyphs.js."
+  },
+  {
+    "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/rank-workbench.css",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          86
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Style hook for explicit tensor partitions, separate from the shared role glyph."
+  },
+  {
+    "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/full-graph-source.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          292
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/stack-face-source.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          14
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/verify-stack-docking-v3.cjs",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          31
+        ]
+      }
+    },
+    "status": "verification helper"
+  },
+  {
+    "path": "ai-infra-research/patterns/paged-attention-graph/Design/Toolkit Studio/js/studio-graph-legend-skin.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          24
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "ai-infra-research/patterns/paged-attention-graph/Design/Toolkit Studio/styles/graph-style-preview.css",
+    "candidates": {
+      "style": {
+        "count": 3,
+        "first_lines": [
+          83,
+          84,
+          85
+        ]
+      }
+    },
+    "status": "guarded host styles"
+  },
+  {
+    "path": "ai-infra-research/patterns/reduction-memory-inspector/index.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          408
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          409
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "ai-infra-research/patterns/rmsnorm-residency-reuse/fused-add.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          8949
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          8976,
+          8978,
+          8982
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/prototypes/fused-add-rmsnorm-independent/index.html"
+  },
+  {
+    "path": "ai-infra-research/patterns/rmsnorm-residency-reuse/index.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          9042
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          9069,
+          9071,
+          9075
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/prototypes/rmsnorm-performance-investigation/index.html"
+  },
+  {
+    "path": "ai-infra-research/patterns/rmsnorm-residency-reuse/layer-norm-v4.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          2672
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          2699,
+          2701,
+          2705
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/prototypes/layernorm-v4-950/index.html"
+  },
+  {
+    "path": "ai-infra-research/patterns/training-graph/canonical.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          273
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "ai-infra-research/patterns/training-graph/training-demo.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          822
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          849,
+          851,
+          1125
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/patterns/training-graph/build-offline.py"
+  },
+  {
+    "path": "ai-infra-research/prototypes/fused-add-rmsnorm-independent/index.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          8949
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          8976,
+          8978,
+          8982
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/prototypes/fused-add-rmsnorm-independent/build.py"
+  },
+  {
+    "path": "ai-infra-research/prototypes/layernorm-v4-950/index.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          2672
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          2699,
+          2701,
+          2705
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/prototypes/layernorm-v4-950/build.py"
+  },
+  {
+    "path": "ai-infra-research/prototypes/logsumexp-case5/index.html",
+    "candidates": {
+      "renderer": {
+        "count": 2,
+        "first_lines": [
+          420,
+          453
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          447,
+          449,
+          454
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/prototypes/logsumexp-case5/build.py"
+  },
+  {
+    "path": "ai-infra-research/prototypes/logsumexp-case5/verify-visual.cjs",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          11
+        ]
+      }
+    },
+    "status": "verification helper"
+  },
+  {
+    "path": "ai-infra-research/prototypes/rmsnorm-performance-investigation/index.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          9042
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          9069,
+          9071,
+          9075
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/prototypes/rmsnorm-performance-investigation/build.py"
+  },
+  {
+    "path": "ai-infra-research/reports/deepinfer-system-20261021/v2-visuals.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          12
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          13
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/deepinfer-performance-atlas-v1.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          24
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/deepinfer-performance-atlas-v2.html",
+    "candidates": {
+      "renderer": {
+        "count": 2,
+        "first_lines": [
+          142,
+          185
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          169,
+          171,
+          186
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/reports/deepinfer-system-20261021/build_v2.py"
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/deepseek-v41-architecture/DeepSeek-V4.1-Architecture-Report-v1.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          174
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/deepseek-v41-architecture/DeepSeek-V4.1-Architecture-Report-v2.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          174
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/diagram-legend-library/build.cjs",
+    "candidates": {
+      "shared call": {
+        "count": 2,
+        "first_lines": [
+          151,
+          154
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Formal renderer, generated reference, or its validation."
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/diagram-legend-library/filled-tensor-preview.html",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          21
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Formal renderer, generated reference, or its validation."
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/diagram-legend-library/index.html",
+    "candidates": {
+      "shared call": {
+        "count": 14,
+        "first_lines": [
+          94
+        ]
+      },
+      "style": {
+        "count": 42,
+        "first_lines": [
+          94
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/reports/llm-compute/diagram-legend-library/build.cjs"
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/diagram-legend-library/logic-refined.cjs",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          13
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Formal renderer, generated reference, or its validation."
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/diagram-legend-library/tensor-role-glyph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          7
+        ]
+      },
+      "shared call": {
+        "count": 2,
+        "first_lines": [
+          34,
+          36
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Formal renderer, generated reference, or its validation."
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/diagram-legend-library/validate.cjs",
+    "candidates": {
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          90,
+          93,
+          155
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Formal renderer, generated reference, or its validation."
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/llm-inference-dense-to-clusters-v1.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          106
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          107
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Uses canonical renderer through an explicit tensor/cache dispatcher, verified in Chromium."
+  },
+  {
+    "path": "ai-infra-research/reports/llm-compute/training-parallel-communication-v1.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          70
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          73
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "ai-infra-research/scripts/verify_tensor_glyphs_browser.cjs",
+    "candidates": {
+      "shared call": {
+        "count": 16,
+        "first_lines": [
+          56,
+          64,
+          72,
+          97,
+          125,
+          141,
+          147,
+          151
+        ]
+      },
+      "style": {
+        "count": 5,
+        "first_lines": [
+          13,
+          14,
+          128,
+          218,
+          233
+        ]
+      }
+    },
+    "status": "verification helper"
+  },
+  {
+    "path": "ai-infra-research/skills.html",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          3996
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/scripts/build.py"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ablation.html",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          1217,
+          1224
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/glyph-library/filled-tensor-preview.html",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          21
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/reports/llm-compute/diagram-legend-library/filled-tensor-preview.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/glyph-library/index.html",
+    "candidates": {
+      "shared call": {
+        "count": 14,
+        "first_lines": [
+          94
+        ]
+      },
+      "style": {
+        "count": 42,
+        "first_lines": [
+          94
+        ]
+      }
+    },
+    "status": "distribution copy to verify",
+    "source": "ai-infra-research/reports/llm-compute/diagram-legend-library/index.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/glyph-library/tensor-role-glyph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          7
+        ]
+      },
+      "shared call": {
+        "count": 2,
+        "first_lines": [
+          34,
+          36
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/reports/llm-compute/diagram-legend-library/tensor-role-glyph.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/layer-live/canvas-layout.css",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          246,
+          252
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/sync-layer-live.py",
+    "asset": "canvas-layout.css"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/layer-live/layer-front.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          33
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          32
+        ]
+      },
+      "style": {
+        "count": 1,
+        "first_lines": [
+          101
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/sync-layer-live.py",
+    "asset": "layer-front.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/layer-live/layer-stack-face.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          5
+        ]
+      },
+      "canvas candidate": {
+        "count": 2,
+        "first_lines": [
+          5,
+          16
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/sync-layer-live.py",
+    "asset": "layer-stack-face.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/layer-live/tensor-role-glyph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          7
+        ]
+      },
+      "shared call": {
+        "count": 2,
+        "first_lines": [
+          34,
+          36
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/sync-layer-live.py",
+    "asset": "tensor-role-glyph.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/npu-memory-atlas/variants/index_comm/approved-glyphs.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          37
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          40
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/approved-glyphs.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/npu-memory-atlas/variants/index_comm/compute-graph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          76
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/compute-graph.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/npu-memory-atlas/variants/index_comm/rank-workbench.css",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          86
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/rank-workbench.css"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/paged-attention-graph/Design/Toolkit Studio/js/studio-graph-legend-skin.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          24
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/patterns/paged-attention-graph/Design/Toolkit Studio/js/studio-graph-legend-skin.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/paged-attention-graph/Design/Toolkit Studio/styles/graph-style-preview.css",
+    "candidates": {
+      "style": {
+        "count": 3,
+        "first_lines": [
+          83,
+          84,
+          85
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/patterns/paged-attention-graph/Design/Toolkit Studio/styles/graph-style-preview.css"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/reduction-memory-inspector/index.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          408
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          409
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/patterns/reduction-memory-inspector/index.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/rmsnorm-residency-reuse/fused-add.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          8949
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          8976,
+          8978,
+          8982
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/patterns/rmsnorm-residency-reuse/fused-add.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/rmsnorm-residency-reuse/index.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          9042
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          9069,
+          9071,
+          9075
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/patterns/rmsnorm-residency-reuse/index.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/assets/pattern-library/reports/llm-compute/diagram-legend-library/tensor-role-glyph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          7
+        ]
+      },
+      "shared call": {
+        "count": 2,
+        "first_lines": [
+          34,
+          36
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-research/reports/llm-compute/diagram-legend-library/tensor-role-glyph.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/history/architecture-v1/index.html",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          730,
+          737
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/history/architecture-v1/launch.js",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          88
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/history/before-cover-merge-2026-11-03/index.html",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          927,
+          934
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/history/draft-02/index.html",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          178,
+          185
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/history/draft-02/launch.js",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          75
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/history/draft-03/index.html",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          229,
+          236
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/history/draft-03/launch.js",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          76
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/history/draft-04/index.html",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          265,
+          272
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/history/draft-04/launch.js",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          90
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/history/draft-05/index.html",
+    "candidates": {
+      "style": {
+        "count": 4,
+        "first_lines": [
+          264,
+          271,
+          328,
+          335
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/history/draft-05/launch.js",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          91,
+          99
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/index.html",
+    "candidates": {
+      "shared call": {
+        "count": 8,
+        "first_lines": [
+          1376
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/build.py"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/launch-ablation.js",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          88
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/launch.js",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          89
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Anchors Query links to the canonical panel; does not paint the Tensor."
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/fixture-B6hjhwOW.js",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          70,
+          77
+        ]
+      }
+    },
+    "status": "unreferenced release module",
+    "entry": "ai-infra-visual-arch-v3/ppt/index.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/fixture-B9F_Xgv_.js",
+    "candidates": {
+      "shared call": {
+        "count": 8,
+        "first_lines": [
+          86
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/sync-tensor-assets.py",
+    "note": "Current release uses a compatibility selector for the canonical Query panel."
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/fixture-BfhaP3_L.js",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          70,
+          77
+        ]
+      }
+    },
+    "status": "unreferenced release module",
+    "entry": "ai-infra-visual-arch-v3/ppt/index.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/fixture-CVnBb7iu.js",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          70,
+          77
+        ]
+      }
+    },
+    "status": "unreferenced release module",
+    "entry": "ai-infra-visual-arch-v3/ppt/index.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/glyph-library/filled-tensor-preview.html",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          21
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/glyph-library/filled-tensor-preview.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/glyph-library/index.html",
+    "candidates": {
+      "shared call": {
+        "count": 14,
+        "first_lines": [
+          94
+        ]
+      },
+      "style": {
+        "count": 42,
+        "first_lines": [
+          94
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/glyph-library/index.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/glyph-library/tensor-role-glyph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          7
+        ]
+      },
+      "shared call": {
+        "count": 2,
+        "first_lines": [
+          34,
+          36
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/glyph-library/tensor-role-glyph.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/layer-live/canvas-layout.css",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          246,
+          252
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/layer-live/canvas-layout.css"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/layer-live/layer-front.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          37
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          36
+        ]
+      },
+      "style": {
+        "count": 1,
+        "first_lines": [
+          105
+        ]
+      }
+    },
+    "status": "distribution copy to verify"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/layer-live/layer-stack-face.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          5
+        ]
+      },
+      "canvas candidate": {
+        "count": 2,
+        "first_lines": [
+          5,
+          16
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/layer-live/layer-stack-face.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/layer-live/tensor-role-glyph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          7
+        ]
+      },
+      "shared call": {
+        "count": 2,
+        "first_lines": [
+          34,
+          36
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/layer-live/tensor-role-glyph.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/pattern-library/patterns/npu-memory-atlas/variants/index_comm/approved-glyphs.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          37
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          40
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/npu-memory-atlas/variants/index_comm/approved-glyphs.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/pattern-library/patterns/npu-memory-atlas/variants/index_comm/compute-graph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          76
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/npu-memory-atlas/variants/index_comm/compute-graph.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/pattern-library/patterns/npu-memory-atlas/variants/index_comm/rank-workbench.css",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          86
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/npu-memory-atlas/variants/index_comm/rank-workbench.css"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/pattern-library/patterns/paged-attention-graph/Design/Toolkit Studio/js/studio-graph-legend-skin.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          24
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/paged-attention-graph/Design/Toolkit Studio/js/studio-graph-legend-skin.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/pattern-library/patterns/paged-attention-graph/Design/Toolkit Studio/styles/graph-style-preview.css",
+    "candidates": {
+      "style": {
+        "count": 3,
+        "first_lines": [
+          83,
+          84,
+          85
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/paged-attention-graph/Design/Toolkit Studio/styles/graph-style-preview.css"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/pattern-library/patterns/reduction-memory-inspector/index.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          408
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          409
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/reduction-memory-inspector/index.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/pattern-library/patterns/rmsnorm-residency-reuse/fused-add.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          8949
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          8976,
+          8978,
+          8982
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/rmsnorm-residency-reuse/fused-add.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/pattern-library/patterns/rmsnorm-residency-reuse/index.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          9042
+        ]
+      },
+      "shared call": {
+        "count": 3,
+        "first_lines": [
+          9069,
+          9071,
+          9075
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/pattern-library/patterns/rmsnorm-residency-reuse/index.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/pattern-library/reports/llm-compute/diagram-legend-library/tensor-role-glyph.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          7
+        ]
+      },
+      "shared call": {
+        "count": 2,
+        "first_lines": [
+          34,
+          36
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/assets/pattern-library/reports/llm-compute/diagram-legend-library/tensor-role-glyph.js"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/scene-runtime-DZKTbovi.js",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          1
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Retained release selector, verified against the canonical Query panel in Chromium."
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/assets/scene-runtime-MjPXtXjg.js",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          1
+        ]
+      }
+    },
+    "status": "unreferenced release module",
+    "entry": "ai-infra-visual-arch-v3/ppt/index.html"
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/ppt/scenes/layers.html",
+    "candidates": {
+      "shared call": {
+        "count": 8,
+        "first_lines": [
+          25
+        ]
+      }
+    },
+    "status": "generated",
+    "source": "ai-infra-visual-arch-v3/sync-tensor-assets.py",
+    "note": "Current release uses a compatibility selector for the canonical Query panel."
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/presentation/scene-runtime.js",
+    "candidates": {
+      "style": {
+        "count": 1,
+        "first_lines": [
+          40
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Anchors Query links to the canonical panel; does not paint the Tensor."
+  },
+  {
+    "path": "ai-infra-visual-arch-v3/presentation/scenes/layers.html",
+    "candidates": {
+      "shared call": {
+        "count": 8,
+        "first_lines": [
+          25
+        ]
+      }
+    },
+    "status": "reviewed",
+    "note": "Contains generated L18 SVG and references the updated layer-faces assets."
+  },
+  {
+    "path": "layer_stack/canvas-layout.css",
+    "candidates": {
+      "style": {
+        "count": 2,
+        "first_lines": [
+          246,
+          252
+        ]
+      }
+    },
+    "status": "guarded host styles"
+  },
+  {
+    "path": "layer_stack/inference-layer-stack-before-ablation.html",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          789
+        ]
+      },
+      "style": {
+        "count": 1,
+        "first_lines": [
+          151
+        ]
+      }
+    },
+    "status": "historical comparison"
+  },
+  {
+    "path": "layer_stack/inference-layer-stack.css",
+    "candidates": {
+      "style": {
+        "count": 13,
+        "first_lines": [
+          9,
+          38,
+          187,
+          191,
+          192
+        ]
+      }
+    },
+    "status": "user-approved visual reference"
+  },
+  {
+    "path": "layer_stack/inference-layer-stack.html",
+    "candidates": {
+      "renderer": {
+        "count": 2,
+        "first_lines": [
+          1841,
+          1930
+        ]
+      },
+      "shared call": {
+        "count": 2,
+        "first_lines": [
+          1855,
+          1962
+        ]
+      }
+    },
+    "status": "user-approved visual reference"
+  },
+  {
+    "path": "layer_stack/layer-front.js",
+    "candidates": {
+      "renderer": {
+        "count": 1,
+        "first_lines": [
+          33
+        ]
+      },
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          32
+        ]
+      },
+      "style": {
+        "count": 1,
+        "first_lines": [
+          101
+        ]
+      }
+    },
+    "status": "migrated"
+  },
+  {
+    "path": "layer_stack/layer-stack-face.js",
+    "candidates": {
+      "shared call": {
+        "count": 1,
+        "first_lines": [
+          5
+        ]
+      },
+      "canvas candidate": {
+        "count": 2,
+        "first_lines": [
+          5,
+          16
+        ]
+      }
+    },
+    "status": "migrated"
+  }
+]

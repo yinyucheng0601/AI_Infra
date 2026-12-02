@@ -1,6 +1,9 @@
 from pathlib import Path
 import json
+import runpy
 root=Path(__file__).resolve().parent
+runpy.run_path(str(root.parent/'sync-layer-live.py'))['sync']()
+runpy.run_path(str(root.parent/'sync-tensor-assets.py'))['sync']()
 public=root/'public'
 public.mkdir(exist_ok=True)
 (public/'scenes').mkdir(exist_ok=True)

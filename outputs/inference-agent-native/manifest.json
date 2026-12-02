@@ -1,0 +1,24 @@
+{
+  "entry": "precision.html",
+  "mode": "evidence replay",
+  "required_files": [
+    "precision.html",
+    "precision-data.js",
+    "precision.js"
+  ],
+  "domain_source": "precision-case.json",
+  "specification": "precision-presentation-contract.md",
+  "visualization_plan": "visualization-plan.md",
+  "verification": "validation.json",
+  "evidence_graph": "evidence-graph.json",
+  "additional_entry": {
+    "entry": "cache.html",
+    "required_files": [
+      "cache.html",
+      "cache-data.js",
+      "cache.js"
+    ],
+    "specification": "cache-presentation-contract.md",
+    "mode": "PR qualification evidence replay"
+  }
+}

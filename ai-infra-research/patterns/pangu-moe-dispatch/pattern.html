@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openPangu · MoE 分支选择</title>
+<link rel="stylesheet" href="../../methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.css">
+<link rel="stylesheet" href="pattern.css">
+</head>
+<body>
+<main>
+  <header class="header">
+    <div>
+      <p class="eyebrow">OPENPANGU 2.0 / 模型架构</p>
+      <h1>MoE 分支选择</h1>
+      <nav class="scope" aria-label="源码层级">
+        <button data-object="decoder" data-tip="查看 Decoder Layer 选择 Dense 或 MoE 的条件">Decoder Layer</button><span>›</span>
+        <button data-object="entry" data-tip="查看 MoE 输入拆分与拼接">MoE</button><span>›</span>
+        <button data-object="dispatch" data-tip="查看完整分支选择函数">_forward_single</button>
+      </nav>
+    </div>
+    <div class="top-actions">
+      <div class="controls" data-liquid-glass="control" role="group" aria-label="分支条件">
+        <button id="hardware" aria-pressed="false" data-tip="切换 self.on_ascend950">Ascend 950</button>
+        <button id="tp" aria-pressed="true" data-tip="切换 TP = 1 和 TP &gt; 1">TP &gt; 1</button>
+        <label class="strategy"><span>策略</span><select id="strategy" aria-label="通信策略" data-tip="设置 moe_comm_strategy">
+          <option value="allreduce">allreduce</option>
+          <option value="all2allv">all2allv</option>
+          <option value="dispatch_combine">dispatch_combine</option>
+          <option value="allgather_reducescatter">allgather_reducescatter</option>
+          <option value="other">其他值</option>
+        </select></label>
+      </div>
+      <button id="theme" class="icon" data-liquid-glass="icon" aria-label="切换深浅主题" data-tip="切换深浅主题">◐</button>
+      <button id="info" class="icon" data-liquid-glass="icon" aria-label="图例与来源" aria-controls="legend" aria-expanded="false" data-tip="查看图例与来源">ⓘ</button>
+    </div>
+  </header>
+  <div id="viewport" aria-label="MoE 分支判断画布">
+    <svg id="world" width="794" height="448" aria-label="按源码顺序排列的分支"></svg>
+  </div>
+  <section class="readout" aria-label="当前命中分支">
+    <p class="eyebrow">当前命中</p>
+    <h2 id="result" aria-live="polite"></h2>
+    <code id="argument"></code>
+    <p id="reason"></p>
+    <button id="source" class="source-button" data-tip="打开当前命中分支的源码" aria-controls="inspector" aria-expanded="false">核对源码 ↗</button>
+    <p id="source-ref" class="mono"></p>
+  </section>
+  <aside id="inspector" class="panel" data-liquid-glass="panel" aria-labelledby="inspector-title" hidden>
+    <header><div><p class="eyebrow">源码与结构</p><h2 id="inspector-title"></h2></div><button class="icon" id="close-source" aria-label="关闭源码" data-tip="关闭源码并返回画布">×</button></header>
+    <p id="location" class="mono"></p>
+    <pre id="code" tabindex="0" aria-label="带行号的源代码" data-tip="滚动查看源码片段"></pre>
+  </aside>
+  <aside id="legend" class="panel legend" data-liquid-glass="panel" aria-labelledby="legend-title" hidden>
+    <header><h2 id="legend-title">图例与来源</h2><button class="icon" id="close-info" aria-label="关闭图例" data-tip="关闭图例并返回画布">×</button></header>
+    <dl>
+      <dt>实线</dt><dd>本次条件下经过的控制流</dd>
+      <dt>虚线</dt><dd>未经过的控制流</dd>
+      <dt>实色填充</dt><dd>当前打开过源码的对象</dd>
+    </dl>
+    <p>按 Python 分支顺序求值，首个命中后停止。</p>
+    <p id="revision" class="mono"></p>
+  </aside>
+  <nav class="zoom" data-liquid-glass="control" aria-label="画布缩放">
+    <button id="zoom-out" aria-label="缩小" data-tip="缩小画布">−</button><output id="zoom" aria-label="缩放比例">100%</output>
+    <button id="zoom-in" aria-label="放大" data-tip="放大画布">+</button><button id="fit" data-tip="恢复初始画布范围">适配整图</button>
+  </nav>
+  <footer><span>点击节点核对源码 · 拖动平移 · 滚轮缩放</span><span class="mono">pangu_v2_moe.py</span></footer>
+  <div id="tooltip" role="tooltip" hidden></div>
+</main>
+<script src="../../reports/llm-compute/diagram-legend-library/op-icons.js"></script>
+<script src="../../reports/llm-compute/diagram-legend-library/op-glyph.js"></script>
+<script src="../../methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.js"></script>
+<script src="offline-data.js"></script>
+<script src="pattern.js"></script>
+</body>
+</html>

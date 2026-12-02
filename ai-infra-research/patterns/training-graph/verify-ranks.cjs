@@ -1,4 +1,4 @@
-const fs=require('fs'),vm=require('vm'),assert=require('assert');const ctx=vm.createContext({window:{},console});for(const f of ['graph-model.js','rank-pattern/planner.js','rank-model.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
+const fs=require('fs'),vm=require('vm'),assert=require('assert');const ctx=vm.createContext({window:{},console});for(const f of ['graph-model.js','rank-pattern/coordinate-binding.js','rank-pattern/planner.js','rank-model.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
 let cases=0;for(let step=0;step<9;step++)for(const tp of [1,2,4])for(const ep of [1,2,4])for(const experts of [4,8,16,32,64])for(const sp of [false,true]){
  const s=vm.runInContext(`trainingRankState(${step},${JSON.stringify({tp,ep,experts,sp,cache:'shard',ffn:'moe'})})`,ctx),c=s.config;
  assert.equal(c.worldSize,8);assert.equal(c.tp*c.dp,8);assert.equal(c.ep*c.expertDP,c.dp);

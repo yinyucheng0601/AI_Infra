@@ -9,6 +9,7 @@ import subprocess
 from zipfile import ZipFile, ZIP_DEFLATED
 from pathlib import Path
 from validate_catalog import validate
+from audit_tensor_glyphs import require_migrated
 from version_rank_demo import refresh
 from collect_csa import collect
 
@@ -146,10 +147,13 @@ if __name__ == '__main__':
     collect()
     from collect_operator_mapping import collect as collect_operator_mapping
     collect_operator_mapping()
+    from collect_reduction_pattern import collect as collect_reduction_pattern
+    collect_reduction_pattern()
     from collect_rmsnorm_pattern import collect as collect_rmsnorm_pattern
     collect_rmsnorm_pattern()
     from collect_trial_patterns import collect as collect_trial_patterns
     collect_trial_patterns()
+    require_migrated()
     from package_investigation import package as package_investigation
     from package_investigation import SKILLS, standalone_references
     package_investigation()

@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-01",
+  "entry": "architecture.html",
+  "status": "passed",
+  "source": {
+    "checks": ["源码和配置 SHA-256", "配置与规范图一致", "有序层 ID", "节点和边唯一且端点有效", "源码行号有效"],
+    "layers": 40,
+    "nodes": 1289,
+    "edges": 1366,
+    "snapshots": 2
+  },
+  "projection": {
+    "checks": ["40 层 × 3 档位检查路由", "所有投影边有起止端点"],
+    "cases": 120,
+    "routingFailures": 0
+  },
+  "browser": {
+    "runner": "../../scripts/verify_model_architecture_template.cjs",
+    "browser": "Chrome",
+    "protocol": "file:",
+    "desktop": [1280, 720],
+    "narrow": [390, 844],
+    "checks": [
+      "共享入口、全视口画布与 Liquid Glass",
+      "总览输入到输出的连续主路径",
+      "L0、L24、L39 的前后层折叠范围",
+      "Attention 和 FFN 展开、正式 KV Cache 与两处 Add",
+      "K RMSNorm 源码行、关闭后保持 L24、展开与相机",
+      "K/V repeat_kv、折回 Attention、切换浅色并返回整网",
+      "悬停与键盘焦点的单一提示",
+      "窄屏 Layer 39 源码面板及关闭",
+      "DeepSeek V4.1 和 OpenPanGu 既有路径"
+    ]
+  },
+  "notMeasured": ["模型及设备运行", "运行 dtype 和注意力后端", "KV Cache 物理布局", "性能指标"]
+}

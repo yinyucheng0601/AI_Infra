@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tensor 图元</title>
+<style>
+  body { background: #141414; color: #eee; margin: 32px; font: 16px system-ui; }
+  section { display: grid; gap: 16px; justify-items: start; }
+</style>
+<h1>Tensor 图元</h1>
+<section aria-label="Tensor 与 KV Cache"></section>
+<script src="tensor-role-glyph.js"></script>
+<script>
+const examples = [
+  {variant:'tensor', id:'thumbnail', label:'X', color:'#78d8ac', width:72, height:34},
+  {variant:'tensor', id:'single-line', label:'Tensor', color:'#78d8ac', width:160, height:34},
+  {variant:'tensor', id:'two-lines', label:'Tensor Name', metadata:'[1024, 256]', color:'#ffb91b', width:320, height:62},
+  {variant:'kv-cache', id:'cache-two-rows', label:'KV cache', color:'#aed3f8', width:160, height:34},
+  {variant:'kv-cache', id:'cache-one-row', label:'KV cache', color:'#aed3f8', width:280, height:24}
+];
+document.querySelector('section').innerHTML = examples.map(window.PtoTensorRoleGlyph.render).join('');
+</script>
+</html>

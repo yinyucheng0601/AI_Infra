@@ -1,0 +1,15 @@
+{
+  "id": "rmsnorm-residency-reuse",
+  "entry": "index.html",
+  "usageContract": "template.md",
+  "template": {
+    "id": "normalization-buffer-lifetime",
+    "input": "Source-ordered execution steps, buffer intervals, and pinned source references for the selected configuration",
+    "binding": "../../prototypes/_shared/source-lifetime.js",
+    "instances": [
+      {"entry": "index.html", "data": "../../prototypes/rmsnorm-performance-investigation/model.json"},
+      {"entry": "fused-add.html", "data": "../../prototypes/fused-add-rmsnorm-independent/model.json"},
+      {"entry": "layer-norm-v4.html", "data": "layer-norm-v4.html"}
+    ]
+  }
+}

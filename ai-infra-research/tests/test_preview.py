@@ -21,7 +21,7 @@ class CatalogTests(unittest.TestCase):
         self.data = json.loads((ROOT / 'catalog/assets.json').read_text())
 
     def test_valid(self):
-        self.assertEqual(validate(self.data), 27)
+        self.assertEqual(validate(self.data), len(self.data['assets']))
 
     def test_duplicate_rejected(self):
         self.data['assets'].append(copy.deepcopy(self.data['assets'][0]))
@@ -29,8 +29,10 @@ class CatalogTests(unittest.TestCase):
             validate(self.data)
 
     def test_public_without_review_rejected(self):
-        self.data['assets'][0]['visibility'] = 'public'
-        with self.assertRaises(AssertionError):
+        asset = self.data['assets'][0]
+        asset['visibility'] = 'public'
+        asset.pop('publicationReview', None)
+        with self.assertRaisesRegex(AssertionError, 'public requires review'):
             validate(self.data)
 
     def test_out_of_scope_rejected(self):
@@ -70,6 +72,7 @@ class HTTPTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         config = json.loads((ROOT / '.local/sources.json').read_text()) if (ROOT / '.local/sources.json').exists() else {}
+        config.setdefault('repositories', {})['ai-infra'] = str(ROOT.parent)
         cls.preview = Preview(config)
         cls.server = ThreadingHTTPServer(('127.0.0.1', 0), handler_for(cls.preview))
         cls.url = 'http://127.0.0.1:' + str(cls.server.server_port)
@@ -85,6 +88,14 @@ class HTTPTests(unittest.TestCase):
     def test_home(self):
         with urlopen(self.url + '/') as r:
             self.assertIn('AI Infra'.encode(), r.read())
+
+    def test_atlas_950_template_and_source_routes(self):
+        for wrapper, source in (('index.html', 'atlas-950-anatomy'), ('explorer.html', 'atlas-950-explorer')):
+            with self.subTest(source=source):
+                with urlopen(self.url + '/patterns/atlas-950-components/' + wrapper) as response:
+                    self.assertIn(f'{source}/index.html'.encode(), response.read())
+                with urlopen(self.url + f'/sources/ai-infra/{source}/index.html') as response:
+                    self.assertIn(b'Atlas950PartBinding.targetFor', response.read())
 
     def test_cors_is_only_for_loopback_health(self):
         with urlopen(Request(self.url + '/api/health', headers={'Origin': 'http://127.0.0.1:8765'})) as r:

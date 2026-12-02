@@ -1,0 +1,195 @@
+{
+  "schema_version": "1.0",
+  "objects": [
+    {
+      "object_id": "ci:126375932416",
+      "object_type": "ci_job",
+      "layer": "runtime",
+      "name": "A5 EP2 CI",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/issues/1680",
+      "metadata": {
+        "provenance": "issue_report",
+        "job": "126375932416"
+      }
+    },
+    {
+      "object_id": "attention_output",
+      "object_type": "validation_target",
+      "layer": "model",
+      "name": "attention_output",
+      "evidence_level": "observed",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/pull/1678/files",
+      "metadata": {}
+    },
+    {
+      "object_id": "budget:dee3858fdbdd374ca69fa879dd5feeaaeccc522b:attention_output",
+      "object_type": "comparator_budget",
+      "layer": "runtime",
+      "name": "attention_output max_error_ratio",
+      "evidence_level": "observed",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/pull/1678/files",
+      "metadata": {
+        "revision": "dee3858fdbdd374ca69fa879dd5feeaaeccc522b",
+        "previous": 0.02,
+        "merged": 0.025,
+        "atol": 0.01,
+        "rtol": 0.0078125
+      }
+    },
+    {
+      "object_id": "report:ci:126375932416:rank1:attention_output",
+      "object_type": "reported_mismatch_count",
+      "layer": "runtime",
+      "name": "attention_output mismatch fraction",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/issues/1680",
+      "metadata": {
+        "rank": 1,
+        "active_rows": [
+          0,
+          72
+        ],
+        "mismatches": 8282,
+        "elements": 368640,
+        "provenance": "issue_report"
+      }
+    },
+    {
+      "object_id": "calculation:attention_output",
+      "object_type": "threshold_recalculation",
+      "layer": "runtime",
+      "name": "attention_output static recalculation",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/issues/1680",
+      "metadata": {
+        "fraction": 0.022466362847222223,
+        "original_budget_exceeded": true,
+        "merged_budget_exceeded": false,
+        "device_qualification": "unverified"
+      }
+    },
+    {
+      "object_id": "attention_hidden",
+      "object_type": "validation_target",
+      "layer": "model",
+      "name": "attention_hidden",
+      "evidence_level": "observed",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/pull/1678/files",
+      "metadata": {}
+    },
+    {
+      "object_id": "budget:dee3858fdbdd374ca69fa879dd5feeaaeccc522b:attention_hidden",
+      "object_type": "comparator_budget",
+      "layer": "runtime",
+      "name": "attention_hidden max_error_ratio",
+      "evidence_level": "observed",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/pull/1678/files",
+      "metadata": {
+        "revision": "dee3858fdbdd374ca69fa879dd5feeaaeccc522b",
+        "previous": 0.015,
+        "merged": 0.02,
+        "atol": 0.01,
+        "rtol": 0.0078125
+      }
+    },
+    {
+      "object_id": "report:ci:126375932416:rank1:attention_hidden",
+      "object_type": "reported_mismatch_count",
+      "layer": "runtime",
+      "name": "attention_hidden mismatch fraction",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/issues/1680",
+      "metadata": {
+        "rank": 1,
+        "active_rows": [
+          0,
+          72
+        ],
+        "mismatches": 25039,
+        "elements": 1474560,
+        "provenance": "issue_report"
+      }
+    },
+    {
+      "object_id": "calculation:attention_hidden",
+      "object_type": "threshold_recalculation",
+      "layer": "runtime",
+      "name": "attention_hidden static recalculation",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/issues/1680",
+      "metadata": {
+        "fraction": 0.016980658637152778,
+        "original_budget_exceeded": true,
+        "merged_budget_exceeded": false,
+        "device_qualification": "unverified"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "report:ci:126375932416:rank1:attention_output/observed_during/ci:126375932416",
+      "from": "report:ci:126375932416:rank1:attention_output",
+      "to": "ci:126375932416",
+      "relation": "observed_during",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/issues/1680"
+    },
+    {
+      "edge_id": "report:ci:126375932416:rank1:attention_output/derived_from/attention_output",
+      "from": "report:ci:126375932416:rank1:attention_output",
+      "to": "attention_output",
+      "relation": "derived_from",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/issues/1680"
+    },
+    {
+      "edge_id": "calculation:attention_output/derived_from/report:ci:126375932416:rank1:attention_output",
+      "from": "calculation:attention_output",
+      "to": "report:ci:126375932416:rank1:attention_output",
+      "relation": "derived_from",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/issues/1680"
+    },
+    {
+      "edge_id": "calculation:attention_output/derived_from/budget:dee3858fdbdd374ca69fa879dd5feeaaeccc522b:attention_output",
+      "from": "calculation:attention_output",
+      "to": "budget:dee3858fdbdd374ca69fa879dd5feeaaeccc522b:attention_output",
+      "relation": "derived_from",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/pull/1678/files"
+    },
+    {
+      "edge_id": "report:ci:126375932416:rank1:attention_hidden/observed_during/ci:126375932416",
+      "from": "report:ci:126375932416:rank1:attention_hidden",
+      "to": "ci:126375932416",
+      "relation": "observed_during",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/issues/1680"
+    },
+    {
+      "edge_id": "report:ci:126375932416:rank1:attention_hidden/derived_from/attention_hidden",
+      "from": "report:ci:126375932416:rank1:attention_hidden",
+      "to": "attention_hidden",
+      "relation": "derived_from",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/issues/1680"
+    },
+    {
+      "edge_id": "calculation:attention_hidden/derived_from/report:ci:126375932416:rank1:attention_hidden",
+      "from": "calculation:attention_hidden",
+      "to": "report:ci:126375932416:rank1:attention_hidden",
+      "relation": "derived_from",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/issues/1680"
+    },
+    {
+      "edge_id": "calculation:attention_hidden/derived_from/budget:dee3858fdbdd374ca69fa879dd5feeaaeccc522b:attention_hidden",
+      "from": "calculation:attention_hidden",
+      "to": "budget:dee3858fdbdd374ca69fa879dd5feeaaeccc522b:attention_hidden",
+      "relation": "derived_from",
+      "evidence_level": "derived",
+      "source_ref": "https://github.com/hw-native-sys/pypto-lib/pull/1678/files"
+    }
+  ]
+}

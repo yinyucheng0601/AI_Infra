@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>首个 Token 分叉 · DeepSeek V4</title>
+<style>/*__TOKENS__*/</style>
+<style>/*__GLASS_CSS__*/</style>
+<style>/*__NAV_CSS__*/</style>
+<style>/*__PAGE_CSS__*/</style>
+</head>
+<body>
+<header class="identity">
+  <p class="product-id"><span></span> DeepSeek V4 Flash · W8A8</p>
+  <h1>首个 Token 分叉</h1>
+  <p class="configuration">Greedy Decode · MTP K=1</p>
+</header>
+<nav id="modes" class="modes floating" data-liquid-glass="control" aria-label="对比记录">
+  <button type="button" data-mode="original" data-tip="查看原始发布记录，首个差异位于索引 21" aria-pressed="false">原始发布</button>
+  <button type="button" data-mode="canonical" data-tip="查看修正发布后的 Top-4 logits，首个差异位于索引 48" aria-pressed="true">修正发布后</button>
+  <button type="button" data-mode="retest" data-tip="查看较新版本的同路径重复结果" aria-pressed="false">重复基线</button>
+</nav>
+<div class="top-actions"><!--__REFERENCE_TOP_ACTIONS__--></div>
+<main id="canvas" aria-label="Token 分叉画布，可拖动并滚轮缩放">
+  <div id="world">
+    <svg id="diagram" aria-label="Token 序列位置和 Top-4 排名">
+      <defs id="markers"></defs><g id="scene"></g>
+    </svg>
+    <div id="sequence-host"><div id="sequence" aria-label="生成 Token 索引"></div></div>
+  </div>
+</main>
+<div id="legend" class="legend"></div>
+<div class="bottom-center floating" data-liquid-glass="control">
+  <button id="locate" type="button" data-tip="在序列中定位首个已报告的差异">定位首个分叉</button>
+  <button id="next" type="button" data-tip="打开当前对象的复测条件与所需记录">继续调查</button>
+</div>
+<div class="zoom-controls floating" data-liquid-glass="control">
+  <button id="minus" type="button" aria-label="缩小" data-tip="缩小画布">−</button>
+  <output id="zoom" aria-label="当前缩放"></output>
+  <button id="plus" type="button" aria-label="放大" data-tip="放大画布">＋</button>
+  <button id="fit" type="button" data-tip="将整张图适配视口">Fit</button>
+</div>
+<aside id="inspector" class="panel" data-liquid-glass="panel" aria-label="证据检查器" hidden>
+  <div class="panel-head"><h2>证据检查器</h2><button type="button" class="icon close" data-close="inspector" data-tip="关闭检查器" aria-label="关闭检查器">×</button></div>
+  <div id="readouts"></div>
+  <details id="handoff">
+    <summary data-tip="查看当前对象的调查问题与完整上下文">继续调查</summary>
+    <p id="question"></p>
+    <button type="button" id="copy" class="action" data-tip="复制当前选择、来源、缺失字段与复测条件">复制调查上下文</button>
+    <pre id="payload" tabindex="0" data-tip="查看将复制的结构化调查上下文"></pre>
+  </details>
+  <output id="copy-status" role="status"></output>
+</aside>
+<aside id="info" class="panel" data-liquid-glass="panel" aria-label="来源与前提" hidden>
+  <div class="panel-head"><h2>来源与前提</h2><button type="button" class="icon close" data-close="info" data-tip="关闭来源与前提" aria-label="关闭来源与前提">×</button></div>
+  <h3>价值</h3><p>从首个不同的 Token 回查主模型排位，区分目标预测差异与输出发布记录。</p>
+  <h3>使用</h3><p>点选序列格或 Top-4 中的 Token。切换原始发布、修正发布后与重复基线，核对各自的运行证据。</p>
+  <h3>来源与前提</h3><p>历史记录采用生成 Token 的零基索引。重复基线来自 2026-08-24 的另一组版本。</p>
+  <div id="info-links"></div>
+  <button id="usage" class="action" type="button" data-tip="打开本页的按需使用教程">使用教程</button>
+</aside>
+<dialog id="tutorial" data-liquid-glass="panel" aria-labelledby="tutorial-title">
+  <div class="panel-head"><h2 id="tutorial-title">如何追查分叉</h2><button type="button" class="icon close" id="tutorial-close" data-tip="关闭教程" aria-label="关闭教程">×</button></div>
+  <h3>价值</h3><p>用同一提交前缀上的 Top-4 排名核对 greedy winner，或用同路径重复结果判断基线能否用于精确对比。</p>
+  <h3>使用</h3><p>定位首个分叉，点选任一候选 Token，查看两边的精确 logits。需要补采时，复制当前调查上下文。</p>
+  <div class="prompt">
+    <button type="button" class="icon" id="copy-prompt" aria-label="复制调用提示" data-tip="复制调用提示">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+    </button>
+    <pre id="prompt-text">用 ai-infra-investigation 核对 DeepSeek V4 AR 与 MTP 的第一个生成 Token 分叉。先核查同路径复测与提交前缀，再对齐 target row 0 的 Top-K、草稿、接受长度和实际提交窗口。保留版本及原始记录定位。</pre>
+  </div>
+  <output id="prompt-status" role="status"></output>
+  <h3>扩展</h3><p>加入每步草稿、接受长度和提交窗口后，可把缺失的流程格连接到相应记录。需定位算子时，再采集同前缀下 S=1 与 S=2 的逐层输出。</p>
+</dialog>
+<div id="tooltip" role="tooltip" hidden></div>
+<script>/*__GLASS_JS__*/</script>
+<script>/*__NAV_JS__*/</script>
+<script>/*__GLYPHS__*/</script>
+<script type="application/json" id="evidence">/*__EVIDENCE__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

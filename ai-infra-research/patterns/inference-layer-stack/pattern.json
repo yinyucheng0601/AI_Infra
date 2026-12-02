@@ -1,0 +1,13 @@
+{
+  "id": "inference-layer-stack",
+  "entry": "index.html",
+  "usageContract": "TEMPLATE.md",
+  "template": {
+    "id": "inference-invocation-layer-stack",
+    "input": "Qwen invocation identity from a measured profile, layer index, and separately sourced optional KV scenario",
+    "binding": "invocation-binding.js",
+    "instances": [
+      {"entry": "index.html", "data": "invocation-evidence.json"}
+    ]
+  }
+}

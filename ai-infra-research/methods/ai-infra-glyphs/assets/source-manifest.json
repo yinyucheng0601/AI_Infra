@@ -4,17 +4,37 @@
     {
       "file": "legend-library.html",
       "source": "reports/llm-compute/diagram-legend-library/index.html",
-      "sha256": "3ad38df6b34839e92916ce58f7571355c11edd649dab1df094c505a78ed8053c"
+      "sha256": "7486800f89fe50b0bf4e6db61e1f89f0373ace2210d79f8234f7ec76721c4a82"
+    },
+    {
+      "file": "OBJECT-SYSTEM.md",
+      "source": "reports/llm-compute/diagram-legend-library/OBJECT-SYSTEM.md",
+      "sha256": "0d8f27c513d1e7fe3c0791efbe5eb849037e17c93c3f125fcae24a7b05a0b30e"
     },
     {
       "file": "inventory.json",
       "source": "reports/llm-compute/diagram-legend-library/inventory.json",
-      "sha256": "97c0255fefd311cc8914b63680dd435ac64719ef5681ce1a34f14d71dbe22d4a"
+      "sha256": "2e5249e4365e4c223ca2f6aa2d1556ec89152515eaad61fc9e6a9f165b3ffbc5"
     },
     {
       "file": "visual-system.js",
       "source": "reports/llm-compute/diagram-legend-library/visual-system.js",
       "sha256": "dfe3ce4b8fef227778dfde20bb5ceb22ab1a5fbd293cec6a7eaca4791f67eee8"
+    },
+    {
+      "file": "tensor-role-glyph.js",
+      "source": "reports/llm-compute/diagram-legend-library/tensor-role-glyph.js",
+      "sha256": "73d02cbe3ff79e664e3ca75310a994800e6d4cf5b99e0561b343f49da565b3c4"
+    },
+    {
+      "file": "filled-tensor-preview.html",
+      "source": "reports/llm-compute/diagram-legend-library/filled-tensor-preview.html",
+      "sha256": "7a4977f69a83ec74363339b4b1b2ecc63a78d080bdf0cfbda7ffab64325e580a"
+    },
+    {
+      "file": "op-glyph.js",
+      "source": "reports/llm-compute/diagram-legend-library/op-glyph.js",
+      "sha256": "1b086357e0e2d0c88327908b425f6edc6f227583f6d4dfb6322ec17df2fd579e"
     },
     {
       "file": "op-icons.js",
@@ -26,12 +46,12 @@
     {
       "file": "sample-system-value.svg",
       "item": "system-value",
-      "sha256": "83708624373bdef7cf49debbfc09f07aa92311a3da5a2591b1ebabc40fc671ff"
+      "sha256": "4ed9523b791312371afaa245ddc1b0ee37be5b027477fc6d275bb6b7af568d5a"
     },
     {
       "file": "sample-system-op.svg",
       "item": "system-op",
-      "sha256": "536a712f68f67361998548a1e39d2509f6e7e83da8f67aaeb35d177ebbf7967f"
+      "sha256": "ceb3700d35f46a2d2fa00916fb01b2d1ac67ee393936dc5bffe3ea681bfd226d"
     }
   ],
   "refresh": "python3 scripts/package_investigation.py"

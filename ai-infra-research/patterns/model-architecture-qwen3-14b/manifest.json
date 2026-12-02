@@ -1,0 +1,62 @@
+{
+  "id": "model-architecture-qwen3-14b",
+  "templateRef": "llm-model-architecture",
+  "modelKey": "qwen",
+  "scope": "Qwen3ForCausalLM",
+  "sourceRevisions": {
+    "transformers": "v4.51.3",
+    "Qwen/Qwen3-14B": "d17b97ca036704c156b50686b3f4551e224bbe03"
+  },
+  "assets": {
+    "model_source": {
+      "path": "patterns/model-architecture-qwen3-14b/sources/modeling_qwen3.py",
+      "sha256": "704c914530530a1acb0b443add1f520404e3ac2c28c0ab7e16f80f86cfe8ccb2"
+    },
+    "model_config": {
+      "path": "patterns/model-architecture-qwen3-14b/sources/config.json",
+      "sha256": "e73c3664ca09b10a673fef0c22e8a6b456201d49bd4713c9691f775720e8857a"
+    },
+    "canonical_input": {
+      "path": "patterns/model-architecture-qwen3-14b/model_architecture_graph.json",
+      "sha256": "2941b78c672c759dbabe3d0d4adb6366e9061a9c37314d2277138a4c6151cfe2"
+    },
+    "offline_graph_and_sources": {
+      "path": "patterns/model-architecture-qwen3-14b/offline-data.js",
+      "sha256": "cc5d54d3a240a9bb16ab23223e1f0a8a503d9280e6f5c4c3db69f68da1b9287b"
+    },
+    "entry": {
+      "path": "patterns/model-architecture-qwen3-14b/architecture.html",
+      "sha256": "78dbfadcc44d8d0548a4cfce12eb5471d23effa4611dbc8e1bca5601d172db72"
+    },
+    "renderer_entry": {
+      "path": "patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/pattern.html",
+      "sha256": "d49d7952dd87684e60d2e70f48d6c4588ecc01bcaa3c029ad95d318cc41698fe"
+    },
+    "model_binding": {
+      "path": "patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/model-bindings.js",
+      "sha256": "90c55b1a42f71b65deb380a2c0ede62a3de431c4e1aade5912c73a9064e215c9"
+    },
+    "graph_projection": {
+      "path": "patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/adapter.js",
+      "sha256": "cc5cc888ff071ad5987574bb8acc559c13d8ccd10788845ad8c645aae1394847"
+    },
+    "op_glyph": {
+      "path": "reports/llm-compute/diagram-legend-library/op-glyph.js",
+      "sha256": "1b086357e0e2d0c88327908b425f6edc6f227583f6d4dfb6322ec17df2fd579e"
+    },
+    "tensor_glyph": {
+      "path": "reports/llm-compute/diagram-legend-library/tensor-role-glyph.js",
+      "sha256": "73d02cbe3ff79e664e3ca75310a994800e6d4cf5b99e0561b343f49da565b3c4"
+    },
+    "op_icons": {
+      "path": "reports/llm-compute/diagram-legend-library/op-icons.js",
+      "sha256": "a2d430dcf655d38bcb09428f7b2645990e761a3b6abee1b3401b8cc18e804408"
+    }
+  },
+  "glyphBindings": {
+    "operators": "system-op/model-op",
+    "values_and_weights": "system-value/tensor",
+    "kv_cache": "system-value/kv-cache",
+    "residual_add": "system-add/add"
+  }
+}

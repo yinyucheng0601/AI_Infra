@@ -12,6 +12,7 @@ const modelBounds={left:170,right:170+layerSpan+planeWidth*projectionX,top:365-4
 const modelCenter={x:(modelBounds.left+modelBounds.right)/2,y:(modelBounds.top+modelBounds.bottom)/2};
 document.getElementById('scene').setAttribute('viewBox',`${modelCenter.x-1590} ${modelCenter.y-774} 3180 1548`);
 const planes=document.getElementById('planes'),annotation=document.getElementById('annotation'),nav=document.getElementById('layer-list');
+const atlasInitial=LayerAtlasSelection.initial(location.search,49);
 let observation='query';
 let mbCompleted=0,weightUpdated=false,mbRow=0;
 let mbPlaying=false,mbFrame=0,mbElapsed=0,mbStarted=0,mbCursor=-1;
@@ -34,8 +35,8 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const displayedPositions=[],sideRmsLabels=[];
 const sideRmsGroup=document.getElementById('side-rms');
 function position(l,focus=focusPosition){
- // Keep horizontal coordinates invariant; selection only raises its layer.
- return {x:170+l*layerStepX,y:365-l*layerStepY-(l===selected?150:0)};
+ const x=170+l*layerStepX,y=365-l*layerStepY;
+ return window.layerNeighborDock(x,y,l-focus);
 }
 // Test the label footprint / top-left corner against foreground parallelograms.
 // Painter order is L48 ... L0, so only lower-index planes can occlude this layer.
@@ -83,7 +84,7 @@ function requestGeometry(){
  if(reducedMotion.matches){if(animationFrame)cancelAnimationFrame(animationFrame);animationFrame=0;lastFrameTime=0;focusPosition=hovered??selected;for(const l of layers)displayedPositions[l]=position(l,focusPosition);paintGeometry();return;}
  if(!animationFrame)animationFrame=requestAnimationFrame(animateGeometry);
 }
-function previewLayer(l){if(hovered===l)return;hovered=l;paintGeometry();if(l===null)document.getElementById('hover-preview').hidden=true}
+function previewLayer(l){if(hovered===l)return;hovered=l;requestGeometry();if(l===null)document.getElementById('hover-preview').hidden=true}
 // Only physical pointer movement selects a new hover target, so geometry moving
 // underneath a stationary cursor cannot trigger a pointerenter feedback loop.
 function bindDockSurface(surface){
@@ -489,6 +490,7 @@ function updateBoundaryArrows(){
  }
 }
 function renderObservation(){
+ LayerAtlasSelection.updateReference(document.getElementById('layer-structure-reference'),atlasInitial,selected,observation);
  hideMagnifier();
  updateBoundaryArrows();
  drawWeightRail();
@@ -503,7 +505,7 @@ function renderObservation(){
  document.getElementById('info-location').textContent='反向层边界 · 激活梯度';document.getElementById('detail-shape').textContent='尚未采集';document.getElementById('detail-axis').textContent='不等同于参数梯度';
  body.innerHTML='<h3>激活梯度 · 反向边界</h3><div class="hidden-empty">尚未采集此边界的激活梯度。</div><p>当前参数梯度矩阵是 dLoss/dW，不能替代层间传递的 dLoss/dh；前向 hidden mock 的异常也不用于反向箭头判定。</p>';return;
  }
- const root=observation.startsWith('root'),input=observation==='in'||observation==='root-in',boundary=root?(input?0:49):(selected+(input?0:1));
+ const root=observation.startsWith('root'),input=observation==='in'||observation==='root-in',boundary=LayerAtlasSelection.boundary(selected,observation,49);
  document.getElementById('detail-title').textContent=root?`主干${input?'输入':'输出'} / Hidden states`:`Layer ${selected} / ${input?'输入':'输出'} Hidden states`;
  document.getElementById('detail-purpose').textContent='前向层边界 · h'+boundary+' · 模拟采样';
  document.getElementById('info-location').textContent='Hidden states · h'+boundary+' · 独立模拟';
@@ -647,7 +649,16 @@ zoomScene.addEventListener('wheel',event=>{
 async function boot(){
  const hiddenResults=await Promise.all(Array.from({length:50},(_,boundary)=>dataSource.queryHidden(queryContext(),boundary)));
  hiddenResults.forEach((result,boundary)=>{if(result.status!=='missing')hiddenSnapshots.set(boundary,result)});
- if(await syncScenarioData()){startMB(true);paintGeometry()}
+ if(await syncScenarioData()){
+  startMB(true);
+  if(atlasInitial.layer!==null || atlasInitial.reference){
+   observation=atlasInitial.observation;
+   choose(atlasInitial.layer??selected);
+   inspector.hidden=false;
+   openInspector.setAttribute('aria-expanded','true');
+  }
+  paintGeometry();
+ }
 }
 boot();
 })();

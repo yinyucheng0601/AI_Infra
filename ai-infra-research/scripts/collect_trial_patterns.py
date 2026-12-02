@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib,json,shutil,subprocess
 ROOT=Path(__file__).resolve().parents[1]
 CASES={'unpack-case3-inspector':'unpack-case3','scale-broadcast-inspector':'scale-investigation-trial','rsfa-performance-comparison':'rsfa-performance-trial'}
-RSFA_FILES=['app.js','model.js','style.css','system-controls.css','design-tokens.css','source/ablation_raw_data.json','source-manifest.json','liquid-glass-controls/liquid-glass.js','liquid-glass-controls/liquid-glass.css','liquid-glass-controls/LICENSE']
+RSFA_FILES=['app.js','model.js','comparison-binding.js','style.css','system-controls.css','design-tokens.css','source/ablation_raw_data.json','source-manifest.json','liquid-glass-controls/liquid-glass.js','liquid-glass-controls/liquid-glass.css','liquid-glass-controls/LICENSE']
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def collect():
  subprocess.run(['node',str(ROOT/'scripts/export_trial_covers.cjs')],check=True,capture_output=True)

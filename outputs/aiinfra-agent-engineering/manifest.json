@@ -1,21 +1,21 @@
 {
   "package": "aiinfra-agent-engineering",
-  "version": "1.1.0",
+  "version": "1.3.1",
   "source_lock": "config/repository-lock.json",
   "files": [
     {
       "path": "AGENTS.md",
-      "sha256": "6804c726c1fc3cb48a86db8958eeae025950cdf22788f2b38df8d41221aea3a3",
-      "bytes": 1378
+      "sha256": "4c4220771934213a7bbe8a565964e37016ee965f30ebbee7ddfaeeec686a9d57",
+      "bytes": 1616
     },
     {
       "path": "README.md",
-      "sha256": "d6a03390161aa9a29fcaeb71da7ec54fa17192f3876b1742a5f4dc4fc113b705",
-      "bytes": 2121
+      "sha256": "aaccc66c125354e01e382b6851e26be1d1217672c84f4c04539214807d183a56",
+      "bytes": 5452
     },
     {
       "path": "VERSION",
-      "sha256": "1575e1af4a95f12f70b4ee6a6adce8160953d93ea17dc2611b90883ccc3ad3b8",
+      "sha256": "10e2e117b01523891ca271a615ae36e9d5e52348fd7d642f66727602c1b8dcbe",
       "bytes": 6
     },
     {
@@ -29,14 +29,24 @@
       "bytes": 4035
     },
     {
+      "path": "adapters/library_dependencies.py",
+      "sha256": "b6b94961f11c84bb74a0fabdbd7087ec24dfa50fb5090f62dea23f835f181489",
+      "bytes": 4379
+    },
+    {
       "path": "adapters/pypto_trace_adapter.py",
       "sha256": "d5eecfea1fe250f38040365179f6f624892b8b92489ec569b3ff847717701b74",
       "bytes": 2029
     },
     {
+      "path": "adapters/unpack_source.py",
+      "sha256": "bd64c66dcaa8afa1893a0c262c519b1f48ff24e14eb643a0b0dd5301a979f713",
+      "bytes": 4973
+    },
+    {
       "path": "config/fixture-lock.json",
-      "sha256": "3e50135d75b9e4685b655cfbe1f995bc0de0eb1e9a12bae7ad7e0c164000a672",
-      "bytes": 1179
+      "sha256": "832c051d765be1b68dbc9df03f9e955fac5120524b470050acb187597f3aadaf",
+      "bytes": 1427
     },
     {
       "path": "config/repository-lock.json",
@@ -59,14 +69,19 @@
       "bytes": 339
     },
     {
+      "path": "examples/unpack-configs.json",
+      "sha256": "98e0d43f720f7462cc5688b10c049dfb51d4eec687bd55e98ec8c25077b4e4d1",
+      "bytes": 177
+    },
+    {
       "path": "examples/visualization-plan.json",
       "sha256": "b6b1b4a2c4370d9328d2e42ee3b11eb77d88f2ff45d9fa142d0636130f8c17b4",
       "bytes": 1145
     },
     {
       "path": "reports/KNOWN-LIMITATIONS.md",
-      "sha256": "721b9d2fca2a435b73fa4c3ec55c26143255e968cefb9a3e5e0b682313790f6e",
-      "bytes": 356
+      "sha256": "0c561685e711fdded9d8c060dc03f108bf9551e793c790d44216c489a0b51128",
+      "bytes": 695
     },
     {
       "path": "requirements.txt",
@@ -79,6 +94,11 @@
       "bytes": 3026
     },
     {
+      "path": "schemas/relation-graph.schema.json",
+      "sha256": "830073ab7ac6011a0ffa5a85b4a5aaf3086897a4cac9b676b2727bd90a361056",
+      "bytes": 4921
+    },
+    {
       "path": "schemas/scoped-execution-graph.schema.json",
       "sha256": "5228ef6eb668c68bcbc4c16ff7bffd8e466dad42b92448b73b83c0ab86aebe86",
       "bytes": 4800
@@ -89,14 +109,29 @@
       "bytes": 1368
     },
     {
+      "path": "scripts/adapt_unpack.py",
+      "sha256": "6c9c0624eaccfb73adad0f8b536c5999b8b8d6e57af4157d5be6995acfebcb6c",
+      "bytes": 1054
+    },
+    {
       "path": "scripts/build_example.py",
-      "sha256": "0752b6fd53fad71a46ca7b1da5d41f00a588679e04d63dad71c0f93ff66ab7b2",
-      "bytes": 1811
+      "sha256": "62eb75b5b190bc7342e3e1f97e4e59299c19ea4f5e4d2d4baddbeb37eefc746b",
+      "bytes": 4316
+    },
+    {
+      "path": "scripts/build_package.py",
+      "sha256": "f3a0add965693ec96e9acd65d6810cd80534a7d474bae0f57a4adb1b1a66b043",
+      "bytes": 1935
     },
     {
       "path": "scripts/build_trace_example.py",
       "sha256": "cd4e5d082edf24f2f7754d8b5730b1db452f66acbcca6c9f75cf588644c1929c",
       "bytes": 3727
+    },
+    {
+      "path": "scripts/register_design_assets.py",
+      "sha256": "4fb5945b6bb32ddab64c589c77bffd0d42518efdf15439a422ab534b14e3f862",
+      "bytes": 6816
     },
     {
       "path": "scripts/run_regression.py",
@@ -110,13 +145,13 @@
     },
     {
       "path": "scripts/validate_graph.py",
-      "sha256": "b9e15b9696875b2f4103430a4ab8e96f37601bce340e0e7aecd90c67a441557a",
-      "bytes": 5549
+      "sha256": "f1a0f9ef6611cf40c90c8e8bf2e1b49ebe0d589930d04092ede09a0717098461",
+      "bytes": 11619
     },
     {
       "path": "scripts/validate_package.py",
-      "sha256": "fa7a865a7280a8784fc261eb63326153a836a524915344e9ad92aa8c5ca55e4b",
-      "bytes": 2193
+      "sha256": "5a2bde64e3d03f07567c94981a811c8573ddbc9d6820fc92522b510f79f7cb92",
+      "bytes": 2638
     },
     {
       "path": "skills/ai-infra-glyphs/SKILL.md",
@@ -125,8 +160,8 @@
     },
     {
       "path": "skills/ai-infra-investigation/SKILL.md",
-      "sha256": "2c4738b44ebfa0bd15ee8a96d350fe27fbfc8af4e4c07b7be515c50c1fb6f655",
-      "bytes": 1884
+      "sha256": "07125519d14f624ab4675058a9e98df0a4fe7a0effc64676637a654c8f809b70",
+      "bytes": 2582
     },
     {
       "path": "skills/design-spatial-systems-ui/SKILL.md",
@@ -150,8 +185,18 @@
     },
     {
       "path": "specs/cross-layer-identity-contract.md",
-      "sha256": "0133345369af8d637c74d6a317c920b5daa8c16c74c46573428f9643ea102230",
-      "bytes": 4569
+      "sha256": "a913cdae2752e7e59697209bcadb95071c340b3e82995e70e3d619908dda4e9f",
+      "bytes": 7553
+    },
+    {
+      "path": "specs/relation-rules.json",
+      "sha256": "747610903a0619cbeb21e57bc2a1484b4fa0fc3529b857cd1c2da134fdc347a1",
+      "bytes": 1747
+    },
+    {
+      "path": "tests/design_assets_browser.cjs",
+      "sha256": "0d4d7b18769d95d43206323c1af4913e71e3a2e54b3a630310de88f25dfc0192",
+      "bytes": 4817
     },
     {
       "path": "tests/fixtures/glyph-pattern-routing.json",
@@ -169,6 +214,11 @@
       "bytes": 378
     },
     {
+      "path": "tests/fixtures/rmsnorm-relation-graph.json",
+      "sha256": "e7f943c924e571feb4b6aa044770e65aa1ae3fccbf5e61014217a44286387b62",
+      "bytes": 2943
+    },
+    {
       "path": "tests/fixtures/tensor-cross-layer.json",
       "sha256": "179557f0e813b0d1522f8be623bd29aea8c321862fb6fcb101d561fa60135a44",
       "bytes": 1738
@@ -179,9 +229,19 @@
       "bytes": 6540
     },
     {
+      "path": "tests/test_library_dependencies.py",
+      "sha256": "01e7652f59ac64d57eabefb109593a7ac099a1e364799458af864181c4fbf751",
+      "bytes": 1469
+    },
+    {
+      "path": "tests/test_relation_rules.py",
+      "sha256": "3dca2a347313764f9c5b7967cb9821d17e8ff42296b8b04aa29e62a8a765843d",
+      "bytes": 7855
+    },
+    {
       "path": "workflows/agent-workflow.md",
-      "sha256": "05dff8f8a800f9832afc01903c20d314d4c586dee9d75e776917d0443ae7d6d5",
-      "bytes": 1644
+      "sha256": "650f88a16cd9fc8897bba73477c791ccf3d58bf10a830ee0611fa3209d3af15a",
+      "bytes": 2599
     },
     {
       "path": "workflows/output-contract.md",

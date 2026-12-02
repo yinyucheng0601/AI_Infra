@@ -61,3 +61,9 @@ const presentation = {
 ## 默认 Tensor 表示（2026-10-30）
 
 移除图元目录的“折叠值 / Tile”展示项。原 1.4“数据角色”提升为默认 Tensor 表示及首个变体，展开矩阵、数值向量等仍保留。默认图与下载样例使用数据角色网格，不再推荐折叠卡片。
+
+## 实色 Tensor 与 KV Cache
+
+[图元预览](filled-tensor-preview.html)直接使用 [实色图元 renderer](tensor-role-glyph.js)。调用必须声明 `variant: 'tensor'` 或 `variant: 'kv-cache'`，并传入对象 ID、标签、角色色和适用尺寸。Tensor 使用方格，KV Cache 使用圆点。底板沿用角色色且填充不透明度为 75%，格子或圆点不透明，标签使用黑字。尺寸只改变可排布的单元数，双行标签通过 `metadata` 提供。缩略图通过同一入口传入紧凑尺寸，纹理不编码元素数量。逐元素检查视图保留独立的采样或数值渲染。
+
+层内 OP 使用 `PtoOpGlyph.render({…, theme: "light"})` 取得浅色默认值（填充 `#d5d5d5`、文字 `#161616`）。省略主题时使用深色默认值。宿主仍可通过 `--op-glyph-fill`、`--op-glyph-ink` 提供交互状态。

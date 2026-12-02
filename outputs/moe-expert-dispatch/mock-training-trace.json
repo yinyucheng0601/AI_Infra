@@ -1,0 +1,2141 @@
+{
+  "schema": "atlas-moe-device-trace.v1",
+  "run": {
+    "id": "mock-moe-step-2",
+    "iteration": 2,
+    "pass": "mock-forward",
+    "source": "Mock · 合成事件时间"
+  },
+  "atlasConfig": {
+    "tp": 2,
+    "pp": 4,
+    "dp": 16,
+    "ep": 8,
+    "cp": 1,
+    "mode": "split",
+    "layers": 48,
+    "dense": 0,
+    "experts": 64,
+    "shared": 0,
+    "topk": 8,
+    "mbs": 1,
+    "seq": 8192,
+    "ga": 8,
+    "hbm": 64,
+    "node": 8
+  },
+  "windows": [
+    {
+      "step": 2,
+      "rank": 96,
+      "layer": 46,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 161
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 161,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 161,
+          "endUs": 259
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 162,
+          "endUs": 217
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 259,
+          "endUs": 307
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 96,
+      "layer": 46,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 174
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 174,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 174,
+          "endUs": 272
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 175,
+          "endUs": 230
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 272,
+          "endUs": 320
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 96,
+      "layer": 47,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 152
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 152,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 152,
+          "endUs": 250
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 153,
+          "endUs": 208
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 250,
+          "endUs": 298
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 96,
+      "layer": 47,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 165
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 165,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 165,
+          "endUs": 263
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 166,
+          "endUs": 221
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 263,
+          "endUs": 311
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 98,
+      "layer": 46,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 165
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 165,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 165,
+          "endUs": 263
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 166,
+          "endUs": 221
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 263,
+          "endUs": 311
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 98,
+      "layer": 46,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 178
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 178,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 178,
+          "endUs": 276
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 179,
+          "endUs": 234
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 276,
+          "endUs": 324
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 98,
+      "layer": 47,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 156
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 156,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 156,
+          "endUs": 254
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 157,
+          "endUs": 212
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 254,
+          "endUs": 302
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 98,
+      "layer": 47,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 169
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 169,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 169,
+          "endUs": 267
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 170,
+          "endUs": 225
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 267,
+          "endUs": 315
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 100,
+      "layer": 46,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 169
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 169,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 169,
+          "endUs": 267
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 170,
+          "endUs": 225
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 267,
+          "endUs": 315
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 100,
+      "layer": 46,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 182
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 182,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 182,
+          "endUs": 280
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 183,
+          "endUs": 238
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 280,
+          "endUs": 328
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 100,
+      "layer": 47,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 160
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 160,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 160,
+          "endUs": 258
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 161,
+          "endUs": 216
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 258,
+          "endUs": 306
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 100,
+      "layer": 47,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 173
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 173,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 173,
+          "endUs": 271
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 174,
+          "endUs": 229
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 271,
+          "endUs": 319
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 102,
+      "layer": 46,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 173
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 173,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 173,
+          "endUs": 271
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 174,
+          "endUs": 229
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 271,
+          "endUs": 319
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 102,
+      "layer": 46,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 186
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 186,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 186,
+          "endUs": 284
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 187,
+          "endUs": 242
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 284,
+          "endUs": 332
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 102,
+      "layer": 47,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 164
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 164,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 164,
+          "endUs": 262
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 165,
+          "endUs": 220
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 262,
+          "endUs": 310
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 102,
+      "layer": 47,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 177
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 177,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 177,
+          "endUs": 275
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 178,
+          "endUs": 233
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 275,
+          "endUs": 323
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 104,
+      "layer": 46,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 177
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 177,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 177,
+          "endUs": 275
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 178,
+          "endUs": 233
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 275,
+          "endUs": 323
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 104,
+      "layer": 46,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 190
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 190,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 190,
+          "endUs": 288
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 191,
+          "endUs": 246
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 288,
+          "endUs": 336
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 104,
+      "layer": 47,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 168
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 168,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 168,
+          "endUs": 266
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 169,
+          "endUs": 224
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 266,
+          "endUs": 314
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 104,
+      "layer": 47,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 181
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 181,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 181,
+          "endUs": 279
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 182,
+          "endUs": 237
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 279,
+          "endUs": 327
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 106,
+      "layer": 46,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 181
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 181,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 181,
+          "endUs": 279
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 182,
+          "endUs": 237
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 279,
+          "endUs": 327
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 106,
+      "layer": 46,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 194
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 194,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 194,
+          "endUs": 292
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 195,
+          "endUs": 250
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 292,
+          "endUs": 340
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 106,
+      "layer": 47,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 172
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 172,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 172,
+          "endUs": 270
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 173,
+          "endUs": 228
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 270,
+          "endUs": 318
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 106,
+      "layer": 47,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 185
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 185,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 185,
+          "endUs": 283
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 186,
+          "endUs": 241
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 283,
+          "endUs": 331
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 108,
+      "layer": 46,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 185
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 185,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 185,
+          "endUs": 283
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 186,
+          "endUs": 241
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 283,
+          "endUs": 331
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 108,
+      "layer": 46,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 198
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 198,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 198,
+          "endUs": 296
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 199,
+          "endUs": 254
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 296,
+          "endUs": 344
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 108,
+      "layer": 47,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 176
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 176,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 176,
+          "endUs": 274
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 177,
+          "endUs": 232
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 274,
+          "endUs": 322
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 108,
+      "layer": 47,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 189
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 189,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 189,
+          "endUs": 287
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 190,
+          "endUs": 245
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 287,
+          "endUs": 335
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 110,
+      "layer": 46,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 189
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 189,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 189,
+          "endUs": 287
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 190,
+          "endUs": 245
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 287,
+          "endUs": 335
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 110,
+      "layer": 46,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 202
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 202,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 202,
+          "endUs": 300
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 203,
+          "endUs": 258
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 300,
+          "endUs": 348
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 110,
+      "layer": 47,
+      "microbatch": 0,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 180
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 180,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 180,
+          "endUs": 278
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 181,
+          "endUs": 236
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 278,
+          "endUs": 326
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "rank": 110,
+      "layer": 47,
+      "microbatch": 1,
+      "clockId": "mock-window-local-us",
+      "events": [
+        {
+          "id": "dispatch-a",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile A",
+          "stream": "comm",
+          "startUs": 0,
+          "endUs": 64
+        },
+        {
+          "id": "dispatch-b",
+          "phase": "dispatch",
+          "name": "Dispatch · Tile B",
+          "stream": "comm",
+          "startUs": 64,
+          "endUs": 193
+        },
+        {
+          "id": "gemm-a",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile A",
+          "stream": "compute",
+          "startUs": 64,
+          "endUs": 136
+        },
+        {
+          "id": "wait-b",
+          "phase": "wait",
+          "name": "等待 Tile B 到齐",
+          "stream": "compute",
+          "startUs": 136,
+          "endUs": 193,
+          "blockedBy": "dispatch-b"
+        },
+        {
+          "id": "gemm-b",
+          "phase": "gemm",
+          "name": "Expert GEMM · Tile B",
+          "stream": "compute",
+          "startUs": 193,
+          "endUs": 291
+        },
+        {
+          "id": "combine-a",
+          "phase": "combine",
+          "name": "Combine · Tile A",
+          "stream": "comm",
+          "startUs": 194,
+          "endUs": 249
+        },
+        {
+          "id": "combine-b",
+          "phase": "combine",
+          "name": "Combine · Tile B",
+          "stream": "comm",
+          "startUs": 291,
+          "endUs": 339
+        }
+      ]
+    }
+  ]
+}

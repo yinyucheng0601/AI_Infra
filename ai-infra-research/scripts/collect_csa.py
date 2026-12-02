@@ -50,6 +50,41 @@ def verify_manifest(source, manifest, html):
         raise RuntimeError('CSA collected HTML differs from its manifest; rebuild required.')
 
 
+def collect_pass_evidence(source, target, artifact, check=False):
+    """Index only the two callable inputs actually included in the production bundle."""
+    snapshots = source.parents[1] / 'Data/DeepseekV4' / RUN / 'passes_dump'
+    by_index = {}
+    for file in sorted(snapshots.glob('*.py')):
+        index = int(file.name.split('_', 1)[0])
+        if index in by_index:
+            raise RuntimeError(f'Duplicate CSA pass snapshot at {index}')
+        by_index[index] = dict(file=file.name, sha256=digest(file.read_bytes()))
+    cases = {}
+    for callable_id, folder in (('qk_pv', 'csa-qk-pv'), ('csa_merge_pack_publish', 'callable')):
+        data = source / 'data' / folder
+        manifest = json.loads((data / 'manifest.json').read_text())
+        records = json.loads((data / 'passes.json').read_text())['passes']
+        if (manifest['scenarioId'].split('.')[-1] != callable_id or
+                [p['index'] for p in records] != list(range(1, manifest['passCount'] + 1))):
+            raise RuntimeError(f'Unexpected compiled pass sequence for {callable_id}')
+        cases[callable_id] = dict(
+            scenarioId=manifest['scenarioId'],
+            stages=[
+                dict(index=p['index'], name=p['name'], before=by_index[p['index'] - 1],
+                     after=by_index[p['index']], visualImpact=p['visualImpact'],
+                     affectedObjectIds=p['affectedObjectIds'], sourceRefs=p.get('sourceRefs', []))
+                for p in records
+            ],
+        )
+    evidence = dict(runId=artifact['runId'], htmlSha256=artifact['htmlSha256'], cases=cases)
+    output = target / 'pass-evidence.json'
+    result = json.dumps(evidence, ensure_ascii=False, indent=2) + '\n'
+    if not output.is_file() or output.read_text() != result:
+        if check:
+            raise RuntimeError('CSA pass evidence is missing or outdated; run the gallery build.')
+        output.write_text(result)
+
+
 def collect(root=ROOT, source=None, force=False, check=False, revision=None):
     root = Path(root)
     source = Path(source or source_path())
@@ -71,6 +106,7 @@ def collect(root=ROOT, source=None, force=False, check=False, revision=None):
                 if not (target / name).is_file() or digest((target / name).read_bytes()) != expected:
                     raise RuntimeError('CSA documentation missing or outdated: ' + name)
             if not force:
+                collect_pass_evidence(source, target, saved, check=check)
                 print('CSA collection is current')
                 return False
         except RuntimeError:
@@ -100,6 +136,7 @@ def collect(root=ROOT, source=None, force=False, check=False, revision=None):
     shutil.copytree(source / 'dist/docs', target / 'docs', dirs_exist_ok=True)
     manifest['documentationHashes'] = {p.relative_to(target).as_posix(): digest(p.read_bytes()) for p in sorted((target / 'docs').rglob('*')) if p.is_file()}
     manifest_file.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+    collect_pass_evidence(source, target, manifest)
     catalog = root / 'catalog/assets.json'
     data = json.loads(catalog.read_text())
     asset = next(a for a in data['assets'] if a['id'] == 'csa-pass-field')

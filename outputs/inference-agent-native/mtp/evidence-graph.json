@@ -1,0 +1,69 @@
+{
+  "schema": "mtp-divergence.v1",
+  "indexBase": 0,
+  "model": "DeepSeek V4 Flash W8A8",
+  "source": {
+    "issue": "https://github.com/hw-native-sys/pypto-serving/issues/161",
+    "correction": "https://github.com/hw-native-sys/pypto-serving/issues/161#issuecomment-5302373081",
+    "retest": "https://github.com/hw-native-sys/pypto-serving/issues/161#issuecomment-5391624964"
+  },
+  "scope": {
+    "fixture": "authorization_code_255",
+    "promptTokens": 255,
+    "generatedTokenBudget": 64,
+    "temperature": 0,
+    "topP": 1,
+    "topK": 0,
+    "ignoreEos": true,
+    "draftDepth": 1,
+    "platform": "A2/A3",
+    "devices": [0, 2, 4, 6, 8, 10, 12, 14],
+    "serving": "40ebf9a30b6a17a9f93e95396dffed9554137157",
+    "lib": "aea5bcba2489d6dc183ed35a5a784d8806e7ba4d"
+  },
+  "history": [
+    {
+      "id": "original",
+      "label": "原始发布",
+      "task": "task_20260815_044128_115197417619",
+      "firstDiff": 21,
+      "source": "issue",
+      "top": null,
+      "draft": null,
+      "acceptedCount": null,
+      "windowId": null,
+      "committedSuffix": null
+    },
+    {
+      "id": "canonical",
+      "label": "修正发布后",
+      "task": "task_20260815_045502_130087127809",
+      "firstDiff": 48,
+      "source": "issue",
+      "top": {
+        "ar": [[3831, 32.758774], [95, 32.471817], [41653, 29.725901], [37236, 27.758673]],
+        "target": [[95, 32.133121], [3831, 31.175119], [41653, 28.329367], [37236, 26.542364]]
+      },
+      "draft": null,
+      "acceptedCount": null,
+      "windowId": null,
+      "committedSuffix": null
+    }
+  ],
+  "retest": {
+    "id": "retest",
+    "date": "2026-08-24",
+    "task": "task_20260823_211658_241330213585",
+    "source": "retest",
+    "serving": "013cabe853203f906d931089e3113b103fd439a3",
+    "lib": "2cd5f828bd3a54e2d073a7950b5fcfc0806b8bae",
+    "devices": [8, 9, 10, 11, 12, 13, 14, 15],
+    "checks": [
+      {"id":"huawei", "label":"Huawei is", "path":"AR ↔ MTP", "tokens":"equal", "answer":null, "detail":"24 个生成 Token 完全一致。"},
+      {"id":"math", "label":"2 + 3", "path":"AR ↔ MTP", "tokens":"different", "answer":"5", "detail":"两条路径的 Token 序列不同，均给出正确答案 5。"},
+      {"id":"auth", "label":"授权码提取", "path":"AR ↔ MTP", "tokens":"different", "answer":"CEDAR-4821", "detail":"两条路径的 Token 序列不同，均返回正确授权码。"},
+      {"id":"ar-repeat", "label":"AR 自身重复", "path":"AR ↔ AR", "tokens":"different", "answer":null, "detail":"同一授权码请求的两次 AR 序列出现差异。"},
+      {"id":"mtp-repeat", "label":"MTP 自身重复", "path":"MTP ↔ MTP", "tokens":"different", "answer":null, "detail":"同一授权码请求的 K=1 MTP 序列出现差异。"}
+    ]
+  }
+}

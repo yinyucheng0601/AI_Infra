@@ -1,0 +1,73 @@
+{
+  "artifact": "index.html",
+  "axis": "generated token index (zero-based) and top-k rank",
+  "pattern": "sequence-navigation stage variant",
+  "officialGlyph": "relation-mapping marker from VisualSystem.wrap",
+  "license": "THIRD-PARTY-LICENSE.txt",
+  "fixture": "authorization_code_255",
+  "sourceRevisions": {
+    "fixture": "authorization_code_255",
+    "promptTokens": 255,
+    "generatedTokenBudget": 64,
+    "temperature": 0,
+    "topP": 1,
+    "topK": 0,
+    "ignoreEos": true,
+    "draftDepth": 1,
+    "platform": "A2/A3",
+    "devices": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14
+    ],
+    "serving": "40ebf9a30b6a17a9f93e95396dffed9554137157",
+    "lib": "aea5bcba2489d6dc183ed35a5a784d8806e7ba4d"
+  },
+  "sourceFiles": {
+    "TOKENS": {
+      "path": "ai-infra-research/methods/design-spatial-systems-ui/assets/design-tokens.css",
+      "sha256": "93ea8b3231ce6da20c99301c71f3caf36d14abf7a38b5ee2fd9bb0d763801d14"
+    },
+    "GLASS_CSS": {
+      "path": "ai-infra-research/methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.css",
+      "sha256": "380d09842e9e1257b1b59d03f731d01c4a45359321ac3e016f4642ac1a3cb099"
+    },
+    "GLASS_JS": {
+      "path": "ai-infra-research/methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.js",
+      "sha256": "657032739bd903c6259b4de81eb5f780c2ef269381216a3935293ed20e31bb4a"
+    },
+    "NAV_CSS": {
+      "path": "ai-infra-research/patterns/sequence-navigation/navigation.css",
+      "sha256": "b8ef0b8f3b5103e1e484b8291677ca42ad68682136f521acd49c37fc19d1cb9a"
+    },
+    "NAV_JS": {
+      "path": "ai-infra-research/patterns/sequence-navigation/navigation.js",
+      "sha256": "579cc8d07244eaa70376a02121d9c4cf23ef5adb4b3314bbce22e00049b73885"
+    },
+    "GLYPHS": {
+      "path": "ai-infra-research/reports/llm-compute/diagram-legend-library/visual-system.js",
+      "sha256": "dfe3ce4b8fef227778dfde20bb5ceb22ab1a5fbd293cec6a7eaca4791f67eee8"
+    },
+    "PAGE_CSS": {
+      "path": "outputs/inference-agent-native/mtp/workbench.css",
+      "sha256": "6e3549f8f7fc873d29ec86cfe88a43eae09b1c4b48040a23fef97d1a17b782f5"
+    },
+    "APP": {
+      "path": "outputs/inference-agent-native/mtp/workbench.js",
+      "sha256": "44e224568deb921ca604a4fdafd8d88036d184a119543173a268c8a9ec37bbe2"
+    },
+    "EVIDENCE": {
+      "path": "outputs/inference-agent-native/mtp/evidence-graph.json",
+      "sha256": "c804559405605d21936783e28e68953bdcffa318f365f2a8edd4bda56a41eacd"
+    },
+    "REFERENCE_TOP_ACTIONS": {
+      "path": "ai-infra-research/prototypes/compute-investigation-trial/spatial.html",
+      "sha256": "6400d4e2f8ebb7b60ea2a990db1894e2d0568bece2bcae5180eecc01b5dda24b"
+    }
+  }
+}

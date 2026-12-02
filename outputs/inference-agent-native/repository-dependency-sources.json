@@ -1,0 +1,66 @@
+[
+  {
+    "repo": "hw-native-sys/pypto-serving",
+    "ref": "84d5f8aee34981a16aba59e59457f3312c08cc93",
+    "path": ".gitmodules",
+    "data": {
+      "content": "[submodule \"pypto-lib\"]\n\tpath = pypto-lib\n\turl = https://github.com/hw-native-sys/pypto-lib.git",
+      "encoding": "utf-8",
+      "sha": "4968cee43e812f337f96ffeed12f446a99d664f5",
+      "display_url": "https://github.com/hw-native-sys/pypto-serving/blob/84d5f8aee34981a16aba59e59457f3312c08cc93/.gitmodules",
+      "display_title": ".gitmodules"
+    }
+  },
+  {
+    "repo": "hw-native-sys/pypto",
+    "ref": "9461787bafa74c601d62acfd468f2d2defe44db1",
+    "path": ".gitmodules",
+    "data": {
+      "content": "[submodule \"3rdparty/libbacktrace\"]\n\tpath = 3rdparty/libbacktrace\n\turl = https://github.com/ianlancetaylor/libbacktrace.git\n[submodule \"3rdparty/msgpack-c\"]\n\tpath = 3rdparty/msgpack-c\n\turl = https://github.com/msgpack/msgpack-c.git\n[submodule \"simpler\"]\n\tpath = runtime\n\turl = https://github.com/hw-native-sys/simpler",
+      "encoding": "utf-8",
+      "sha": "4960bd3b07868aba8c5094aa1c57e3896cc2bc76",
+      "display_url": "https://github.com/hw-native-sys/pypto/blob/9461787bafa74c601d62acfd468f2d2defe44db1/.gitmodules",
+      "display_title": ".gitmodules"
+    }
+  },
+  {
+    "repo": "hw-native-sys/pypto-lib",
+    "ref": "d0dd5ecfbbfb0125b0c55fbaa3ba4b23474ebcd4",
+    "path": ".gitmodules",
+    "data": {
+      "error": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}",
+      "error_code": "NOT_FOUND",
+      "error_data": {
+        "message": "Not Found",
+        "documentation_url": "https://docs.github.com/rest/repos/contents#get-repository-content",
+        "status": "404"
+      }
+    }
+  },
+  {
+    "repo": "hw-native-sys/pypto_top_level_documents",
+    "ref": "31bbf531444e399f256b298ff5804d3e58ee86ce",
+    "path": "README.zh.md",
+    "data": {
+      "error": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}",
+      "error_code": "NOT_FOUND",
+      "error_data": {
+        "message": "Not Found",
+        "documentation_url": "https://docs.github.com/rest/repos/contents#get-repository-content",
+        "status": "404"
+      }
+    }
+  },
+  {
+    "repo": "hw-native-sys/pypto-tools",
+    "ref": "c96ceddd6e4413e97480e125d385df661c9eb681",
+    "path": "docs/en/toolkit/getting-started/install.md",
+    "data": {
+      "content": "# Install the Extension\n\nPyPTO3 Toolkit is distributed as a VSIX file attached to each GitHub Release. Always download the extension from the official Releases page and avoid packages from unknown sources.\n\n## Download\n\n1. Open the [Releases page](https://github.com/hw-native-sys/pypto-tools/releases) and choose the newest release whose tag starts with `v`.\n2. Under **Assets**, download the file named like `pypto3-toolkit-<version>.vsix`.\n3. To reproduce an older environment, download the matching version from the [Releases list](https://github.com/hw-native-sys/pypto-tools/releases).\n\n## Install in VS Code\n\n1. Open the **Extensions** view in VS Code.\n2. Select `...` in the upper-right corner of the view.\n3. Select **Install from VSIX...**.\n4. Select the downloaded `.vsix` file.\n5. Reload the VS Code window when prompted.\n\nYou can also install the extension from the command line:\n\n```bash\ncode --install-extension /path/to/pypto3-toolkit-<version>.vsix\n```\n\n## v1.0.2 runtime compatibility\n\nThe [v1.0.2 VSIX](https://github.com/hw-native-sys/pypto-tools/releases/tag/v1.0.2) was built from [the PyPTO3 Toolkit source commit `b6ec5589`](https://gitcode.com/majin0824/pypto-tools_pypto3/commit/b6ec5589a85ddbd26131383db7619eb6de86c89a). Its raw-data converter was checked with retained `simpler` `main` captures:\n\n| `simpler` commit | Commit date | Captures converted |\n|---|---|---|\n| [`cc6c4d51`](https://github.com/hw-native-sys/simpler/commit/cc6c4d51f79e98af5ef07829e3ca71c36f752a43) | 15 October 2026 | TensorMap and RingBuffer; Host Build Graph |\n| [`545c05a4`](https://github.com/hw-native-sys/simpler/commit/545c05a43469a7fd87d8f8eff2dafdf22922a796) | 21 October 2026 | Host Build Graph |\n\n`545c05a4` is the latest checked runtime commit as of 21 October 2026. The dates show a sample check span, not a guarantee for every intervening commit or every IDE view. For another runtime revision, open a representative `chip_swimlane_records.json` in the IDE to check its format and display.\n\nThe GitHub-generated **Source code** archives for this Release contain this documentation repository. Use the linked GitCode commit for the extension source.\n\n## Verify the installation\n\nAfter installation, verify the following:\n\n- **PyPTO3 Toolkit** appears in the extension list with the expected version;\n- commands starting with `PyPTO3 Toolkit` appear in the Command Palette;\n- right-clicking a supported JSON file or a `passes_dump*` directory in the Explorer shows a PyPTO3 Toolkit open action.\n\n## Upgrade\n\nDownload the new VSIX and repeat the installation steps to overwrite the installed version. Reload the VS Code window after upgrading. To roll back, download the required historical version from the Releases page and install it again.\n\nAfter an overwrite installation, run **PyPTO.comGraph: Delete Cache DB File** from the Command Palette to remove the old cache. Otherwise, rendering issues may occur.\n\n> **Keep the VS Code display zoom unchanged**\n>\n> After opening a PyPTO3 Toolkit feature view, do not change the VS Code display zoom level. Changing it may cause layout or rendering issues.",
+      "encoding": "utf-8",
+      "sha": "22d0e09d785bbddcbfaca89b91a8049c89388145",
+      "display_url": "https://github.com/hw-native-sys/pypto-tools/blob/c96ceddd6e4413e97480e125d385df661c9eb681/docs/en/toolkit/getting-started/install.md",
+      "display_title": "install.md"
+    }
+  }
+]

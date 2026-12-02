@@ -91,7 +91,59 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
 <div id="tooltip" class="tooltip" hidden></div>
 <svg id="minimap" viewBox="0 0 1480 790"><rect x="20" y="80" width="165" height="225" fill="#555"/><rect x="330" y="120" width="486" height="126" fill="#888"/><rect x="330" y="420" width="128" height="256" fill="#777"/><rect x="720" y="420" width="128" height="256" fill="#777"/><rect x="1080" y="420" width="16" height="256" fill="#aaa"/></svg>
 <dialog id="copyDialog"><h2>调查上下文</h2><textarea id="copyText" readonly aria-label="完整调查上下文"></textarea><button id="closeDialog">关闭</button></dialog>
-<script>/* Pure conditional source model. No DOM, no device execution. See ANALYSIS.md. */
+<script>(function (root) {
+  'use strict';
+
+  // This fixed KernelLogSumExp2 adapter handles [A,B,C,D] reduced over [0,1].
+  function bindReduction({shape, elementBytes, blockBytes, innerTile, hasComputeSum}) {
+    const [as, bs, cs, ds] = shape;
+    const total = as * bs * cs * ds;
+    const width = blockBytes / elementBytes;
+    const offset = (a, b, c, d) => ((a * bs + b) * cs + c) * ds + d;
+    const decode = n => n < 0 || n >= total ? null :
+      [Math.floor(n / (bs * cs * ds)), Math.floor(n / (cs * ds)) % bs, Math.floor(n / ds) % cs, n % ds];
+
+    function group(c, outer, inner) {
+      const b0 = inner * innerTile;
+      const L = Math.min(innerTile, bs - b0);
+      const d0 = outer * width;
+      const validLanes = Math.min(width, ds - d0);
+      if (!Number.isInteger(c) || c < 0 || c >= cs ||
+          !Number.isInteger(outer) || outer < 0 || validLanes <= 0 ||
+          !Number.isInteger(inner) || inner < 0 || L <= 0) {
+        throw new RangeError('Invalid reduction group');
+      }
+      const src = [[d0, d0 + width - 1, 0, 1, ds], [c, c, 0, 1, cs],
+        [b0, b0 + L - 1, 0, 1, bs], [0, as - 1, 0, 1, as]];
+      const dst = [[0, width - 1, 0, 1, width], [0, 0, 0, 1, 1],
+        [0, L - 1, 0, 1, L], [0, as - 1, 0, 1, as]];
+      const slots = [];
+      for (let a = 0; a < as; a++) {
+        for (let b = b0; b < b0 + L; b++) {
+          for (let lane = 0; lane < width; lane++) {
+            const d = d0 + lane;
+            const n = offset(a, b, c, d);
+            const work = a * L + b - b0;
+            const local = work * width + lane;
+            const legalCoordinate = d < ds;
+            slots.push({a, b, c, d, lane, offset: n, bytes: n * elementBytes, local,
+              localBytes: local * elementBytes, work, consumed: hasComputeSum && legalCoordinate,
+              legalCoordinate, inAllocation: n < total, alias: decode(n)});
+          }
+        }
+      }
+      const computeLen = as * L;
+      return {id: `c${c}/d${d0}/b${b0}`, c, outer, inner, b0, L, d0, validLanes, src, dst,
+        slots, computeLen, repeat: Math.ceil(computeLen / width), requested: computeLen * width,
+        writtenBytes: computeLen * width * elementBytes, yOffset: c * ds + d0};
+    }
+    return {shape, width, offset, decode, group};
+  }
+
+  root.bindReduction = bindReduction;
+  if (typeof module !== 'undefined') module.exports = bindReduction;
+})(globalThis);
+/* Pure conditional source model. No DOM, no device execution. See ANALYSIS.md. */
 (function(root) {
   'use strict';
   const commit = '04c0c97dc5623053fefc585786697a8c19b9504a';
@@ -99,23 +151,13 @@ button:focus:not(:focus-visible),summary:focus:not(:focus-visible){outline:none}
   const params = {dtype:'float32',shape,strides,axes:[0,1],outputShape:[53,39],testOutputShape:[2067],tileLen:1,tileNum:2067,shapeLen:4,dimLen:2,hostStrides:[55809,2067],tilingKey:2,blockDim:1,outerTileLen:8,outerTileNum:4,outerTailTileLen:7,innerTileLen:16,innerTileNum:1,innerTailTileLen:11,tileElemBase:7};
   const assumption = '条件：有效轴按 dim=[3,2]、tileDim=[1,0] 分类；dim 尾部未初始化，实际 API/硬件访问尚未验证。';
   function integer(v,max,name) { if (!Number.isInteger(v)||v<0||v>=max) throw new RangeError(name); }
-  function offset(a,b,c,d) { return ((a*27+b)*53+c)*39+d; }
-  function decode(n) { if(n<0||n>=total) return null; return [Math.floor(n/55809),Math.floor(n/2067)%27,Math.floor(n/39)%53,n%39]; }
+  const bindReduction = root.bindReduction || require('../_shared/reduction-mapping.js');
+  const {offset, decode, group} = bindReduction({
+    shape, elementBytes:4, blockBytes:32, innerTile:16, hasComputeSum:true
+  });
   function members(c,d) {
     integer(c,53,'c');integer(d,39,'d');
     return Array.from({length:189},(_,q)=>{const a=Math.floor(q/27),b=q%27; return {a,b,c,d,offset:offset(a,b,c,d),bytes:offset(a,b,c,d)*4,inner:b<16?0:1};});
-  }
-  function group(c,outer,inner) {
-    integer(c,53,'c');integer(outer,5,'outer');integer(inner,2,'inner');
-    const b0=inner?16:0,L=inner?11:16,d0=outer*8,validLanes=outer===4?7:8;
-    const src=[[d0,d0+7,0,1,39],[c,c,0,1,53],[b0,b0+L-1,0,1,27],[0,6,0,1,7]];
-    const dst=[[0,7,0,1,8],[0,0,0,1,1],[0,L-1,0,1,L],[0,6,0,1,7]];
-    const slots=[];
-    for(let a=0;a<7;a++)for(let b=b0;b<b0+L;b++)for(let lane=0;lane<8;lane++) {
-      const n=offset(a,b,c,d0+lane),q=a*L+b-b0;
-      slots.push({a,b,c,d:d0+lane,lane,offset:n,bytes:n*4,local:q*8+lane,localBytes:(q*8+lane)*4,work:q,consumed:lane<validLanes,legalCoordinate:d0+lane<39,inAllocation:n<total,alias:decode(n)});
-    }
-    return {id:`c${c}/d${d0}/b${b0}`,c,outer,inner,b0,L,d0,validLanes,src,dst,slots,computeLen:7*L,repeat:Math.ceil(7*L/8),requested:7*L*8,writtenBytes:7*L*32,yOffset:c*39+d0};
   }
   function element(c,d,a,b) {
     integer(a,7,'a');integer(b,27,'b');integer(c,53,'c');integer(d,39,'d');
@@ -411,15 +453,56 @@ window.PtoOpIconFor = function(label){
  const id=rules.find(([,r])=>r.test(label))?.[0]||'linear';return window.PtoOpIcons.find(i=>i.id===id);
 };
 
-const ScopeGlyphs=(()=>{const B='#B1EF6B';const txt=(x,y,t,cls,anchor,color)=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" style="fill:${color}">${esc(t)}</text>`;const hit=(key,body)=>body;
-function dataTiles(x,y,w,h,color,opacity=.22){const pad=5,gap=3,cell=11,rows=Math.max(1,Math.floor((h-pad*2+gap)/(cell+gap))),cols=Math.max(1,Math.floor((w-pad*2+gap)/(cell+gap))),gw=cols*(cell+gap)-gap,gh=rows*(cell+gap)-gap;let b='';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)b+=`<rect class="data-tile" x="${x+(w-gw)/2+c*(cell+gap)}" y="${y+(h-gh)/2+r*(cell+gap)}" width="${cell}" height="${cell}" fill="${color}" opacity="${opacity}"/>`;return `<g pointer-events="none">${b}</g>`}
-function tensorNode(x,y,w,label,color=B,key='activation',title,desc,state='normal'){if(/^\d+$/.test(String(label)))return vector(x+(w-26)/2,y+4,[Number(label)],color,key,title,state);const isData=key!=='rank',strong=state==='complete'||state==='focus',weak=state==='pending'||state==='muted';return hit(key,`<rect class="outline ${isData?'data-block tensor-node':''}" x="${x}" y="${y}" width="${w}" height="35" rx="6" fill="#131313" stroke="${color}" stroke-width="${strong?2.4:1.2}" stroke-opacity="${weak?.62:1}"/>${isData?dataTiles(x,y,w,35,color,strong?.32:.22):''}<g class="data-label" style="paint-order:stroke;stroke:#131313;stroke-width:2.5px;stroke-linejoin:round">${txt(x+w/2,y+23,label,'small','middle',color)}</g>`,title,desc)}
+/* Filled Tensor role glyph for AI Infra. Grid cells express role, independent of shape. */
+(function(root){
+'use strict';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=4,cell=12,gap=2,pitch=cell+gap;
+function minHeight(rows){return 2*pad+rows*pitch-gap;}
+function dataTiles(w,h,color,variant){
+ const cols=Math.floor((w-2*pad+gap)/pitch);
+ const rows=Math.floor((h-2*pad+gap)/pitch);
+ const dx=cols>1?(w-2*pad-cell)/(cols-1):0;
+ const dy=rows>1?(h-2*pad-cell)/(rows-1):0;
+ const left=cols>1?pad:(w-cell)/2;
+ const top=rows>1?pad:(h-cell)/2;
+ let tiles='';
+ for(let row=0;row<rows;row++){
+  for(let col=0;col<cols;col++){
+   if(variant==='kv-cache'){
+    tiles+=`<circle cx="${left+col*dx+cell/2}" cy="${top+row*dy+cell/2}" r="${cell/2}" fill="${color}"/>`;
+    continue;
+   }
+   tiles+=`<rect class="data-tile" x="${left+col*dx}" y="${top+row*dy}" width="${cell}" height="${cell}" fill="${color}"/>`;
+  }
+ }
+ return `<g pointer-events="none">${tiles}</g>`;
+}
+function render({variant,id,label,metadata='',color,width=280,height=metadata?64:35}){
+ if(variant!=='tensor'&&variant!=='kv-cache')throw new TypeError(`Unknown tensor glyph variant: ${variant}`);
+ if(!id||typeof label!=='string'||!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)||![width,height].every(n=>Number.isFinite(n)&&n>=20)){
+  throw new TypeError(`Invalid tensor glyph parameters for ${id}`);
+ }
+ const w=width,h=height;
+ const fit=(value,size)=>Math.min(size,(w-24)/Math.max(1,[...String(value)].reduce((n,c)=>n+(c.charCodeAt(0)>255?1:.56),0)));
+ const text=(value,y,size)=>`<text x="${w/2}" y="${y}" text-anchor="middle" style="fill:#080b0b;font-weight:600;font-size:${fit(value,size)}px">${esc(value)}</text>`;
+ return `<svg class="ai-role-tensor" data-tensor-variant="${variant}" style="--data-role:${color}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" width="${w}" height="${h}" role="img" aria-label="${esc([label,metadata].filter(Boolean).join(' · '))}"><g data-object="${esc(id)}"><rect class="ai-role-outline" x=".6" y=".6" width="${w-1.2}" height="${h-1.2}" rx="6" fill="${color}" fill-opacity=".75" stroke="${color}" stroke-width="1.2"/>${dataTiles(w,h,color,variant)}${text(label,metadata?h/2-3:h/2+5,15)}${metadata?text(metadata,h/2+14,12):''}</g></svg>`;
+}
+root.PtoTensorRoleGlyph=Object.freeze({render,minHeight});
+})(typeof window==='undefined'?globalThis:window);
+
+const ScopeGlyphs=(()=>{
+function tensor(x,y,width,id,label,color){
+ const glyph=window.PtoTensorRoleGlyph.render({variant:'tensor',id,label,color,width,height:35});
+ return `<g transform="translate(${x} ${y})">${glyph}</g>`;
+}
 const opGlyph=(i,x,y)=>`<path d="${i.path}" transform="translate(${x} ${y}) scale(1.25)" fill="none" stroke="#eee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-const opNode=(i,x,y)=>i.id==='add'?`<circle cx="${x+180}" cy="${y+32}" r="30" fill="#101010" stroke="#aaa" stroke-width="2"/><path d="M${x+168} ${y+32}h24M${x+180} ${y+20}v24" stroke="#eee" stroke-width="2.5"/>`:`<rect x="${x}" y="${y}" width="360" height="64" rx="32" fill="#4f4f4f"/><circle cx="${x+38}" cy="${y+32}" r="22" fill="#101010"/>${opGlyph(i,x+23,y+17)}<text x="${x+180}" y="${y+33}" fill="#eee" font-size="20" text-anchor="middle" dominant-baseline="middle">${esc(i.name)}</text>`;
-return {tensor:tensorNode,op:(id,x,y,label)=>{const i=window.PtoOpIcons.find(i=>i.id===id);if(!i)throw Error('Unknown OP category: '+id);return opNode({...i,name:label},x,y)}}})();
+const opNode=(i,x,y)=>i.id==='add'?`<circle cx="${x+180}" cy="${y+32}" r="30" fill="#101010" stroke="#aaa" stroke-width="2"/><path d="M${x+168} ${y+32}h24M${x+180} ${y+20}v24" stroke="#eee" stroke-width="2.5"/>`:`<rect x="${x}" y="${y}" width="360" height="64" rx="32" fill="#4f4f4f"/><circle cx="${x+32}" cy="${y+32}" r="22" fill="#101010"/>${opGlyph(i,x+17,y+17)}<text x="${x+180}" y="${y+33}" fill="#eee" font-size="20" text-anchor="middle" dominant-baseline="middle">${esc(i.name)}</text>`;
+return {tensor,op:(id,x,y,label)=>{const i=window.PtoOpIcons.find(i=>i.id===id);if(!i)throw Error('Unknown OP category: '+id);return opNode({...i,name:label},x,y)}}})();
+
 function renderScope(){
  const op=(x,y,w,name,category='reduce')=>`<g class="library-op" data-category="${category}" transform="translate(${x} ${y}) scale(${w/360})">${ScopeGlyphs.op(category,0,0,name)}</g>`;
- const tensor=(x,y,w,name,shape,color='#B1EF6B')=>`<g class="library-tensor">${ScopeGlyphs.tensor(x,y,w,`${name} · ${shape}`,color)}</g>`;
+ const tensor=(x,y,w,name,shape,color='#B1EF6B')=>`<g class="library-tensor">${ScopeGlyphs.tensor(x,y,w,name,`${name} · ${shape}`,color)}</g>`;
  const edge=d=>`<path class="scope-wire" d="${d}"/>`;
  let s=`<defs><marker id="scopeArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L6 3.5L0 7" fill="none" stroke="#999"/></marker></defs>`;
  s+=tensor(340,20,200,'hidden','[N,H]')+op(340,85,200,'LM Head','linear');

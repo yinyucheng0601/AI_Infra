@@ -119,9 +119,11 @@ for(const state of [
  assert.ok(code.includes(M.commit));
  assert.ok(code.includes('basic/logsum_exp/'));
 }
-const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const catalog=process.argv.includes('--catalog');
+const html=fs.readFileSync(__dirname+(catalog?'/../../patterns/reduction-memory-inspector/index.html':'/index.html'),'utf8');
 assert.ok(html.includes(fs.readFileSync(__dirname+'/model.js','utf8').trim()));
+assert.ok(html.includes(fs.readFileSync(__dirname+'/../_shared/reduction-mapping.js','utf8').trim()));
 assert.ok(!/<script[^>]+src=|<link[^>]+stylesheet/.test(html));
 const result={scope:'Conditional source request model; CPU double arithmetic; not CANN/NPU execution',outputs,affectedOutputs,memberChecks,copyInCalls:calls,requestedSlots:requests,requiredConsumedSlots:consumed.length,missingRequired:0,duplicateConsumed:0,extraRequestSlots:extras,duplicateLegalAddresses:10016,outOfAllocationRequests:1,tailGatherUnwrittenSlotsAcrossCalls:unwrittenLocalReadSlots,outputWrites:writes.length,contextChecks,cpuReferenceMaxAbsError:maxError,sourceCommit:M.commit,htmlSha256:crypto.createHash('sha256').update(html).digest('hex')};
-fs.writeFileSync(__dirname+'/validation.json',JSON.stringify(result,null,2)+'\n');
+if(!catalog)fs.writeFileSync(__dirname+'/validation.json',JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));

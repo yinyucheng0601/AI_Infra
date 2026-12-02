@@ -1,0 +1,15 @@
+{
+  "id": "training-graph",
+  "entry": "index.html",
+  "usageContract": "TEMPLATE.md",
+  "template": {
+    "id": "training-rank-shard-topology",
+    "input": "Rank world, ordered TP/PP/CP/EP/replica dimensions, layer ranges, and expert partition rules",
+    "binding": "rank-pattern/coordinate-binding.js",
+    "instances": [
+      {"entry": "index.html", "data": "rank-pattern/validation-configs.json"},
+      {"entry": "../npu-memory-atlas/variants/index_training.html", "data": "../npu-memory-atlas/variants/index_comm/rank-model.js"},
+      {"entry": "../npu-memory-atlas/variants/index_comm.html", "data": "../npu-memory-atlas/variants/index_comm/rank-model.js"}
+    ]
+  }
+}

@@ -4,15 +4,18 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import hashlib
 import json
 import re
-import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ("ai-infra-investigation", "operator-mapping-investigation", "ai-infra-glyphs",
+SKILLS = ("ai-infra-visualization", "operator-mapping-investigation", "ai-infra-glyphs",
           "observability-design-style", "design-spatial-systems-ui", "llm-compute-diagrams")
 GLYPH_SOURCES = {
     "legend-library.html": "reports/llm-compute/diagram-legend-library/index.html",
+    "OBJECT-SYSTEM.md": "reports/llm-compute/diagram-legend-library/OBJECT-SYSTEM.md",
     "inventory.json": "reports/llm-compute/diagram-legend-library/inventory.json",
     "visual-system.js": "reports/llm-compute/diagram-legend-library/visual-system.js",
+    "tensor-role-glyph.js": "reports/llm-compute/diagram-legend-library/tensor-role-glyph.js",
+    "filled-tensor-preview.html": "reports/llm-compute/diagram-legend-library/filled-tensor-preview.html",
+    "op-glyph.js": "reports/llm-compute/diagram-legend-library/op-glyph.js",
     "op-icons.js": "reports/llm-compute/diagram-legend-library/op-icons.js",
 }
 CONTRACT_REFS = ("presentation-semantics.md", "task-contract.md", "candidate-review.md")
@@ -33,10 +36,43 @@ LOCAL_ENGINEERING_OUTPUTS = {
 }
 
 
+def is_sibling_skill_entry(path, skill_name):
+    return (
+        len(path.parts) == 2
+        and path.parts[0] in SKILLS
+        and path.parts[0] != skill_name
+        and path.name == "SKILL.md"
+    )
+
+
 def standalone_references(skill_root):
-    """Give standalone skill zips the shared contracts referenced in workflow mode."""
+    """Include linked resources used locally, stopping at handoffs to another Skill."""
+    methods = ROOT / "methods"
+    included = {file.resolve() for file in distribution_files(skill_root)}
+    pending = list(included)
     for name in STANDALONE_CONTRACT_REFS.get(skill_root.name, ()):
-        yield ROOT / "methods/ai-infra-investigation/references" / name, Path(skill_root.name) / "references" / name
+        source = methods / "ai-infra-visualization/references" / name
+        yield source, Path(skill_root.name) / "references" / name
+    while pending:
+        source = pending.pop()
+        if source.suffix != ".md" or not (source.name == "SKILL.md" or "references" in source.parts):
+            continue
+        for link in re.findall(r"\]\(([^)]+)\)", source.read_text()):
+            target = link.split("#")[0]
+            if not target or "://" in target:
+                continue
+            dependency = (source.parent / target).resolve()
+            if dependency in included:
+                continue
+            if not dependency.is_file() or not dependency.is_relative_to(methods.resolve()):
+                raise ValueError(f"Unresolved skill dependency: {source}: {target}")
+            relative = dependency.relative_to(methods.resolve())
+            if is_sibling_skill_entry(relative, skill_root.name):
+                continue
+            included.add(dependency)
+            pending.append(dependency)
+            yield dependency, relative
+
 
 def collect():
     dest = ROOT / "methods/ai-infra-glyphs/assets"
@@ -46,6 +82,9 @@ def collect():
         raw = (ROOT / source).read_bytes()
         (dest / name).write_bytes(raw)
         files.append({"file": name, "source": source, "sha256": hashlib.sha256(raw).hexdigest()})
+    diagrams = ROOT / "methods/llm-compute-diagrams/assets"
+    for name in ("tensor-role-glyph.js", "filled-tensor-preview.html"):
+        (diagrams / name).write_bytes((dest / name).read_bytes())
     library = json.loads(re.search(r'<script id="legendData" type="application/json">(.*?)</script>', (dest / "legend-library.html").read_text(), re.S)[1])
     samples = []
     for ident in ("system-value", "system-op"):
@@ -55,7 +94,7 @@ def collect():
         (dest / filename).write_bytes(raw)
         samples.append({"file": filename, "item": ident, "sha256": hashlib.sha256(raw).hexdigest()})
     examples = {
-        "ai-infra-investigation": "csa-swimlane-cover.png",
+        "ai-infra-visualization": "csa-swimlane-cover.png",
         "operator-mapping-investigation": "reduction-memory-inspector-cover.png",
         "observability-design-style": "observability-design-style.png",
         "design-spatial-systems-ui": "spatial-systems-ui-style-guide.png",
@@ -109,19 +148,18 @@ def add_skill(archive, folder):
 def package():
     collect()
     methods = ROOT / "methods"
-    write_engineering_manifest(methods / "ai-infra-investigation")
-    bundle = methods / "ai-infra-investigation-workflow.zip"
+    write_engineering_manifest(methods / "ai-infra-visualization")
+    bundle = methods / "ai-infra-visualization-workflow.zip"
     with ZipFile(bundle, "w", ZIP_DEFLATED) as archive:
         for name in SKILLS:
             add_skill(archive, methods / name)
-    shutil.copyfile(bundle, methods / "ai-infra-skill-workflow.zip")
     for name in SKILLS:
         folder = methods / name
         with ZipFile(methods / (name + ".zip"), "w", ZIP_DEFLATED) as archive:
             add_skill(archive, folder)
             for source, target in standalone_references(folder):
                 archive.write(source, target)
-    print("Packaged investigation workflow: six skills, formal glyph snapshot")
+    print("Packaged visualization workflow: six skills, formal glyph snapshot")
 
 if __name__ == "__main__":
     package()

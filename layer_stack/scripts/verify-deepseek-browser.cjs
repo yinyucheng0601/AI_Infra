@@ -34,6 +34,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
  });
  await check("Front architecture, cache node linkage, close and resize",async()=>{
   await page.evaluate(()=>{choose(19);openArchitecture();});await page.waitForTimeout(900);
+  const opSurfaces=await page.locator("#front-graph [data-op-surface]").evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).stroke));
+  assert(opSurfaces.length && opSurfaces.every(stroke=>stroke==="none"),"Inference OP surfaces must have no stroke");
   await page.locator("#front-graph [data-node-id=compressed]").click();
   assert.equal(await page.evaluate(()=>cacheFocus),"compressed");assert.match(await page.locator("#token-compression-value").textContent(),/64/);
   await page.locator("#architecture-model").click();await page.waitForTimeout(800);

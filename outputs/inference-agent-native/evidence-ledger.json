@@ -1,0 +1,789 @@
+{
+  "scope": "Search discovery snapshot; full repository pagination pending",
+  "records": [
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/328",
+      "title": "[Feature] Native asynchronous DDR/SSD prefix-cache tiering for DeepSeek V4 Flash",
+      "issue_number": 328,
+      "queries": [
+        {
+          "query": "KV cache",
+          "snapshot": "discovery-0.json"
+        }
+      ],
+      "status": "shortlisted for follow-up"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/3181",
+      "title": "[Feature] L4 PD 分离：基于普通通信域的跨实例 KV cache 传输",
+      "issue_number": 3181,
+      "queries": [
+        {
+          "query": "KV cache",
+          "snapshot": "discovery-0.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto/issues/3520",
+      "title": "[Performance] Lower single-use GM slice assignments directly into destination tile subviews",
+      "issue_number": 3520,
+      "queries": [
+        {
+          "query": "KV cache",
+          "snapshot": "discovery-0.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/350",
+      "title": "[Feature][V4.1] Enable decoder bounded replay for chunked prefill (tail-only CED execution)",
+      "issue_number": 350,
+      "queries": [
+        {
+          "query": "KV cache",
+          "snapshot": "discovery-0.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/306",
+      "title": "[Feature] Unify DeepSeek V4.1 logical KV block size, slide the SWA window, and enable a state-safe prefix cache",
+      "issue_number": 306,
+      "queries": [
+        {
+          "query": "KV cache",
+          "snapshot": "discovery-0.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1586",
+      "title": "[Bug][CI] Pinned PTO ISA MX scale packing defect fails V4.1 DSpark a5sim checks",
+      "issue_number": 1586,
+      "queries": [
+        {
+          "query": "KV cache",
+          "snapshot": "discovery-0.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/27",
+      "title": "[Feature] KV Cache NPU-to-SSD Offload Plan",
+      "issue_number": 27,
+      "queries": [
+        {
+          "query": "KV cache",
+          "snapshot": "discovery-0.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/182",
+      "title": "[Feature] Add Mooncake-backed external prefix cache for DeepSeek V4",
+      "issue_number": 182,
+      "queries": [
+        {
+          "query": "KV cache",
+          "snapshot": "discovery-0.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/16",
+      "title": "[Bug] NPU-Memory-Aware KV Cache Auto-Sizing",
+      "issue_number": 16,
+      "queries": [
+        {
+          "query": "KV cache",
+          "snapshot": "discovery-0.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/38",
+      "title": "[Feature] Add radix prefix cache backend for paged KV reuse",
+      "issue_number": 38,
+      "queries": [
+        {
+          "query": "KV cache",
+          "snapshot": "discovery-0.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/325",
+      "title": "[Feature] Add DPLB DFX to correlate placement decisions with per-DP-group execution cost",
+      "issue_number": 325,
+      "queries": [
+        {
+          "query": "profiling TTFT",
+          "snapshot": "discovery-1.json"
+        },
+        {
+          "query": "expert placement",
+          "snapshot": "discovery-5.json"
+        }
+      ],
+      "status": "shortlisted for follow-up"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/28",
+      "title": "Profiling: report fine-grained TTFT / TPOT / output throughput instead of mixed e2e tok/s",
+      "issue_number": 28,
+      "queries": [
+        {
+          "query": "profiling TTFT",
+          "snapshot": "discovery-1.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/52",
+      "title": "[Feature] Add native Qwen3-14B A8W8 serving path",
+      "issue_number": 52,
+      "queries": [
+        {
+          "query": "profiling TTFT",
+          "snapshot": "discovery-1.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/285",
+      "title": "[Feature] DeepSeek V4.1 权重加载整改：性能定位、recipes 对齐与离线处理决策",
+      "issue_number": 285,
+      "queries": [
+        {
+          "query": "profiling TTFT",
+          "snapshot": "discovery-1.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/284",
+      "title": "[Bug] DeepSeek V4.1 原始权重冷启动约 30 分钟及八卡性能跟踪",
+      "issue_number": 284,
+      "queries": [
+        {
+          "query": "profiling TTFT",
+          "snapshot": "discovery-1.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/90",
+      "title": "[Feature] Add skills for performance benchmarking and precision evaluation",
+      "issue_number": 90,
+      "queries": [
+        {
+          "query": "profiling TTFT",
+          "snapshot": "discovery-1.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/2679",
+      "title": "[Performance] Skip unused scheduler cycle-accounting clock reads",
+      "issue_number": 2679,
+      "queries": [
+        {
+          "query": "scheduler",
+          "snapshot": "discovery-2.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/2631",
+      "title": "[Track] Scheduler、AICPU 生命周期与 AIC/AIV Worker",
+      "issue_number": 2631,
+      "queries": [
+        {
+          "query": "scheduler",
+          "snapshot": "discovery-2.json"
+        },
+        {
+          "query": "expert placement",
+          "snapshot": "discovery-5.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/2973",
+      "title": "[Bug] A5 HBG：查明取消内联导致 MIX 失败的根因，并根治 AIC/AIV 执行器编译过慢",
+      "issue_number": 2973,
+      "queries": [
+        {
+          "query": "scheduler",
+          "snapshot": "discovery-2.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/1798",
+      "title": "[Bug] Scheduler can deadlock when blocking TWAIT tasks prevent producer progress",
+      "issue_number": 1798,
+      "queries": [
+        {
+          "query": "scheduler",
+          "snapshot": "discovery-2.json"
+        },
+        {
+          "query": "expert placement",
+          "snapshot": "discovery-5.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/2861",
+      "title": "[Code Health] A5 HBG AICore 调度：全部功能实现后删除 legacy 回退路径",
+      "issue_number": 2861,
+      "queries": [
+        {
+          "query": "scheduler",
+          "snapshot": "discovery-2.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/3171",
+      "title": "[Performance] Ready sync-start MIX pays a global drain with all clusters idle",
+      "issue_number": 3171,
+      "queries": [
+        {
+          "query": "scheduler",
+          "snapshot": "discovery-2.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/3274",
+      "title": "[Bug] DSV4.1 timing overlay no longer applies to the A5 TMR executor",
+      "issue_number": 3274,
+      "queries": [
+        {
+          "query": "scheduler",
+          "snapshot": "discovery-2.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/1799",
+      "title": "[Performance] Investigate why A5 Scheduler payload/assignment cold-start costs exceed A2/A3 by over 2x",
+      "issue_number": 1799,
+      "queries": [
+        {
+          "query": "scheduler",
+          "snapshot": "discovery-2.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/3206",
+      "title": "[Bug] A5 persistent 4-device dispatch: AICPU ring-task slots exhaust progressively under back-to-back runs (507018, fault position scales with ring_task_window)",
+      "issue_number": 3206,
+      "queries": [
+        {
+          "query": "scheduler",
+          "snapshot": "discovery-2.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/PTOAS/issues/1446",
+      "title": "[VPTO] scheduler=on overflows A5 VF stack on topk_gate E=768 group=2",
+      "issue_number": 1446,
+      "queries": [
+        {
+          "query": "scheduler",
+          "snapshot": "discovery-2.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1799",
+      "title": "[Bug] V4.1 Q-A accumulation drift can fail long-prefill TopK validation",
+      "issue_number": 1799,
+      "queries": [
+        {
+          "query": "golden validation",
+          "snapshot": "discovery-3.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1967",
+      "title": "[Feature] Keep CPU-only work outside NPU allocations in CI",
+      "issue_number": 1967,
+      "queries": [
+        {
+          "query": "golden validation",
+          "snapshot": "discovery-3.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1680",
+      "title": "[Bug] Stage-wise attention validation lacks an independent end-to-end precision gate",
+      "issue_number": 1680,
+      "queries": [
+        {
+          "query": "golden validation",
+          "snapshot": "discovery-3.json"
+        }
+      ],
+      "status": "representative case",
+      "related": [
+        {
+          "url": "https://github.com/hw-native-sys/pypto-lib/pull/1678",
+          "identity": "final head dee3858fdbdd374ca69fa879dd5feeaaeccc522b",
+          "records": [
+            "pypto-lib-1678-metadata.json",
+            "pypto-lib-1678.json"
+          ]
+        }
+      ],
+      "evidence_graph": "evidence-graph.json",
+      "gaps": [
+        "historical head source",
+        "original CI artifacts",
+        "device qualification on merged revision"
+      ]
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1618",
+      "title": "[Bug] Intermittent NaNs in standalone MTP CP-HCA device validation",
+      "issue_number": 1618,
+      "queries": [
+        {
+          "query": "golden validation",
+          "snapshot": "discovery-3.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/3276",
+      "title": "[Bug] L3 collective and L4 worker examples accept NaN in outputs with finite golden values",
+      "issue_number": 3276,
+      "queries": [
+        {
+          "query": "golden validation",
+          "snapshot": "discovery-3.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1840",
+      "title": "[Bug] MTP projection quantization order and amax floor disagree with its reference",
+      "issue_number": 1840,
+      "queries": [
+        {
+          "query": "golden validation",
+          "snapshot": "discovery-3.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1839",
+      "title": "[Feature] Rewrite V4.1 gate kernels in Python with C++ performance parity",
+      "issue_number": 1839,
+      "queries": [
+        {
+          "query": "golden validation",
+          "snapshot": "discovery-3.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto/issues/3213",
+      "title": "[Bug] x86 A5 development-image decode validation fails with AICPU exception 507018",
+      "issue_number": 3213,
+      "queries": [
+        {
+          "query": "golden validation",
+          "snapshot": "discovery-3.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1859",
+      "title": "[Bug] LM-head TP1 A5 simulator logits fail at BF16 rounding boundaries on main",
+      "issue_number": 1859,
+      "queries": [
+        {
+          "query": "golden validation",
+          "snapshot": "discovery-3.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1806",
+      "title": "[Feature] Validate V4.1 HC/C2 numerical alignment with CANN after #1789",
+      "issue_number": 1806,
+      "queries": [
+        {
+          "query": "golden validation",
+          "snapshot": "discovery-3.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/7",
+      "title": "pypto-serving vs vLLM feature support comparison",
+      "issue_number": 7,
+      "queries": [
+        {
+          "query": "speculative decoding",
+          "snapshot": "discovery-4.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/161",
+      "title": "[Bug] DeepSeek V4 greedy MTP decode diverges from AR token output",
+      "issue_number": 161,
+      "queries": [
+        {
+          "query": "speculative decoding",
+          "snapshot": "discovery-4.json"
+        }
+      ],
+      "status": "shortlisted for follow-up"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/80",
+      "title": "[Feature] Add DeepSeekV4 MTP speculative decoding support",
+      "issue_number": 80,
+      "queries": [
+        {
+          "query": "speculative decoding",
+          "snapshot": "discovery-4.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1980",
+      "title": "[Bug] V4.1 DP4 decode intermittently stalls in C1A TopK with captured 3K-history inputs",
+      "issue_number": 1980,
+      "queries": [
+        {
+          "query": "speculative decoding",
+          "snapshot": "discovery-4.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1830",
+      "title": "[Feature] Support and benchmark Engram Host Offload on Ascend 950DT: Full-Vocab Local and ENP4/ENP8",
+      "issue_number": 1830,
+      "queries": [
+        {
+          "query": "speculative decoding",
+          "snapshot": "discovery-4.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/2415",
+      "title": "[Performance] Stage all eligible workers for a prepared successor run",
+      "issue_number": 2415,
+      "queries": [
+        {
+          "query": "speculative decoding",
+          "snapshot": "discovery-4.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1267",
+      "title": "[Feature] Bring up GLM-5.3-Flash text-only TP16/EP16 W8A8 inference on a2a3",
+      "issue_number": 1267,
+      "queries": [
+        {
+          "query": "speculative decoding",
+          "snapshot": "discovery-4.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/1260",
+      "title": "[Feature] Make DeepSeek V4.1 compressor state cache addressing independent of batch rows",
+      "issue_number": 1260,
+      "queries": [
+        {
+          "query": "speculative decoding",
+          "snapshot": "discovery-4.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/935",
+      "title": "[Feature] Implement the DeepSeek-V4-Flash DSpark drafter",
+      "issue_number": 935,
+      "queries": [
+        {
+          "query": "speculative decoding",
+          "snapshot": "discovery-4.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-lib/issues/694",
+      "title": "[Feature] Define DeepSeek V4 MTP model contract and model tests",
+      "issue_number": 694,
+      "queries": [
+        {
+          "query": "speculative decoding",
+          "snapshot": "discovery-4.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/36",
+      "title": "[Feature] Parallel Strategies Support",
+      "issue_number": 36,
+      "queries": [
+        {
+          "query": "expert placement",
+          "snapshot": "discovery-5.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/2136",
+      "title": "[Bug] Early-dispatch gating is bounded per producer edge, not in aggregate — fanned-out 8-card MoE intermittently stalls S1:running-stalled",
+      "issue_number": 2136,
+      "queries": [
+        {
+          "query": "expert placement",
+          "snapshot": "discovery-5.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/32",
+      "title": "[Feature] Platform Management Design",
+      "issue_number": 32,
+      "queries": [
+        {
+          "query": "expert placement",
+          "snapshot": "discovery-5.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto-serving/issues/320",
+      "title": "[Feature] DeepSeek V4 DSpark EPLB：专家重排、副本与设备迁移",
+      "issue_number": 320,
+      "queries": [
+        {
+          "query": "expert placement",
+          "snapshot": "discovery-5.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto/issues/2066",
+      "title": "[Tracking] Dispatch-predicate frontend — phased rollout",
+      "issue_number": 2066,
+      "queries": [
+        {
+          "query": "expert placement",
+          "snapshot": "discovery-5.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/PTOAS/issues/1781",
+      "title": "[Feature] A5 routed W13 integration: RowPlusOne FP4 conversion and resident MX scale extraction",
+      "issue_number": 1781,
+      "queries": [
+        {
+          "query": "expert placement",
+          "snapshot": "discovery-5.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/pypto/issues/2683",
+      "title": "[RFC] Adopt pld.tensor.* collective composites in pypto-lib",
+      "issue_number": 2683,
+      "queries": [
+        {
+          "query": "expert placement",
+          "snapshot": "discovery-5.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/2727",
+      "title": "[Performance] Reduce A2/A3 TMR ready sync-start drain preparation and handoff latency",
+      "issue_number": 2727,
+      "queries": [
+        {
+          "query": "trace sync",
+          "snapshot": "discovery-6.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/PTOAS/issues/226",
+      "title": "[Performance] `--enable-insert-sync` on a dynamic GEMM example generates 10% slower kernel than manual sync version",
+      "issue_number": 226,
+      "queries": [
+        {
+          "query": "trace sync",
+          "snapshot": "discovery-6.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/3047",
+      "title": "[Bug] A5 TMR AutomaticAdmission fails on main with missing shm and SIGSEGV",
+      "issue_number": 3047,
+      "queries": [
+        {
+          "query": "trace sync",
+          "snapshot": "discovery-6.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/2867",
+      "title": "[Feature] A5 HBG AICore 调度：支持 early dispatch",
+      "issue_number": 2867,
+      "queries": [
+        {
+          "query": "trace sync",
+          "snapshot": "discovery-6.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/PTOAS/issues/1569",
+      "title": "[Performance] Redundant sync exhausts event IDs in a 3-slot in-place Vec pipeline",
+      "issue_number": 1569,
+      "queries": [
+        {
+          "query": "trace sync",
+          "snapshot": "discovery-6.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/2682",
+      "title": "[Performance] Reduce A5 TMR completion and wide-cohort handoff overhead",
+      "issue_number": 2682,
+      "queries": [
+        {
+          "query": "trace sync",
+          "snapshot": "discovery-6.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/1425",
+      "title": "[Performance] Provisioning the PTO-ISA async-SDMA workspace degrades AICore fault recovery ~1000x (0.3s → ~306s) on a2a3",
+      "issue_number": 1425,
+      "queries": [
+        {
+          "query": "trace sync",
+          "snapshot": "discovery-6.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/2279",
+      "title": "[Performance] A2/A3 TMR: pending MIX blocks wait while compatible groups are idle",
+      "issue_number": 2279,
+      "queries": [
+        {
+          "query": "trace sync",
+          "snapshot": "discovery-6.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/905",
+      "title": "[Feature] A5 onboard: self-managed perfmon path for L0 swimlane",
+      "issue_number": 905,
+      "queries": [
+        {
+          "query": "trace sync",
+          "snapshot": "discovery-6.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    },
+    {
+      "url": "https://github.com/hw-native-sys/simpler/issues/1995",
+      "title": "[Performance] Rare 30 ms host-side runner_run tails in sustained four-chip depth-two runs",
+      "issue_number": 1995,
+      "queries": [
+        {
+          "query": "trace sync",
+          "snapshot": "discovery-6.json"
+        }
+      ],
+      "status": "awaiting relevance review"
+    }
+  ]
+}

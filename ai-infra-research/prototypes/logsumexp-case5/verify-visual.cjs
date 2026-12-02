@@ -8,8 +8,13 @@ let svg='';const ctx={window:{},esc:s=>String(s).replaceAll('&','&amp;').replace
 vm.createContext(ctx);
 const start=html.indexOf('window.PtoOpIcons ='),end=html.indexOf('function toggleScope()',start);
 assert.ok(start>0&&end>start);vm.runInContext(html.slice(start,end)+';renderScope();',ctx);
-const tensors=[...svg.matchAll(/<g class="library-tensor">([\s\S]*?)<\/text><\/g><\/g>/g)];assert.equal(tensors.length,contract.objects.scopeTensor.count);
-for(const [,body] of tensors){const box=body.match(/class="outline[^"]*" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/);const text=body.match(/<text x="([\d.]+)" y="([\d.]+)"/);assert.ok(box&&text);assert.ok(+text[1]>+box[1]&&+text[1]<+box[1]+ +box[3]);assert.ok(+text[2]>+box[2]&&+text[2]<+box[2]+ +box[4]);assert.ok(body.includes('data-tile'));}
+const tensors=[...svg.matchAll(/<svg class="ai-role-tensor"[^>]*data-tensor-variant="tensor"[^>]*>([\s\S]*?)<\/svg>/g)];
+assert.equal(tensors.length,contract.objects.scopeTensor.count);
+for(const [,body] of tensors){
+ assert.match(body,/class="ai-role-outline"[^>]*fill-opacity="\.75"/);
+ assert.match(body,/class="data-tile"[^>]*width="12" height="12"/);
+ assert.match(body,/<text [^>]*text-anchor="middle"[^>]*fill:#080b0b/);
+}
 for(const [label,category] of Object.entries(contract.objects.scopeOperator.categories)){assert.ok(svg.includes(`data-category="${category}"`));assert.ok(svg.includes(label));}
 assert.equal((svg.match(/class="library-op"/g)||[]).length,contract.objects.scopeOperator.count);assert.equal((svg.match(/r="22"/g)||[]).length,contract.objects.scopeOperator.count);assert.equal((svg.match(/scale\(1.25\)/g)||[]).length,contract.objects.scopeOperator.count);
 assert.throws(()=>vm.runInContext("ScopeGlyphs.op('unknown',0,0,'bad')",ctx),/Unknown OP category/);

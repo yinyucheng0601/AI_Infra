@@ -20,8 +20,11 @@ async function main(){
  manifest.push({asset:'swimlane-d23.json',source:dataPath,sha256:hash(read(dataPath)),transform:'exact D23 step extraction; presentation motion does not encode elapsed time'});
  const layerCtx={window:{},document:{createElementNS:()=>({innerHTML:''}),getElementById:()=>({prepend(){}})}};
  const front=read('layer_stack/layer-front.js');
- const matrix=front.slice(front.indexOf('function matrix('),front.indexOf('\nfunction tensor('));
- vm.runInNewContext(matrix+'\nwindow.LayerFront={glyphs:{matrix,colors:{activation:"#B1EF6B",weight:"#BCA0F3",gradient:"#79D4F2"}}};',layerCtx);
+ const tensorPath='ai-infra-research/reports/llm-compute/diagram-legend-library/tensor-role-glyph.js';
+ const opPaths=['op-icons.js','op-glyph.js'].map(file=>tensorPath.replace('tensor-role-glyph.js',file));
+ for(const source of [tensorPath,...opPaths])vm.runInNewContext(read(source),layerCtx);
+ const colors=front.match(/^const COLORS=(.+);$/m)[1];
+ vm.runInNewContext('window.LayerFront={glyphs:{colors:'+colors+'}};',layerCtx);
  vm.runInNewContext(read('layer_stack/layer-stack-face.js'),layerCtx);
  fs.mkdirSync(path.join(out,'assets','layer-faces'),{recursive:true});
  const css=read('layer_stack/layer-stack-face.css').replaceAll('#scene','svg');
@@ -30,7 +33,7 @@ async function main(){
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 400"><style>'+css+'</style><defs><marker id="stack-face-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="#777" stroke-width="1.3"/></marker></defs><g class="chosen">'+body+'</g></svg>';
   fs.writeFileSync(path.join(out,'assets','layer-faces',`layer-${l}.svg`),svg);
  }
- manifest.push({asset:'layer-faces/layer-0.svg … layer-48.svg',source:['layer_stack/layer-front.js','layer_stack/layer-stack-face.js'],sha256:[hash(front),hash(read('layer_stack/layer-stack-face.js'))],transform:'matrix() and LayerStackFace.render() reused unchanged; scoped source styling; no runtime values asserted'});
+ manifest.push({asset:'layer-faces/layer-0.svg … layer-48.svg',source:[tensorPath,...opPaths,'layer_stack/layer-front.js','layer_stack/layer-stack-face.js'],sha256:[...[tensorPath,...opPaths].map(source=>hash(read(source))),hash(front),hash(read('layer_stack/layer-stack-face.js'))],transform:'canonical tensor renderer and LayerStackFace.render(); scoped source styling; no runtime values asserted'});
  const sampleCtx={window:{}};vm.runInNewContext(read('layer_stack/layer-data.js'),sampleCtx);
  const sample=await sampleCtx.window.LayerAtlasData.layerDataSource.queryTensor({layerCount:49,mode:'activation',scenario:'normal'});
  const d=sample.layers[18],values=Array.from({length:4096},(_,i)=>{const r=Math.floor(i/64),c=i%64;return d.stats[Math.floor(r/4)*16+Math.floor(c/4)].values[r%4*4+c%4];});

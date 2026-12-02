@@ -40,7 +40,7 @@ if bool(args.unpack_configs)!=bool(args.unpack_out) or ((args.unpack_kernel or a
  parser.error("provide both --unpack-configs and --unpack-out")
 if args.unpack_configs:
  kernel=args.unpack_kernel or ROOT.parent/'sync-audit-trial/sources/unpack.cpp'
- adapter=args.unpack_adapter or BASE/'methods/ai-infra-investigation/scripts/engineering/scripts/adapt_unpack.py'
+ adapter=args.unpack_adapter or BASE/'methods/ai-infra-visualization/scripts/engineering/scripts/adapt_unpack.py'
  result=subprocess.check_output([sys.executable,'-B',str(adapter),'--kernel',str(kernel),
                                  '--configs',str(args.unpack_configs)],text=True)
  projection=json.loads(result)
@@ -64,6 +64,7 @@ for route,steps in {'compact':{'copy-in':(395,409),'ready':(204,225),'compute':(
 data['sources']['unpack']['evidence']=[e for e in data['sources']['unpack']['evidence'] if not e['id'].startswith('sync-')]+[sync_excerpt(*e) for e in entries]
 glyph=BASE/'reports/llm-compute/diagram-legend-library/visual-system.js'
 glass=BASE/'methods/design-spatial-systems-ui/assets/liquid-glass-controls'
+model='\n'.join((ROOT.parent / path).read_text() for path in ('_shared/unpack-mapping.js', '_shared/broadcast-mapping.js', 'compute-investigation-trial/model.js'))
 for key in (['unpack'] if args.unpack_out else ['unpack','expand']):
  template=(ROOT/'spatial.html').read_text().replace('/*__SYNC_MODEL__*/',(ROOT/'sync-model.js').read_text()).replace('/*__OP_RENDERER__*/',op_adapter)
  tutorial=(ROOT/'tutorial.html').read_text()
@@ -75,7 +76,7 @@ for key in (['unpack'] if args.unpack_out else ['unpack','expand']):
   tutorial=tutorial.replace('当前更适合验证已有假设；这是固定案例 HTML，尚无通用工具调用入口，也不能替代设备运行或 profiling。', '现在既可核对索引假设，也可从静态扫描候选发起同步调查；页面展示已保存的扫描结果，不能替代设备运行或 profiling。')
  template=template.replace('/*__TUTORIAL_HTML__*/',tutorial).replace('/*__TUTORIAL_CSS__*/',(ROOT/'tutorial.css').read_text())
  template=template.replace('/*__GLASS_CSS__*/','/*\n'+(glass/'LICENSE').read_text()+'\n*/\n'+(glass/'liquid-glass.css').read_text()).replace('/*__GLASS_JS__*/',(glass/'liquid-glass.js').read_text())
- html=template.replace('/*__GLYPHS__*/',glyph.read_text()).replace('/*__MODEL__*/',(ROOT/'model.js').read_text()).replace('/*__DATA__*/','const DATA='+json.dumps(data,ensure_ascii=False).replace('</','<\\/')+';').replace('__INITIAL__',key)
+ html=template.replace('/*__GLYPHS__*/',glyph.read_text()).replace('/*__MODEL__*/',model).replace('/*__DATA__*/','const DATA='+json.dumps(data,ensure_ascii=False).replace('</','<\\/')+';').replace('__INITIAL__',key)
  html=enhance(html,'compute')
  output=args.unpack_out or ROOT/f'{key}.html'
  output.parent.mkdir(parents=True,exist_ok=True)

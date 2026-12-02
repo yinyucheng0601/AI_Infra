@@ -9,7 +9,10 @@ function op(x,y,label,key,body,source,w=260){return hit(key,label,body,rect(x,y,
 function wire(d,kind='data'){return `<path d="${d}" fill="none" stroke="${kind==='weight'?C.w:'#999'}" stroke-width="1.5" ${kind==='feedback'?'stroke-dasharray="3 6"':kind==='weight'?'stroke-dasharray="6 5"':''} marker-end="url(#${kind==='weight'?'aw':'arrow'})"/>`;}
 function frame(x,y,w,h,label,color='#555',dash=false){return rect(x,y,w,h,'#171717',color,10,dash?'stroke-dasharray="5 5"':'')+txt(x+18,y+28,label,14,color);}
 function matrix(x,y,cols,rows,type='i',pitch=13,opacity=1){let s='';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)s+=rect(x+c*pitch,y+r*pitch,pitch-3,pitch-3,C[type],'none',1,`opacity="${opacity*(.28+.12*((r+c)%4))}"`);return s;}
-function tensor(x,y,label,shape,key,body,source,type='i',w=190){return hit(key,label,body,rect(x,y,w,73,'#191919','#666',5)+matrix(x+13,y+12,Math.floor((w-26)/13),4,type)+txt(x+16,y+28,label,16,C[type],'start',500).replace('<text ', '<text style="paint-order:stroke;stroke:#191919;stroke-width:4px" ')+txt(x+16,y+59,shape,13,'#d0d0d0').replace('<text ', '<text style="paint-order:stroke;stroke:#191919;stroke-width:4px" '),source);}
+function tensor(x,y,label,shape,key,body,source,type='i',w=190){
+ const glyph=window.PtoTensorRoleGlyph.render({variant:'tensor',id:key,label,metadata:shape,color:C[type],width:w,height:73});
+ return hit(key,label,body,`<g transform="translate(${x} ${y})">${glyph}</g>`,source);
+}
 function comm(x,y,w,label,key,body,source){return hit(key,label,body,rect(x,y,w,48,'#202020','#b0b0b0',24,'stroke-dasharray="6 5"')+txt(x+w/2,y+30,label,18,'white','middle',650),source);}
 function tag(x,y,label,color='#999'){return txt(x,y,label,13,color);}
 function bracket(x,y,w,label,color=C.muted){return `<path d="M${x},${y-7}V${y}H${x+w}V${y-7}" stroke="${color}" fill="none"/>`+txt(x+w/2,y+24,label,14,color,'middle');}

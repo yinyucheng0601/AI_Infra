@@ -1,0 +1,14 @@
+{
+  "id": "reduction-memory-inspector",
+  "entry": "index.html",
+  "usageContract": "template.md",
+  "template": {
+    "id": "reduction-request-mapping",
+    "input": "Pinned KernelLogSumExp2 source, contiguous four-dimensional shape, axes [0,1], dtype byte width, and source-derived tile rules",
+    "binding": "../../prototypes/_shared/reduction-mapping.js",
+    "instances": [
+      {"entry": "index.html", "data": "../../prototypes/logsumexp-case5/model.js"},
+      {"entry": "case6.html", "data": "../../prototypes/logsumexp-case5/case6.json"}
+    ]
+  }
+}

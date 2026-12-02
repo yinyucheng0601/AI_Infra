@@ -8664,6 +8664,34 @@ svg g[tabindex]:focus{outline:none}svg g[tabindex]:focus-visible{opacity:.72}
   };
 })(window);
 
+(function (root) {
+  'use strict';
+
+  function bindSourceLifetimes(items, bounds = item => [item.start, item.end]) {
+    const intervals = items.map(item => {
+      const [start, end] = bounds(item);
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start) {
+        throw new RangeError('Expected a nonempty source-step interval for ' + item.id);
+      }
+      return {item, start, end};
+    });
+    const contains = ({start, end}, step) => start <= step && step < end;
+    return {
+      at(step) {
+        return intervals.filter(interval => contains(interval, step)).map(interval => interval.item);
+      },
+      locate(id, step) {
+        const interval = intervals.find(({item}) => item.id === id);
+        if (!interval) return null;
+        return {item: interval.item, step: contains(interval, step) ? step : interval.start};
+      }
+    };
+  }
+
+  root.bindSourceLifetimes = bindSourceLifetimes;
+  if (typeof module !== 'undefined') module.exports = bindSourceLifetimes;
+})(globalThis);
+
 /* Host adapter for MI-01 FunctionMemoryMap: transpose lifecycle to X.
    Rectangle and clipped two-line label contract follows the canonical component.
    Source: PyPTO3-main/Design/pass-error-cases/src/FunctionMemoryMap.jsx.
@@ -9033,8 +9061,47 @@ const CPU_GOLDEN={
   "npu_values": null,
   "validation_result": null
 }
-;</script><script>const GridTensor=(()=>{const B='#B1EF6B',esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const txt=(x,y,t,cls,anchor,color)=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" style="fill:${color==='#858585'?'#DDD':color}">${esc(t)}</text>`;const hit=(key,body)=>body;function dataTiles(x,y,w,h,color,opacity=.22){const pad=5,cell=Math.min(11,w-2*pad,h-2*pad),baseGap=3,iw=w-2*pad,ih=h-2*pad;if(cell<=0)return '';const cols=Math.max(1,Math.floor((iw+baseGap)/(cell+baseGap))),rows=Math.max(1,Math.floor((ih+baseGap)/(cell+baseGap))),gx=cols>1?(iw-cols*cell)/(cols-1):0,gy=rows>1?(ih-rows*cell)/(rows-1):0,x0=x+pad+(cols===1?(iw-cell)/2:0),y0=y+pad+(rows===1?(ih-cell)/2:0);let b='';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)b+=`<rect class="data-tile" x="${x0+c*(cell+gx)}" y="${y0+r*(cell+gy)}" width="${cell}" height="${cell}" fill="${color}" opacity="${opacity}"/>`;return `<g pointer-events="none">${b}</g>`}
-function tensorNode(x,y,w,label,color=B,key='activation',title,desc,state='normal'){if(/^\d+$/.test(String(label)))return vector(x+(w-26)/2,y+4,[Number(label)],color,key,title,state);const isData=key!=='rank',strong=state==='complete'||state==='focus',weak=state==='pending'||state==='muted';return hit(key,`<rect class="outline ${isData?'data-block tensor-node':''}" x="${x}" y="${y}" width="${w}" height="35" rx="6" fill="#131313" stroke="${color}" stroke-width="${strong?2.4:1.2}" stroke-opacity="${weak?.62:1}"/>${isData?dataTiles(x,y,w,35,color,strong?.32:.22):''}<g class="data-label" style="paint-order:stroke;stroke:#131313;stroke-width:2.5px;stroke-linejoin:round">${txt(x+w/2,y+23,label,'small','middle',color)}</g>`,title,desc)};return {render:tensorNode};})();</script><script>/* Reusable SVG grammar. No DOM or report runtime dependency. */
+;</script><script>/* Filled Tensor role glyph for AI Infra. Grid cells express role, independent of shape. */
+(function(root){
+'use strict';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=4,cell=12,gap=2,pitch=cell+gap;
+function minHeight(rows){return 2*pad+rows*pitch-gap;}
+function dataTiles(w,h,color,variant){
+ const cols=Math.floor((w-2*pad+gap)/pitch);
+ const rows=Math.floor((h-2*pad+gap)/pitch);
+ const dx=cols>1?(w-2*pad-cell)/(cols-1):0;
+ const dy=rows>1?(h-2*pad-cell)/(rows-1):0;
+ const left=cols>1?pad:(w-cell)/2;
+ const top=rows>1?pad:(h-cell)/2;
+ let tiles='';
+ for(let row=0;row<rows;row++){
+  for(let col=0;col<cols;col++){
+   if(variant==='kv-cache'){
+    tiles+=`<circle cx="${left+col*dx+cell/2}" cy="${top+row*dy+cell/2}" r="${cell/2}" fill="${color}"/>`;
+    continue;
+   }
+   tiles+=`<rect class="data-tile" x="${left+col*dx}" y="${top+row*dy}" width="${cell}" height="${cell}" fill="${color}"/>`;
+  }
+ }
+ return `<g pointer-events="none">${tiles}</g>`;
+}
+function render({variant,id,label,metadata='',color,width=280,height=metadata?64:35}){
+ if(variant!=='tensor'&&variant!=='kv-cache')throw new TypeError(`Unknown tensor glyph variant: ${variant}`);
+ if(!id||typeof label!=='string'||!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)||![width,height].every(n=>Number.isFinite(n)&&n>=20)){
+  throw new TypeError(`Invalid tensor glyph parameters for ${id}`);
+ }
+ const w=width,h=height;
+ const fit=(value,size)=>Math.min(size,(w-24)/Math.max(1,[...String(value)].reduce((n,c)=>n+(c.charCodeAt(0)>255?1:.56),0)));
+ const text=(value,y,size)=>`<text x="${w/2}" y="${y}" text-anchor="middle" style="fill:#080b0b;font-weight:600;font-size:${fit(value,size)}px">${esc(value)}</text>`;
+ return `<svg class="ai-role-tensor" data-tensor-variant="${variant}" style="--data-role:${color}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" width="${w}" height="${h}" role="img" aria-label="${esc([label,metadata].filter(Boolean).join(' · '))}"><g data-object="${esc(id)}"><rect class="ai-role-outline" x=".6" y=".6" width="${w-1.2}" height="${h-1.2}" rx="6" fill="${color}" fill-opacity=".75" stroke="${color}" stroke-width="1.2"/>${dataTiles(w,h,color,variant)}${text(label,metadata?h/2-3:h/2+5,15)}${metadata?text(metadata,h/2+14,12):''}</g></svg>`;
+}
+root.PtoTensorRoleGlyph=Object.freeze({render,minHeight});
+})(typeof window==='undefined'?globalThis:window);
+
+const GridTensor={render(x,y,width,label,color,id){
+ return `<g transform="translate(${x} ${y})">${window.PtoTensorRoleGlyph.render({variant:'tensor',id,label,color,width,height:35})}</g>`;
+}};</script><script>/* Reusable SVG grammar. No DOM or report runtime dependency. */
 (function(root){
 'use strict';
 const tokens=Object.freeze({font:14,gap:24,dataWidth:160,dataHeight:64,opWidth:260,opHeight:48,cell:24,role:{activation:'#B1EF6B',weight:'#BCA0F3',aggregate:'#F2C45F',gradient:'#79D4F2',optimizer:'#B0B0B0'},parallel:{DP:'#8CE580',TP:'#B58AF7',SP:'#80B7F7',CP:'#80E5D3',PP:'#E580CF',EP:'#F7B080'}});
@@ -12679,7 +12746,7 @@ function prepareExecution(){const key=config().shape.join()+'/'+config().dtype+'
 function closeQueueOverview(){const win=$('reuseWindow'),restore=reuseSplit&&reuseMainView?{...reuseMainView}:null;win.close();reuseSplit=false;reuseMainView=null;document.body.classList.remove('reuse-split');if(restore){Object.assign(view,restore);transform()}$('reuseSplit').setAttribute('aria-pressed','false');destroyQueueOverview();}
 function syncQueueSelection(){
  if(!reuseViewer.length||!$('reuseWindow').open)return;if(reuseDataKey!==executionKey){if(!queueLifetimeData()){closeQueueOverview();return}openQueueViewer()}const tick=queueCursorTick??executionStep;
- for(const v of reuseViewer){const active=v.data.tensors.find(t=>t.allocTick<=tick&&tick<t.freeTick);v.state.selected=active?.id||null;if(!lastQueueTensor){v.detailPopover.hidden=true;v.tip.style.display='none'}v.draw()}
+ for(const v of reuseViewer){const active=bindSourceLifetimes(v.data.tensors,t=>[t.allocTick,t.freeTick]).at(tick)[0];v.state.selected=active?.id||null;if(!lastQueueTensor){v.detailPopover.hidden=true;v.tip.style.display='none'}v.draw()}
  if(reuseSplit&&!lastQueueTensor){const object=executionModel().events[executionStep]?.id,buffer=object==='weight'?(selected().template==='row_split_2pass'?'gQ':'gammaQ'):object==='y'||object==='scale'?'outQ':object==='vf'?'workBuf':'inQ',i=reuseViewer.findIndex(v=>v.data.buffers[0].name===buffer);if(i>=0){const sc=$('reuseHost').querySelector('.queue-scroll'),col=sc.querySelectorAll('.queue-column')[i];if(col.offsetLeft<sc.scrollLeft||col.offsetLeft+col.offsetWidth>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=col.offsetLeft-sc.querySelector('.queue-columns').offsetLeft;}}
 }
 $('reuseSplit').hidden=true;$('reuseClose').onclick=closeQueueOverview;

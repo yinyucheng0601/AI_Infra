@@ -1,0 +1,1024 @@
+{
+  "sides": [
+    {
+      "name": "DeepSeek V4.1",
+      "layer": "L24",
+      "variant": "CSA2 · Reindex"
+    },
+    {
+      "name": "OpenPanGu V2",
+      "layer": "L2",
+      "variant": "SWA · 92B 测试配置"
+    }
+  ],
+  "relations": [
+    {
+      "id": "bypass",
+      "name": "Attention 残差旁路",
+      "description": "同角色 · 多流残差合并",
+      "sides": [
+        {
+          "id": "e1362",
+          "kind": "residual",
+          "tensor": {
+            "name": "residual · Mix B",
+            "shape": "[B,T,4,5120]",
+            "dtype": "bf16"
+          },
+          "endpoints": [
+            {
+              "id": "v41/layer/24/input",
+              "label": "X",
+              "cache": false,
+              "residual": null
+            },
+            {
+              "id": "v41/layer/24/attention/post",
+              "label": "HC Post / Residual Merge",
+              "cache": false,
+              "residual": "hc-merge"
+            }
+          ],
+          "refs": [
+            {
+              "path": "inference/model.py",
+              "symbol": "Block.hc_post",
+              "start": 964,
+              "end": 968,
+              "lines": [
+                "    def hc_post(self, x: torch.Tensor, residual: torch.Tensor, post: torch.Tensor, comb: torch.Tensor):",
+                "        \"\"\"Expand the sublayer output back to hc copies and mix the residual in through `comb`.",
+                "        x: [b,s,d], residual: [b,s,hc,d], post: [b,s,hc], comb: [b,s,hc,hc] -> [b,s,hc,d]\"\"\"",
+                "        y = post.unsqueeze(-1) * x.unsqueeze(-2) + torch.sum(comb.unsqueeze(-1) * residual.unsqueeze(-2), dim=2)",
+                "        return y.type_as(x)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pangu/layer/2/attention/residual->pangu/layer/2/attention/merge:residual bypass",
+          "kind": "residual",
+          "tensor": {
+            "name": "residual bypass",
+            "shape": "[T,4,2560]"
+          },
+          "endpoints": [
+            {
+              "id": "pangu/layer/2/attention/residual",
+              "label": "Residual Streams",
+              "cache": false,
+              "residual": null
+            },
+            {
+              "id": "pangu/layer/2/attention/merge",
+              "label": "HC Post",
+              "cache": false,
+              "residual": "hc-merge"
+            }
+          ],
+          "refs": [
+            {
+              "path": "pangu_v2_moe.py",
+              "symbol": "OpenPanguV2Model.__init__ · _tail_refs",
+              "start": 2041,
+              "end": 2056,
+              "lines": [
+                "        last_layer_idx = config.num_hidden_layers - 1",
+                "        for i in range(self.start_layer, self.end_layer):",
+                "            layer = self.layers[i]",
+                "            if i == last_layer_idx:",
+                "                layer._tail_refs = (",
+                "                    self.merge_mhc_module,",
+                "                    self.norm,",
+                "                    True,  # is_model_tail",
+                "                )",
+                "            else:",
+                "                nxt = self.layers[i + 1]",
+                "                layer._tail_refs = (",
+                "                    nxt.attn_mhc_module,",
+                "                    nxt.input_layernorm,",
+                "                    False,  # is_model_tail",
+                "                )"
+              ]
+            },
+            {
+              "path": "pangu_v2_moe.py",
+              "symbol": "mhc_sandwich_norm_post_pre",
+              "start": 1514,
+              "end": 1653,
+              "lines": [
+                "    def mhc_sandwich_norm_post_pre(",
+                "        self,",
+                "        hidden_states: torch.Tensor,",
+                "        residual: torch.Tensor | None,",
+                "        h_post: torch.Tensor | None,",
+                "        h_res: torch.Tensor | None,",
+                "        post_norm_module,",
+                "        post_mhc_module,",
+                "        block_norm_module,",
+                "        pre_mhc_module,",
+                "        pre_norm_module,",
+                "        is_model_tail: Optional[bool] = False,",
+                "        return_h_in_f32: Optional[bool] = False,",
+                "        sk_event: Optional[torch.npu.Event] = None,",
+                "        defer_side_launch: bool = False,",
+                "    ) -> tuple[",
+                "        torch.Tensor,",
+                "        torch.Tensor | None,",
+                "        torch.Tensor | None,",
+                "        torch.Tensor | None,",
+                "        torch.npu.Event | None,",
+                "    ]:",
+                "        use_side_stream = self.side_stream is not None",
+                "        main_stream = torch.npu.current_stream() if use_side_stream else None",
+                "        new_sk_event: torch.npu.Event | None = None",
+                "",
+                "        if self.use_mhc and self.use_mhc_fusion_op and hidden_states.shape[0] <= 256:",
+                "            # Wait for previous side-stream sinkhorn before fusion op consumes h_res.",
+                "            if use_side_stream and sk_event is not None:",
+                "                sk_event.wait(main_stream)",
+                "",
+                "",
+                "            if return_h_in_f32:",
+                "                hidden_states, residual, hidden_states_fp32 = torch.ops.custom.npu_ai_infra_mhc_sandwich_norm_post_preonly_v2(",
+                "                    hidden_states,",
+                "                    residual,",
+                "                    h_post,",
+                "                    h_res,",
+                "                    pre_mhc_module.phi_weight_pre,",
+                "                    pre_mhc_module.branch_alpha_pre,",
+                "                    pre_mhc_module.branch_beta_pre,",
+                "                    post_norm_module.weight_fp32,",
+                "                    pre_norm_module.weight_fp32,",
+                "                    gamma_2=block_norm_module.weight_fp32 if block_norm_module is not None else None,",
+                "                    norm_eps=pre_mhc_module.norm_eps,",
+                "                    hc_eps=pre_mhc_module.hc_eps,",
+                "                    return_h_in_f32=return_h_in_f32,",
+                "                )",
+                "                hidden_states = {\"hidden_states_bf16\": hidden_states, \"hidden_states_fp32\": hidden_states_fp32}",
+                "            else:",
+                "                hidden_states, residual, _ = torch.ops.custom.npu_ai_infra_mhc_sandwich_norm_post_preonly_v2(",
+                "                    hidden_states,",
+                "                    residual,",
+                "                    h_post,",
+                "                    h_res,",
+                "                    pre_mhc_module.phi_weight_pre,",
+                "                    pre_mhc_module.branch_alpha_pre,",
+                "                    pre_mhc_module.branch_beta_pre,",
+                "                    post_norm_module.weight_fp32,",
+                "                    pre_norm_module.weight_fp32,",
+                "                    gamma_2=block_norm_module.weight_fp32 if block_norm_module is not None else None,",
+                "                    norm_eps=pre_mhc_module.norm_eps,",
+                "                    hc_eps=pre_mhc_module.hc_eps,",
+                "                    return_h_in_f32=return_h_in_f32,",
+                "                )",
+                "",
+                "            if use_side_stream and sk_event is not None:",
+                "                h_res.record_stream(main_stream)",
+                "",
+                "            if not is_model_tail:",
+                "                if defer_side_launch and use_side_stream:",
+                "                    # Caller will launch split_post_res + sinkhorn from the next",
+                "                    # layer's attention pre-epilog hook so the side-stream work",
+                "                    # overlaps with v_up / o_proj / all_reduce inside _mla_epilog.",
+                "                    # Signal deferral via None values; sk_event stays None too.",
+                "                    h_post, h_res = None, None",
+                "                else:",
+                "                    h_post, h_res, new_sk_event = self._launch_split_post_res_sinkhorn(",
+                "                        residual, pre_mhc_module,",
+                "                    )",
+                "            else:",
+                "                h_post, h_res = None, None",
+                "",
+                "        else:",
+                "            hidden_states = post_norm_module(hidden_states)",
+                "            if self.use_mhc:",
+                "                # Wait for previous side-stream sinkhorn (h_res used by mhc_post below).",
+                "                if use_side_stream and sk_event is not None:",
+                "                    sk_event.wait(main_stream)",
+                "                hidden_states = post_mhc_module.mhc_post(",
+                "                    hidden_states, h_post, residual, h_res,",
+                "                )",
+                "                if use_side_stream and sk_event is not None:",
+                "                    h_res.record_stream(main_stream)",
+                "            else:",
+                "                hidden_states = hidden_states + residual",
+                "",
+                "            ###### Block Post LayerNorm (only when MHC is enabled) ######",
+                "            if self.use_mhc and block_norm_module is not None:",
+                "                hidden_states = block_norm_module(",
+                "                    hidden_states.view(-1, self.mhc_num_stream * self.hidden_size)",
+                "                )",
+                "                hidden_states = hidden_states.view(-1, self.mhc_num_stream, self.hidden_size)",
+                "            elif not self.use_mhc and hidden_states.dim() == 3:",
+                "                hidden_states = hidden_states.view(-1, self.hidden_size)",
+                "",
+                "            residual = None if is_model_tail else hidden_states.clone()",
+                "            if self.use_mhc:",
+                "                hidden_states, h_post, h_res = pre_mhc_module.mhc_pre(",
+                "                    hidden_states,",
+                "                )",
+                "                if use_side_stream and not is_model_tail and defer_side_launch:",
+                "                    # Non-fused mhc_pre can't be split (the fused npu_mhc_pre",
+                "                    # op emits mixed hidden_states + h_post + h_res together,",
+                "                    # and the mixed hidden_states is needed on main for",
+                "                    # pre_norm_module below). Defer just the sinkhorn step to",
+                "                    # the next block's attention pre_epilog_callback so it",
+                "                    # overlaps with v_up / o_proj / all_reduce in _mla_epilog.",
+                "                    # h_post / h_res are valid; sk_event sentinel signals the",
+                "                    # next block to install the hook.",
+                "                    new_sk_event = _DEFERRED_SINKHORN",
+                "                elif use_side_stream and not is_model_tail:",
+                "                    ev_pre = torch.npu.Event()",
+                "                    ev_done = torch.npu.Event()",
+                "                    ev_pre.record()",
+                "                    with torch.npu.stream(self.side_stream):",
+                "                        ev_pre.wait(self.side_stream)",
+                "                        sk_h_res = pre_mhc_module.mhc_sinkhorn(h_res)",
+                "                        ev_done.record()",
+                "                        h_res.record_stream(self.side_stream)",
+                "                    h_res = sk_h_res",
+                "                    new_sk_event = ev_done",
+                "                else:",
+                "                    h_res = pre_mhc_module.mhc_sinkhorn(h_res)",
+                "",
+                "            hidden_states = pre_norm_module(hidden_states)",
+                "            if return_h_in_f32:",
+                "                hidden_states = {\"hidden_states_bf16\": hidden_states, \"hidden_states_fp32\": hidden_states.to(torch.float32)}",
+                "",
+                "        return hidden_states, residual, h_post, h_res, new_sk_event"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "name": "窗口 KV 写入",
+      "description": "同角色 · 生成并写入当前层窗口缓存",
+      "sides": [
+        {
+          "id": "e1318",
+          "kind": "state",
+          "tensor": {
+            "name": "window_kv",
+            "shape": "[B,T,512]",
+            "dtype": "bf16"
+          },
+          "endpoints": [
+            {
+              "id": "v41/layer/24/attn/window/rope",
+              "label": "KV RoPE / FP8",
+              "cache": false,
+              "residual": null
+            },
+            {
+              "id": "v41/layer/24/attn/window/cache",
+              "label": "Window KV Cache",
+              "cache": true,
+              "residual": null
+            }
+          ],
+          "refs": [
+            {
+              "path": "inference/model.py",
+              "symbol": "Attention._window_kv",
+              "start": 701,
+              "end": 721,
+              "lines": [
+                "    def _window_kv(self, x, freqs_cis, start_pos):",
+                "        \"\"\"This layer's sliding-window K and the window positions every query may attend to. The K",
+                "        stays fp8, quantized over the whole post-RoPE vector, RoPE tail included.\"\"\"",
+                "        bsz, seqlen, _ = x.size()",
+                "        win = self.window_size",
+                "        kv = self.kv_norm(self.wkv(x))",
+                "        apply_rotary_emb(kv[..., -self.rope_head_dim :], freqs_cis)",
+                "        act_quant(kv, fp8_block_size, scale_fmt, scale_dtype, True)",
+                "        if start_pos == 0:  # prefill: attend over this chunk, seeding the ring buffer for decode",
+                "            if seqlen <= win:",
+                "                self.window_kv_cache[:bsz, :seqlen] = kv",
+                "            else:",
+                "                cutoff = seqlen % win",
+                "                self.window_kv_cache[:bsz, cutoff:win], self.window_kv_cache[:bsz, :cutoff] = kv[:, -win:].split(",
+                "                    [win - cutoff, cutoff], dim=1",
+                "                )",
+                "            window_kv = kv",
+                "        else:  # decode: one token into the ring buffer, attend over the whole window",
+                "            self.window_kv_cache[:bsz, start_pos % win] = kv.squeeze(1)",
+                "            window_kv = self.window_kv_cache[:bsz]",
+                "        return window_kv, get_window_topk_idxs(win, bsz, seqlen, start_pos)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pangu/layer/2/attn/kv->pangu/layer/2/attn/cache:KV write",
+          "kind": "state",
+          "tensor": {
+            "name": "KV write"
+          },
+          "endpoints": [
+            {
+              "id": "pangu/layer/2/attn/kv",
+              "label": "KV Projection / Cache Update",
+              "cache": false,
+              "residual": null
+            },
+            {
+              "id": "pangu/layer/2/attn/cache",
+              "label": "MLA KV Cache",
+              "cache": true,
+              "residual": null
+            }
+          ],
+          "refs": [
+            {
+              "path": "npu_pangu.py",
+              "symbol": "NPUPanguSparseAttention · KV update",
+              "start": 2850,
+              "end": 2886,
+              "lines": [
+                "        ### Indexer stream begins ###",
+                "        if self.is_dsa_layer:",
+                "            topk_indices = self.indexer(",
+                "                hidden_states,",
+                "                q_lora,",
+                "                cos,",
+                "                sin,",
+                "                attn_metadata,",
+                "                kv_cache,",
+                "            )",
+                "        else:",
+                "            topk_indices = None",
+                "        ### Indexer stream ends ###",
+                "",
+                "        ### KV stream begins ###",
+                "        kv = self._kv_down_mome(hidden_states, attn_metadata, mome_metadata)",
+                "        # Wrapper only handles absorb/DSA paths (return 2-tuple). For SWA",
+                "        # prefill non-absorb (returns 3 tensors), use direct dispatcher.",
+                "        if (",
+                "            attn_metadata.decode is not None",
+                "            or self.is_dsa_layer",
+                "            or enable_pa",
+                "        ):",
+                "            new_kv_cache = torch.ops.vllm.npu_pangu_kv_cache_update(",
+                "                kv, kv_cache[0], kv_cache[1], cos, sin, self.prefix,",
+                "            )",
+                "            ret = (new_kv_cache, topk_indices)",
+                "        else:",
+                "            ret = self._npu_kvrmsnorm_rope_cache(",
+                "                kv,",
+                "                kv_cache,",
+                "                cos,",
+                "                sin,",
+                "                attn_metadata,",
+                "                topk_indices,",
+                "            )",
+                "        ### KV stream ends ###"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "name": "窗口 KV 读取",
+      "description": "同角色 · 缓存值进入注意力计算",
+      "sides": [
+        {
+          "id": "e1324",
+          "kind": "state",
+          "tensor": {
+            "name": "window_kv",
+            "shape": "[B,W,512]",
+            "dtype": "bf16"
+          },
+          "endpoints": [
+            {
+              "id": "v41/layer/24/attn/window/values",
+              "label": "Window KV Values",
+              "cache": false,
+              "residual": null
+            },
+            {
+              "id": "v41/layer/24/attn/sparse",
+              "label": "Sparse Shared-KV Attention",
+              "cache": false,
+              "residual": null
+            }
+          ],
+          "refs": [
+            {
+              "path": "inference/model.py",
+              "symbol": "Attention.forward",
+              "start": 766,
+              "end": 791,
+              "lines": [
+                "    def forward(self, x: torch.Tensor, start_pos: int):",
+                "        bsz, seqlen, _ = x.size()",
+                "        freqs_cis = self.freqs_cis[start_pos : start_pos + seqlen]",
+                "        rd = self.rope_head_dim",
+                "",
+                "        qr = self.q_norm(self.wq_a(x))",
+                "        q = self.wq_b(qr).unflatten(-1, (self.n_local_heads, self.head_dim))",
+                "        apply_rotary_emb(q[..., -rd:], freqs_cis)",
+                "",
+                "        kv, topk_idxs = self._window_kv(x, freqs_cis, start_pos)",
+                "        if self.compress_ratio:",
+                "            compress_kv, compress_idxs = self._compress_kv(x, qr, start_pos, kv.size(1))",
+                "            kv = torch.cat([kv, compress_kv], dim=1)",
+                "            topk_idxs = torch.cat([topk_idxs, compress_idxs], dim=-1)",
+                "",
+                "        o = sparse_attn(q, kv, self.attn_sink, topk_idxs, self.softmax_scale)",
+                "        apply_rotary_emb(o[..., -rd:], freqs_cis, True)",
+                "",
+                "        # wo_a is block-diagonal over groups (each projects only its own heads), hence einsum not",
+                "        # Linear. convert.py dequantizes it to bf16; quantize/dequantize o before einsum.",
+                "        o = o.view(bsz, seqlen, self.n_local_groups, -1)",
+                "        act_quant(o, fp8_block_size, scale_fmt, scale_dtype, True)",
+                "        wo_a = self.wo_a.weight.view(self.n_local_groups, self.o_lora_rank, -1)",
+                "        o = torch.einsum(\"bsgd,grd->bsgr\", o, wo_a)",
+                "        x = self.wo_b(o.flatten(2))",
+                "        return x"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pangu/layer/2/attn/cache->pangu/layer/2/attn/compute:KV read",
+          "kind": "state",
+          "tensor": {
+            "name": "KV read"
+          },
+          "endpoints": [
+            {
+              "id": "pangu/layer/2/attn/cache",
+              "label": "MLA KV Cache",
+              "cache": true,
+              "residual": null
+            },
+            {
+              "id": "pangu/layer/2/attn/compute",
+              "label": "Sliding Window Attention",
+              "cache": false,
+              "residual": null
+            }
+          ],
+          "refs": [
+            {
+              "path": "npu_pangu.py",
+              "symbol": "NPUPanguSparseAttention._forward_decode",
+              "start": 1296,
+              "end": 1337,
+              "lines": [
+                "    def _forward_decode(",
+                "        self,",
+                "        hidden_states: torch.Tensor,",
+                "        cos: torch.Tensor,",
+                "        sin: torch.Tensor,",
+                "        attn_metadata: Optional[MLACommonMetadata] = None,",
+                "        mome_metadata: Optional[NPUMomeAttentionMetadata] = None,",
+                "    ) -> torch.Tensor:",
+                "",
+                "        # with torch.npu.npugraph_ex.scope.limit_core_num(8,8):",
+                "        q_nope, q_pe, kv_cache, topk_indices = self._mla_prolog(",
+                "            hidden_states,",
+                "            cos,",
+                "            sin,",
+                "            attn_metadata,",
+                "            mome_metadata,",
+                "        )",
+                "",
+                "        if self.is_dsa_layer:",
+                "            attn_output = self._apply_DSA_attention(",
+                "                q_nope=q_nope,",
+                "                q_pe=q_pe,",
+                "                kv_cache=kv_cache,",
+                "                topk_indices=topk_indices,",
+                "                attn_metadata=attn_metadata,",
+                "            )",
+                "        else:",
+                "            # with torch.npu.npugraph_ex.scope.limit_core_num(8,8):",
+                "            attn_output = torch.ops.vllm.npu_pangu_swa_decode(",
+                "                q_nope, q_pe, kv_cache[0], kv_cache[1], self.prefix,",
+                "            )",
+                "",
+                "        # Fire one-shot pre-epilog hook so the caller can enqueue side-stream",
+                "        # work that overlaps with v_up / o_proj / all_reduce inside the epilog.",
+                "        if self.pre_epilog_callback is not None:",
+                "            cb = self.pre_epilog_callback",
+                "            self.pre_epilog_callback = None",
+                "            cb()",
+                "",
+                "        # with torch.npu.npugraph_ex.scope.limit_core_num(8,8):",
+                "        res = self._mla_epilog(attn_output, attn_metadata, mome_metadata)",
+                "        return res"
+              ]
+            },
+            {
+              "path": "npu_pangu.py",
+              "symbol": "NPUPanguSparseAttention.__init__ · SWA / DSA",
+              "start": 639,
+              "end": 657,
+              "lines": [
+                "        self.layer_idx = extract_layer_index(self.prefix)",
+                "        assert len(swa_layers) == len(sliding_window_list)",
+                "        self.swa_layers = swa_layers if swa_layers else []",
+                "        self.sliding_window_list = sliding_window_list if sliding_window_list else []",
+                "        self.aligned_window_size = max(self.sliding_window_list)",
+                "        if self.layer_idx in self.swa_layers:",
+                "            # SWA layer",
+                "            pos_in_swa = self.swa_layers.index(self.layer_idx)",
+                "            self.sliding_window = self.sliding_window_list[pos_in_swa]",
+                "            self.is_dsa_layer = False",
+                "        elif self.layer_idx >= config.num_hidden_layers:",
+                "            # MTP layer",
+                "            self.sliding_window = self.sliding_window_list[-1]",
+                "            self.is_dsa_layer = False",
+                "        elif hasattr(config, \"index_topk\") and config.index_topk > 0:",
+                "            # DSA layer",
+                "            self.sliding_window = None",
+                "            self.is_dsa_layer = True",
+                "            self.index_topk = config.index_topk"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compress",
+      "name": "跨层压缩 KV 复用",
+      "description": "DeepSeek L24 从 L20 读取",
+      "sides": [
+        {
+          "id": "e1326",
+          "kind": "state",
+          "tensor": {
+            "name": "shared_attn.compress_kv",
+            "shape": "[B,S/r,512]",
+            "dtype": "bf16"
+          },
+          "endpoints": [
+            {
+              "id": "v41/layer/20/attn/cache",
+              "label": "Shared Compressed KV",
+              "cache": true,
+              "residual": null
+            },
+            {
+              "id": "v41/layer/24/attn/shared_kv",
+              "label": "Read Shared Compressed KV",
+              "cache": false,
+              "residual": null
+            }
+          ],
+          "refs": [
+            {
+              "path": "inference/model.py",
+              "symbol": "Attention._compress_kv",
+              "start": 740,
+              "end": 764,
+              "lines": [
+                "    def _compress_kv(self, x, qr, start_pos, offset):",
+                "        \"\"\"The shared compressed KV and the compressed positions every query may attend to. This",
+                "        layer compresses its own KV only when it is a source; otherwise it just reads the cache.\"\"\"",
+                "        bsz, seqlen, _ = x.size()",
+                "        ratio = self.compress_ratio",
+                "        compress_len = (start_pos + seqlen) // ratio",
+                "        latent = None",
+                "        if self.is_kv_source:",
+                "            latent = self.compressor(x, start_pos)",
+                "            shared_attn.compress_kv = self.compress_kv_cache",
+                "        # the indexer needs the latent before RoPE, so it runs before the cache is written",
+                "        idxs = self._compress_topk_idxs(x, qr, latent, start_pos, offset, compress_len)",
+                "        if latent is not None:",
+                "            # a latent stands for the first token of its group, so group j takes position j * ratio",
+                "            freqs = (",
+                "                self.freqs_cis[: seqlen - seqlen % ratio : ratio]",
+                "                if start_pos == 0",
+                "                else self.freqs_cis[start_pos + 1 - ratio].unsqueeze(0)",
+                "            )",
+                "            apply_rotary_emb(latent[..., -self.rope_head_dim :], freqs)",
+                "            # Compressed KV uses groups of 16 with E4M3 scales; the indexer uses 32 with E8M0.",
+                "            fp4_act_quant(latent, 16, True, scale_dtype=torch.float8_e4m3fn)",
+                "            self.compress_kv_cache[:bsz, start_pos // ratio : start_pos // ratio + latent.size(1)] = latent",
+                "        # read after the write, so this does not depend on the slice aliasing the cache",
+                "        return shared_attn.compress_kv[:bsz, :compress_len], idxs"
+              ]
+            }
+          ]
+        },
+        null
+      ]
+    },
+    {
+      "id": "index",
+      "name": "跨层索引 K 复用",
+      "description": "DeepSeek L24 从 L20 读取",
+      "sides": [
+        {
+          "id": "e1327",
+          "kind": "state",
+          "tensor": {
+            "name": "shared_attn.index_k",
+            "shape": "[B,S,128]",
+            "dtype": "bf16"
+          },
+          "endpoints": [
+            {
+              "id": "v41/layer/20/attn/index/cache",
+              "label": "Shared Index K",
+              "cache": false,
+              "residual": null
+            },
+            {
+              "id": "v41/layer/24/attn/index/shared_k",
+              "label": "Read Shared Index K",
+              "cache": false,
+              "residual": null
+            }
+          ],
+          "refs": [
+            {
+              "path": "inference/model.py",
+              "symbol": "Indexer.forward",
+              "start": 527,
+              "end": 581,
+              "lines": [
+                "    def forward(self, x: torch.Tensor, qr: torch.Tensor, latent: torch.Tensor, start_pos: int, offset: int):",
+                "        \"\"\"`latent` is this layer's RoPE-free compressed latent, None when this layer does not",
+                "        compress or when its current group is still incomplete. An index-key owner turns it into",
+                "        index keys here, which has to happen before Attention overwrites that same storage with",
+                "        the RoPE'd, quantized values.\"\"\"",
+                "        assert self.freqs_cis is not None",
+                "        bsz, seqlen, _ = x.size()",
+                "        ratio, rd, end_pos = self.compress_ratio, self.rope_head_dim, start_pos + seqlen",
+                "",
+                "        # Append index keys when a compression group completes.",
+                "        if self.owns_k and latent is not None:",
+                "            # a latent stands for the first token of its group, so group j takes position j * ratio",
+                "            freqs = (",
+                "                self.freqs_cis[: seqlen - seqlen % ratio : ratio]",
+                "                if start_pos == 0",
+                "                else self.freqs_cis[start_pos + 1 - ratio].unsqueeze(0)",
+                "            )",
+                "            k = self.k_norm(self.wk(latent))",
+                "            apply_rotary_emb(k[..., -rd:], freqs)",
+                "            fp4_act_quant(k, fp4_block_size, True)",
+                "            self.k_cache[:bsz, start_pos // ratio : start_pos // ratio + k.size(1)] = k",
+                "        if self.owns_k:",
+                "            shared_attn.index_k = self.k_cache",
+                "",
+                "        q = self.wq_b(qr).unflatten(-1, (self.n_local_heads, self.index_head_dim))",
+                "        apply_rotary_emb(q[..., -rd:], self.freqs_cis[start_pos:end_pos])",
+                "        fp4_act_quant(q, fp4_block_size, True)",
+                "",
+                "        index_k = shared_attn.index_k[:bsz, : end_pos // ratio]",
+                "        weights = self.weights_proj(x) * (self.softmax_scale * self.n_heads**-0.5)",
+                "        index_score = torch.einsum(\"bshd,btd->bsht\", q, index_k)",
+                "        index_score = (index_score.relu_() * weights.unsqueeze(-1)).sum(dim=2)",
+                "        if world_size > 1:",
+                "            dist.all_reduce(index_score)",
+                "",
+                "        # how many compressed positions each query can see: a block becomes visible once the query",
+                "        # has passed its last token. One query per decode step, so there it is just a number.",
+                "        if start_pos == 0:",
+                "            compress_lens = (torch.arange(1, seqlen + 1, device=x.device) // ratio).unsqueeze(-1)",
+                "            index_score.masked_fill_(torch.arange(seqlen // ratio, device=x.device) >= compress_lens, -torch.inf)",
+                "        else:",
+                "            compress_lens = end_pos // ratio",
+                "",
+                "        if self.is_candidate_source:",
+                "            shared_attn.candidates = select_candidate_blocks(",
+                "                index_score, compress_lens, self.candidate_topk_blocks, self.candidate_block_size",
+                "            )",
+                "        elif self.uses_candidates:",
+                "            # level two: score with our own weights, but only inside the source's candidate blocks",
+                "            index_score = index_score.masked_fill(~shared_attn.candidates, -torch.inf)",
+                "",
+                "        # top-k by score, re-sorted into position order; unreachable -> -1, rest shifted by offset",
+                "        topk = min(self.index_topk, end_pos // ratio)",
+                "        idxs = index_score.topk(topk, dim=-1, sorted=False).indices.sort(dim=-1).values",
+                "        return torch.where(idxs < compress_lens, idxs + offset, -1).int()"
+              ]
+            }
+          ]
+        },
+        null
+      ]
+    },
+    {
+      "id": "candidate",
+      "name": "跨层候选掩码复用",
+      "description": "DeepSeek L24 从 L20 读取",
+      "sides": [
+        {
+          "id": "e1333",
+          "kind": "state",
+          "tensor": {
+            "name": "shared_attn.candidates",
+            "shape": "[B,T,S]",
+            "dtype": "bool"
+          },
+          "endpoints": [
+            {
+              "id": "v41/layer/20/attn/index/candidate_mask",
+              "label": "Candidate Mask",
+              "cache": false,
+              "residual": null
+            },
+            {
+              "id": "v41/layer/24/attn/index/candidate_mask",
+              "label": "Read Candidate Mask",
+              "cache": false,
+              "residual": null
+            }
+          ],
+          "refs": [
+            {
+              "path": "inference/model.py",
+              "symbol": "Indexer.forward",
+              "start": 527,
+              "end": 581,
+              "lines": [
+                "    def forward(self, x: torch.Tensor, qr: torch.Tensor, latent: torch.Tensor, start_pos: int, offset: int):",
+                "        \"\"\"`latent` is this layer's RoPE-free compressed latent, None when this layer does not",
+                "        compress or when its current group is still incomplete. An index-key owner turns it into",
+                "        index keys here, which has to happen before Attention overwrites that same storage with",
+                "        the RoPE'd, quantized values.\"\"\"",
+                "        assert self.freqs_cis is not None",
+                "        bsz, seqlen, _ = x.size()",
+                "        ratio, rd, end_pos = self.compress_ratio, self.rope_head_dim, start_pos + seqlen",
+                "",
+                "        # Append index keys when a compression group completes.",
+                "        if self.owns_k and latent is not None:",
+                "            # a latent stands for the first token of its group, so group j takes position j * ratio",
+                "            freqs = (",
+                "                self.freqs_cis[: seqlen - seqlen % ratio : ratio]",
+                "                if start_pos == 0",
+                "                else self.freqs_cis[start_pos + 1 - ratio].unsqueeze(0)",
+                "            )",
+                "            k = self.k_norm(self.wk(latent))",
+                "            apply_rotary_emb(k[..., -rd:], freqs)",
+                "            fp4_act_quant(k, fp4_block_size, True)",
+                "            self.k_cache[:bsz, start_pos // ratio : start_pos // ratio + k.size(1)] = k",
+                "        if self.owns_k:",
+                "            shared_attn.index_k = self.k_cache",
+                "",
+                "        q = self.wq_b(qr).unflatten(-1, (self.n_local_heads, self.index_head_dim))",
+                "        apply_rotary_emb(q[..., -rd:], self.freqs_cis[start_pos:end_pos])",
+                "        fp4_act_quant(q, fp4_block_size, True)",
+                "",
+                "        index_k = shared_attn.index_k[:bsz, : end_pos // ratio]",
+                "        weights = self.weights_proj(x) * (self.softmax_scale * self.n_heads**-0.5)",
+                "        index_score = torch.einsum(\"bshd,btd->bsht\", q, index_k)",
+                "        index_score = (index_score.relu_() * weights.unsqueeze(-1)).sum(dim=2)",
+                "        if world_size > 1:",
+                "            dist.all_reduce(index_score)",
+                "",
+                "        # how many compressed positions each query can see: a block becomes visible once the query",
+                "        # has passed its last token. One query per decode step, so there it is just a number.",
+                "        if start_pos == 0:",
+                "            compress_lens = (torch.arange(1, seqlen + 1, device=x.device) // ratio).unsqueeze(-1)",
+                "            index_score.masked_fill_(torch.arange(seqlen // ratio, device=x.device) >= compress_lens, -torch.inf)",
+                "        else:",
+                "            compress_lens = end_pos // ratio",
+                "",
+                "        if self.is_candidate_source:",
+                "            shared_attn.candidates = select_candidate_blocks(",
+                "                index_score, compress_lens, self.candidate_topk_blocks, self.candidate_block_size",
+                "            )",
+                "        elif self.uses_candidates:",
+                "            # level two: score with our own weights, but only inside the source's candidate blocks",
+                "            index_score = index_score.masked_fill(~shared_attn.candidates, -torch.inf)",
+                "",
+                "        # top-k by score, re-sorted into position order; unreachable -> -1, rest shifted by offset",
+                "        topk = min(self.index_topk, end_pos // ratio)",
+                "        idxs = index_score.topk(topk, dim=-1, sorted=False).indices.sort(dim=-1).values",
+                "        return torch.where(idxs < compress_lens, idxs + offset, -1).int()"
+              ]
+            }
+          ]
+        },
+        null
+      ]
+    },
+    {
+      "id": "postnorm",
+      "name": "Attention 输出归一化",
+      "description": "PanGu L2 的 Sandwich Norm",
+      "sides": [
+        null,
+        {
+          "id": "pangu/layer/2/attn/output->pangu/layer/2/attention/post_norm:block output",
+          "kind": "activation",
+          "tensor": {
+            "name": "block output",
+            "shape": "[T,2560]"
+          },
+          "endpoints": [
+            {
+              "id": "pangu/layer/2/attn/output",
+              "label": "MLA Output Projection",
+              "cache": false,
+              "residual": null
+            },
+            {
+              "id": "pangu/layer/2/attention/post_norm",
+              "label": "Attention Post RMSNorm",
+              "cache": false,
+              "residual": null
+            }
+          ],
+          "refs": [
+            {
+              "path": "pangu_v2_moe.py",
+              "symbol": "OpenPanguV2DecoderLayer.forward · self_attn",
+              "start": 1732,
+              "end": 1740,
+              "lines": [
+                "        hidden_states = self.self_attn(",
+                "            hidden_states,",
+                "            cos, sin,",
+                "        )",
+                "",
+                "        if deferred:",
+                "            if deferred_results:",
+                "                h_post, h_res, sk_event = deferred_results[0]",
+                "            else:"
+              ]
+            },
+            {
+              "path": "pangu_v2_moe.py",
+              "symbol": "mhc_sandwich_norm_post_pre",
+              "start": 1514,
+              "end": 1653,
+              "lines": [
+                "    def mhc_sandwich_norm_post_pre(",
+                "        self,",
+                "        hidden_states: torch.Tensor,",
+                "        residual: torch.Tensor | None,",
+                "        h_post: torch.Tensor | None,",
+                "        h_res: torch.Tensor | None,",
+                "        post_norm_module,",
+                "        post_mhc_module,",
+                "        block_norm_module,",
+                "        pre_mhc_module,",
+                "        pre_norm_module,",
+                "        is_model_tail: Optional[bool] = False,",
+                "        return_h_in_f32: Optional[bool] = False,",
+                "        sk_event: Optional[torch.npu.Event] = None,",
+                "        defer_side_launch: bool = False,",
+                "    ) -> tuple[",
+                "        torch.Tensor,",
+                "        torch.Tensor | None,",
+                "        torch.Tensor | None,",
+                "        torch.Tensor | None,",
+                "        torch.npu.Event | None,",
+                "    ]:",
+                "        use_side_stream = self.side_stream is not None",
+                "        main_stream = torch.npu.current_stream() if use_side_stream else None",
+                "        new_sk_event: torch.npu.Event | None = None",
+                "",
+                "        if self.use_mhc and self.use_mhc_fusion_op and hidden_states.shape[0] <= 256:",
+                "            # Wait for previous side-stream sinkhorn before fusion op consumes h_res.",
+                "            if use_side_stream and sk_event is not None:",
+                "                sk_event.wait(main_stream)",
+                "",
+                "",
+                "            if return_h_in_f32:",
+                "                hidden_states, residual, hidden_states_fp32 = torch.ops.custom.npu_ai_infra_mhc_sandwich_norm_post_preonly_v2(",
+                "                    hidden_states,",
+                "                    residual,",
+                "                    h_post,",
+                "                    h_res,",
+                "                    pre_mhc_module.phi_weight_pre,",
+                "                    pre_mhc_module.branch_alpha_pre,",
+                "                    pre_mhc_module.branch_beta_pre,",
+                "                    post_norm_module.weight_fp32,",
+                "                    pre_norm_module.weight_fp32,",
+                "                    gamma_2=block_norm_module.weight_fp32 if block_norm_module is not None else None,",
+                "                    norm_eps=pre_mhc_module.norm_eps,",
+                "                    hc_eps=pre_mhc_module.hc_eps,",
+                "                    return_h_in_f32=return_h_in_f32,",
+                "                )",
+                "                hidden_states = {\"hidden_states_bf16\": hidden_states, \"hidden_states_fp32\": hidden_states_fp32}",
+                "            else:",
+                "                hidden_states, residual, _ = torch.ops.custom.npu_ai_infra_mhc_sandwich_norm_post_preonly_v2(",
+                "                    hidden_states,",
+                "                    residual,",
+                "                    h_post,",
+                "                    h_res,",
+                "                    pre_mhc_module.phi_weight_pre,",
+                "                    pre_mhc_module.branch_alpha_pre,",
+                "                    pre_mhc_module.branch_beta_pre,",
+                "                    post_norm_module.weight_fp32,",
+                "                    pre_norm_module.weight_fp32,",
+                "                    gamma_2=block_norm_module.weight_fp32 if block_norm_module is not None else None,",
+                "                    norm_eps=pre_mhc_module.norm_eps,",
+                "                    hc_eps=pre_mhc_module.hc_eps,",
+                "                    return_h_in_f32=return_h_in_f32,",
+                "                )",
+                "",
+                "            if use_side_stream and sk_event is not None:",
+                "                h_res.record_stream(main_stream)",
+                "",
+                "            if not is_model_tail:",
+                "                if defer_side_launch and use_side_stream:",
+                "                    # Caller will launch split_post_res + sinkhorn from the next",
+                "                    # layer's attention pre-epilog hook so the side-stream work",
+                "                    # overlaps with v_up / o_proj / all_reduce inside _mla_epilog.",
+                "                    # Signal deferral via None values; sk_event stays None too.",
+                "                    h_post, h_res = None, None",
+                "                else:",
+                "                    h_post, h_res, new_sk_event = self._launch_split_post_res_sinkhorn(",
+                "                        residual, pre_mhc_module,",
+                "                    )",
+                "            else:",
+                "                h_post, h_res = None, None",
+                "",
+                "        else:",
+                "            hidden_states = post_norm_module(hidden_states)",
+                "            if self.use_mhc:",
+                "                # Wait for previous side-stream sinkhorn (h_res used by mhc_post below).",
+                "                if use_side_stream and sk_event is not None:",
+                "                    sk_event.wait(main_stream)",
+                "                hidden_states = post_mhc_module.mhc_post(",
+                "                    hidden_states, h_post, residual, h_res,",
+                "                )",
+                "                if use_side_stream and sk_event is not None:",
+                "                    h_res.record_stream(main_stream)",
+                "            else:",
+                "                hidden_states = hidden_states + residual",
+                "",
+                "            ###### Block Post LayerNorm (only when MHC is enabled) ######",
+                "            if self.use_mhc and block_norm_module is not None:",
+                "                hidden_states = block_norm_module(",
+                "                    hidden_states.view(-1, self.mhc_num_stream * self.hidden_size)",
+                "                )",
+                "                hidden_states = hidden_states.view(-1, self.mhc_num_stream, self.hidden_size)",
+                "            elif not self.use_mhc and hidden_states.dim() == 3:",
+                "                hidden_states = hidden_states.view(-1, self.hidden_size)",
+                "",
+                "            residual = None if is_model_tail else hidden_states.clone()",
+                "            if self.use_mhc:",
+                "                hidden_states, h_post, h_res = pre_mhc_module.mhc_pre(",
+                "                    hidden_states,",
+                "                )",
+                "                if use_side_stream and not is_model_tail and defer_side_launch:",
+                "                    # Non-fused mhc_pre can't be split (the fused npu_mhc_pre",
+                "                    # op emits mixed hidden_states + h_post + h_res together,",
+                "                    # and the mixed hidden_states is needed on main for",
+                "                    # pre_norm_module below). Defer just the sinkhorn step to",
+                "                    # the next block's attention pre_epilog_callback so it",
+                "                    # overlaps with v_up / o_proj / all_reduce in _mla_epilog.",
+                "                    # h_post / h_res are valid; sk_event sentinel signals the",
+                "                    # next block to install the hook.",
+                "                    new_sk_event = _DEFERRED_SINKHORN",
+                "                elif use_side_stream and not is_model_tail:",
+                "                    ev_pre = torch.npu.Event()",
+                "                    ev_done = torch.npu.Event()",
+                "                    ev_pre.record()",
+                "                    with torch.npu.stream(self.side_stream):",
+                "                        ev_pre.wait(self.side_stream)",
+                "                        sk_h_res = pre_mhc_module.mhc_sinkhorn(h_res)",
+                "                        ev_done.record()",
+                "                        h_res.record_stream(self.side_stream)",
+                "                    h_res = sk_h_res",
+                "                    new_sk_event = ev_done",
+                "                else:",
+                "                    h_res = pre_mhc_module.mhc_sinkhorn(h_res)",
+                "",
+                "            hidden_states = pre_norm_module(hidden_states)",
+                "            if return_h_in_f32:",
+                "                hidden_states = {\"hidden_states_bf16\": hidden_states, \"hidden_states_fp32\": hidden_states.to(torch.float32)}",
+                "",
+                "        return hidden_states, residual, h_post, h_res, new_sk_event"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "model": "DeepSeek V4.1",
+      "path": "inference/model.py",
+      "sha256": "e5decd76fe70fd56ef2f10124d245c6f64fb6a0003cc9068a1d3182a168b8d2d"
+    },
+    {
+      "model": "OpenPanGu V2",
+      "path": "pangu_v2_moe.py",
+      "sha256": "bc165fc4bb9b3f2b51d458e25bba65872bf7cd0b289ac49ed7c872a274de261d"
+    },
+    {
+      "model": "OpenPanGu V2",
+      "path": "npu_pangu.py",
+      "sha256": "ae4d897cc743ed8cdf1e91d018bbde4ed7247e6563a0aa30315fe710bd43e7a5"
+    }
+  ]
+}

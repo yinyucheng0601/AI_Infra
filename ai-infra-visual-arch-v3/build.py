@@ -10,6 +10,8 @@ nav_css=template[template.index('/* ===== 三视图导航'):template.index('/* =
 styles=nav_css+'\n'+(ROOT/'launch.css').read_text()
 html=re.sub(r'<style>.*?</style>',lambda _: '<style>\n'+styles+'\n</style>',base,count=1,flags=re.S)
 import runpy
+runpy.run_path(str(ROOT/'sync-layer-live.py'))['sync']()
+runpy.run_path(str(ROOT/'sync-tensor-assets.py'))['sync']()
 renderer=runpy.run_path(str(ROOT/'render-decision-framework.py'))
 slides=renderer['apply']((ROOT/'launch-slides.html').read_text())
 import hashlib

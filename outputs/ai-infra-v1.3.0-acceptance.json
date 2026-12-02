@@ -1,0 +1,660 @@
+{
+  "archive_sha256": "1117361468da014a371cb2ef159b731183b4c02021ed67dcc50b5a578d82d7b7",
+  "baseline": {
+    "package_version": "1.3.0",
+    "executed_at_utc": "2026-11-27T08:30:29.495854+00:00",
+    "checks": [
+      {
+        "name": "package_structure_and_json",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "PASS package structure/json: 31 required paths; 45 manifest hashes",
+        "stderr": ""
+      },
+      {
+        "name": "graph_schema_and_semantics",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "lowered-value: VALID — Registered endpoints, context and evidence references passed\nbufferization: CANDIDATE — Need compiler bufferization output.\nstorage: INSUFFICIENT_EVIDENCE — Matching source evidence required\nplacement: AMBIGUOUS — No pinned launch-to-device correlation.\nPASS structure and graph semantics: 2 graphs",
+        "stderr": ""
+      },
+      {
+        "name": "python_syntax",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "contract_unit_tests",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "Relation compatibility: 17 relations × 17 × 17 = 4913 checks",
+        "stderr": "test_approved_mapping_candidate (test_contracts.ContractTests.test_approved_mapping_candidate) ... ok\ntest_fixture_edges_resolve (test_contracts.ContractTests.test_fixture_edges_resolve) ... ok\ntest_invalid_layer_does_not_leak (test_contracts.ContractTests.test_invalid_layer_does_not_leak) ... ok\ntest_rank_collective_participants_exist (test_contracts.ContractTests.test_rank_collective_participants_exist) ... ok\ntest_trace_normalization_preserves_unknowns (test_contracts.ContractTests.test_trace_normalization_preserves_unknowns) ... ok\ntest_trace_observed_when_timestamp_present (test_contracts.ContractTests.test_trace_observed_when_timestamp_present) ... ok\ntest_unknown_mapping_stays_unresolved (test_contracts.ContractTests.test_unknown_mapping_stays_unresolved) ... ok\ntest_cross_process_interval_cannot_confirm_containment (test_contracts.ScopedTraceTests.test_cross_process_interval_cannot_confirm_containment) ... ok\ntest_cross_scope_and_revision_rejected (test_contracts.ScopedTraceTests.test_cross_scope_and_revision_rejected) ... ok\ntest_duplicate_identity_rejected (test_contracts.ScopedTraceTests.test_duplicate_identity_rejected) ... ok\ntest_invalid_measurements_stay_unknown (test_contracts.ScopedTraceTests.test_invalid_measurements_stay_unknown) ... ok\ntest_missing_evidence_cannot_confirm (test_contracts.ScopedTraceTests.test_missing_evidence_cannot_confirm) ... ok\ntest_projected_graph_has_two_confirmed_edges (test_contracts.ScopedTraceTests.test_projected_graph_has_two_confirmed_edges) ... ok\ntest_raw_records_must_support_the_mapping (test_contracts.ScopedTraceTests.test_raw_records_must_support_the_mapping) ... ok\ntest_same_name_without_ids_stays_distinct_in_batch (test_contracts.ScopedTraceTests.test_same_name_without_ids_stays_distinct_in_batch) ... ok\ntest_schema_rejects_incomplete_object_ref (test_contracts.ScopedTraceTests.test_schema_rejects_incomplete_object_ref) ... ok\ntest_source_rejects_edited_native_evidence (test_contracts.ScopedTraceTests.test_source_rejects_edited_native_evidence) ... ok\ntest_wrong_direction_rejected (test_contracts.ScopedTraceTests.test_wrong_direction_rejected) ... ok\ntest_all_registered_kind_combinations (test_relation_rules.RelationRulesTests.test_all_registered_kind_combinations) ... ok\ntest_context_conflicts (test_relation_rules.RelationRulesTests.test_context_conflicts) ... ok\ntest_distinct_scope_is_not_an_identity_merge (test_relation_rules.RelationRulesTests.test_distinct_scope_is_not_an_identity_merge) ... ok\ntest_example_builder_blocks_invalid_output (test_relation_rules.RelationRulesTests.test_example_builder_blocks_invalid_output) ... ok\ntest_incomparable_clock_and_disjoint_intervals (test_relation_rules.RelationRulesTests.test_incomparable_clock_and_disjoint_intervals) ... ok\ntest_instance_definition_cardinality (test_relation_rules.RelationRulesTests.test_instance_definition_cardinality) ... ok\ntest_invalid_kind_or_direction_is_rejected_even_for_candidate (test_relation_rules.RelationRulesTests.test_invalid_kind_or_direction_is_rejected_even_for_candidate) ... ok\ntest_machine_report_fails_for_unregistered_relation (test_relation_rules.RelationRulesTests.test_machine_report_fails_for_unregistered_relation) ... ok\ntest_missing_context_or_unrelated_evidence (test_relation_rules.RelationRulesTests.test_missing_context_or_unrelated_evidence) ... ok\ntest_rmsnorm_output_preserves_uncertainty (test_relation_rules.RelationRulesTests.test_rmsnorm_output_preserves_uncertainty) ... ok\ntest_source_scope_and_build_conflicts (test_relation_rules.RelationRulesTests.test_source_scope_and_build_conflicts) ... ok\n\n----------------------------------------------------------------------\nRan 29 tests in 1.846s\n\nOK"
+      }
+    ],
+    "passed": 4,
+    "failed": 0,
+    "upstream_pypto_data_scan": "not_run_inventory_use_scan_pypto_data",
+    "scoped_graph_tests": "synthetic records; raw capture validation is a separate command",
+    "browser_visual_validation": "not_run",
+    "device_runtime_validation": "not_run"
+  },
+  "installed": {
+    "package_version": "1.3.0",
+    "executed_at_utc": "2026-11-27T08:34:15.498540+00:00",
+    "checks": [
+      {
+        "name": "package_structure_and_json",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "PASS package structure/json: 33 required paths; 33 manifest hashes",
+        "stderr": ""
+      },
+      {
+        "name": "graph_schema_and_semantics",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "lowered-value: VALID — Registered endpoints, context and evidence references passed\nbufferization: CANDIDATE — Need compiler bufferization output.\nstorage: INSUFFICIENT_EVIDENCE — Matching source evidence required\nplacement: AMBIGUOUS — No pinned launch-to-device correlation.\nPASS structure and graph semantics: 2 graphs",
+        "stderr": ""
+      },
+      {
+        "name": "python_syntax",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "contract_unit_tests",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "Relation compatibility: 17 relations × 17 × 17 = 4913 checks",
+        "stderr": "test_approved_mapping_candidate (test_contracts.ContractTests.test_approved_mapping_candidate) ... ok\ntest_fixture_edges_resolve (test_contracts.ContractTests.test_fixture_edges_resolve) ... ok\ntest_invalid_layer_does_not_leak (test_contracts.ContractTests.test_invalid_layer_does_not_leak) ... ok\ntest_rank_collective_participants_exist (test_contracts.ContractTests.test_rank_collective_participants_exist) ... ok\ntest_trace_normalization_preserves_unknowns (test_contracts.ContractTests.test_trace_normalization_preserves_unknowns) ... ok\ntest_trace_observed_when_timestamp_present (test_contracts.ContractTests.test_trace_observed_when_timestamp_present) ... ok\ntest_unknown_mapping_stays_unresolved (test_contracts.ContractTests.test_unknown_mapping_stays_unresolved) ... ok\ntest_cross_process_interval_cannot_confirm_containment (test_contracts.ScopedTraceTests.test_cross_process_interval_cannot_confirm_containment) ... ok\ntest_cross_scope_and_revision_rejected (test_contracts.ScopedTraceTests.test_cross_scope_and_revision_rejected) ... ok\ntest_duplicate_identity_rejected (test_contracts.ScopedTraceTests.test_duplicate_identity_rejected) ... ok\ntest_invalid_measurements_stay_unknown (test_contracts.ScopedTraceTests.test_invalid_measurements_stay_unknown) ... ok\ntest_missing_evidence_cannot_confirm (test_contracts.ScopedTraceTests.test_missing_evidence_cannot_confirm) ... ok\ntest_projected_graph_has_two_confirmed_edges (test_contracts.ScopedTraceTests.test_projected_graph_has_two_confirmed_edges) ... ok\ntest_raw_records_must_support_the_mapping (test_contracts.ScopedTraceTests.test_raw_records_must_support_the_mapping) ... ok\ntest_same_name_without_ids_stays_distinct_in_batch (test_contracts.ScopedTraceTests.test_same_name_without_ids_stays_distinct_in_batch) ... ok\ntest_schema_rejects_incomplete_object_ref (test_contracts.ScopedTraceTests.test_schema_rejects_incomplete_object_ref) ... ok\ntest_source_rejects_edited_native_evidence (test_contracts.ScopedTraceTests.test_source_rejects_edited_native_evidence) ... ok\ntest_wrong_direction_rejected (test_contracts.ScopedTraceTests.test_wrong_direction_rejected) ... ok\ntest_all_registered_kind_combinations (test_relation_rules.RelationRulesTests.test_all_registered_kind_combinations) ... ok\ntest_context_conflicts (test_relation_rules.RelationRulesTests.test_context_conflicts) ... ok\ntest_distinct_scope_is_not_an_identity_merge (test_relation_rules.RelationRulesTests.test_distinct_scope_is_not_an_identity_merge) ... ok\ntest_example_builder_blocks_invalid_output (test_relation_rules.RelationRulesTests.test_example_builder_blocks_invalid_output) ... ok\ntest_incomparable_clock_and_disjoint_intervals (test_relation_rules.RelationRulesTests.test_incomparable_clock_and_disjoint_intervals) ... ok\ntest_instance_definition_cardinality (test_relation_rules.RelationRulesTests.test_instance_definition_cardinality) ... ok\ntest_invalid_kind_or_direction_is_rejected_even_for_candidate (test_relation_rules.RelationRulesTests.test_invalid_kind_or_direction_is_rejected_even_for_candidate) ... ok\ntest_machine_report_fails_for_unregistered_relation (test_relation_rules.RelationRulesTests.test_machine_report_fails_for_unregistered_relation) ... ok\ntest_missing_context_or_unrelated_evidence (test_relation_rules.RelationRulesTests.test_missing_context_or_unrelated_evidence) ... ok\ntest_rmsnorm_output_preserves_uncertainty (test_relation_rules.RelationRulesTests.test_rmsnorm_output_preserves_uncertainty) ... ok\ntest_source_scope_and_build_conflicts (test_relation_rules.RelationRulesTests.test_source_scope_and_build_conflicts) ... ok\n\n----------------------------------------------------------------------\nRan 29 tests in 2.242s\n\nOK"
+      }
+    ],
+    "passed": 4,
+    "failed": 0,
+    "upstream_pypto_data_scan": "not_run_inventory_use_scan_pypto_data",
+    "scoped_graph_tests": "synthetic records; raw capture validation is a separate command",
+    "browser_visual_validation": "not_run",
+    "device_runtime_validation": "not_run"
+  },
+  "integration": {
+    "checks": [
+      {
+        "label": "installed package manifest",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/validate_package.py"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "PASS package structure/json: 33 required paths; 33 manifest hashes",
+        "stderr": ""
+      },
+      {
+        "label": "aiinfra-agent-engineering graph CLI",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/scripts/validate_graph.py",
+          "--json",
+          "/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/tests/fixtures/rmsnorm-relation-graph.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "[\n  {\n    \"path\": \"/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/tests/fixtures/rmsnorm-relation-graph.json\",\n    \"valid\": true,\n    \"relations\": [\n      {\n        \"id\": \"lowered-value\",\n        \"result\": \"VALID\",\n        \"reason\": \"Registered endpoints, context and evidence references passed\"\n      },\n      {\n        \"id\": \"bufferization\",\n        \"result\": \"CANDIDATE\",\n        \"reason\": \"Need compiler bufferization output.\"\n      },\n      {\n        \"id\": \"storage\",\n        \"result\": \"INSUFFICIENT_EVIDENCE\",\n        \"reason\": \"Matching source evidence required\"\n      },\n      {\n        \"id\": \"placement\",\n        \"result\": \"AMBIGUOUS\",\n        \"reason\": \"No pinned launch-to-device correlation.\"\n      }\n    ]\n  }\n]",
+        "stderr": ""
+      },
+      {
+        "label": "aiinfra-agent-engineering legacy example CLI",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/scripts/build_example.py"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "/private/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/examples/artifact/index.html",
+        "stderr": ""
+      },
+      {
+        "label": "aiinfra-agent-engineering relation example CLI",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/scripts/build_example.py",
+          "--graph",
+          "/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/tests/fixtures/rmsnorm-relation-graph.json",
+          "--out",
+          "/tmp/aiinfra-v130-acceptance/aiinfra-agent-engineering-relation.html"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "/tmp/aiinfra-v130-acceptance/aiinfra-agent-engineering-relation.html",
+        "stderr": ""
+      },
+      {
+        "label": "engineering graph CLI",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/validate_graph.py",
+          "--json",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/tests/fixtures/rmsnorm-relation-graph.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "[\n  {\n    \"path\": \"/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/tests/fixtures/rmsnorm-relation-graph.json\",\n    \"valid\": true,\n    \"relations\": [\n      {\n        \"id\": \"lowered-value\",\n        \"result\": \"VALID\",\n        \"reason\": \"Registered endpoints, context and evidence references passed\"\n      },\n      {\n        \"id\": \"bufferization\",\n        \"result\": \"CANDIDATE\",\n        \"reason\": \"Need compiler bufferization output.\"\n      },\n      {\n        \"id\": \"storage\",\n        \"result\": \"INSUFFICIENT_EVIDENCE\",\n        \"reason\": \"Matching source evidence required\"\n      },\n      {\n        \"id\": \"placement\",\n        \"result\": \"AMBIGUOUS\",\n        \"reason\": \"No pinned launch-to-device correlation.\"\n      }\n    ]\n  }\n]",
+        "stderr": ""
+      },
+      {
+        "label": "engineering legacy example CLI",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/build_example.py"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "/private/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/examples/artifact/index.html",
+        "stderr": ""
+      },
+      {
+        "label": "engineering relation example CLI",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/build_example.py",
+          "--graph",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/tests/fixtures/rmsnorm-relation-graph.json",
+          "--out",
+          "/tmp/aiinfra-v130-acceptance/engineering-relation.html"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "/tmp/aiinfra-v130-acceptance/engineering-relation.html",
+        "stderr": ""
+      },
+      {
+        "label": "unsupported graph format",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/validate_graph.py",
+          "--json",
+          "/tmp/aiinfra-v130-acceptance/bad.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 1,
+        "stdout": "[\n  {\n    \"path\": \"/tmp/aiinfra-v130-acceptance/bad.json\",\n    \"valid\": false,\n    \"error\": \"Unsupported graph schema_version: 9.9\",\n    \"relations\": []\n  }\n]",
+        "stderr": ""
+      },
+      {
+        "label": "unsupported graph blocks output",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/build_example.py",
+          "--graph",
+          "/tmp/aiinfra-v130-acceptance/bad.json",
+          "--out",
+          "/tmp/aiinfra-v130-acceptance/must-not-exist.html"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 1,
+        "stdout": "",
+        "stderr": "Invalid graph: --graph requires schema_version 1.2"
+      },
+      {
+        "label": "missing dependency feedback",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/validate_graph.py"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 1,
+        "stdout": "",
+        "stderr": "Missing engineering dependency (jsonschema). Install with python3 -m pip install -r /private/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/requirements.txt"
+      },
+      {
+        "label": "aiinfra-agent-engineering PyPTO scanner",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/scripts/scan_pypto_data.py",
+          "/tmp/aiinfra-v130-acceptance/inventory",
+          "--out",
+          "/tmp/aiinfra-v130-acceptance/aiinfra-agent-engineering-inventory.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "Scanned 1 files -> /tmp/aiinfra-v130-acceptance/aiinfra-agent-engineering-inventory.json",
+        "stderr": ""
+      },
+      {
+        "label": "engineering PyPTO scanner",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/scan_pypto_data.py",
+          "/tmp/aiinfra-v130-acceptance/inventory",
+          "--out",
+          "/tmp/aiinfra-v130-acceptance/engineering-inventory.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "Scanned 1 files -> /tmp/aiinfra-v130-acceptance/engineering-inventory.json",
+        "stderr": ""
+      },
+      {
+        "label": "invalid inventory path",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/scan_pypto_data.py",
+          "/tmp/aiinfra-v130-acceptance/bad.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 1,
+        "stdout": "",
+        "stderr": "Expected an existing input directory: /tmp/aiinfra-v130-acceptance/bad.json"
+      },
+      {
+        "label": "aiinfra-agent-engineering locked Unpack projection",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/scripts/adapt_unpack.py",
+          "--kernel",
+          "/Users/yin/AI_Infra/ai-infra-research/prototypes/sync-audit-trial/sources/unpack.cpp",
+          "--configs",
+          "/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/examples/unpack-configs.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "<stdout SHA256 9c954cd8d3ee1dac9f8e1774a17ea611a8792820dede66b18af50f7cfad516b1>",
+        "stderr": ""
+      },
+      {
+        "label": "engineering locked Unpack projection",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/adapt_unpack.py",
+          "--kernel",
+          "/Users/yin/AI_Infra/ai-infra-research/prototypes/sync-audit-trial/sources/unpack.cpp",
+          "--configs",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/examples/unpack-configs.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "<stdout SHA256 9c954cd8d3ee1dac9f8e1774a17ea611a8792820dede66b18af50f7cfad516b1>",
+        "stderr": ""
+      },
+      {
+        "label": "Unpack wrong SHA256",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/adapt_unpack.py",
+          "--kernel",
+          "/tmp/aiinfra-v130-acceptance/bad.json",
+          "--configs",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/examples/unpack-configs.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 1,
+        "stdout": "",
+        "stderr": "Unpack kernel SHA256 differs from the pinned source revision"
+      },
+      {
+        "label": "Unpack unsupported axis",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/adapt_unpack.py",
+          "--kernel",
+          "/Users/yin/AI_Infra/ai-infra-research/prototypes/sync-audit-trial/sources/unpack.cpp",
+          "--configs",
+          "/tmp/aiinfra-v130-acceptance/bad-config.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 1,
+        "stdout": "",
+        "stderr": "matrix-compact: supported input is Compact FP16 [1–4096, 2–15], axis 1, 2 bytes"
+      },
+      {
+        "label": "Unpack workbench build uses installed CLI",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/Users/yin/AI_Infra/ai-infra-research/prototypes/compute-investigation-trial/build.py",
+          "--unpack-configs",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/examples/unpack-configs.json",
+          "--unpack-out",
+          "/tmp/aiinfra-v130-acceptance/unpack.html",
+          "--unpack-adapter",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/adapt_unpack.py"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "Built validated Unpack investigation: /tmp/aiinfra-v130-acceptance/unpack.html",
+        "stderr": ""
+      },
+      {
+        "label": "Unpack workbench DOM and index checks",
+        "argv": [
+          "node",
+          "/Users/yin/AI_Infra/ai-infra-research/prototypes/compute-investigation-trial/verify-sync.cjs",
+          "/tmp/aiinfra-v130-acceptance/unpack.html"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "PASS: full stable list and count across six shapes; candidate jumps to compatible shape/Task; unbound candidate opens source without invented config; context/question consistency. DOM substitute only.\nPASS: Gather uses full approved OP icon renderer.\nPASS: four sync-1 replay outcomes, cross-config hint, launch ownership after selection changes, stale and duplicate returns, and original scan preservation. DOM substitute only.\nPASS: same workbench with two source-derived configs, two new Task bindings, L430 round trip, tail evidence gap, no replay leakage. DOM substitute only.",
+        "stderr": ""
+      },
+      {
+        "label": "Unpack checkout default resolves maintained CLI",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/Users/yin/AI_Infra/ai-infra-research/prototypes/compute-investigation-trial/build.py",
+          "--unpack-configs",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/examples/unpack-configs.json",
+          "--unpack-out",
+          "/tmp/aiinfra-v130-acceptance/unpack-checkout.html"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "Built validated Unpack investigation: /tmp/aiinfra-v130-acceptance/unpack-checkout.html",
+        "stderr": ""
+      },
+      {
+        "label": "baseline locked DeepSeek",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/scripts/build_trace_example.py",
+          "--trace",
+          "/Users/yin/PyPTO3-main/Data/DeepseekV4/推理数据prof/trace_view_pto_tp1_dp16_8k_16b.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "Verified original trace SHA256 and event locators\n/private/tmp/aiinfra-v130-baseline/aiinfra-agent-engineering/examples/artifact/deepseek-trace.html",
+        "stderr": ""
+      },
+      {
+        "label": "installed locked DeepSeek",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/build_trace_example.py",
+          "--trace",
+          "/Users/yin/PyPTO3-main/Data/DeepseekV4/推理数据prof/trace_view_pto_tp1_dp16_8k_16b.json",
+          "--out-dir",
+          "/tmp/aiinfra-v130-acceptance/deepseek"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "Verified original trace SHA256 and event locators\n/tmp/aiinfra-v130-acceptance/deepseek/artifact/deepseek-trace.html",
+        "stderr": ""
+      },
+      {
+        "label": "installed DeepSeek source recheck",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/validate_graph.py",
+          "--trace",
+          "/Users/yin/PyPTO3-main/Data/DeepseekV4/推理数据prof/trace_view_pto_tp1_dp16_8k_16b.json",
+          "/tmp/aiinfra-v130-acceptance/deepseek/trace-evidence-graph.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "PASS structure and graph semantics: 1 graphs",
+        "stderr": ""
+      },
+      {
+        "label": "DeepSeek requires raw capture",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/validate_graph.py",
+          "/tmp/aiinfra-v130-acceptance/deepseek/trace-evidence-graph.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 1,
+        "stdout": "",
+        "stderr": "trace-evidence-graph.json: Pass --trace to validate the graph against its original capture"
+      },
+      {
+        "label": "DeepSeek wrong SHA256",
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+          "-B",
+          "/tmp/aiinfra-v130-installed/ai-infra-investigation/scripts/engineering/scripts/build_trace_example.py",
+          "--trace",
+          "/tmp/aiinfra-v130-acceptance/bad.json",
+          "--out-dir",
+          "/tmp/aiinfra-v130-acceptance/invalid-trace"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 1,
+        "stdout": "",
+        "stderr": "Trace SHA256 differs from the pinned capture"
+      },
+      {
+        "label": "existing DSpark Pattern suite",
+        "argv": [
+          "node",
+          "/Users/yin/AI_Infra/ai-infra-research/patterns/critical-path-swimlane/verify.cjs"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "PASS: 54 steps, 864 lanes, D09 metrics, raw-event provenance, pan/zoom boundaries\nPASS: 53 unique temporal candidates, Worker phase identities, D01/D08/D52 and excluded D53 boundary",
+        "stderr": ""
+      },
+      {
+        "label": "DeepSeek Pattern source and DOM suite",
+        "argv": [
+          "node",
+          "/Users/yin/AI_Infra/ai-infra-research/patterns/critical-path-swimlane/verify-evidence.cjs",
+          "/Users/yin/PyPTO3-main/Data/DeepseekV4/推理数据prof/trace_view_pto_tp1_dp16_8k_16b.json"
+        ],
+        "cwd": "/tmp/aiinfra-v130-acceptance",
+        "code": 0,
+        "stdout": "PASS: 32 unique calls, 512 lanes, 16 lifecycles, 26 batch samples, 24 outputs, 43953 verified-basis links; raw identity; physical mapping disabled\nPASS: evidence scope, endpoints, association basis, clock, legal unknown and invocation constraints",
+        "stderr": ""
+      }
+    ],
+    "matched_regression_tests": [
+      "test_approved_mapping_candidate (test_contracts.ContractTests.test_approved_mapping_candidate)",
+      "test_fixture_edges_resolve (test_contracts.ContractTests.test_fixture_edges_resolve)",
+      "test_invalid_layer_does_not_leak (test_contracts.ContractTests.test_invalid_layer_does_not_leak)",
+      "test_rank_collective_participants_exist (test_contracts.ContractTests.test_rank_collective_participants_exist)",
+      "test_trace_normalization_preserves_unknowns (test_contracts.ContractTests.test_trace_normalization_preserves_unknowns)",
+      "test_trace_observed_when_timestamp_present (test_contracts.ContractTests.test_trace_observed_when_timestamp_present)",
+      "test_unknown_mapping_stays_unresolved (test_contracts.ContractTests.test_unknown_mapping_stays_unresolved)",
+      "test_cross_process_interval_cannot_confirm_containment (test_contracts.ScopedTraceTests.test_cross_process_interval_cannot_confirm_containment)",
+      "test_cross_scope_and_revision_rejected (test_contracts.ScopedTraceTests.test_cross_scope_and_revision_rejected)",
+      "test_duplicate_identity_rejected (test_contracts.ScopedTraceTests.test_duplicate_identity_rejected)",
+      "test_invalid_measurements_stay_unknown (test_contracts.ScopedTraceTests.test_invalid_measurements_stay_unknown)",
+      "test_missing_evidence_cannot_confirm (test_contracts.ScopedTraceTests.test_missing_evidence_cannot_confirm)",
+      "test_projected_graph_has_two_confirmed_edges (test_contracts.ScopedTraceTests.test_projected_graph_has_two_confirmed_edges)",
+      "test_raw_records_must_support_the_mapping (test_contracts.ScopedTraceTests.test_raw_records_must_support_the_mapping)",
+      "test_same_name_without_ids_stays_distinct_in_batch (test_contracts.ScopedTraceTests.test_same_name_without_ids_stays_distinct_in_batch)",
+      "test_schema_rejects_incomplete_object_ref (test_contracts.ScopedTraceTests.test_schema_rejects_incomplete_object_ref)",
+      "test_source_rejects_edited_native_evidence (test_contracts.ScopedTraceTests.test_source_rejects_edited_native_evidence)",
+      "test_wrong_direction_rejected (test_contracts.ScopedTraceTests.test_wrong_direction_rejected)",
+      "test_all_registered_kind_combinations (test_relation_rules.RelationRulesTests.test_all_registered_kind_combinations)",
+      "test_context_conflicts (test_relation_rules.RelationRulesTests.test_context_conflicts)",
+      "test_distinct_scope_is_not_an_identity_merge (test_relation_rules.RelationRulesTests.test_distinct_scope_is_not_an_identity_merge)",
+      "test_example_builder_blocks_invalid_output (test_relation_rules.RelationRulesTests.test_example_builder_blocks_invalid_output)",
+      "test_incomparable_clock_and_disjoint_intervals (test_relation_rules.RelationRulesTests.test_incomparable_clock_and_disjoint_intervals)",
+      "test_instance_definition_cardinality (test_relation_rules.RelationRulesTests.test_instance_definition_cardinality)",
+      "test_invalid_kind_or_direction_is_rejected_even_for_candidate (test_relation_rules.RelationRulesTests.test_invalid_kind_or_direction_is_rejected_even_for_candidate)",
+      "test_machine_report_fails_for_unregistered_relation (test_relation_rules.RelationRulesTests.test_machine_report_fails_for_unregistered_relation)",
+      "test_missing_context_or_unrelated_evidence (test_relation_rules.RelationRulesTests.test_missing_context_or_unrelated_evidence)",
+      "test_rmsnorm_output_preserves_uncertainty (test_relation_rules.RelationRulesTests.test_rmsnorm_output_preserves_uncertainty)",
+      "test_source_scope_and_build_conflicts (test_relation_rules.RelationRulesTests.test_source_scope_and_build_conflicts)"
+    ],
+    "unpack_cases": {
+      "matrix-compact": {
+        "config": {
+          "id": "matrix-compact",
+          "shape": [
+            33,
+            3
+          ],
+          "axis": 1,
+          "dtype": "FP16",
+          "bytes": 2
+        },
+        "scope": "unpack:13baf5274751fcf46aa04905c53ad285d656ac74:matrix-compact:33x3:fp16:axis1",
+        "bindings": [
+          {
+            "task": 0,
+            "o": 0,
+            "p": 0,
+            "rowEnd": 32,
+            "step": "copy-out",
+            "edgeIds": [
+              "unpack:13baf5274751fcf46aa04905c53ad285d656ac74:matrix-compact:33x3:fp16:axis1/task-0",
+              "unpack:13baf5274751fcf46aa04905c53ad285d656ac74:matrix-compact:33x3:fp16:axis1/step-0",
+              "unpack:13baf5274751fcf46aa04905c53ad285d656ac74:matrix-compact:33x3:fp16:axis1/candidate-0"
+            ],
+            "sourceId": "sync-L430"
+          }
+        ],
+        "gaps": [
+          {
+            "task": 0,
+            "rows": [
+              32,
+              33
+            ],
+            "source": "https://github.com/heiheiha798/Ascend-Kernels-S8/blob/13baf5274751fcf46aa04905c53ad285d656ac74/op/Unpack/op_kernel/unpack.cpp#L441-L451",
+            "reason": "vector-tail-unresolved"
+          }
+        ]
+      },
+      "compact-2065x5": {
+        "config": {
+          "id": "compact-2065x5",
+          "shape": [
+            2065,
+            5
+          ],
+          "axis": 1,
+          "dtype": "FP16",
+          "bytes": 2
+        },
+        "scope": "unpack:13baf5274751fcf46aa04905c53ad285d656ac74:compact-2065x5:2065x5:fp16:axis1",
+        "bindings": [
+          {
+            "task": 0,
+            "o": 0,
+            "p": 0,
+            "rowEnd": 2048,
+            "step": "copy-out",
+            "edgeIds": [
+              "unpack:13baf5274751fcf46aa04905c53ad285d656ac74:compact-2065x5:2065x5:fp16:axis1/task-0",
+              "unpack:13baf5274751fcf46aa04905c53ad285d656ac74:compact-2065x5:2065x5:fp16:axis1/step-0",
+              "unpack:13baf5274751fcf46aa04905c53ad285d656ac74:compact-2065x5:2065x5:fp16:axis1/candidate-0"
+            ],
+            "sourceId": "sync-L430"
+          },
+          {
+            "task": 1,
+            "o": 0,
+            "p": 2048,
+            "rowEnd": 2064,
+            "step": "copy-out",
+            "edgeIds": [
+              "unpack:13baf5274751fcf46aa04905c53ad285d656ac74:compact-2065x5:2065x5:fp16:axis1/task-1",
+              "unpack:13baf5274751fcf46aa04905c53ad285d656ac74:compact-2065x5:2065x5:fp16:axis1/step-1",
+              "unpack:13baf5274751fcf46aa04905c53ad285d656ac74:compact-2065x5:2065x5:fp16:axis1/candidate-1"
+            ],
+            "sourceId": "sync-L430"
+          }
+        ],
+        "gaps": [
+          {
+            "task": 1,
+            "rows": [
+              2064,
+              2065
+            ],
+            "source": "https://github.com/heiheiha798/Ascend-Kernels-S8/blob/13baf5274751fcf46aa04905c53ad285d656ac74/op/Unpack/op_kernel/unpack.cpp#L441-L451",
+            "reason": "vector-tail-unresolved"
+          }
+        ]
+      }
+    },
+    "deepseek_edges": [
+      {
+        "id": "dispatch_corresponds_to_call",
+        "from": {
+          "scope": "trace:sha256:04acfb37b21f44f5225b48d2fc6c914cac95aa5cee093cd1dfdfa7bc713a19d2",
+          "id": "raw-1110"
+        },
+        "to": {
+          "scope": "trace:sha256:04acfb37b21f44f5225b48d2fc6c914cac95aa5cee093cd1dfdfa7bc713a19d2",
+          "id": "raw-1112"
+        },
+        "relation": "dispatch_corresponds_to_call",
+        "status": "confirmed",
+        "evidence_ids": [
+          "trace:1110",
+          "trace:1112"
+        ],
+        "reason": "原始 run_id、dispatch_id 一致。"
+      },
+      {
+        "id": "call_contains_runner",
+        "from": {
+          "scope": "trace:sha256:04acfb37b21f44f5225b48d2fc6c914cac95aa5cee093cd1dfdfa7bc713a19d2",
+          "id": "raw-1112"
+        },
+        "to": {
+          "scope": "trace:sha256:04acfb37b21f44f5225b48d2fc6c914cac95aa5cee093cd1dfdfa7bc713a19d2",
+          "id": "raw-1269"
+        },
+        "relation": "call_contains_runner",
+        "status": "confirmed",
+        "evidence_ids": [
+          "trace:1112",
+          "trace:1269"
+        ],
+        "reason": "原始 PID、TID、inv 一致，同一进程时间窗包含 Runner。"
+      }
+    ],
+    "trace_sha256": "04acfb37b21f44f5225b48d2fc6c914cac95aa5cee093cd1dfdfa7bc713a19d2",
+    "kernel_sha256": "a73d36b372bfa5f2c6d29f391896becf7625311ba503d609df855c107a74f4d1"
+  },
+  "independent_agent_forward_test": {
+    "status": "passed",
+    "mode": "explicit installed-folder entry",
+    "route": [
+      "SKILL.md §2",
+      "engineering-tools.md",
+      "llm-compute-diagrams/references/traceview.md",
+      "build_trace_example.py",
+      "validate_graph.py --json --trace"
+    ],
+    "native_indexes": [
+      1110,
+      1112,
+      1269
+    ],
+    "confirmed_edges": 2,
+    "document_fix": "standalone package guidance and legacy 1.1 JSON summary"
+  },
+  "host_auto_discovery": "not_run",
+  "real_browser_visual_validation": "not_run",
+  "device_runtime_validation": "not_run"
+}

@@ -1,0 +1,44 @@
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const {readSnapshot,bindMemory} = require('./memory-binding.js');
+
+const snapshot = readSnapshot();
+const {functions,manifest} = snapshot;
+assert.equal(functions.length,38);
+assert.equal(functions.flatMap(fn=>fn.boxes).length,697);
+assert.equal(functions.flatMap(fn=>fn.boxes).filter(box=>box.view).length,108);
+if (process.argv[2]) {
+  const regenerated = JSON.parse(readFileSync(process.argv[2],'utf8'));
+  assert.equal(regenerated.dump,'32_after_AllocateMemoryAddr.py');
+  assert.deepEqual(functions,regenerated.functions);
+}
+const html = readFileSync(path.join(__dirname,manifest.entry),'utf8');
+const app = /<script>([^<]+)<\/script>/.exec(html)[1];
+let visited;
+vm.runInNewContext(app,{location:{replace(value){visited=value;}}});
+assert.equal(visited,'./demo.html#case=MI-01&pass=32');
+const aiv = bindMemory(snapshot,{functionName:'online_softmax',space:'Vec',tileIndex:0,line:547});
+assert.equal(aiv.route,visited.slice(2));
+assert.equal(aiv.functionType,'AIV');
+assert.deepEqual(aiv.summary,{tiles:54,views:13,conflicts:0,overflow:0});
+assert.deepEqual(aiv.selectedTile.address,[0,64]);
+assert.equal(aiv.source[0].line,547);
+assert.match(aiv.source[0].text,/MemRef\(mem_vec_10, pl.const\(0, pl.INT64\), 64\)/);
+assert(aiv.liveAt.tiles.includes(0));
+assert(aiv.selectedTile.aliases.length>0);
+const cube = bindMemory(snapshot,{functionName:'q_proj',space:'Mat',tileIndex:0,line:835});
+assert.equal(cube.route,visited.slice(2));
+assert.equal(cube.functionType,'AIC');
+assert.equal(cube.summary.tiles,8);
+assert.equal(cube.spaces[0].limit,524288);
+assert.deepEqual(cube.selectedTile.address,[0,8192]);
+assert.match(cube.source[0].text,/MemRef\(mem_mat_15, pl.const\(0, pl.INT64\), 8192\)/);
+assert(cube.liveAt.tiles.includes(0));
+assert.deepEqual(bindMemory(snapshot,{functionName:'q_proj'}).spaces.map(x=>x.space),['Mat','Left','Right','Acc']);
+const after = bindMemory(snapshot,{functionName:'q_proj',space:'Mat',line:843});
+assert(!after.liveAt.tiles.includes(0));
+assert.throws(()=>bindMemory(snapshot,{functionName:'online_softmax',space:'Mat'}),/not present/);
+assert.throws(()=>bindMemory(snapshot,{functionName:'q_proj',space:'Left',tileIndex:0}),/outside/);
+console.log('Memory Inspector: 38 functions, 697 tiles, 108 views, AIV and AIC source evidence and catalog route passed');

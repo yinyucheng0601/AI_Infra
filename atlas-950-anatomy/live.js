@@ -74,6 +74,9 @@ document.addEventListener('visibilitychange',()=>last=0);
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();play.click()}});
 reduced.addEventListener('change',()=>{if(reduced.matches)pause()});
 window.anatomySeek=value=>{pause();seek(value)};
-updatePlay();render(0);requestAnimationFrame(tick);
+const initialStep=Atlas950PartBinding.targetFor(location.search,'anatomy');
+if(initialStep!==null){pause();seek(stops[initialStep])}
+else{updatePlay();render(0)}
+requestAnimationFrame(tick);
 
 window.addEventListener("resize",()=>render(time));

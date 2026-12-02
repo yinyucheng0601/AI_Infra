@@ -1,0 +1,683 @@
+{
+  "capture_started": "2026-11-28T08:07:59.788Z",
+  "organization": "hw-native-sys",
+  "scope": "11 public repositories enumerated in original organization API call",
+  "repositories": [
+    {
+      "repo": "hw-native-sys/pypto-tools",
+      "visibility": "public",
+      "archived": false,
+      "default_branch": "main",
+      "revision": "c96ceddd6e4413e97480e125d385df661c9eb681",
+      "source": "https://github.com/hw-native-sys/pypto-tools/commit/c96ceddd6e4413e97480e125d385df661c9eb681",
+      "scope": "Fixed-revision recursive Git tree captured",
+      "community": "Issue, PR, top-level comment and inline review-comment pagination captured",
+      "captured_at": "2026-11-28T08:08:01.696Z",
+      "responsibility": "Toolkit VSIX 与 NPU 作业队列工具分发",
+      "verified_dependencies": [
+        {
+          "repository": "hw-native-sys/simpler",
+          "relation": "Toolkit DFX compatibility",
+          "source": "docs/en/toolkit/getting-started/install.md"
+        }
+      ],
+      "readme": {
+        "path": "README.md",
+        "blob_sha": "31145a36b5c69980a5bd12c7d57e961550f41820",
+        "url": "https://github.com/hw-native-sys/pypto-tools/blob/c96ceddd6e4413e97480e125d385df661c9eb681/README.md",
+        "gap": null
+      },
+      "pagination": {
+        "page_sizes": {
+          "issues": [
+            3
+          ],
+          "pulls": [
+            3
+          ]
+        },
+        "counts": {
+          "pr_aliases_in_issues_endpoint": 3,
+          "pull_merged": 3
+        }
+      },
+      "recursive_tree_entries": 77
+    },
+    {
+      "repo": "hw-native-sys/pypto-skills",
+      "visibility": "public",
+      "archived": false,
+      "default_branch": "main",
+      "revision": "32425375690df33944eb95a4cb00c6b5f12d931a",
+      "source": "https://github.com/hw-native-sys/pypto-skills/commit/32425375690df33944eb95a4cb00c6b5f12d931a",
+      "scope": "Fixed-revision recursive Git tree captured",
+      "community": "Issue, PR, top-level comment and inline review-comment pagination captured",
+      "captured_at": "2026-11-28T08:08:02.177Z",
+      "responsibility": "跨仓库开发与用户工作流",
+      "verified_dependencies": [],
+      "readme": {
+        "path": "README.md",
+        "blob_sha": "dd6ca38bc3077c46ebff99cd4dda612393995899",
+        "url": "https://github.com/hw-native-sys/pypto-skills/blob/32425375690df33944eb95a4cb00c6b5f12d931a/README.md",
+        "gap": null
+      },
+      "pagination": {
+        "page_sizes": {
+          "issues": [
+            24
+          ],
+          "pulls": [
+            21
+          ]
+        },
+        "counts": {
+          "pr_aliases_in_issues_endpoint": 21,
+          "issue_open": 2,
+          "issue_closed": 1,
+          "pull_merged": 19,
+          "pull_open": 2
+        }
+      },
+      "recursive_tree_entries": 156
+    },
+    {
+      "repo": "hw-native-sys/pypto-serving",
+      "visibility": "public",
+      "archived": false,
+      "default_branch": "main",
+      "revision": "84d5f8aee34981a16aba59e59457f3312c08cc93",
+      "source": "https://github.com/hw-native-sys/pypto-serving/commit/84d5f8aee34981a16aba59e59457f3312c08cc93",
+      "scope": "Fixed-revision recursive Git tree captured",
+      "community": "Issue, PR, top-level comment and inline review-comment pagination captured",
+      "captured_at": "2026-11-28T08:08:01.879Z",
+      "responsibility": "本地推理服务与模型执行器",
+      "verified_dependencies": [
+        {
+          "repository": "hw-native-sys/pypto-lib",
+          "relation": "git submodule",
+          "source": ".gitmodules"
+        }
+      ],
+      "readme": {
+        "path": "README.md",
+        "blob_sha": "af5b5fc9968c7c435a0a2c306b9ffce4c0a4e5a3",
+        "url": "https://github.com/hw-native-sys/pypto-serving/blob/84d5f8aee34981a16aba59e59457f3312c08cc93/README.md",
+        "gap": null
+      },
+      "pagination": {
+        "page_sizes": {
+          "issues": [
+            100,
+            100,
+            100,
+            82
+          ],
+          "pulls": [
+            100,
+            100,
+            100,
+            7
+          ]
+        },
+        "counts": {
+          "pr_aliases_in_issues_endpoint": 307,
+          "issue_open": 52,
+          "issue_closed": 23,
+          "pull_merged": 183,
+          "pull_open": 72,
+          "pull_closed": 52
+        }
+      },
+      "recursive_tree_entries": 426
+    },
+    {
+      "repo": "hw-native-sys/simpler",
+      "visibility": "public",
+      "archived": false,
+      "default_branch": "main",
+      "revision": "079eb27d7314ea34d715ca5ddff35f6f9d1853fd",
+      "source": "https://github.com/hw-native-sys/simpler/commit/079eb27d7314ea34d715ca5ddff35f6f9d1853fd",
+      "scope": "Fixed-revision recursive Git tree captured",
+      "community": "Issue, PR, top-level comment and inline review-comment pagination captured",
+      "captured_at": "2026-11-28T08:08:01.878Z",
+      "responsibility": "Ascend 任务图运行时",
+      "verified_dependencies": [],
+      "readme": {
+        "path": "README.md",
+        "blob_sha": "d479b2c3943c255dae041ad7e8e24a21176ad2e3",
+        "url": "https://github.com/hw-native-sys/simpler/blob/079eb27d7314ea34d715ca5ddff35f6f9d1853fd/README.md",
+        "gap": null
+      },
+      "pagination": {
+        "page_sizes": {
+          "issues": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            51
+          ],
+          "pulls": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            4
+          ]
+        },
+        "counts": {
+          "pr_aliases_in_issues_endpoint": 2704,
+          "issue_open": 144,
+          "issue_closed": 503,
+          "pull_open": 81,
+          "pull_merged": 2183,
+          "pull_closed": 440
+        }
+      },
+      "recursive_tree_entries": 5455
+    },
+    {
+      "repo": "hw-native-sys/PTOAS",
+      "visibility": "public",
+      "archived": false,
+      "default_branch": "master",
+      "revision": "c55d9b27508228036be9b53998d3ecee7b51b0b7",
+      "source": "https://github.com/hw-native-sys/PTOAS/commit/c55d9b27508228036be9b53998d3ecee7b51b0b7",
+      "scope": "Fixed-revision recursive Git tree captured",
+      "community": "Issue, PR, top-level comment and inline review-comment pagination captured",
+      "captured_at": "2026-11-28T08:08:01.880Z",
+      "responsibility": "MLIR PTO 汇编和优化工具链",
+      "verified_dependencies": [],
+      "readme": {
+        "path": "README.md",
+        "blob_sha": "2ff2329b4f215b84489c000a2eb89531f50ccc24",
+        "url": "https://github.com/hw-native-sys/PTOAS/blob/c55d9b27508228036be9b53998d3ecee7b51b0b7/README.md",
+        "gap": null
+      },
+      "pagination": {
+        "page_sizes": {
+          "issues": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            74
+          ],
+          "pulls": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            59
+          ]
+        },
+        "counts": {
+          "issue_open": 181,
+          "pr_aliases_in_issues_endpoint": 1159,
+          "issue_closed": 434,
+          "pull_open": 36,
+          "pull_closed": 388,
+          "pull_merged": 735
+        }
+      },
+      "recursive_tree_entries": 8612
+    },
+    {
+      "repo": "hw-native-sys/pto-isa",
+      "visibility": "public",
+      "archived": false,
+      "default_branch": "main",
+      "revision": "8c8a765e54808693b77dab894e2b611e918fdcbb",
+      "source": "https://github.com/hw-native-sys/pto-isa/commit/8c8a765e54808693b77dab894e2b611e918fdcbb",
+      "scope": "Fixed-revision recursive Git tree captured",
+      "community": "Issue, PR, top-level comment and inline review-comment pagination captured",
+      "captured_at": "2026-11-28T08:08:01.759Z",
+      "responsibility": "PTO Tile 指令实现、样例、文档及测试",
+      "verified_dependencies": [],
+      "readme": {
+        "path": "README.md",
+        "blob_sha": "57b0bd0dc940caaadf9f9d304a5ad13483917f7b",
+        "url": "https://github.com/hw-native-sys/pto-isa/blob/8c8a765e54808693b77dab894e2b611e918fdcbb/README.md",
+        "gap": null
+      },
+      "pagination": {
+        "page_sizes": {
+          "issues": [
+            100,
+            100,
+            100,
+            100,
+            61
+          ],
+          "pulls": [
+            100,
+            100,
+            97
+          ]
+        },
+        "counts": {
+          "issue_open": 6,
+          "pr_aliases_in_issues_endpoint": 297,
+          "issue_closed": 158,
+          "pull_open": 8,
+          "pull_merged": 198,
+          "pull_closed": 91
+        }
+      },
+      "recursive_tree_entries": 7742
+    },
+    {
+      "repo": "hw-native-sys/pypto",
+      "visibility": "public",
+      "archived": false,
+      "default_branch": "main",
+      "revision": "9461787bafa74c601d62acfd468f2d2defe44db1",
+      "source": "https://github.com/hw-native-sys/pypto/commit/9461787bafa74c601d62acfd468f2d2defe44db1",
+      "scope": "Fixed-revision recursive Git tree captured",
+      "community": "Issue, PR, top-level comment and inline review-comment pagination captured",
+      "captured_at": "2026-11-28T08:08:01.847Z",
+      "responsibility": "DSL、编译及运行入口",
+      "verified_dependencies": [
+        {
+          "repository": "hw-native-sys/simpler",
+          "relation": "runtime git submodule",
+          "source": ".gitmodules"
+        }
+      ],
+      "readme": {
+        "path": "README.md",
+        "blob_sha": "471bbed01359a172cfeaa48acc03caaee261a412",
+        "url": "https://github.com/hw-native-sys/pypto/blob/9461787bafa74c601d62acfd468f2d2defe44db1/README.md",
+        "gap": null
+      },
+      "pagination": {
+        "page_sizes": {
+          "issues": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            12
+          ],
+          "pulls": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            84
+          ]
+        },
+        "counts": {
+          "pr_aliases_in_issues_endpoint": 2684,
+          "issue_open": 146,
+          "issue_closed": 782,
+          "pull_open": 106,
+          "pull_merged": 2170,
+          "pull_closed": 408
+        }
+      },
+      "recursive_tree_entries": 2614
+    },
+    {
+      "repo": "hw-native-sys/pypto-lib",
+      "visibility": "public",
+      "archived": false,
+      "default_branch": "main",
+      "revision": "d0dd5ecfbbfb0125b0c55fbaa3ba4b23474ebcd4",
+      "source": "https://github.com/hw-native-sys/pypto-lib/commit/d0dd5ecfbbfb0125b0c55fbaa3ba4b23474ebcd4",
+      "scope": "Fixed-revision recursive Git tree captured",
+      "community": "Issue, PR, top-level comment and inline review-comment pagination captured",
+      "captured_at": "2026-11-28T08:08:01.436Z",
+      "responsibility": "Ascend 内核、端到端模型与验证",
+      "verified_dependencies": [],
+      "readme": {
+        "path": "README.md",
+        "blob_sha": "c63348785e164cdcf857c6daf2e097eddef99c79",
+        "url": "https://github.com/hw-native-sys/pypto-lib/blob/d0dd5ecfbbfb0125b0c55fbaa3ba4b23474ebcd4/README.md",
+        "gap": null
+      },
+      "pagination": {
+        "page_sizes": {
+          "issues": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            8
+          ],
+          "pulls": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            85
+          ]
+        },
+        "counts": {
+          "pr_aliases_in_issues_endpoint": 1785,
+          "issue_closed": 186,
+          "issue_open": 37,
+          "pull_open": 89,
+          "pull_merged": 1419,
+          "pull_closed": 277
+        }
+      },
+      "recursive_tree_entries": 675
+    },
+    {
+      "repo": "hw-native-sys/pypto_top_level_documents",
+      "visibility": "public",
+      "archived": false,
+      "default_branch": "main",
+      "revision": "31bbf531444e399f256b298ff5804d3e58ee86ce",
+      "source": "https://github.com/hw-native-sys/pypto_top_level_documents/commit/31bbf531444e399f256b298ff5804d3e58ee86ce",
+      "scope": "Fixed-revision recursive Git tree captured",
+      "community": "Issue, PR, top-level comment and inline review-comment pagination captured",
+      "captured_at": "2026-11-28T08:08:01.700Z",
+      "responsibility": "推理 Serving、分布式 Runtime、层级执行与 Tensor 布局设计资料及生成代码分析",
+      "verified_dependencies": [],
+      "readme": {
+        "path": "README.md",
+        "blob_sha": null,
+        "url": null,
+        "gap": "NOT_FOUND"
+      },
+      "design_documents": [
+        {
+          "path": "pypto_serving_design goal.md",
+          "blob_sha": "ab0e0ca885076cdb374702266d9d4bd15dd82192",
+          "url": "https://github.com/hw-native-sys/pypto_top_level_documents/blob/31bbf531444e399f256b298ff5804d3e58ee86ce/pypto_serving_design%20goal.md"
+        },
+        {
+          "path": "pypto_serving_implementation_plan.md",
+          "blob_sha": "d7657da6501c1665b1aa91fd5598bca561aa6b7c",
+          "url": "https://github.com/hw-native-sys/pypto_top_level_documents/blob/31bbf531444e399f256b298ff5804d3e58ee86ce/pypto_serving_implementation_plan.md"
+        },
+        {
+          "path": "simpler_distributed_runtime_design.md",
+          "blob_sha": "6ae4e40a30a87723432e7c24ec51f587916f4469",
+          "url": "https://github.com/hw-native-sys/pypto_top_level_documents/blob/31bbf531444e399f256b298ff5804d3e58ee86ce/simpler_distributed_runtime_design.md"
+        },
+        {
+          "path": "runtime_async.md",
+          "blob_sha": "87f34aa48258d7b9f06733845066dcfec53a2d1b",
+          "url": "https://github.com/hw-native-sys/pypto_top_level_documents/blob/31bbf531444e399f256b298ff5804d3e58ee86ce/runtime_async.md"
+        },
+        {
+          "path": "machine_hierarchy_and_function_hierarchy.md",
+          "blob_sha": "29d3e5c52f4e797512c522455fba42d6503e0522",
+          "url": "https://github.com/hw-native-sys/pypto_top_level_documents/blob/31bbf531444e399f256b298ff5804d3e58ee86ce/machine_hierarchy_and_function_hierarchy.md"
+        },
+        {
+          "path": "tensor_layout.md",
+          "blob_sha": "fc1be12e6cd843b472ea59c35459b2076846d4c7",
+          "url": "https://github.com/hw-native-sys/pypto_top_level_documents/blob/31bbf531444e399f256b298ff5804d3e58ee86ce/tensor_layout.md"
+        },
+        {
+          "path": "decode_fwd.md",
+          "blob_sha": "7b44ab3c33ce89411f7270cb607a584f70cffde6",
+          "url": "https://github.com/hw-native-sys/pypto_top_level_documents/blob/31bbf531444e399f256b298ff5804d3e58ee86ce/decode_fwd.md"
+        }
+      ],
+      "root_listing": {
+        "source": "https://github.com/hw-native-sys/pypto_top_level_documents",
+        "scope": "Cached default-branch root listing used for path discovery"
+      },
+      "pagination": {
+        "page_sizes": {
+          "issues": [
+            0
+          ],
+          "pulls": [
+            0
+          ]
+        },
+        "counts": {}
+      },
+      "recursive_tree_entries": 181
+    },
+    {
+      "repo": "hw-native-sys/hw-native-sys.github.io",
+      "visibility": "public",
+      "archived": false,
+      "default_branch": "main",
+      "revision": "318b8a9edcd447ae73cd5ad8e3eaf73b9bc0738e",
+      "source": "https://github.com/hw-native-sys/hw-native-sys.github.io/commit/318b8a9edcd447ae73cd5ad8e3eaf73b9bc0738e",
+      "scope": "Fixed-revision recursive Git tree captured",
+      "community": "Issue, PR, top-level comment and inline review-comment pagination captured",
+      "captured_at": "2026-11-28T08:08:01.505Z",
+      "responsibility": "组织网站入口",
+      "verified_dependencies": [],
+      "readme": {
+        "path": "README.md",
+        "blob_sha": "48aeb3cffb9bf8f5e40c0f3c3ee62dcc3faff3d0",
+        "url": "https://github.com/hw-native-sys/hw-native-sys.github.io/blob/318b8a9edcd447ae73cd5ad8e3eaf73b9bc0738e/README.md",
+        "gap": null
+      },
+      "pagination": {
+        "page_sizes": {
+          "issues": [
+            6
+          ],
+          "pulls": [
+            5
+          ]
+        },
+        "counts": {
+          "pr_aliases_in_issues_endpoint": 5,
+          "issue_closed": 1,
+          "pull_open": 1,
+          "pull_merged": 4
+        }
+      },
+      "recursive_tree_entries": 30
+    },
+    {
+      "repo": "hw-native-sys/.github",
+      "visibility": "public",
+      "archived": false,
+      "default_branch": "main",
+      "revision": "66d2246804ca885631aff85883d4398c81eec159",
+      "source": "https://github.com/hw-native-sys/.github/commit/66d2246804ca885631aff85883d4398c81eec159",
+      "scope": "Fixed-revision recursive Git tree captured",
+      "community": "Issue, PR, top-level comment and inline review-comment pagination captured",
+      "captured_at": "2026-11-28T08:08:01.666Z",
+      "responsibility": "组织公共简介",
+      "verified_dependencies": [],
+      "readme": {
+        "path": "profile/README.md",
+        "blob_sha": "7f559e7e822cf53c6fc4406e2dc34974b9ef148f",
+        "url": "https://github.com/hw-native-sys/.github/blob/66d2246804ca885631aff85883d4398c81eec159/profile/README.md",
+        "gap": null
+      },
+      "pagination": {
+        "page_sizes": {
+          "issues": [
+            0
+          ],
+          "pulls": [
+            0
+          ]
+        },
+        "counts": {}
+      },
+      "recursive_tree_entries": 2
+    }
+  ],
+  "coverage": {
+    "repository_default_branch_revisions": 11,
+    "readme_excerpts_pinned_to_revision": 10,
+    "full_tree_inventories": 11,
+    "fully_paginated_community_repositories": 11,
+    "unique_search_discovery_issues": 63,
+    "pinned_design_document_excerpts": 7,
+    "community_index_records": 11621,
+    "title_and_body_lexical_screening": 11621,
+    "relevance_adjudication_pending": 11621,
+    "comments_captured": 22883,
+    "comments_linked": 22872,
+    "comments_outside_index": 11,
+    "inline-review-comments_captured": 40694,
+    "inline-review-comments_linked": 40694,
+    "entries_with_linked_discussion": 9627
+  },
+  "community_scope_note": "All 11 repositories have captured Issue/PR, top-level discussion and inline review-comment pagination. Formal Review submissions and per-record relevance/evidence adjudication are tracked independently.",
+  "content_screening": "community-content-screening.json",
+  "discussion_index": "discussion-index.json",
+  "capture_manifest": "community-capture-manifest.json"
+}

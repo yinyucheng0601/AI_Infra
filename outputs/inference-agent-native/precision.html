@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decode 精度门槛调查</title>
+<style>
+:root{color-scheme:dark;background:#141517;color:#eee;font:16px/1.55 system-ui,sans-serif}
+body{width:min(100% - 36px,1000px);margin:64px auto}
+h1{font-size:clamp(28px,5vw,52px);margin:0;letter-spacing:-.04em}
+p{color:#c1c4cb}a{color:#c9dcff}button{font:inherit;color:inherit;background:#272a30;border:0;border-radius:999px;padding:8px 15px;cursor:pointer}
+button[aria-pressed=true]{background:#dcf692;color:#141517}
+:focus-visible{outline:none;text-decoration:underline;text-underline-offset:4px}
+[data-tip]{position:relative}
+[data-tip]:is(:hover,:focus-visible)::after{content:attr(data-tip);position:absolute;top:calc(100% + 7px);left:0;width:max-content;max-width:220px;background:#eee;color:#111;padding:3px 8px;border-radius:4px;z-index:2;font-size:13px}
+nav,.actions{display:flex;flex-wrap:wrap;gap:9px}
+.region{margin-top:30px;padding:24px 0;border-top:1px solid #3b3e45}
+fieldset{padding:0;border:0;margin:0 0 24px}legend{margin-bottom:8px;color:#c1c4cb}
+.chart{margin:30px 0}.track{height:20px;background:#292d35;position:relative}
+.observed{height:100%;background:#9cbcf1}.marker{position:absolute;top:-5px;width:2px;height:30px;background:#fff}
+.marker.merged{background:#dcf692}.axis{position:relative;height:1.7em;color:#c1c4cb}
+.axis span{position:absolute;transform:translateX(-50%)}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+output{display:block;min-height:3em;margin-top:14px}.mono{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+</style>
+<main>
+<header><p>DeepSeek V4.1 Flash · decode_layer · 案例回放</p><h1>Decode 精度门槛调查</h1></header>
+<p>比较同一个输出在历史审查与合并版本中的验收依据。</p>
+<button id="start" data-tip="载入 Issue 记录及合并 diff">发起门槛调查</button>
+<section class="region" id="workspace" hidden>
+<fieldset><legend>检查输出</legend><nav id="outputs" aria-label="检查输出"></nav></fieldset>
+<fieldset><legend>调查范围</legend><nav id="scopes" aria-label="比较器修订">
+<button data-scope="historical" data-tip="查看 Issue 引用的历史 head">历史审查</button>
+<button data-scope="merged" data-tip="查看最终合并的比较器">合并版本</button>
+</nav></fieldset>
+<div id="context"></div>
+<div class="chart">
+<div id="track" class="track" role="img"></div>
+<div class="axis" aria-hidden="true"><span style="left:0">0%</span><span style="left:33.333333%">1%</span><span style="left:66.666667%">2%</span><span style="left:100%">3%</span></div>
+<p id="metrics"></p>
+</div>
+<div class="actions">
+<button id="inspect" data-tip="回放相应修订的证据核查">核查当前修订</button>
+<button id="verify" data-tip="核对静态阈值和设备产物">继续验证</button>
+</div>
+<output id="result" aria-live="polite"></output>
+<div id="sources"></div>
+</section>
+</main>
+<script src="precision-data.js"></script>
+<script src="precision.js"></script>
+</html>

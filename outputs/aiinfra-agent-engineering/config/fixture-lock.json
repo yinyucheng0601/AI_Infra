@@ -24,6 +24,12 @@
       "path": "tests/fixtures/glyph-pattern-routing.json",
       "kind": "source-derived-catalog-fixture",
       "purpose": "validate mapping from semantic object and task to glyph/pattern"
+    },
+    {
+      "id": "rmsnorm-relation-graph",
+      "path": "tests/fixtures/rmsnorm-relation-graph.json",
+      "kind": "synthetic-contract-fixture",
+      "purpose": "test accepted, candidate, ambiguous and insufficient-evidence projections"
     }
   ],
   "upstream_scan": {

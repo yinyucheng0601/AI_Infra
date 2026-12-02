@@ -1,0 +1,63 @@
+{
+  "layout_decisions": [
+    {
+      "task_basis": "按固定口径核对公开 A/B 的两个算子案例",
+      "rule_refs": [
+        "Pattern 路由：调优实验与取舍",
+        "证据缺失时的视图"
+      ],
+      "decision": "从 catalog 登记的 rsfa-performance-comparison 派生画布与渲染器，保留基线比率、点选、缩放、来源和证据导出。只绘制已发布中位数。",
+      "verification": "选择 HCA 和 SWA，核对基线、候选值及比率。"
+    },
+    {
+      "task_basis": "核查三个待核对象并回到同一视角",
+      "rule_refs": [
+        "页面交付约定：控件层",
+        "Spatial Systems UI：布局状态"
+      ],
+      "decision": "沿用 RSFA 的 Toolbar、Liquid Glass、Inspector、Info、教程与 tooltip。候选采用具名中性控件，右侧 Inspector 展示取证条件。",
+      "verification": "选择 Rank 3 后关闭 Inspector，确认选择和缩放保留。"
+    }
+  ],
+  "unbound": [
+    {
+      "pattern": "critical-path-swimlane",
+      "missing": [
+        "目标 Run/Job",
+        "可校准 Trace",
+        "调用 ID",
+        "Rank 映射"
+      ]
+    },
+    {
+      "pattern": "npu-memory-atlas-training / Rank deployment view",
+      "missing": [
+        "world size",
+        "logical-to-physical mapping",
+        "parallel groups"
+      ]
+    }
+  ],
+  "glyphs": [
+    {
+      "object": "Rank 3",
+      "item": "system-rank",
+      "renderer": "rankNode(0,0,180,120,\"Rank 3\",true) · exported SVG body",
+      "source": "ai-infra-research/reports/llm-compute/llm-inference-dense-to-clusters-v1.html",
+      "sha256": "17e11e0a2eec5e4746628da0080c73d813aad381f18eb08d5a5e3a0d991cd692",
+      "binding": "逻辑候选；设备、并行组及 Step 等待均待核",
+      "variant": "rank-inference"
+    }
+  ],
+  "selection": {
+    "token": "--ss-selection",
+    "source": "ai-infra-research/patterns/rsfa-performance-comparison/design-tokens.css",
+    "expectedFill": "#f0f0f0",
+    "expectedText": "#111111",
+    "targets": [
+      "candidate pills",
+      "comparison rows",
+      "Rank 3"
+    ]
+  }
+}

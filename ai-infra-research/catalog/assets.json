@@ -92,7 +92,7 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/training-graph/index.html",
-          "sha256": "0f921aa9718a754bad1c4a5b6f10c407be9d495c45cb5911a0e935f22e8971c0",
+          "sha256": "4ccce6264817585afcc196340eef0882f24a9f83c955d23691b5506056b9cd2c",
           "url": null,
           "revision": null
         }
@@ -107,7 +107,16 @@
       ],
       "related": [],
       "reviewedAt": "2026-11-24",
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateManifest": "patterns/training-graph/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/training-graph/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/training-graph/rank-pattern/coordinate-binding.js"
+        ]
+      }
     },
     {
       "id": "ai-infra-visual-framework-v2",
@@ -162,19 +171,19 @@
       "author": "Yucheng"
     },
     {
-      "id": "ai-infra-investigation",
-      "title": "AI Infra 计算可视化 · 总 workflow",
+      "id": "ai-infra-visualization",
+      "title": "AI Infra 可视化交付",
       "type": "method",
       "form": "Skill",
-      "summary": "面向训练与推理开发全流程，按任务组织模型计算、编译变换、部署通信和运行证据视图。",
-      "skillRole": "总入口 · 调度调查到交付",
-      "designValue": "一个入口选择领域能力，组合计算图元、证据工作台与 Systems UI；按来源与适配范围交付可核查视图。",
+      "summary": "从源码、配置、Trace 或已有 Demo 定义成品与代表任务，核对依据，选择绑定资产、扩展模板变体或新建 Pattern，再从实际入口验收。",
+      "skillRole": "总入口 · 从任务到成品验收",
+      "designValue": "按领域路由获取证据，用正式图元和共享模板交付可追溯的架构图、机制图解、实验对照与交互调查。",
       "outline": [
-        "模型结构与训练 / 推理计算机制",
-        "算子索引、布局与搬运映射",
-        "编译变换、并行部署与通信",
-        "运行事件与时间证据",
-        "领域路由、资产复用与分层验收"
+        "明确输入、交付目标与代表任务",
+        "按领域路由核对源码、配置或运行依据",
+        "锁定规格，并判断绑定资产、扩展变体或新建 Pattern",
+        "接入正式图元、界面、数据与证据",
+        "从交付入口复跑代表任务与视觉验收"
       ],
       "domains": [
         "AI Infra",
@@ -191,14 +200,14 @@
       ],
       "status": "draft",
       "visibility": "internal",
-      "content": "methods/ai-infra-investigation/SKILL.md",
-      "packagePath": "methods/ai-infra-investigation",
-      "downloadUrl": "methods/ai-infra-investigation.zip",
+      "content": "methods/ai-infra-visualization/SKILL.md",
+      "packagePath": "methods/ai-infra-visualization",
+      "downloadUrl": "methods/ai-infra-visualization.zip",
       "sources": [
         {
           "repository": "ai-infra",
-          "path": "ai-infra-research/methods/ai-infra-investigation/SKILL.md",
-          "sha256": "0ca54742a8c5457a1f2dd4b047b722da4b53f91d8ccf79b8a6a18101341fbf90",
+          "path": "ai-infra-research/methods/ai-infra-visualization/SKILL.md",
+          "sha256": "8c4d8211a026c2a9b1980b260e3da024b48bebe8a7c5276be502300bb584d043",
           "url": null,
           "revision": null
         }
@@ -208,7 +217,8 @@
         "2026-10-29：补充空间调查工作台、定稿参考复用、Let layout explain itself 与骨架优先验收；真实渲染需逐产物验证。",
         "2026-10-29：吸收两例调查工具评审：主动核查、关系完整性、稳定证据层级、控件反馈与联合操作路径验收；未宣称新任务行为已验证。",
         "2026-10-29：加入教程四段结构、代码复制图标、跨页右上角按钮与全部控件单一 hover/focus tip 的交付自检；原型代码检查与实际视觉验收分开记录。",
-        "2026-10-30：加入表达约定、实例身份与关系、配置范围发现及分屏恢复验收；已核对单包/组合包与源码一致，尚未验证后续任务返工是否减少。"
+        "2026-10-30：加入表达约定、实例身份与关系、配置范围发现及分屏恢复验收；已核对单包/组合包与源码一致，尚未验证后续任务返工是否减少。",
+        "2026-12-01：Qwen3-14B 按现行流程绑定共享架构模板，完成源码与配置校验、40 层投影及 Chrome 代表路径验证，用户确认效果。"
       ],
       "related": [
         "operator-mapping-investigation",
@@ -217,11 +227,11 @@
         "spatial-systems-ui-style-guide",
         "diagram-legend-library"
       ],
-      "reviewedAt": "2026-10-29",
+      "reviewedAt": "2026-12-01",
       "author": "Yucheng",
-      "workflowBundleUrl": "methods/ai-infra-investigation-workflow.zip",
+      "workflowBundleUrl": "methods/ai-infra-visualization-workflow.zip",
       "workflowSkillCount": 6,
-      "readmePath": "methods/ai-infra-investigation/README.md"
+      "readmePath": "methods/ai-infra-visualization/README.md"
     },
     {
       "id": "operator-mapping-investigation",
@@ -259,7 +269,7 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/methods/operator-mapping-investigation/SKILL.md",
-          "sha256": "e5b8fd2b62803a8746e5018bc971479e84b7552770809d99bde23e51aa68b2cd",
+          "sha256": "f2d7dde735307bc55d93c6af83d839ad67f24c79518de163d579634bcc37cb6e",
           "url": null,
           "revision": null
         }
@@ -269,7 +279,7 @@
         "2026-10-29：吸收两例调查工具评审：主动核查、关系完整性、稳定证据层级、控件反馈与联合操作路径验收；未宣称新任务行为已验证。"
       ],
       "related": [
-        "ai-infra-investigation",
+        "ai-infra-visualization",
         "ai-infra-glyphs",
         "observability-design-style",
         "spatial-systems-ui-style-guide",
@@ -315,7 +325,7 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/methods/ai-infra-glyphs/SKILL.md",
-          "sha256": "158a2e666f7a1596b230706b3a6a5b383687fc9d560a095693524417fc0de5a4",
+          "sha256": "8d3866a8dcea6eb7db2c115bd27ecb089c16715c514ceeb916fc2e61dacdbcaf",
           "url": null,
           "revision": null
         }
@@ -325,7 +335,7 @@
         "2026-10-29：吸收两例调查工具评审：主动核查、关系完整性、稳定证据层级、控件反馈与联合操作路径验收；未宣称新任务行为已验证。"
       ],
       "related": [
-        "ai-infra-investigation",
+        "ai-infra-visualization",
         "operator-mapping-investigation",
         "observability-design-style",
         "spatial-systems-ui-style-guide",
@@ -368,7 +378,14 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/logsumexp-case5/index.html",
-          "sha256": "e505ecd47cc4f6bd9c3730ce6f7365beb2a0f5acbe2d600595b2b370a2f07851",
+          "sha256": "50a5a718606c23c89bef07bd228b8fe9ff9ffd9d5bd9aba23707bbbcd5e524f3",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/logsumexp-case5/case6.html",
+          "sha256": "087bcad84cdd050026d42b864a469d52fa1ab7b4cee09bd43fdd402e166029b5",
           "url": null,
           "revision": null
         }
@@ -382,7 +399,28 @@
         "diagram-legend-library"
       ],
       "reviewedAt": "2026-10-28",
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateManifest": "patterns/reduction-memory-inspector/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/reduction-memory-inspector/template.md"
+        ],
+        "renderer": [
+          "prototypes/_shared/reduction-mapping.js"
+        ]
+      },
+      "entries": [
+        {
+          "label": "LogSumExp Case 05 · FP32",
+          "content": "patterns/reduction-memory-inspector/index.html",
+          "description": "核查 GM、UB、Gather 与计算集合"
+        },
+        {
+          "label": "LogSumExp Case 06 · FP16",
+          "content": "patterns/reduction-memory-inspector/case6.html",
+          "description": "核查 16 列请求、尾组额外槽和固定 FP16 分支源码"
+        }
+      ]
     },
     {
       "id": "expand-broadcast-inspector",
@@ -417,14 +455,14 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/expand-broadcast-inspector/index.html",
-          "sha256": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab",
+          "sha256": "185374ebb2f45f9528ab2ac3c8d9b4d6317ea47f876b2d20754aad6c9d706d98",
           "url": null,
           "revision": null
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/compute-investigation-trial/expand.html",
-          "sha256": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab",
+          "sha256": "185374ebb2f45f9528ab2ac3c8d9b4d6317ea47f876b2d20754aad6c9d706d98",
           "url": null,
           "revision": null
         }
@@ -436,11 +474,20 @@
       ],
       "related": [
         "reduction-memory-inspector",
-        "ai-infra-investigation",
+        "ai-infra-visualization",
         "unpack-layout-inspector"
       ],
       "reviewedAt": "2026-10-29",
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateManifest": "patterns/expand-broadcast-inspector/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/expand-broadcast-inspector/template.md"
+        ],
+        "renderer": [
+          "prototypes/_shared/broadcast-mapping.js"
+        ]
+      }
     },
     {
       "id": "unpack-layout-inspector",
@@ -475,14 +522,14 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/unpack-layout-inspector/index.html",
-          "sha256": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef",
+          "sha256": "d6ef735dfd60c1cada7da6a2d7181d2c32ad76afa36cec451f9b06b78649a619",
           "url": null,
           "revision": null
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/compute-investigation-trial/unpack.html",
-          "sha256": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef",
+          "sha256": "d6ef735dfd60c1cada7da6a2d7181d2c32ad76afa36cec451f9b06b78649a619",
           "url": null,
           "revision": null
         }
@@ -494,11 +541,20 @@
       ],
       "related": [
         "reduction-memory-inspector",
-        "ai-infra-investigation",
+        "ai-infra-visualization",
         "expand-broadcast-inspector"
       ],
       "reviewedAt": "2026-10-29",
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateManifest": "patterns/unpack-layout-inspector/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/unpack-layout-inspector/template.md"
+        ],
+        "renderer": [
+          "prototypes/_shared/unpack-mapping.js"
+        ]
+      }
     },
     {
       "id": "paged-attention-graph",
@@ -544,14 +600,23 @@
       ],
       "related": [],
       "reviewedAt": "2026-10-23",
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateManifest": "patterns/paged-attention-graph/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/paged-attention-graph/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/paged-attention-graph/page-stack-binding.js"
+        ]
+      }
     },
     {
       "id": "model-architecture-v41",
-      "title": "DeepSeek · 模型架构",
+      "title": "大模型架构图",
       "type": "pattern",
       "form": "交互 Pattern",
-      "summary": "分层浏览 DeepSeek V4 与 V4.1 模型架构，对照 CSA / CSA2、MoE、mHC 残差路径及跨层复用。",
+      "summary": "用共享架构图模板浏览 DeepSeek V4.1、OpenPanGu V2 与 Qwen3-14B，沿整网、主干层和子层核对计算、残差、缓存与源码。附 DeepSeek V4 历史参考入口。",
       "designValue": "用单层选择、侧边张量输入与渐进展开表达跨层依赖，统一 OP 图标、Residual Add 和张量语义。",
       "outline": [
         "DeepSeek V4：L0 / L1 / L2 渐进式架构浏览",
@@ -562,11 +627,14 @@
         "DeepSeek V4.1：Layer selector 单层浏览与 L0 / L1 / L2 展开",
         "DeepSeek V4.1：CSA2 Full / Reuse / Reindex 与跨层输入",
         "DeepSeek V4.1：Vision Encoder、Engram 与 DSpark 分支",
-        "DeepSeek V4.1：OP 语义图标与独立 Residual Add",
-        "DeepSeek V4.1：源码检查、路径高亮与拖拽缩放"
+        "DeepSeek V4.1：OP 语义图标、多流 HC Merge 和独立 Residual Add",
+        "DeepSeek V4.1：源码检查、路径高亮与拖拽缩放",
+        "OpenPanGu V2：92B 配置样本，46 层主干、Dense / MoE、DSA / SWA、Sandwich Norm 和 MTP",
+        "Qwen3-14B：40 层 CausalLM、GQA、Dense SwiGLU、KV Cache 与源码 Inspector"
       ],
       "domains": [
         "DeepSeek",
+        "Qwen",
         "AI Infra",
         "Inference"
       ],
@@ -587,7 +655,7 @@
           "path": "ai-infra-research/patterns/model-architecture-v41/index.html",
           "url": null,
           "revision": null,
-          "sha256": "1548c4200fa93dedd9a749e0f3f2d7da927de4db42d44cf947953af9bbdbebc5"
+          "sha256": "2844ec95f3e16531d44a4eea43e5270a3a9a4d4b29e3bc9320296533b5d2ef75"
         },
         {
           "repository": "pto-design-system",
@@ -615,7 +683,7 @@
           "path": "ai-infra-research/patterns/model-architecture-v4/index.html",
           "url": null,
           "revision": null,
-          "sha256": "8c2e613ab418071800fb58c7255a44ad51ccfd2523989a3f206961f80be69804"
+          "sha256": "722a336c979f8c86e1022b25687183ed34117bea94bd11de144f135cbc31bf22"
         },
         {
           "repository": "pto-design-system",
@@ -644,6 +712,27 @@
           "url": null,
           "revision": null,
           "sha256": "c4a167ddf208937df911b31b27550d8f5beedccecebdf6b05d79f6dfac657fe3"
+        },
+        {
+          "repository": "openPangu-2.0-Infer",
+          "path": "components/omni-npu/src/omni_npu/v1/models/pangu/pangu_v2_moe.py",
+          "url": null,
+          "revision": "5c79ac6a9f83a10ea8ead912f2a7ff293a940c3f",
+          "sha256": "bc165fc4bb9b3f2b51d458e25bba65872bf7cd0b289ac49ed7c872a274de261d"
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/model-architecture-qwen3-14b/sources/modeling_qwen3.py",
+          "url": null,
+          "revision": null,
+          "sha256": "704c914530530a1acb0b443add1f520404e3ac2c28c0ab7e16f80f86cfe8ccb2"
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/model-architecture-qwen3-14b/sources/config.json",
+          "url": null,
+          "revision": null,
+          "sha256": "e73c3664ca09b10a673fef0c22e8a6b456201d49bd4713c9691f775720e8857a"
         }
       ],
       "validation": [
@@ -654,7 +743,8 @@
         "63 种 CSA 展开组合布局回归通过；收录快照与来源文件哈希核对、JS 语法和本地依赖闭包检查通过。",
         "2026-10-23：同步已确认的 OP 语义图标；保留节点高度、整体居中文字与展开按钮。",
         "2026-10-23：Library 卡片主链接已切换到 AI_Infra 当前维护的 Pattern 入口。",
-        "2026-10-30：V4 与 V4.1 合并为单张分组卡片，保留两个原始页面入口。"
+        "2026-10-30：V4 与 V4.1 合并为单张分组卡片，保留两个原始页面入口。",
+        "2026-12-01：Chrome 1280×720 复验 DeepSeek V4.1、OpenPanGu V2 和 Qwen3-14B 的共享入口，核对图元、端口、选层、展开、查源码及返回。Qwen3-14B 的 120 组投影通过，用户确认效果并要求收录。"
       ],
       "related": [],
       "reviewedAt": "2026-10-23",
@@ -669,8 +759,27 @@
           "label": "DeepSeek V4.1",
           "content": "patterns/model-architecture-v41/index.html",
           "description": "打开 DeepSeek V4.1 模型架构 · CSA2、跨层复用与分支"
+        },
+        {
+          "label": "OpenPanGu V2 · 92B 配置样本",
+          "description": "同一架构图模板绑定 PanGu 源码和测试配置，支持整网、层选择、展开及来源核对。",
+          "content": "patterns/model-architecture-pangu/index.html"
+        },
+        {
+          "label": "Qwen3-14B",
+          "description": "打开 Qwen3-14B 整网架构，选层展开 GQA 和 SwiGLU，定位源码与 KV Cache。",
+          "content": "patterns/model-architecture-qwen3-14b/architecture.html"
         }
-      ]
+      ],
+      "integrationResources": {
+        "usageContract": [
+          "patterns/model-architecture-v41/template.md"
+        ],
+        "renderer": [
+          "patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/pattern.html"
+        ]
+      },
+      "templateManifest": "patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/pattern.json"
     },
     {
       "id": "csa-swimlane",
@@ -708,14 +817,14 @@
           "path": "ai-infra-research/patterns/csa-swimlane/index.html",
           "url": null,
           "revision": null,
-          "sha256": "3f0be081e98f9c69ad39bfd5728a7b2b7605285246bd188b5cf4194a2cf66858"
+          "sha256": "62d2267a02a89959b4221d4e2cb6de6bafaaaf1ef6737558b0274409460d8c49"
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/csa-swimlane/view.js",
           "url": null,
           "revision": null,
-          "sha256": "4212b57121037e1e274eaa802cb37de25de4d8c5e3ee1ab14effa9cffc03b4dc"
+          "sha256": "ed55fedf0b7fcd5e1d034e6fd035348ec4ae6adfe373672fbb447eed1c65221e"
         },
         {
           "repository": "ai-infra",
@@ -729,14 +838,28 @@
           "path": "ai-infra-research/patterns/csa-swimlane/import.js",
           "url": null,
           "revision": null,
-          "sha256": "6cc36e61d1cd04759616571a36b9a02f6f136b2d40cc25f647ddf1bc2f87c011"
+          "sha256": "1e31018596d39c840c9fb3e12d8af5594899e2a43177c9277aff06294737ba33"
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/csa-swimlane/data.js",
           "url": null,
           "revision": null,
-          "sha256": "0d69458d185687268b95b45d1b736ff0b79a496d1c9b2b2e97d669a8739243a6"
+          "sha256": "5e2cd97c7a5040a27ea01dfa5a6b747ce8ac2aea5eb934819b0642b721349224"
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/trace-binding.js",
+          "sha256": "737c3a7ba97e37be1e2af6f6e6cefc6c1604e65ec4cc9db7a0fbf66ef7d03f59",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/export.cjs",
+          "sha256": "41ecd9154f31f2d958fb05a64f4343a0a60f0f1aae160fee09b71d85854867c7",
+          "url": null,
+          "revision": null
         }
       ],
       "validation": [
@@ -747,7 +870,17 @@
         "critical-path-swimlane"
       ],
       "reviewedAt": "2026-10-22",
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateManifest": "patterns/csa-swimlane/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/csa-swimlane/template.md"
+        ],
+        "renderer": [
+          "patterns/csa-swimlane/trace-binding.js",
+          "patterns/csa-swimlane/view.js"
+        ]
+      }
     },
     {
       "id": "deepinfer-performance-atlas",
@@ -788,7 +921,7 @@
           "path": "ai-infra-research/reports/llm-compute/deepinfer-performance-atlas-v2.html",
           "url": null,
           "revision": null,
-          "sha256": "2f693a2e21d81a68daaad6953486cb2b54cfff4c4ea0a0a3fadb50a5ae6ccd51"
+          "sha256": "b39efcda4a373caa33248f4a8e84dc6f36d93233e2cff4e35819322217468f9a"
         }
       ],
       "validation": [
@@ -886,7 +1019,17 @@
         "inference",
         "visual"
       ],
-      "author": "Yuanfeng，Yucheng"
+      "author": "Yuanfeng，Yucheng",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/critical-path-swimlane/template.md"
+        ],
+        "renderer": [
+          "patterns/critical-path-swimlane/pattern.js",
+          "patterns/critical-path-swimlane/workbench.js"
+        ]
+      },
+      "templateManifest": "patterns/critical-path-swimlane/pattern.json"
     },
     {
       "id": "pass-observability-guide",
@@ -995,7 +1138,16 @@
         "operators",
         "visual"
       ],
-      "author": "Yuanfeng，Yucheng"
+      "author": "Yuanfeng，Yucheng",
+      "templateManifest": "patterns/memory-inspector/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/memory-inspector/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/memory-inspector/memory-binding.js"
+        ]
+      }
     },
     {
       "id": "pass-error-cases",
@@ -1052,7 +1204,16 @@
         "operators",
         "visual"
       ],
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateManifest": "patterns/pass-error-cases/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/pass-error-cases/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/pass-error-cases/case-binding.js"
+        ]
+      }
     },
     {
       "id": "anatomy",
@@ -1132,7 +1293,7 @@
           "url": null,
           "path": "atlas-950-anatomy/index.html",
           "revision": null,
-          "sha256": "277fe86c3d94647eaabcdffa08f7550d4068ebe5d3d6f9521555c742dce43963"
+          "sha256": "e0143e71cc68d3b7783e89244c582af5abdaae90be460301755e98cbf8bc797b"
         }
       ],
       "validation": [
@@ -1148,7 +1309,17 @@
         "operators",
         "visual"
       ],
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateManifest": "patterns/atlas-950-components/pattern.json",
+      "templateEntry": "patterns/atlas-950-components/index.html",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/atlas-950-components/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/atlas-950-components/part-binding.js"
+        ]
+      }
     },
     {
       "id": "csa-pass-field",
@@ -1203,10 +1374,32 @@
         "path": "Design/csa-pass-field",
         "fingerprint": "1e50459d7921b18b2d499a34f39bc9d21c142627b6d8cb49b0bbc2ca469dbab5",
         "policy": "sole-source; generated collection artifact"
+      },
+      "templateManifest": "patterns/csa-pass-field/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/csa-pass-field/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/csa-pass-field/pass-binding.js"
+        ]
       }
     },
     {
       "id": "diagram-legend-library",
+      "integrationResources": {
+        "glyphInventory": [
+          "reports/llm-compute/diagram-legend-library/inventory.json"
+        ],
+        "renderer": [
+          "reports/llm-compute/diagram-legend-library/visual-system.js",
+          "reports/llm-compute/diagram-legend-library/op-icons.js",
+          "reports/llm-compute/diagram-legend-library/tensor-role-glyph.js"
+        ],
+        "usageContract": [
+          "reports/llm-compute/diagram-legend-library/OBJECT-SYSTEM.md"
+        ]
+      },
       "title": "AI Infra · 图例与 Pattern 库",
       "form": "交互 Pattern",
       "type": "pattern",
@@ -1237,7 +1430,7 @@
           "path": "ai-infra-research/reports/llm-compute/diagram-legend-library/index.html",
           "url": null,
           "revision": null,
-          "sha256": "69860fd1f593fe3b876cb18bc4c52289da556160d0f38fd86b5eca01911b03a5"
+          "sha256": "aa5b9663b2b8b8f4ff098572defb471b675ad447f7daf5839e913106f7f78cf6"
         }
       ],
       "validation": [
@@ -1286,7 +1479,7 @@
           "url": null,
           "path": "atlas-950-explorer/index.html",
           "revision": null,
-          "sha256": "556f6923cdd6afe3da93182185f65fccd7e231a331563d5e27de8c24eb653d13"
+          "sha256": "b908a5a69c836c1cc8cf3082d113ed10c766bf315758327dcd848d5d7d452eb1"
         }
       ],
       "validation": [
@@ -1301,7 +1494,9 @@
         "operators",
         "visual"
       ],
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateRef": "atlas-950-component-selection",
+      "templateEntry": "patterns/atlas-950-components/explorer.html"
     },
     {
       "id": "pypto-compilation-guide",
@@ -1334,7 +1529,7 @@
           "url": null,
           "path": "ai-infra-research/reports/llm-compute/pypto-compilation-guide/index.html",
           "revision": null,
-          "sha256": "328eece3a72ea49dbb2678d078240a638c1c2113a1a1cb66688702c61c7a14e2"
+          "sha256": "17cab74d03c14e14449003b492ea6c4601f05ad3d546e383f68bf99bb30a356a"
         }
       ],
       "validation": [
@@ -1415,6 +1610,7 @@
       "designValue": "将推理阶段、逐层执行和缓存读写放在同一个可交互视图中。",
       "outline": [
         "模型切换与调用阶段播放",
+        "左下角常驻入口打开当前层计算图，Rank 视图中从左侧展开",
         "Layer Front、Paged Attention 与 Task 计算图下钻",
         "Token/Page → Task Generation → Block Assignment 连续映射",
         "Qwen双Rank与DeepSeek 16 Worker主辅切换、可调高度观察区"
@@ -1432,7 +1628,7 @@
           "url": null,
           "path": "layer_stack/inference-layer-stack.html",
           "revision": null,
-          "sha256": "8770b84d7bd74ab89d64ea502e91c07952bb02eb05a2eb5573f456c9cbef4a01"
+          "sha256": "1f59a075d8d44bfb675851acbdcb0c25ebd4b46501119bd9ac46bcc44b567b55"
         }
       ],
       "validation": [
@@ -1441,17 +1637,27 @@
         "2026-11-19：Qwen TP2 调用摘要、PA 语义图、双 Rank 与用户授权 Token/Page mock；Node 逻辑检查通过，未完成最终浏览器视觉验收。",
         "2026-11-20：接入参考 PA Task 完整语义模型及执行次数，底部支持多 Batch 的 Token/Page、Task、Block 映射与直接下钻；Node 模型、模拟 DOM 交互及目录校验通过，最终浏览器视觉验收由用户完成。",
         "2026-11-24：DeepSeek TP1/DP16 serving trace适配，16请求/26dispatch/16Worker；Chrome 1600×1000与800×900完整操作链及Qwen回归通过，新增内容消融已记录。",
-        "2026-11-25：接入共享 Traceview；26阶段/32调用组与原始事件双向定位，浏览器验证画布保持、阶段内时间窗保持、刷新恢复、深浅色和800px视窗；物理Rank映射保持禁用。"
+        "2026-11-25：接入共享 Traceview；26阶段/32调用组与原始事件双向定位，浏览器验证画布保持、阶段内时间窗保持、刷新恢复、深浅色和800px视窗；物理Rank映射保持禁用。",
+        "2026-12-01：本地 Chrome 验证两个模型的计算图入口、键盘打开、关闭后恢复视野及从 Rank 视图进入；1600×1000 与 390×844 下入口与播放、缩放及 Token 面板无重叠。"
       ],
       "related": [
-        "pangu-layer-atlas-2"
+        "training-visualization-integrated-v2"
       ],
       "reviewedAt": "2026-11-04",
       "topics": [
         "inference",
         "visual"
       ],
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateManifest": "patterns/inference-layer-stack/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/inference-layer-stack/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/inference-layer-stack/invocation-binding.js"
+        ]
+      }
     },
     {
       "id": "pangu-layer-atlas-2",
@@ -1474,7 +1680,7 @@
       "media": [
         "web"
       ],
-      "status": "reviewed",
+      "status": "archived",
       "visibility": "internal",
       "content": "patterns/pangu-layer-atlas-2.md",
       "sources": [
@@ -1483,13 +1689,14 @@
           "url": null,
           "path": "layer_stack/pangu-layer-stack_2.html",
           "revision": null,
-          "sha256": "4f67a132107c1eed53204b1ab7f17d97d00d53e3e414e1fe642cfc89b4fefdd2"
+          "sha256": "c6010856c4cba8069b7920046a63b0aae031c2b8fb81e7993c5d4f5d0ee7acbb"
         }
       ],
       "validation": [
         "2026-09-29：按用户指定入口与名称收录，使用用户截图作封面，检查静态资源引用；未进行技术事实复审或浏览器视觉验收。"
       ],
       "related": [
+        "training-visualization-integrated-v2",
         "pangu-layer-atlas"
       ],
       "reviewedAt": "2026-09-29",
@@ -1497,7 +1704,9 @@
         "training",
         "visual"
       ],
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateRef": "layer-atlas-selection",
+      "templateEntry": "patterns/pangu-layer-atlas/atlas-2.html"
     },
     {
       "id": "pangu-layer-atlas",
@@ -1514,14 +1723,14 @@
         "2.5D 与侧视图切换",
         "激活、参数梯度与权重观测",
         "层导航、异常定位与矩阵采样详情",
-        "传播路径教学模拟",
+        "前向与反向传播路径",
         "单 Rank 与全部 Rank 内存联动"
       ],
       "type": "pattern",
       "media": [
         "web"
       ],
-      "status": "reviewed",
+      "status": "archived",
       "visibility": "internal",
       "content": "patterns/pangu-layer-atlas.md",
       "sources": [
@@ -1530,13 +1739,14 @@
           "url": null,
           "path": "layer_stack/pangu-layer-stack_副本.html",
           "revision": null,
-          "sha256": "24f6e149fef5736772e4874e5da3103fc98d1febc93b096a306010b0ed0991cf"
+          "sha256": "ba5fd166ad331d5d3ba7b46ce5ff44bf0b83d1d527daa9ffaa578ef153b73529"
         }
       ],
       "validation": [
-        "2026-09-28：按用户指定入口收录，核对页面与本地资源引用。数据为教学模拟，未独立复核技术事实或进行浏览器视觉验收。"
+        "2026-09-28：按用户指定入口收录，核对页面与本地资源引用。数据由页面配置生成，未独立复核技术事实或进行浏览器视觉验收。"
       ],
       "related": [
+        "training-visualization-integrated-v2",
         "npu-memory-atlas-training",
         "spatial-systems-ui-style-guide"
       ],
@@ -1545,11 +1755,21 @@
         "training",
         "visual"
       ],
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateManifest": "patterns/pangu-layer-atlas/pattern.json",
+      "templateEntry": "patterns/pangu-layer-atlas/index.html",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/pangu-layer-atlas/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/pangu-layer-atlas/selection-binding.js"
+        ]
+      }
     },
     {
       "id": "training-visualization-integrated-v2",
-      "title": "训练可视化 整合新版",
+      "title": "训练可视化 · Layer Stack 最终版",
       "type": "pattern",
       "form": "交互 Pattern",
       "summary": "将训练 Layer Stack、MoE 计算图与多 Rank 内存视图整合，联动逐层 F/B 播放、专家归属和通信组。",
@@ -1584,7 +1804,7 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_training.html",
-          "sha256": "1e96b9354d52569f95839a1c64150ac1cfcfc20c61b87e890d2b5333a2e48259",
+          "sha256": "fccad215d1a026b804f596419981f25bd7032d58e19b5cbbe42648124e627589",
           "url": null,
           "revision": null
         }
@@ -1597,10 +1817,12 @@
       "related": [
         "training-graph",
         "npu-memory-atlas-training",
-        "pangu-layer-atlas-2"
+        "pangu-layer-atlas-2",
+        "inference-layer-stack"
       ],
       "reviewedAt": "2026-11-26",
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateRef": "training-rank-shard-topology"
     },
     {
       "id": "npu-memory-atlas-training",
@@ -1632,7 +1854,7 @@
           "url": null,
           "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm.html",
           "revision": null,
-          "sha256": "4895539ee7180b2bab3c1f5f24847f5cb4ed711a55a883887e391d633415ad21"
+          "sha256": "c0052321bce5768dacfdd3018f0d50b9334acd7949535f192269454a3f1f854b"
         }
       ],
       "validation": [
@@ -1652,7 +1874,8 @@
         "date": "2026-09-28",
         "record": "patterns/reviews/npu-memory-atlas-training-v10-2026-09-28/review.json",
         "scope": "接入并行关系前的全部UI样式；并行关系功能新增部分待用户复审"
-      }
+      },
+      "templateRef": "training-rank-shard-topology"
     },
     {
       "id": "devkit-tui-competitive-analysis",
@@ -1704,6 +1927,15 @@
     },
     {
       "id": "spatial-systems-ui-style-guide",
+      "integrationResources": {
+        "tokens": [
+          "methods/design-spatial-systems-ui/assets/design-tokens.css"
+        ],
+        "component": [
+          "methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.css",
+          "methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.js"
+        ]
+      },
       "title": "Spatial Systems UI",
       "form": "Skill",
       "packagePath": "methods/design-spatial-systems-ui",
@@ -1734,7 +1966,7 @@
           "url": null,
           "path": "ai-infra-research/methods/design-spatial-systems-ui/SKILL.md",
           "revision": null,
-          "sha256": "1c1f8715f5fab47b1e1dfee738eb2bb88fd7bd371ed9e4159a4d04a5f9ca003d"
+          "sha256": "30bc3895cc71ca2f26074364a547814dc6a54842ba08d5295dea5411fb4c0501"
         }
       ],
       "validation": [
@@ -1784,7 +2016,7 @@
           "url": null,
           "path": "ai-infra-research/reports/llm-compute/llm-inference-dense-to-clusters-v1.html",
           "revision": null,
-          "sha256": "d6d574d67f2eb6a97b0e03b27b0c9081f08d2e97189247908af78da974ada629"
+          "sha256": "8148df970454f42e9f955f66494b38379561d054867fc1b51b94038d84670963"
         }
       ],
       "validation": [
@@ -1832,7 +2064,7 @@
           "url": null,
           "path": "ai-infra-research/reports/llm-compute/training-parallel-communication-v1.html",
           "revision": null,
-          "sha256": "1fac5579be507b8c231548fd283e731cb30ac30e5cc11ade35bc7384a229cf68"
+          "sha256": "35461a5bba516696a5ee68e949b5ac63d478c9fdf7c1422c20e4f63cc995ed98"
         }
       ],
       "validation": [
@@ -1877,7 +2109,7 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/methods/observability-design-style/SKILL.md",
-          "sha256": "e361a0453b8f535ea15d14ed530861e2da5aa5c9068662e6d0f71dd8c09e4aa5",
+          "sha256": "180554966e3b0a9ad5875a1d6082e3b5eb9aa2e9fe87b4c3fd922df6c14a03af",
           "url": null,
           "revision": null
         },
@@ -1894,7 +2126,7 @@
         "2026-10-29：吸收两例调查工具评审：主动核查、关系完整性、稳定证据层级、控件反馈与联合操作路径验收；未宣称新任务行为已验证。"
       ],
       "related": [
-        "ai-infra-investigation",
+        "ai-infra-visualization",
         "operator-mapping-investigation",
         "ai-infra-glyphs",
         "spatial-systems-ui-style-guide",
@@ -1942,7 +2174,7 @@
           "url": null,
           "path": "ai-infra-research/methods/llm-compute-diagrams/SKILL.md",
           "revision": null,
-          "sha256": "89a3a52e52e110e06f25a09f513b6f6ffa01e7225d5a4e1d0f9756e872bded97"
+          "sha256": "e83c57b5aee4fbd61b182c938ddbd4a1ffb1d721d3d3d32186724ed8fd805918"
         }
       ],
       "validation": [
@@ -2800,14 +3032,14 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/unpack-case3-inspector/index.html",
-          "sha256": "de54b568a836c38389aec08eeacffbf8fe5bd837cbd3ddf269a8631916698f34",
+          "sha256": "5b6bfdb155feba31c8f47ed0d9e85fd038c4503ebdfb5c5cc2734a6addfc29d6",
           "url": null,
           "revision": null
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/unpack-case3/index.html",
-          "sha256": "ca8d14d2573e479e6001890f79bbf77826c743c41f21b8b962833e99c08154d1",
+          "sha256": "9f01618d1713ff8f9f4957bbb348e688aef2027b5e9b5279ec9798f268b9d04d",
           "url": null,
           "revision": null
         }
@@ -2821,7 +3053,8 @@
         "operator-mapping-investigation"
       ],
       "reviewedAt": "2026-10-29",
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateRef": "unpack-operator-mapping"
     },
     {
       "id": "scale-broadcast-inspector",
@@ -2856,14 +3089,14 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/scale-broadcast-inspector/index.html",
-          "sha256": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95",
+          "sha256": "0a29bb4c1928938ed75c2640f323735a3f103d9e91c8bf43c25f945d4c35d8d3",
           "url": null,
           "revision": null
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/scale-investigation-trial/index.html",
-          "sha256": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95",
+          "sha256": "0a29bb4c1928938ed75c2640f323735a3f103d9e91c8bf43c25f945d4c35d8d3",
           "url": null,
           "revision": null
         }
@@ -2877,7 +3110,8 @@
         "operator-mapping-investigation"
       ],
       "reviewedAt": "2026-10-29",
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateRef": "operator-broadcast-mapping"
     },
     {
       "id": "rsfa-performance-comparison",
@@ -2912,14 +3146,14 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/rsfa-performance-comparison/index.html",
-          "sha256": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+          "sha256": "7164b6cfc9503df39b519fe14bb7f96af0a506f8abf0ee8359b1ec97d51ffeae",
           "url": null,
           "revision": null
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/rsfa-performance-trial/index.html",
-          "sha256": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+          "sha256": "7164b6cfc9503df39b519fe14bb7f96af0a506f8abf0ee8359b1ec97d51ffeae",
           "url": null,
           "revision": null
         }
@@ -2929,11 +3163,21 @@
         "已有来源与模型 / CPU 或测量数据检查记录；本轮检查打包、依赖和链接，不代表设备复现或自动视觉验收。"
       ],
       "related": [
-        "ai-infra-investigation",
+        "ai-infra-visualization",
         "observability-design-style"
       ],
       "reviewedAt": "2026-10-29",
-      "author": "Yucheng"
+      "author": "Yucheng",
+      "templateManifest": "patterns/rsfa-performance-comparison/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/rsfa-performance-comparison/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/rsfa-performance-comparison/comparison-binding.js",
+          "patterns/rsfa-performance-comparison/app.js"
+        ]
+      }
     },
     {
       "id": "rmsnorm-residency-reuse",
@@ -2970,21 +3214,21 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/rmsnorm-performance-investigation/index.html",
-          "sha256": "2c9fa21e4c3967991cfe3be242cac13d965d5ac3aaa2ff3e40247a35a44ff55d",
+          "sha256": "b2dbc96fa98b92b43195596eb967ad58872c3fecb0b5d27f96b01a3dc43591bc",
           "url": null,
           "revision": null
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/fused-add-rmsnorm-independent/index.html",
-          "sha256": "fc36808ef8c1b960fe36fcadc78b62772199b5372157ce8a926dad3c6352cd94",
+          "sha256": "362949f98a73b3e0fe33c88d786cc955f72aa67b04b7b0d7e474b22bb2504492",
           "url": null,
           "revision": null
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/layernorm-v4-950/index.html",
-          "sha256": "eb3dc912f2657e2e27e1319833132880e56094fa734726058bd80ca9cb005b07",
+          "sha256": "7b3c397aba422933a807a134bee840e9638b9aac8f94987dd3102bb1dfec80f4",
           "url": null,
           "revision": null
         }
@@ -2995,7 +3239,7 @@
         "2026-10-30：同卡片收录独立 Fused Add RMSNorm；973 项模型检查及浏览器联动检查通过，未进行 NPU 实测。"
       ],
       "related": [
-        "ai-infra-investigation",
+        "ai-infra-visualization",
         "rsfa-performance-comparison"
       ],
       "reviewedAt": "2026-10-30",
@@ -3016,7 +3260,16 @@
           "content": "patterns/rmsnorm-residency-reuse/layer-norm-v4.html",
           "description": "打开 LayerNormV4 两条 Host tiling 路径、UB 生命周期与 Kernel 源码核查 · Ascend 950"
         }
-      ]
+      ],
+      "templateManifest": "patterns/rmsnorm-residency-reuse/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/rmsnorm-residency-reuse/template.md"
+        ],
+        "renderer": [
+          "prototypes/_shared/source-lifetime.js"
+        ]
+      }
     }
   ]
 }

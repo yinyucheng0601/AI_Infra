@@ -208,25 +208,25 @@
   background: var(--model-graphviz-stage-bg);
 }
 
-.pto-model-graphviz-node rect {
+.pto-model-graphviz-node > rect {
   stroke: var(--model-graphviz-line-soft);
   stroke-width: 0.75px;
   filter: var(--model-graphviz-node-shadow);
 }
 
-.pto-model-graphviz-node.is-collapsed rect {
+.pto-model-graphviz-node.is-collapsed > rect {
   stroke: var(--model-graphviz-toggle-border);
   stroke-width: 0.85px;
   filter: var(--model-graphviz-parent-shadow);
 }
 
-.pto-model-graphviz-node.is-tensor rect {
+.pto-model-graphviz-node.is-tensor > rect {
   stroke: var(--model-graphviz-tensor-stroke);
   stroke-width: 0.8px;
   filter: var(--model-graphviz-node-shadow);
 }
 
-.pto-model-graphviz-node.is-op rect {
+.pto-model-graphviz-node.is-op > rect {
   filter: var(--model-graphviz-node-shadow);
 }
 
@@ -429,8 +429,7 @@
 
 .pto-model-graphviz-toggle {
   fill: var(--model-graphviz-toggle-bg);
-  stroke: var(--model-graphviz-toggle-border);
-  stroke-width: 0.8px;
+  stroke: none;
   pointer-events: none;
 }
 
@@ -481,9 +480,9 @@
   fill-opacity: 0;
 }
 
-.pto-model-architecture-stage .pto-model-graphviz-node.is-selected rect,
-.pto-model-architecture-stage .pto-model-graphviz-node.is-model-selected rect,
-.pto-model-architecture-stage .pto-model-graphviz-node.is-training-selected rect {
+.pto-model-architecture-stage .pto-model-graphviz-node.is-selected > rect,
+.pto-model-architecture-stage .pto-model-graphviz-node.is-model-selected > rect,
+.pto-model-architecture-stage .pto-model-graphviz-node.is-training-selected > rect {
   stroke: var(--model-architecture-selected-stroke);
   stroke-width: 3px;
 }
@@ -510,21 +509,21 @@
   stroke-width: 1.05px;
 }
 
-:root[data-theme='light'] .pto-model-architecture-stage .pto-model-graphviz-node rect {
+:root[data-theme='light'] .pto-model-architecture-stage .pto-model-graphviz-node > rect {
   fill-opacity: 1;
   stroke: var(--model-graphviz-line-soft);
   stroke-width: 0.9px;
 }
 
-:root[data-theme='light'] .pto-model-graphviz-node.is-op rect,
-:root[data-theme='light'] .pto-model-graphviz-node.is-module rect {
+:root[data-theme='light'] .pto-model-graphviz-node.is-op > rect,
+:root[data-theme='light'] .pto-model-graphviz-node.is-module > rect {
   stroke: none;
   stroke-width: 0;
 }
 
-:root[data-theme='light'] .pto-model-architecture-stage .pto-model-graphviz-node.is-selected rect,
-:root[data-theme='light'] .pto-model-architecture-stage .pto-model-graphviz-node.is-model-selected rect,
-:root[data-theme='light'] .pto-model-architecture-stage .pto-model-graphviz-node.is-training-selected rect {
+:root[data-theme='light'] .pto-model-architecture-stage .pto-model-graphviz-node.is-selected > rect,
+:root[data-theme='light'] .pto-model-architecture-stage .pto-model-graphviz-node.is-model-selected > rect,
+:root[data-theme='light'] .pto-model-architecture-stage .pto-model-graphviz-node.is-training-selected > rect {
   stroke: var(--model-architecture-selected-stroke);
   stroke-width: 3px;
 }
@@ -717,12 +716,12 @@
   outline: none;
 }
 
-.pto-model-graphviz-node.is-model-selected rect {
+.pto-model-graphviz-node.is-model-selected > rect {
   stroke: var(--model-graphviz-active-stroke);
   stroke-width: 3px;
 }
 
-.pto-model-graphviz-node.is-model-related rect {
+.pto-model-graphviz-node.is-model-related > rect {
   stroke: var(--model-graphviz-related-stroke);
   stroke-width: 1.4px;
 }
@@ -747,17 +746,17 @@
   font-weight: var(--font-weight-bold, 700);
 }
 
-.pto-model-graphviz-node.is-parameter-object rect {
+.pto-model-graphviz-node.is-parameter-object > rect {
   stroke: var(--model-graphviz-tensor-stroke);
   stroke-width: 0.8px;
 }
 
-.pto-model-graphviz-node.is-state-object rect {
+.pto-model-graphviz-node.is-state-object > rect {
   stroke: color-mix(in srgb, var(--foreground) 22%, transparent);
   stroke-width: 1px;
 }
 
-:root[data-theme='light'] .pto-model-graphviz-node.is-state-object rect {
+:root[data-theme='light'] .pto-model-graphviz-node.is-state-object > rect {
   stroke: rgba(0, 0, 0, 0.16);
 }
 

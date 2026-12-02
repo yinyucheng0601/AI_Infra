@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const ctx=vm.createContext({window:{},console});
-for(const f of ['canonical.js','content.js','graph-model.js','graph-layout.js','expert-glyph.js','training-graph.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
+for(const f of ['../../reports/llm-compute/diagram-legend-library/tensor-role-glyph.js','canonical.js','content.js','graph-model.js','graph-layout.js','expert-glyph.js','training-graph.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
 vm.runInContext("let current=0;const parameterState={tp:4,sp:true,cache:'shard',ffn:'moe',ep:2,token:0}",ctx);
 let count=0;
 for(let stage=0;stage<9;stage++)for(const tp of [1,2,4])for(const sp of [false,true])for(const ffn of ['dense','moe'])for(const ep of [1,2,4])for(const experts of (stage>=7?[4,8,16,32,64]:[4])){

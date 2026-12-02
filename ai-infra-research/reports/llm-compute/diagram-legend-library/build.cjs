@@ -2,7 +2,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('cry
 const root=path.resolve(__dirname,'../../..'), reports=path.join(root,'reports/llm-compute');
 const assets=JSON.parse(fs.readFileSync(path.join(root,'catalog/assets.json'))).assets.filter(a=>a.form==='交互图解');
 const sources=assets.map(a=>({id:a.id,title:a.title,file:a.sources[0].path.replace('ai-infra-research/',''),sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(root,a.sources[0].path.replace('ai-infra-research/','')))).digest('hex')}));
-function load(file,cut){const html=fs.readFileSync(path.join(reports,file),'utf8');const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];let extra='';const ctx=vm.createContext({document:{head:{insertAdjacentHTML(_,s){extra+=s}},getElementById(){return {}}},window:{}});const stop=js.indexOf(cut);if(stop<0)throw Error(file+': cut missing');vm.runInContext(js.slice(0,stop),ctx);const css=()=>[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g),...extra.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n').replaceAll(':root','svg');return {ctx,css,run:s=>vm.runInContext(s,ctx)}}
+function load(file,cut){const html=fs.readFileSync(path.join(reports,file),'utf8');const js=html.match(/<script>([\s\S]*?)<\/script>/)[1];let extra='';const ctx=vm.createContext({document:{head:{insertAdjacentHTML(_,s){extra+=s}},getElementById(){return {}}},window:{}});const stop=js.indexOf(cut);if(stop<0)throw Error(file+': cut missing');if(html.includes('diagram-legend-library/tensor-role-glyph.js'))vm.runInContext(fs.readFileSync(path.join(__dirname,'tensor-role-glyph.js'),'utf8'),ctx);vm.runInContext(js.slice(0,stop),ctx);const css=()=>[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g),...extra.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n').replaceAll(':root','svg');return {ctx,css,run:s=>vm.runInContext(s,ctx)}}
 const compiler=load('pypto-compilation-guide/index.html','function draw()');
 const training=load('training-parallel-communication-v1.html','function draw()');
 const inference=load('llm-inference-dense-to-clusters-v1.html','function draw(');
@@ -139,18 +139,30 @@ system.push(...layerItems.filter(e=>e.layer==='pattern'));
 // Data identity owns its role, sampling and progress representations.
 const dataCard=system.find(e=>e.id==='system-value');
 const samples=layerItems.filter(e=>['layer-sample','layer-sample-gray'].includes(e.id));
-// Reuse the training report P02 renderer and its four data roles verbatim.
-add('training-data-roles','数据与状态','Tensor · 数据节点','训练报告 P02 定义的激活、参数、参数梯度和优化器状态；网格是底纹，不编码元素数量。',training,
- "[[B,'activation','激活 X · [T,H]'],[G,'weight','参数 W · [H,F]'],[P,'grad','参数梯度 G · [H,F]'],[O,'optimizer','优化器状态 m · [H,F]']].map(([c,k,label],i)=>tensorNode(20,5+i*45,280,label,c,k)).join('')",[ref(T,'vocab')]);
+// The current data variants use the same standalone renderer as the demos.
+const tensorFile='reports/llm-compute/diagram-legend-library/tensor-role-glyph.js';
+const tensorSource=fs.readFileSync(path.join(root,tensorFile),'utf8');
+const tensorContext=vm.createContext({});
+vm.runInContext(tensorSource,tensorContext);
+sources.push({id:'filled-tensor-renderer',title:'实色 Tensor / KV Cache renderer',file:tensorFile,
+ url:'filled-tensor-preview.html',sha256:crypto.createHash('sha256').update(tensorSource).digest('hex'),kind:'renderer'});
+const filledEngine={css:()=>'',run:expression=>vm.runInContext(expression,tensorContext)};
+add('training-data-roles','数据与状态','Tensor · 数据节点','角色色方格与实色底板共同表达数据角色。',filledEngine,
+ "[['activation','激活 X · [T,H]','#B1EF6B'],['weight','参数 W · [H,F]','#BCA0F3'],['gradient','参数梯度 G · [H,F]','#79D4F2'],['optimizer','优化器状态 m · [H,F]','#AAB0B8']].map(([id,label,color],i)=>'<g transform=\"translate(20 '+(5+i*45)+')\">'+PtoTensorRoleGlyph.render({variant:'tensor',id,label,color,width:280})+'</g>').join('')",
+ [ref('filled-tensor-renderer'),ref(T,'vocab')]);
+add('filled-kv-cache','数据与状态','KV Cache · 圆点','圆点表达缓存对象，几何数量独立于实际容量。',filledEngine,
+ "PtoTensorRoleGlyph.render({variant:'kv-cache',id:'kv-cache',label:'KV Cache',color:'#AED3F8',width:280})",
+ [ref('filled-tensor-renderer')],'0 0 280 35');
 const roleSvg=rows.find(r=>r.id==='training-data-roles').svg;
+const cacheSvg=rows.find(r=>r.id==='filled-kv-cache').svg;
 const dataTiles=[
  ['数据角色',roleSvg],['展开矩阵',byId.matrix.svg],['数值向量',byId.vector.svg],
- ['KV cache',byId.kv.svg],['分块状态',montage([['归约完成',byId['completed-block'].svg],['未完成归约',byId['pending-block'].svg]])],
+ ['KV cache',cacheSvg],['分块状态',montage([['归约完成',byId['completed-block'].svg],['未完成归约',byId['pending-block'].svg]])],
  ['局部异常采样',samples[0].svg],['灰度采样矩阵',samples[1].svg]
 ];
 dataCard.tiles=dataTiles.map(([title,svg],i)=>({id:`data-${i+1}`,title,svg}));
 dataCard.svg=roleSvg;
-dataCard.refs.push({id:'layer-stack-demo'});
+dataCard.refs.push({id:'layer-stack-demo'},{id:'filled-tensor-renderer'});
 dataCard.variants.push(...samples.map(e=>({id:e.id,title:e.title,desc:e.desc})));
 dataCard.note='默认采用数据角色 Tensor 网格图元；不再提供折叠值 / Tile 卡片。角色网格不编码元素数量；展开矩阵与数值向量保留各自尺度。采样示例不代表完整张量或实测数据。';
 dataCard.incorporated=samples.map(e=>({id:e.id,svg:e.svg,provenance:e.provenance}));
@@ -178,6 +190,22 @@ const opContext=vm.createContext({window:{}});
 const opBytes=fs.readFileSync(path.join(__dirname,'op-icons.js'),'utf8');
 vm.runInContext(opBytes,opContext);
 const opIcons=opContext.window.PtoOpIcons;
+const opRendererFile='reports/llm-compute/diagram-legend-library/op-glyph.js';
+const opRendererBytes=fs.readFileSync(path.join(root,opRendererFile));
+vm.runInContext(opRendererBytes.toString(),opContext);
+const layerOp=opContext.window.PtoOpGlyph.render;
+const residualRenderer={file:opRendererFile,export:'PtoOpGlyph.renderResidual',sha256:crypto.createHash('sha256').update(opRendererBytes).digest('hex')};
+const residualCard=system.find(item=>item.id==='system-add');
+residualCard.variants.find(variant=>variant.id==='add').renderer=residualRenderer;
+residualCard.variants.push({id:'hc-merge',title:'HC 合并',desc:'使用正式 HC Mix 符号表示流间合并。',renderer:residualRenderer});
+const renderResidual=opContext.window.PtoOpGlyph.renderResidual;
+residualCard.svg=residualCard.svg
+ .replace(/<circle cx="200"[^>]*\/><path d="M192 145[^>]*\/>/,renderResidual({variant:'add',cx:200,cy:145,diameter:48}))
+ .replace('</svg>',`<text x="320" y="204" fill="#aaa" font-size="16" text-anchor="middle">HC 合并</text>${renderResidual({variant:'hc-merge',cx:320,cy:242,diameter:48})}</svg>`);
+const tensorRenderer={file:tensorFile,export:'PtoTensorRoleGlyph.render',sha256:crypto.createHash('sha256').update(tensorSource).digest('hex')};
+for(const id of ['tensor','kv-cache']){
+ system.find(item=>item.id==='system-value').variants.push({id,title:id==='tensor'?'方格 Tensor':'圆点 KV Cache',renderer:tensorRenderer});
+}
 const opSource='reports/llm-compute/diagram-legend-library/op-icons.html';
 sources.push({id:'op-icons-approved',title:'OP 节点图标库 · 已确认',file:opSource,url:'./op-icons.html',kind:'demo',sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(root,opSource))).digest('hex')});
 const opGlyph=(i,x,y)=>`<path d="${i.path}" transform="translate(${x} ${y}) scale(1.25)" fill="none" stroke="#eee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -189,7 +217,9 @@ const findIcon=id=>opIcons.find(i=>i.id===id);
 const examples=[{...findIcon('attention'),name:'Attention'}, {...findIcon('matmul'),name:'tile.matmul'}, {...findIcon('router'),name:'Router'}, {...findIcon('exchange'),name:'AllGather'}];
 const headings=['模型计算模块','IR 操作','Router','通信操作'];
 const exampleSvg=examples.map((i,k)=>{const x=220+(k%2)*400,y=55+Math.floor(k/2)*130;let node=opNode(i,x,y);if(k===1)node=node.replace('fill="#4f4f4f"','fill="#6955e8"');if(k===3)node=node.replace('fill="#4f4f4f"','fill="#292929" stroke="#eee" stroke-width="2" stroke-dasharray="6 5"');return `<text x="${x+180}" y="${y-16}" fill="#aaa" font-size="20" text-anchor="middle">${headings[k]}</text>`+node;}).join('');
-opCard.svg=opWrap(exampleSvg+`<text x="20" y="315" fill="#aaa" font-size="20">OP 语义图标</text>`+catalogOpIcons.map((i,k)=>opNode(i,20+(k%3)*400,345+Math.floor(k/3)*100)).join(''),1220,1155);
+const lightOp = layerOp({id:'light-attention',category:'attention',label:'Attention',x:20,y:55,width:180,height:48,theme:'light'});
+opCard.svg=opWrap(exampleSvg+lightOp+`<text x="20" y="315" fill="#aaa" font-size="20">OP 语义图标</text>`+catalogOpIcons.map((i,k)=>layerOp({id:i.id,category:i.id,label:i.name,x:20+(k%3)*400,y:345+Math.floor(k/3)*100,width:360,height:64})).join(''),1220,1155);
+opCard.variants.push({id:'layer-op',title:'层内计算 OP',desc:'实色胶囊与圆形底托无描边，类别图标保留线条。浅色主题为 #d5d5d5 填充和 #161616 字色。',renderer:{file:opRendererFile,export:'PtoOpGlyph.render',sha256:crypto.createHash('sha256').update(opRendererBytes).digest('hex')}});
 opCard.icons=catalogOpIcons.map(({id,name,description,path})=>({id,name,description,path}));
 opCard.refs.push({id:'op-icons-approved'});
 opCard.desc+='\n\nOP 语义图标：23 个算子图标集中展示；图标 30 px、底托 44 px、节点高度 64 px。Residual Add 归入独立的加法图例。';

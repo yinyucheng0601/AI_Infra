@@ -20,15 +20,15 @@
     },
     {
       "path": "patterns/model-graphviz/pattern.js",
-      "sha256": "41acf6cee95d2c09f66afb2c064ec04edae8e635f103595213b8bc29d57d8929"
+      "sha256": "fe208809de8ad376dab8939b3a80dc10a7957d528ff29d289a43369adf8d7aa7"
     },
     {
       "path": "patterns/model-graphviz/pattern.css",
-      "sha256": "808fd7dbcee73ec95686359d385a02d361ccd77b92c47eae40879149774c31f7"
+      "sha256": "c9893a9553b9760df7f8a727d7328baccef8306fa45297c362d1a6443177e07f"
     },
     {
       "path": "patterns/model-architecture-v4/pattern.css",
-      "sha256": "889354268812028b196ba5134e35af1c8b74f88533c981c06232daa408b784f9"
+      "sha256": "1bf64a15e8213663dbce8b8d4042d4103c70df3371267d65839b06c510635e1a"
     },
     {
       "path": "patterns/op-icons/pattern.js",
@@ -36,11 +36,11 @@
     },
     {
       "path": "patterns/model-architecture-v41/pattern.html",
-      "sha256": "253f17b399a349e260d8ab92dd3a556df631a563494e4e3dfe768dd126d9b30a"
+      "sha256": "9669da0e55bfce30423f730bbe3896a53542a0397d056cd1a3735a71707e5a5b"
     },
     {
       "path": "patterns/model-architecture-v41/pattern.css",
-      "sha256": "324ee2fdf0b493d827a518f59c24f03ef0edca2685e7fb9453443cfcb2e852c1"
+      "sha256": "f112f981cf953930ace1725e9399932706601535258e85d9a2b5471052523a9c"
     },
     {
       "path": "patterns/model-architecture-v41/pattern.json",
@@ -196,6 +196,99 @@
     "Relative analysis-report link maintained in AI_Infra",
     "Six source-backed information layers added locally; canonical graph unchanged; no compiler/runtime measurements imported",
     "Information layers use independent composable switches, compact joint node summaries, and combined inspector sections; URLs persist infoLayers and migrate legacy infoLayer",
-    "Toolkit Studio refreshed reference: Shape/dtype property strips; typed state/control edges; count decks and logarithmic edge widths require scoped evidence; cross-core synchronization bridges require explicit Event endpoints. Unsupported V4.1 controls disabled."
+    "Toolkit Studio refreshed reference: Shape/dtype property strips; typed state/control edges; count decks and logarithmic edge widths require scoped evidence; cross-core synchronization bridges require explicit Event endpoints. Unsupported V4.1 controls disabled.",
+    "Shared model template runtime, registering V4.1 and OpenPanGu V2 data independently; model-specific information source rules remain scoped.",
+    "Gemma 2 is registered through the existing data binding. The Qwen3-Next variant adds opt-in token scopes and independent state carryover resolution on the same workbench.",
+    "Formal HC Merge for Block.hc_post, backed by weighted sublayer output and multi-stream residual matrix in inference/model.py; ordinary additions stay Add."
+  ],
+  "localOverrides": [
+    {
+      "path": "vendor/patterns/model-architecture-v41/adapter.js",
+      "sha256": "cc5cc888ff071ad5987574bb8acc559c13d8ccd10788845ad8c645aae1394847"
+    },
+    {
+      "path": "vendor/patterns/model-architecture-v41/decorate.js",
+      "sha256": "53d9c0c007c92d1c15b6986c3bba310d13037551e6c7f120a1e6a4c4714b38ec"
+    },
+    {
+      "path": "vendor/patterns/model-architecture-v41/information-layers.js",
+      "sha256": "e714b3046323ca46cfc2296e1d330eede049d8501794cab17d8ad1285e185c2b"
+    },
+    {
+      "path": "vendor/patterns/model-architecture-v41/pattern.html",
+      "sha256": "df7d8c4ae405761096d29152d66010ef085864da21be2a87e28eab74b36c1757"
+    },
+    {
+      "path": "vendor/patterns/model-architecture-v41/pattern.css",
+      "sha256": "7240e5678b155fb832016ea77dcd4a5c2e69330992bb45c4e559c063a6395bf0"
+    },
+    {
+      "path": "vendor/patterns/model-graphviz/pattern.css",
+      "sha256": "065eea4dc1abc1faaa58782e99079518ed124f95c4e9b3c17dd86cc327aab79d"
+    },
+    {
+      "path": "build-offline.py",
+      "sha256": "b0236cd49bc3ebcf921a63e935dc7d61038436420b22237b20088bd3a6f51c81"
+    },
+    {
+      "path": "vendor/patterns/model-architecture-v41/preview.js",
+      "sha256": "31d6dffd8144b9711e7123f80f72ccf61bcbbb187775c7bc47f303e98024b4a7"
+    },
+    {
+      "path": "vendor/patterns/model-architecture-v41/offline-data.js",
+      "sha256": "33c88f7973872126d05016990cfc8a8c5a6aba681a690c2be096f78cc5e86a06"
+    },
+    {
+      "path": "vendor/patterns/model-graphviz/pattern.js",
+      "sha256": "fe208809de8ad376dab8939b3a80dc10a7957d528ff29d289a43369adf8d7aa7"
+    },
+    {
+      "path": "index.html",
+      "sha256": "2844ec95f3e16531d44a4eea43e5270a3a9a4d4b29e3bc9320296533b5d2ef75"
+    },
+    {
+      "path": "template.md",
+      "sha256": "bb27aaf82a47780524dafffb263590c2f4600f3ce0b37d0e1ffec49a4fb1814f"
+    },
+    {
+      "path": "vendor/patterns/model-architecture-v41/model-bindings.js",
+      "sha256": "69007fed51ba2c9a724c9abc8c150dcfd7b9462e084a5aedbf086f75cc88bf8a"
+    },
+    {
+      "path": "vendor/patterns/model-architecture-v41/pattern.json",
+      "sha256": "84fdc9faab099ef2fa4b8cb11c5577979986b9845ff2dba965cc476199b47999"
+    }
+  ],
+  "libraryGlyphDependencies": [
+    {
+      "path": "reports/llm-compute/diagram-legend-library/op-icons.js",
+      "sha256": "a2d430dcf655d38bcb09428f7b2645990e761a3b6abee1b3401b8cc18e804408"
+    },
+    {
+      "path": "reports/llm-compute/diagram-legend-library/op-glyph.js",
+      "sha256": "1b086357e0e2d0c88327908b425f6edc6f227583f6d4dfb6322ec17df2fd579e"
+    },
+    {
+      "path": "reports/llm-compute/diagram-legend-library/tensor-role-glyph.js",
+      "sha256": "73d02cbe3ff79e664e3ca75310a994800e6d4cf5b99e0561b343f49da565b3c4"
+    }
+  ],
+  "libraryControlDependencies": [
+    {
+      "path": "methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.css",
+      "sha256": "380d09842e9e1257b1b59d03f731d01c4a45359321ac3e016f4642ac1a3cb099"
+    },
+    {
+      "path": "methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.js",
+      "sha256": "657032739bd903c6259b4de81eb5f780c2ef269381216a3935293ed20e31bb4a"
+    },
+    {
+      "path": "methods/design-spatial-systems-ui/assets/liquid-glass-controls/LICENSE",
+      "sha256": "62d298ef9dab08ee1ceb20877aa4ad38c3bb71aa0cb779a8738ecfa652160052"
+    },
+    {
+      "path": "methods/design-spatial-systems-ui/assets/select.css",
+      "sha256": "3bcaf43221be06a3a322a96660794858c85ce7b76336a873e96b9567694bdb57"
+    }
   ]
 }

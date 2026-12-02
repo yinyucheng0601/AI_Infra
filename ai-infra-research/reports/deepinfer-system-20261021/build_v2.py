@@ -5,7 +5,8 @@ ROOT = Path(__file__).parent
 OUT = ROOT.parent / 'llm-compute' / 'deepinfer-performance-atlas-v2.html'
 shell = (ROOT / 'v2-shell.html').read_text()
 content = (ROOT / 'v2-content.js').read_text()
-visuals = (ROOT / 'v2-visuals.js').read_text()
+renderer = ROOT.parent / 'llm-compute' / 'diagram-legend-library' / 'tensor-role-glyph.js'
+visuals = renderer.read_text() + '\n' + (ROOT / 'v2-visuals.js').read_text()
 html = shell.replace('__CONTENT__', content).replace('__VISUALS__', visuals)
 assert '__CONTENT__' not in html and '__VISUALS__' not in html
 OUT.write_text(html)

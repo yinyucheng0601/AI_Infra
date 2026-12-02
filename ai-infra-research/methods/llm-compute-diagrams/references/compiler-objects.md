@@ -1,4 +1,4 @@
-> 当前视觉基线见 [approved-glyphs.md](approved-glyphs.md)。下文历史尺寸、配色与 renderer 若冲突，以该基线与 SVG 为准；不要据旧规则生成紫色 Task 或不同直径的加乘圆。
+> 新任务先查 [ai-infra-glyphs](../../ai-infra-glyphs/SKILL.md) 的正式图元。此处的编译扩展提供既有 renderer 及对象说明。复核既有报告时沿用[随包兼容图元](approved-glyphs.md)或该报告记录的版本。
 
 # 编译与执行图元扩展
 

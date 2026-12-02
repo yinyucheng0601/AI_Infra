@@ -11,11 +11,13 @@
 
 - 解释 Transformer、Dense / MoE 或推理机制
 - 梳理并行通信与编译流程
-- 制作可离线阅读的渐进交互图解
+- 交付可挂载的机制画布 Pattern，或制作可离线阅读的完整交互报告
 
 ## 快速开始
 
-[下载 Skill ZIP](../llm-compute-diagrams.zip)
+[下载 v1.3.1 六 Skill 组合包](https://github.com/yinyucheng0601/AI_Infra/raw/refs/tags/ai-infra-skills-v1.3.1/ai-infra-research/methods/ai-infra-investigation-workflow.zip)
+
+用 `$llm-compute-diagrams` 组织模型、编译、并行与推理图解。配合总入口可读取 PyPTO 事件及固定 DeepSeek 证据，按采集覆盖解释 Host 路径和时间。
 
 将完整目录按所用 coding agent 的 Skill 机制配置；也可以直接让 agent 读取 checkout 内的 `SKILL.md`。保留 references、assets 和 scripts 等资源，不要只复制入口文件。
 
@@ -25,7 +27,7 @@
 使用 llm-compute-diagrams 解释 [计算机制]。
 依据 [源码 / 配置 / 资料]，组织从整体到局部的交互图解。
 复用正式图元，关联来源，保留关键 shape 与关系。
-输出可离线打开的 HTML。
+交付 [主体画布 Pattern / 完整交互报告]。
 ```
 
 ## 输入与交付
@@ -33,7 +35,8 @@
 | 项目 | 内容 |
 | --- | --- |
 | 输入 | 具体认知问题、可核查的模型源码/配置/论文或数据。 |
-| 交付 | 带来源、统一图元和渐进交互的独立 HTML。 |
+| 主体画布 Pattern | 画布、输入与挂载方式、必要交互、可运行示例和验收记录。 |
+| 完整交互报告 | 跨步骤讲解、报告导航和总览，交付经校验的离线 HTML。 |
 
 ## 使用示例
 
@@ -51,7 +54,7 @@
 
 ## 相关入口
 
-- [总 workflow](../ai-infra-investigation/README.md)
+- [总 workflow](../ai-infra-visualization/README.md)
 - [完整执行指令](SKILL.md)
 - [仓库与维护关系](../README.md)
 

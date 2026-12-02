@@ -94,7 +94,8 @@
   const NODE_TYPE_COLOR = 'var(--model-graphviz-node-type)';
   const TENSOR_NODE_FILL = 'var(--model-graphviz-tensor-fill)';
   const EXPAND_BUTTON_RADIUS = 14;
-  const EXPAND_BUTTON_EDGE_GAP = 10;
+  const EXPAND_BUTTON_EDGE_GAP = 16;
+  const EXPAND_BUTTON_TOP_GAP = 10;
   const DEFAULT_DOT_LAYOUT = {
     graphMargin: 0.22,
     graphPad: 0.38,
@@ -1220,7 +1221,7 @@
 
     if (cluster.collapsible !== false) {
       const toggleX = cluster.x + cluster.width - EXPAND_BUTTON_EDGE_GAP - EXPAND_BUTTON_RADIUS;
-      const toggleY = cluster.y + EXPAND_BUTTON_EDGE_GAP + EXPAND_BUTTON_RADIUS;
+      const toggleY = cluster.y + EXPAND_BUTTON_TOP_GAP + EXPAND_BUTTON_RADIUS;
       const toggleControl = createSvgElement('g', {
         class: 'pto-model-graphviz-toggle-control',
       });

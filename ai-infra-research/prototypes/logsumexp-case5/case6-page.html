@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>归约访存检查 · LogSumExp Case 06</title>
+<style>
+:root{color-scheme:dark;background:#151515;color:#eee;font:15px/1.5 system-ui}
+body{max-width:1152px;margin:32px auto;padding:0 24px}h1,h2,p{margin:0 0 12px}h2{font-size:18px}
+button,select{background:#313131;color:inherit;border:0;border-radius:999px;padding:7px 14px;font:inherit}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:none;text-decoration:underline;text-decoration-thickness:2px}
+button[aria-pressed=true]{background:#b1ef6b;color:#111}a{color:#b1ef6b}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:24px 0}
+.grids{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
+.grid{display:grid;gap:3px;grid-template-columns:repeat(16,minmax(0,1fr))}
+.grid button{border-radius:3px;min-width:0;padding:4px 0;font:12px monospace}
+.grid button[data-extra=true]:not([aria-pressed=true]){background:#624736;color:#fff}
+.readout{margin:22px 0;font:14px/1.7 ui-monospace,monospace}
+summary{cursor:pointer}pre{padding:16px;background:#202020;overflow:auto}
+</style>
+<main>
+  <p><a href="index.html" title="打开 FP32 归约和尾组核查">Case 05 · FP32</a></p>
+  <h1>归约访存检查 · LogSumExp Case 06</h1>
+  <p>[7,27,53,39] · FP16 · 归约轴 [0,1]</p>
+  <p>按预期轴分类核对源码请求与 UB 槽位。固定版本的 FP16 累加分支为空，页面保留数学归约集合和源码请求的区别。</p>
+  <div class="controls">
+    <label>输出行 c <select id="row" title="选择输出矩阵的行"></select></label>
+    <label>列组 <select id="group" title="切换完整组与尾组"></select></label>
+    <label>输入 a <select id="a" title="选择第一归约轴坐标"></select></label>
+    <label>输入 b <select id="b" title="选择第二归约轴坐标"></select></label>
+  </div>
+  <div class="grids">
+    <section><h2>GM 请求列 d</h2><div id="gm" class="grid"></div></section>
+    <section><h2>UB 局部槽位</h2><div id="ub" class="grid"></div></section>
+  </div>
+  <section id="selection" class="readout" aria-live="polite"></section>
+  <details id="source">
+    <summary title="展开测试参数、尾组请求和 FP16 分支的源码">核查固定源码</summary>
+    <div id="refs"></div>
+  </details>
+</main>
+<script>/* MAPPING_INLINE */</script>
+<script>const DATA=/* CASE_INLINE */;</script>
+<script>
+'use strict';
+const M=bindReduction(DATA);
+const $=id=>document.getElementById(id);
+const selects=['row','group','a','b'].map($);
+const state={lane:0};
+function options(select, count, label=String) {
+  select.innerHTML=Array.from({length:count},(_,i)=>`<option value="${i}">${label(i)}</option>`).join('');
+}
+options($('row'),DATA.shape[2]);
+options($('group'),Math.ceil(DATA.shape[3]/M.width),i=>`d=${i*M.width}–${Math.min(DATA.shape[3],(i+1)*M.width)-1}`);
+options($('a'),DATA.shape[0]);
+options($('b'),DATA.shape[1]);
+const escape=value=>String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render() {
+  const [c,outer,a,b]=selects.map(control=>Number(control.value));
+  const g=M.group(c,outer,Math.floor(b/DATA.innerTile));
+  const rowStart=(a*g.L+b-g.b0)*M.width;
+  const row=g.slots.slice(rowStart,rowStart+M.width);
+  for (const [id,field] of [['gm','d'],['ub','local']]) {
+    $(id).innerHTML=row.map(slot=>`<button data-lane="${slot.lane}" data-extra="${!slot.legalCoordinate}" aria-pressed="${slot.lane===state.lane}" title="${id==='gm'?'GM 请求列':'UB 槽位'} ${slot[field]}">${slot[field]}</button>`).join('');
+  }
+  const slot=row[state.lane];
+  const status=slot.legalCoordinate
+    ? `属于 y[${c},${slot.d}] 的数学归约输入。该输出对应 ${DATA.shape[0]*DATA.shape[1]} 个数学输入。`
+    : `额外请求。线性偏移${slot.inAllocation?`仍在输入分配区内，对应 x[${slot.alias}]`:'超出输入分配区'}；实际设备访问待确认。`;
+  $('selection').innerHTML=`<p>x[${slot.a},${slot.b},${slot.c},${slot.d}] → GM ${slot.bytes} B → UB ${slot.localBytes} B</p><p>请求 d=${g.d0}–${g.d0+M.width-1} · 轴内 d=${g.d0}–${g.d0+g.validLanes-1} · 源码写回参数 ${g.validLanes*DATA.elementBytes} B</p><p>${status}</p>`;
+}
+for(const id of ['gm','ub']) $(id).onclick=event=>{
+  const button=event.target.closest('[data-lane]');
+  if(!button)return;
+  state.lane=Number(button.dataset.lane);
+  render();
+  $(id).querySelector(`[data-lane="${state.lane}"]`)?.focus();
+};
+for(const select of selects) select.onchange=render;
+const refs=[
+  [DATA.sources.test,28,37,'Case 06 测试参数'],
+  [DATA.sources.kernel,836,853,'尾组请求、分组与写回'],
+  [DATA.sources.kernel,893,920,'FP16 ComputeSum 分支']
+];
+$('refs').innerHTML=refs.map(([src,start,end,label])=>`<section><a href="${src.url}#L${start}-L${end}">${label} · L${start}–L${end}</a><pre>${src.lines.slice(start-1,end).map((line,i)=>`${start+i}  ${escape(line)}`).join('\n')}</pre></section>`).join('');
+render();
+</script>
+</html>

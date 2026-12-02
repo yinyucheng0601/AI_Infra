@@ -56,13 +56,29 @@ def build(B,H,cores=48,core=0,origin='public'):
         interval('weightFp32Buf','γ FP32 · 当前核',A*4,cast,len(events),'weight',semantics='content retained across rows')
     elif shown:
         r=shown[0]; chunks=math.ceil(H/T); chunk_start=line('inline void ProcessChunkedRows'); second=line('off = 0;',line('float meanPlusEps = sumSq',chunk_start))
+        scratch_intervals=[]
+        first_uses=[
+            (line('Cast(resoFp32, xLocal',chunk_start),'将 X 转成 FP32，覆写工作缓冲'),
+            (line('Add(resoFp32, resoFp32, sq, nAlign);',chunk_start),'原地计算 X + R'),
+            (line('Mul(sq, resoFp32, resoFp32, nAlign);',chunk_start),'读取 X + R，生成平方值到 sq'),
+            (line('sumSq += scalar.GetValue(0);',chunk_start),'将归约结果累加到行级 sumSq'),
+        ]
+        second_uses=[
+            (line('Cast(resoFp32, xLocal',second),'将重读的 X 转成 FP32，覆写工作缓冲'),
+            (line('Add(resoFp32, resoFp32, sq, nAlign);',second),'原地重算 X + R'),
+            (line('Cast(resOutLocal, resoFp32',second),'读取 X + R，转换到独立的 R_out 队列'),
+            (line('Mul(resoFp32, resoFp32, sq, nAlign);',second),'原地乘以 RMS 倒数'),
+            (line('Mul(resoFp32, resoFp32, weightFp32',second),'原地乘以 γ'),
+            (line('Cast(yLocal, resoFp32',second),'读取归一化结果，转换到 Y 队列'),
+        ]
         for c in range(chunks):
             n=min(T,H-c*T);na=math.ceil(n/16)*16
             s=event(0,f'c{c} X + R 首读','input',r,c,src='CopyInChunk(xLocal')
             v=event(1,f'c{c} Cast → Add FP32 → Σ','reduce',r,c,src='ReduceNormal(scalar, sq, n);',parents=[events[s]['id']])
             f=event(3,f'c{c} Free X / R','free',r,c,src='inQueX.FreeTensor(xLocal);',after=chunk_start)
             for buf,nm in [('inQueX','X'),('inQueRes','R')]:interval(buf,f'{nm}[c{c}] · 第一遍',na*2,s,f+1,row=r,chunk=c)
-        event(3,'sumSq / H + eps','scalar',r,src='float meanPlusEps = sumSq * invH + this->eps;',after=chunk_start)
+            scratch_intervals.append((c,na,v,v,1,first_uses))
+        mean=event(3,'sumSq / H + eps','scalar',r,src='float meanPlusEps = sumSq * invH + this->eps;',after=chunk_start)
         for c in range(chunks):
             n=min(T,H-c*T);na=math.ceil(n/16)*16
             s=event(0,f'c{c} X + R 再读','reread',r,c,src='CopyInChunk(xLocal',after=second)
@@ -70,19 +86,28 @@ def build(B,H,cores=48,core=0,origin='public'):
             # Locate second-loop Free separately, not the first occurrence.
             f=event(3,f'c{c} Free X / R','free',r,c,src='inQueX.FreeTensor(xLocal);',after=second)
             ro=event(1,f'c{c} Cast → R_out','cast',r,c,src='Cast(resOutLocal, resoFp32',parents=[events[v]['id']])
-            wr=event(2,f'c{c} R_out → GM','write',r,c,src='CopyOutChunk(resOutLocal',parents=[events[v]['id']])
-            rs=event(1,f'c{c} Rsqrt / NR','reduce',r,c,src='Rsqrt<float>(sq, mean, nAlign);')
+            wr=event(2,f'c{c} R_out → GM','write',r,c,src='CopyOutChunk(resOutLocal',parents=[events[ro]['id']])
+            rs=event(1,f'c{c} Rsqrt / NR','reduce',r,c,src='Rsqrt<float>(sq, mean, nAlign);',parents=[events[mean]['id']])
+            rstd=event(1,f'c{c} × RMS 倒数','norm',r,c,src='Mul(resoFp32, resoFp32, sq, nAlign);',after=second,parents=[events[v]['id'],events[rs]['id']])
             w=event(0,f'c{c} γ → UB','weight',r,c,src='LoadWeightRow(weightFp32, off')
-            norm=event(1,f'c{c} × γ → Y','norm',r,c,src='Mul(resoFp32, resoFp32, weightFp32',parents=[events[w]['id'],events[rs]['id']])
-            wy=event(2,f'c{c} Y → GM','write',r,c,src='CopyOutChunk(yLocal',parents=[events[norm]['id']])
+            norm=event(1,f'c{c} × γ','norm',r,c,src='Mul(resoFp32, resoFp32, weightFp32',parents=[events[rstd]['id'],events[w]['id']])
+            ycast=event(1,f'c{c} Cast → Y','cast',r,c,src='Cast(yLocal, resoFp32',after=second,parents=[events[norm]['id']])
+            wy=event(2,f'c{c} Y → GM','write',r,c,src='CopyOutChunk(yLocal',parents=[events[ycast]['id']])
             for buf,nm in [('inQueX','X'),('inQueRes','R')]:interval(buf,f'{nm}[c{c}] · 第二遍',na*2,s,f+1,row=r,chunk=c)
             interval('outQueResOut',f'R_out[c{c}]',na*2,ro,wr+1,row=r,chunk=c)
-            interval('outQueY',f'Y[c{c}]',na*2,norm,wy+1,row=r,chunk=c)
+            interval('outQueY',f'Y[c{c}]',na*2,ycast,wy+1,row=r,chunk=c)
             interval('weightFp32Buf',f'γ[c{c}] FP32',na*4,w,norm+1,'weight',row=r,chunk=c,semantics='content use')
+            scratch_intervals.append((c,na,v,ycast,2,second_uses))
+        for c,na,start,last,pass_number,uses in scratch_intervals:
+            interval('resoFp32Buf',f'X + R[c{c}] · 第{"一" if pass_number==1 else "二"}遍',na*4,start,last+1,
+                     row=r,chunk=c,semantics='同一 FP32 工作缓冲由每个 chunk 覆写')
+            life[-1]['passNumber']=pass_number
+            life[-1]['sourceUses']=[dict(line=number,label=label) for number,label in uses]
+            life[-1]['sourceUseEndLine']=first_uses[2][0] if pass_number==1 else second_uses[-1][0]
     ticks=len(events)
     for l in life:
         endpoint=events[min(l['end']-1,ticks-1)]
-        l['endLine']=endpoint['line']
+        l['endLine']=l.pop('sourceUseEndLine',endpoint['line'])
         # A display endpoint is not an allocation-release event.
         l['endpointKind']={'free':'queue-return','wait':'reuse-wait','window':'window-cut','drain':'writeback-wait'}.get(endpoint['kind'],'last-modeled-use')
         l['queueReturnLine']=None

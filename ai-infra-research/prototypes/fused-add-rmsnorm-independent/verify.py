@@ -28,6 +28,20 @@ for c in d['cases']:
   check(sum(e['kind']=='reread' for e in c['events'])==math.ceil(H/4096),'second-pass chunks')
   for e in c['events']:
    if e['kind']=='reread':check(e['line']==218,'reread points to second source loop')
+  scratch=sorted((l for l in c['life'] if l['buffer']=='resoFp32Buf'),key=lambda l:l['start'])
+  chunks=math.ceil(H/4096)
+  check([(l['passNumber'],l['chunk']) for l in scratch]==[(p,j) for p in (1,2) for j in range(chunks)],'one FP32 use interval per pass and chunk')
+  for interval in scratch:
+   first=interval['passNumber']==1
+   expected_size=math.ceil(min(4096,H-interval['chunk']*4096)/16)*16*4
+   check(interval['size']==expected_size and interval['displayOffset']==0,'scratch reuse shares one logical origin with aligned extent')
+   check(interval['endLine']==(201 if first else 260),'last scratch consumer')
+   expected_lines=[196,199,201,206] if first else [224,227,232,254,257,260]
+   check([use['line'] for use in interval['sourceUses']]==expected_lines,'pinned per-pass source uses')
+   if not first:
+    events=c['events'][interval['start']:interval['end']]
+    check([e['line'] for e in events if e['line'] in (227,254,257,260)]==[227,254,257,260],'second-pass scratch active from Add to Y Cast')
+  check(all(a['end']<=b['start'] for a,b in zip(scratch,scratch[1:])),'chunk overwrites follow previous use')
  # Shared visual packing: concurrently live objects never occupy the same band/extent.
  for i,a in enumerate(c['life']):
   for b in c['life'][i+1:]:

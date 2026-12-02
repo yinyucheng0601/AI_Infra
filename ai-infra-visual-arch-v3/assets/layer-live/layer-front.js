@@ -18,46 +18,41 @@ function group(id,title,description,body,kind='structure',query=false){
  nodes[id]={title,description,query};
  return `<g class="front-node ${kind}" data-node="${id}" role="button" tabindex="0" aria-label="${esc(title)}" aria-pressed="${selectedNode===id}"><title>${esc(description)}</title>${body}</g>`;
 }
-function op(id,x,y,w,title,description){return group(id,title,description,`<rect class="op" x="${x-w/2}" y="${y-24}" width="${w}" height="48" rx="24"/>${text(x,y,title,'op-label')}`)}
-// Square grid cells with equal border padding; labels overlay the grid.
-function matrix(x,y,w,h,color,seed=0,anomalySamples=[],rows=2){
- const padding=6,gap=3,iw=w-padding*2,ih=h-padding*2;
- const cols=Math.max(2,Math.round((iw+gap)/((ih-gap*(rows-1))/rows+gap)));
- const cell=Math.min((iw-gap*(cols-1))/cols,(ih-gap*(rows-1))/rows);
- const dx=(iw-cell)/(cols-1),dy=(ih-cell)/(rows-1);
- const alertBins=new Set(anomalySamples.map(index=>Math.floor(Math.floor(index/64)*rows/64)*cols+Math.floor(index%64*cols/64)));
- let a=`<rect class="tensor-outline" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#111" stroke="${color}"/>`;
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
-  const alert=alertBins.has(r*cols+c),opacity=alert?1:.22+((r*17+c*7+seed*3)%5)/50;
-  a+=`<rect class="grid-cell" x="${x+padding+c*dx}" y="${y+padding+r*dy}" width="${cell}" height="${cell}" fill="${alert?'#FD5644':color}" opacity="${opacity}"/>`;
- }
- return a;
+const operationCategories={
+ 'attn-read':'norm','q-down':'linear',kv:'linear',mla:'attention',
+ 'attn-write':'norm','ffn-read':'norm','ffn-write':'norm',
+ ffn:{dense:'activation',moe:'router'},'ffn-output':{dense:'linear',moe:'reduce'}
+};
+function op(id,x,y,w,title,description){
+ const categories=operationCategories[id];
+ const category=typeof categories==='string'?categories:categories?.[state.layer>=2?'moe':'dense'];
+ const glyph=window.PtoOpGlyph.render({id,category,label:title,x:x-w/2,y:y-24,width:w,height:48});
+ return group(id,title,description,glyph);
 }
+const roleGlyph=window.PtoTensorRoleGlyph;
 function tensor(id,x,y,title,description,kind='activation',query=false,streams=false){
- const color=COLORS[kind],w=streams?300:kind==='activation'?180:140,h=query?62:streams?44:kind==='activation'?38:48;
- const seed=[...id].reduce((n,c)=>n+c.charCodeAt(0),0);
- const anomalySamples=query&&state.ready&&state.mode===kind?(state.anomalySamples||[]):[];
- const hasAlert=anomalySamples.length>0;
- let body=matrix(x-w/2,y,w,h,color,seed,anomalySamples,query?3:2);
- if(hasAlert){
-  body+=text(x+w/2+8,y-8,'!','anomaly-mark');
-  description+=` ${anomalySamples.length} 个采样点超阈值；橙红格表示对应区域含异常采样。`;
- }
- if(query){
-  const shape=kind==='activation'?'T × 1024':'1024 × 2560';
-  const rms=state.ready&&state.mode===kind&&Number.isFinite(state.rms)?state.rms.toFixed(4):'—';
-  body+=text(x,y+21,`[${shape}]`,'tensor-label');
-  body+=text(x,y+43,`RMS ${rms}`,'tensor-label tensor-rms');
-  description+=` 采样 RMS ${rms}。`;
- }else body+=text(x,y+h/2,title,'tensor-label');
- return group(id,title,description,body,kind+(hasAlert?' has-alert':''),query);
+ const width=streams?300:kind==='activation'?180:140;
+ const height=query?62:streams?roleGlyph.minHeight(3):kind==='activation'?38:48;
+ const active=query&&state.ready&&state.mode===kind;
+ const anomalies=active?(state.anomalySamples||[]):[];
+ const rms=active&&Number.isFinite(state.rms)?state.rms.toFixed(4):'—';
+ const metadata=query?`RMS ${rms}`:'';
+ const glyph=roleGlyph.render({variant:'tensor',id,label:title,metadata,color:COLORS[kind],width,height});
+ const badge=anomalies.length?text(width+8,-8,'!','anomaly-mark'):'';
+ if(query)description+=` 采样 RMS ${rms}。`;
+ if(anomalies.length)description+=` ${anomalies.length} 个采样点超阈值。打开矩阵查看位置。`;
+ return group(id,title,description,`<g transform="translate(${x-width/2} ${y})">${glyph}${badge}</g>`,kind+(anomalies.length?' has-alert':''),query);
 }
 function path(d,kind='activation'){return `<path class="front-edge ${kind}" d="${d}" stroke="${EDGE_COLOR}" marker-end="url(#front-${kind})"/>`}
-function add(id,x,y){return group(id,'4 路逐元素相加','H_res 混合后的四路残差，加上 H_post 写回的四路分支结果。此处不是单流恒等旁路。',`<circle class="residual-circle" cx="${x}" cy="${y}" r="19"/><path class="add-mark" d="M${x-6} ${y} H${x+6} M${x} ${y-6} V${y+6}"/>`)}
+function add(id,x,y){return group(id,'4 路逐元素相加','H_res 混合后的四路残差，加上 H_post 写回的四路分支结果。此处不是单流恒等旁路。',window.PtoOpGlyph.renderResidual({variant:'add',cx:x,cy:y,diameter:38}))}
 function render(){
  const {layer,mode}=state,moe=layer>=2;nodes={};
  svg.dataset.mode=mode;svg.dataset.layer=layer;
  let b=`<defs>${Object.keys(COLORS).map(k=>`<marker id="front-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="${EDGE_COLOR}" stroke-width="1.3"/></marker>`).join('')}</defs>`;
+ const framed=host.classList.contains('atlas-front-layout');
+ if(framed){
+  b+=`<g class="layer-architecture-frame" pointer-events="none"><rect x="1" y="1" width="1058" height="1118" fill="none" stroke="#555" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${text(19,27,`L${layer} · PanGu Decoder`,'layer-frame-label','start')}</g>`;
+ }
  b+='<rect class="sublayer" x="75" y="108" width="950" height="474" rx="9"/><rect class="sublayer" x="75" y="648" width="950" height="358" rx="9"/>';
  b+=text(95,137,'01  MLA / Attention','section-label','start')+text(95,674,`02  ${moe?'MoE · 256 experts / top-8':'Dense FFN · SwiGLU'}`,'section-label','start');
  // Main branch reads a single H-vector from four streams; H_res mixes the bypass.
@@ -93,6 +88,9 @@ function render(){
  b+=tensor('ffn-weight',793,778,'W_FFN','FFN 参数集合：Dense 层包含 Gate、Up、Down 投影；MoE 层包含 Router、路由专家与共享专家参数。','weight');
  b+=tensor('ffn-gradient',953,778,'∂L/∂W_FFN','FFN 参数梯度集合，与相应权重逐坐标对应。','gradient');
  b+=`<g class="weight">${text(836,451,'其余参数折叠','minor')}</g>`;
+ if(framed){
+  b+='<g id="layer-frame-close" class="layer-frame-close" role="button" tabindex="0" aria-label="关闭层内计算图，返回模型总览"><title>返回模型总览</title><rect x="1009" y="8" width="38" height="38" rx="19" fill="transparent"/><path d="M1022 21l12 12m0-12l-12 12" fill="none" stroke="#eee" stroke-width="1.5" pointer-events="none"/></g>';
+ }
  svg.innerHTML=b;svg.setAttribute('aria-label',`L${layer} ${moe?'MoE':'Dense'} 层内图，${mode} 模式，训练参考结构`);
  if(!panel.hidden&&selectedNode&&nodes[selectedNode])showNode(selectedNode,false);
 }
@@ -100,7 +98,7 @@ function positionNodePanel(){
  if(panel.hidden||host.hidden)return;
  const node=svg.querySelector(`[data-node="${selectedNode}"]`);
  if(!node)return;
- const anchor=node.querySelector('.op,.tensor-outline,circle')||node;
+ const anchor=node.querySelector('.op,.ai-role-outline,circle')||node;
  const rect=anchor.getBoundingClientRect(),gap=12,margin=12;
  const width=panel.offsetWidth,height=panel.offsetHeight;
  const left=Math.max(margin,Math.min(rect.left,window.innerWidth-width-margin));
@@ -124,7 +122,21 @@ panel.querySelector('#front-node-close').addEventListener('click',()=>{panel.hid
 const infoButton=host.querySelector('#front-info-button'),evidence=host.querySelector('#front-evidence');
 infoButton.addEventListener('click',()=>{evidence.hidden=!evidence.hidden;infoButton.setAttribute('aria-expanded',String(!evidence.hidden))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.hidden=true;evidence.hidden=true;infoButton.setAttribute('aria-expanded','false')}});
-function fit(){zoom=1;svg.setAttribute('viewBox','0 0 1060 1120');positionNodePanel()}
+function fit(){
+ zoom=1;
+ const {width,height}=svg.getBoundingClientRect();
+ if(host.classList.contains('atlas-front-layout')&&width&&height){
+  const style=getComputedStyle(host);
+  const top=parseFloat(style.getPropertyValue('--front-fit-top'));
+  const bottom=parseFloat(style.getPropertyValue('--front-fit-bottom'));
+  const right=parseFloat(style.getPropertyValue('--front-fit-right'));
+  const left=width<=760?14:Math.min(260,Math.max(24,width*.16));
+  const scale=Math.min(Math.max(1,width-left-right)/1060,Math.max(1,height-top-bottom)/1120);
+  const cx=(width+left-right)/2,cy=(height+top-bottom)/2;
+  svg.setAttribute('viewBox',`${530-cx/scale} ${560-cy/scale} ${width/scale} ${height/scale}`);
+ }else svg.setAttribute('viewBox','0 0 1060 1120');
+ positionNodePanel();
+}
 function scale(factor,cx=530,cy=560){const next=Math.max(.65,Math.min(4,zoom*factor)),v=svg.viewBox.baseVal,r=zoom/next;svg.setAttribute('viewBox',`${cx+(v.x-cx)*r} ${cy+(v.y-cy)*r} ${v.width*r} ${v.height*r}`);zoom=next;positionNodePanel()}
 host.querySelectorAll('[data-zoom]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.zoom==='fit')fit();else{const v=svg.viewBox.baseVal;scale(button.dataset.zoom==='in'?1.25:.8,v.x+v.width/2,v.y+v.height/2)}}));
 svg.addEventListener('wheel',e=>{e.preventDefault();const m=svg.getScreenCTM();if(!m)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());scale(Math.exp(-Math.max(-160,Math.min(160,e.deltaY))*.0015),p.x,p.y)},{passive:false});
@@ -133,7 +145,7 @@ svg.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-d
 svg.addEventListener('pointerup',()=>{drag=null});svg.addEventListener('pointercancel',()=>{drag=null;moved=false});
 window.addEventListener('resize',positionNodePanel);
 new ResizeObserver(positionNodePanel).observe(host);
-window.LayerFront={glyphs:{matrix,colors:COLORS},update(next){state=next;const key=[next.layer,next.mode,next.ready,next.rms,(next.anomalySamples||[]).join(',')].join(':');if(!host.hidden&&key!==lastKey){lastKey=key;render()}},setVisible(visible){host.hidden=!visible;if(visible){lastKey='';render();fit()}else{panel.hidden=true;evidence.hidden=true;infoButton.setAttribute('aria-expanded','false')}},fit};
+window.LayerFront={glyphs:{colors:COLORS},update(next){state=next;const key=[next.layer,next.mode,next.ready,next.rms,(next.anomalySamples||[]).join(',')].join(':');if(!host.hidden&&key!==lastKey){lastKey=key;render()}},setVisible(visible){host.hidden=!visible;if(visible){lastKey='';render();fit()}else{panel.hidden=true;evidence.hidden=true;infoButton.setAttribute('aria-expanded','false')}},fit};
 document.getElementById('cycle-view').title='点击轮切：2.5D → Front → Side';
 document.getElementById('cycle-view').setAttribute('aria-label','当前视角 2.5D，点击切换 Front');
 })();

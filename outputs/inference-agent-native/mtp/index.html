@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>首个 Token 分叉 · DeepSeek V4</title>
+<style>/* Import explicitly; map to existing tokens rather than overriding global elements.
+   These are defaults, not evidence of accessibility compliance on every surface. */
+:root {
+  --ss-bg: #111111;
+  --ss-surface: #181818;
+  --ss-inspector: #202020;
+  --ss-text: #e8e8e8;
+  --ss-text-secondary: #b0b0b0;
+  --ss-text-muted: #a0a0a0;
+  --ss-divider: #383838; /* Decorative only. */
+  --ss-boundary: #858585; /* Necessary interactive boundaries. */
+  --ss-selection: #f0f0f0;
+  --ss-anomaly: #fd5644;
+  --ss-font: Arial, "Noto Sans CJK SC", sans-serif;
+  --ss-font-data: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --ss-type-focus: clamp(2.75rem, 4vw, 4.5rem);
+  --ss-type-title: clamp(1.375rem, 2vw, 2rem);
+  --ss-type-value: 0.9375rem;
+  --ss-type-label: 0.8125rem;
+  --ss-type-body: 0.875rem;
+  --ss-space-1: 4px;
+  --ss-space-2: 8px;
+  --ss-space-3: 12px;
+  --ss-space-4: 20px;
+  --ss-space-5: 32px;
+  --ss-space-6: 48px;
+  --ss-page-inset: clamp(16px, 3vw, 48px);
+  --ss-line: 1px;
+  --ss-line-focus: 2px;
+  --ss-radius-control: 2px;
+  --ss-radius-panel: 4px;
+  /* Dark spatial-canvas Liquid Glass v2 materials (aligned with liquid-glass.css). */
+  --ss-ui-fill: rgb(255 255 255 / 5%);
+  --ss-ui-border: transparent; /* v2 uses directional shine, no full border. */
+  --ss-ui-blur: blur(1px);
+  --ss-ui-panel-fill: rgb(44 44 44 / 86%);
+  --ss-ui-panel-border: transparent;
+  --ss-ui-panel-blur: blur(24px);
+  --ss-ui-icon-fill: rgb(255 255 255 / 5%);
+  --ss-ui-icon-border: transparent;
+  --ss-ui-fallback: #242424;
+  --ss-ui-radius: 999px;
+  --ss-ui-panel-radius: 20px;
+  --ss-ui-selected-fill: #ffffff;
+  --ss-ui-selected-text: #111111;
+  --ss-ui-icon-size: 18px;
+  --ss-ui-hit-size: 36px;
+  --ss-ui-touch-hit-size: 44px;
+  /* Context volumes only, not numerical data encoding. */
+  --ss-context-top: #272727;
+  --ss-context-side-light: #222222;
+  --ss-context-side-dark: #1f1f1f;
+  --ss-context-occluder-opacity: 0.25; /* Apply once to the whole group. */
+  --ss-motion-feedback: 160ms;
+  --ss-motion-structure: 320ms;
+  --ss-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ss-motion-feedback: 0ms;
+    --ss-motion-structure: 0ms;
+  }
+}
+</style>
+<style>/* Liquid glass v2; host owns layout, radius, positioning and interaction. */
+[data-liquid-glass]{--glass-ink:#eee;--glass-fill:rgb(255 255 255 / 5%);color:var(--glass-ink);border:0}
+[data-theme=light] [data-liquid-glass]{--glass-ink:#252525;--glass-fill:transparent}
+[data-liquid-glass=control],[data-liquid-glass=icon]{background:var(--glass-fill);box-shadow:0 7px 20px rgb(0 0 0 / 8%);isolation:isolate}
+.liquid-b-shine{position:absolute!important;inset:0;display:block;pointer-events:none;border-radius:inherit;z-index:-1}
+[data-liquid-glass=control] :is(button:not([aria-pressed=true]),select,[data-liquid-readout]){color:var(--glass-ink);text-shadow:none}
+[data-liquid-glass=panel]{background:rgb(44 44 44 / 86%);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 16px 48px rgb(0 0 0 / 18%),0 3px 10px rgb(0 0 0 / 8%)}
+[data-theme=light] [data-liquid-glass=panel]{background:rgb(255 255 255 / 74%);box-shadow:0 16px 48px rgb(0 0 0 / 10%),0 3px 10px rgb(0 0 0 / 5%)}
+[data-liquid-glass=panel] :is(p,legend,[data-liquid-muted]){color:var(--glass-ink);opacity:.7}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ [data-liquid-glass]{background:#242424}
+ [data-theme=light] [data-liquid-glass]{background:#f3f3f3}
+}
+</style>
+<style>.sequence-nav{position:relative;width:100%;height:44px;display:flex;align-items:center;gap:3px;touch-action:none;user-select:none;font:12px system-ui;color:#ddd}
+.sequence-nav button{position:relative;flex:1 1 0;min-width:0;height:28px;min-height:0;padding:0;border:0;border-radius:2px;background:#666;cursor:pointer;color:inherit}
+.sequence-nav button:hover{background:#aaa}.sequence-nav button[aria-current=step]{background:#eee;color:#111}
+.sequence-nav .sequence-label{position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:12px system-ui;color:#eee}
+.sequence-nav button:not([aria-current=step]) .sequence-label{display:none}.sequence-nav button:hover .sequence-label,.sequence-nav button:focus-visible .sequence-label{display:block;background:#242424;padding:5px 8px;border-radius:5px;z-index:3}
+.sequence-nav button:focus-visible,.sequence-window:focus-visible{outline:2px solid white;outline-offset:3px}
+.sequence-nav[data-variant=time]{gap:0;background:transparent;height:36px;margin:4px 0}
+.sequence-nav[data-variant=time] button{position:absolute;top:8px;height:20px;border:0;border-radius:2px;background:#606060}
+.sequence-nav[data-variant=time] button:hover{background-color:#929292}
+.sequence-nav[data-variant=time] button[aria-current=step]{background-color:#b8b8b8}
+.sequence-window{position:absolute;top:0;bottom:0;min-width:6px;border:1px solid #eee;border-radius:6px;background:transparent;cursor:grab;touch-action:none}
+.sequence-window:active{cursor:grabbing}
+.sequence-handle{position:absolute;top:0;bottom:0;width:16px;cursor:ew-resize}
+.sequence-handle:first-child{left:-8px}.sequence-handle:last-child{right:-8px}
+.sequence-handle::after{content:"";position:absolute;left:7px;top:9px;bottom:9px;width:2px;border-radius:1px;background:#eee;box-shadow:0 0 0 2px #202020}
+.sequence-handle:hover::after{background:#fff}
+.sequence-nav button[data-kind=prefill]{background-image:repeating-linear-gradient(135deg,transparent 0 3px,#ffffff42 3px 4px)!important}
+.sequence-nav button[data-kind=prefill][aria-current=step]{background-image:repeating-linear-gradient(135deg,transparent 0 3px,#11111165 3px 4px)!important}
+.sequence-alert{position:absolute;top:-7px;left:50%;width:4px;height:4px;transform:translateX(-50%);border-radius:50%;background:#fd5644;pointer-events:none}
+.sequence-nav[data-variant=time] button[data-alert=true],.sequence-nav button[data-alert=true]{background-color:#be493d}
+.sequence-nav[data-variant=time] button[data-alert=true]:hover{background-color:#e25a49}
+.sequence-nav[data-variant=time] button[data-alert=true][aria-current=step]{background-color:#ffb4aa}
+</style>
+<style>:root {
+  color-scheme: dark;
+  --ink: #eee;
+  --muted: #a9a9a9;
+  --selection: #c7f684;
+  --related: #e1edce;
+  --difference: #fa9a76;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --margin: clamp(18px, 3.25vw, 54px);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; overflow: hidden; background: var(--ss-bg); color: var(--ink); }
+button, output { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+button, summary, a { touch-action: manipulation; }
+button:focus-visible, a:focus-visible, summary:focus-visible, pre:focus-visible { outline: 0; text-decoration: underline; text-underline-offset: 4px; }
+button:hover, button:focus-visible { background-color: #ffffff16; }
+a { color: inherit; text-underline-offset: 4px; }
+.identity, .modes, .top-actions, .legend, .bottom-center, .zoom-controls { position: fixed; z-index: 2; }
+.identity { top: 32px; left: var(--margin); pointer-events: none; }
+.identity p, .identity h1 { margin: 0; }
+.product-id { display: flex; gap: 9px; align-items: center; color: #c9c9c9; font: 11px var(--mono); }
+.product-id span { width: 6px; height: 6px; background: var(--selection); border-radius: 50%; }
+.identity h1 { margin: 12px 0 8px; font-size: clamp(25px, 3.1vw, 46px); font-weight: 470; letter-spacing: -.045em; line-height: 1.1; }
+.configuration { color: var(--muted); font: 11px var(--mono); }
+.floating { display: flex; align-items: center; gap: 3px; padding: 4px; border-radius: var(--ss-ui-radius); min-height: 44px; }
+.floating button { min-height: var(--ss-ui-hit-size); padding: 0 12px; border-radius: 999px; white-space: nowrap; font-size: 12px; }
+.floating button[aria-pressed="true"] { background: var(--ss-ui-selected-fill); color: var(--ss-ui-selected-text); }
+.modes { top: 33px; left: 50%; transform: translateX(-50%); }
+.top-actions { right: var(--margin); top: 33px; display: flex; gap: 8px; }
+.icon { position: relative; width: 38px; height: 38px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 21px; }
+.icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.icon[aria-expanded="true"] { color: var(--selection); }
+.legend { left: var(--margin); bottom: 35px; display: flex; gap: 14px; font-size: 11px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 1px; background: #555; }
+.legend .gap { background: repeating-linear-gradient(135deg, #222 0 2px, #666 2px 3px); }
+.legend .diff { background: var(--difference); }
+.legend .focus { background: var(--selection); }
+.bottom-center { left: 50%; transform: translateX(-50%); bottom: 22px; }
+#next { background: #ffffff13; }
+#next:hover, #next:focus-visible { background: #ffffff25; }
+.zoom-controls { right: var(--margin); bottom: 22px; }
+.zoom-controls button { padding: 0 9px; min-width: 33px; }
+#zoom { min-width: 44px; text-align: center; font: 11px var(--mono); color: var(--muted); }
+#canvas { position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none; background-image: radial-gradient(#ffffff0e .65px, transparent .9px); background-size: 24px 24px; }
+#canvas.dragging { cursor: grabbing; user-select: none; }
+#world { position: absolute; transform-origin: 0 0; }
+#diagram { width: 100%; height: 100%; display: block; overflow: visible; }
+#diagram text { fill: var(--ink); pointer-events: none; }
+#diagram .muted { fill: var(--muted); }
+#diagram .dim { fill: #858585; }
+#diagram .mono { font-family: var(--mono); }
+#diagram .diff-text { fill: var(--difference); }
+#diagram .skill { fill: var(--selection); }
+#diagram .rule { stroke: #3b3b3b; }
+#diagram .band { fill: #2b2b2b; }
+#diagram .tape-empty { fill: url(#uncollected); }
+#diagram .tape-mark { fill: var(--difference); }
+#diagram .tape-focus { fill: var(--selection); }
+#diagram .tape-value { fill: #111; }
+#diagram .index-rule { stroke: #d1d1d1; stroke-width: 1; stroke-dasharray: 2 5; opacity: .45; }
+#diagram .rank-cell { fill: #282828; }
+#diagram .rank-cell.winner { fill: #3c3733; }
+#diagram .rank-id { fill: #eee; }
+#diagram .rank-value { fill: #b8b8b8; }
+#diagram [data-token], #diagram [data-check] { cursor: pointer; outline: 0; }
+#diagram [data-token][aria-pressed="true"] .rank-cell, #diagram [data-check][aria-pressed="true"] .check-title { fill: var(--selection); }
+#diagram [data-token].related .rank-cell, #diagram [data-token].peek .rank-cell { fill: var(--related); }
+#diagram [data-token][aria-pressed="true"] text, #diagram [data-token].related text, #diagram [data-token].peek text, #diagram [data-check][aria-pressed="true"] .check-name { fill: #111; }
+#diagram [data-token]:focus-visible .rank-id, #diagram [data-check]:focus-visible .check-name { text-decoration: underline; text-underline-offset: 3px; }
+#diagram [data-token]:hover:not([aria-pressed="true"]):not(.related) .rank-cell, #diagram [data-token]:focus-visible:not([aria-pressed="true"]):not(.related) .rank-cell, #diagram [data-check]:hover:not([aria-pressed="true"]) .check-title, #diagram [data-check]:focus-visible:not([aria-pressed="true"]) .check-title { fill: #515151; }
+#diagram .rank-match { opacity: .28; }
+#diagram .rank-match.first { opacity: .6; }
+#diagram .rank-match.related, #diagram .rank-match.peek { opacity: 1; }
+#diagram .rank-match.related path { stroke: var(--selection); }
+#diagram .rank-match.peek path { stroke: var(--related); }
+#diagram .check-title { fill: #272727; }
+#diagram .check-sequence { fill: #282828; }
+#diagram .check-sequence.different { fill: #422c25; }
+#diagram .check-answer { fill: #303b29; }
+#sequence-host { position: absolute; }
+#sequence.sequence-nav { height: 17px; gap: 2px; }
+#sequence.sequence-nav button { height: 13px; border-radius: 2px; background: #505050; }
+#sequence.sequence-nav button[data-alert="true"] { background: var(--difference); }
+#sequence.sequence-nav button:hover { background: #aaa; }
+#sequence.sequence-nav button[aria-current="step"] { background: var(--selection); color: #111; }
+#sequence.sequence-nav button:focus-visible { outline: 0; background-image: linear-gradient(0deg,#111 0 2px,transparent 2px); }
+#sequence .sequence-label { display: none; }
+.panel, dialog { padding: 16px 18px 18px; border-radius: var(--ss-ui-panel-radius); color: var(--ink); }
+.panel { position: fixed; right: var(--margin); top: 88px; z-index: 5; width: min(335px, calc(100vw - 2 * var(--margin))); max-height: calc(100dvh - 160px); overflow: auto; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panel-head h2 { margin: 0; font-size: 17px; font-weight: 520; }
+.panel-head .close { width: 32px; height: 32px; }
+.panel h3, dialog h3 { margin: 14px 0 5px; font-size: 13px; font-weight: 600; }
+.panel p, dialog p { margin: 6px 0 10px; line-height: 1.55; font-size: 13px; color: #dedede; }
+.panel .detail { color: #ddd; font-family: var(--mono); }
+.panel dl { display: grid; grid-template-columns: auto minmax(0,1fr); margin: 13px 0; gap: 6px 14px; font-size: 12px; }
+.panel dt { color: #bebebe; }
+.panel dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); }
+.panel a { font-size: 12px; }
+.panel details { border-top: 1px solid #ffffff21; margin-top: 15px; padding-top: 10px; }
+summary { cursor: pointer; font-size: 13px; }
+.action { display: inline-block; min-height: 34px; margin-top: 10px; padding: 0 12px; border-radius: 99px; background: #ffffff16; font-size: 12px; }
+pre { overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 9px 0 0; padding: 11px; border-radius: 8px; background: #121212; font: 11px/1.55 var(--mono); }
+.panel pre { max-height: 130px; }
+#copy-status, #prompt-status { display: block; font-size: 11px; color: var(--selection); }
+#copy-status:not(:empty), #prompt-status:not(:empty) { margin-top: 8px; }
+dialog { width: min(530px, calc(100vw - 30px)); max-height: 85dvh; border: 0; }
+dialog::backdrop { background: #0009; }
+.prompt { position: relative; }
+.prompt pre { padding-right: 55px; }
+.prompt .icon { position: absolute; right: 5px; top: 5px; }
+#tooltip { position: fixed; z-index: 10; max-width: min(310px, calc(100vw - 20px)); padding: 6px 9px; border-radius: 6px; background: #292929; color: #eee; font-size: 12px; pointer-events: none; }
+@media(max-width: 860px) {
+  .identity { top: 22px; }
+  .top-actions { top: 23px; }
+  .modes { top: 112px; }
+  .legend { bottom: 80px; gap: 10px; }
+  .bottom-center { left: var(--margin); transform: none; bottom: 17px; }
+  .zoom-controls { bottom: 17px; }
+  .panel { top: 162px; max-height: calc(100dvh - 245px); }
+}
+@media (max-width: 380px) {
+  .floating button { padding-left: 8px; padding-right: 8px; }
+  #zoom { min-width: 34px; }
+}
+</style>
+</head>
+<body>
+<header class="identity">
+  <p class="product-id"><span></span> DeepSeek V4 Flash · W8A8</p>
+  <h1>首个 Token 分叉</h1>
+  <p class="configuration">Greedy Decode · MTP K=1</p>
+</header>
+<nav id="modes" class="modes floating" data-liquid-glass="control" aria-label="对比记录">
+  <button type="button" data-mode="original" data-tip="查看原始发布记录，首个差异位于索引 21" aria-pressed="false">原始发布</button>
+  <button type="button" data-mode="canonical" data-tip="查看修正发布后的 Top-4 logits，首个差异位于索引 48" aria-pressed="true">修正发布后</button>
+  <button type="button" data-mode="retest" data-tip="查看较新版本的同路径重复结果" aria-pressed="false">重复基线</button>
+</nav>
+<div class="top-actions"><button class="icon" id="evidenceToggle" data-liquid-glass="icon" data-tip="当前选择" aria-label="查看当前选择" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button><button class="icon" id="infoToggle" data-liquid-glass="icon" data-tip="来源与前提" aria-label="来源与前提" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg></button></div>
+<main id="canvas" aria-label="Token 分叉画布，可拖动并滚轮缩放">
+  <div id="world">
+    <svg id="diagram" aria-label="Token 序列位置和 Top-4 排名">
+      <defs id="markers"></defs><g id="scene"></g>
+    </svg>
+    <div id="sequence-host"><div id="sequence" aria-label="生成 Token 索引"></div></div>
+  </div>
+</main>
+<div id="legend" class="legend"></div>
+<div class="bottom-center floating" data-liquid-glass="control">
+  <button id="locate" type="button" data-tip="在序列中定位首个已报告的差异">定位首个分叉</button>
+  <button id="next" type="button" data-tip="打开当前对象的复测条件与所需记录">继续调查</button>
+</div>
+<div class="zoom-controls floating" data-liquid-glass="control">
+  <button id="minus" type="button" aria-label="缩小" data-tip="缩小画布">−</button>
+  <output id="zoom" aria-label="当前缩放"></output>
+  <button id="plus" type="button" aria-label="放大" data-tip="放大画布">＋</button>
+  <button id="fit" type="button" data-tip="将整张图适配视口">Fit</button>
+</div>
+<aside id="inspector" class="panel" data-liquid-glass="panel" aria-label="证据检查器" hidden>
+  <div class="panel-head"><h2>证据检查器</h2><button type="button" class="icon close" data-close="inspector" data-tip="关闭检查器" aria-label="关闭检查器">×</button></div>
+  <div id="readouts"></div>
+  <details id="handoff">
+    <summary data-tip="查看当前对象的调查问题与完整上下文">继续调查</summary>
+    <p id="question"></p>
+    <button type="button" id="copy" class="action" data-tip="复制当前选择、来源、缺失字段与复测条件">复制调查上下文</button>
+    <pre id="payload" tabindex="0" data-tip="查看将复制的结构化调查上下文"></pre>
+  </details>
+  <output id="copy-status" role="status"></output>
+</aside>
+<aside id="info" class="panel" data-liquid-glass="panel" aria-label="来源与前提" hidden>
+  <div class="panel-head"><h2>来源与前提</h2><button type="button" class="icon close" data-close="info" data-tip="关闭来源与前提" aria-label="关闭来源与前提">×</button></div>
+  <h3>价值</h3><p>从首个不同的 Token 回查主模型排位，区分目标预测差异与输出发布记录。</p>
+  <h3>使用</h3><p>点选序列格或 Top-4 中的 Token。切换原始发布、修正发布后与重复基线，核对各自的运行证据。</p>
+  <h3>来源与前提</h3><p>历史记录采用生成 Token 的零基索引。重复基线来自 2026-08-24 的另一组版本。</p>
+  <div id="info-links"></div>
+  <button id="usage" class="action" type="button" data-tip="打开本页的按需使用教程">使用教程</button>
+</aside>
+<dialog id="tutorial" data-liquid-glass="panel" aria-labelledby="tutorial-title">
+  <div class="panel-head"><h2 id="tutorial-title">如何追查分叉</h2><button type="button" class="icon close" id="tutorial-close" data-tip="关闭教程" aria-label="关闭教程">×</button></div>
+  <h3>价值</h3><p>用同一提交前缀上的 Top-4 排名核对 greedy winner，或用同路径重复结果判断基线能否用于精确对比。</p>
+  <h3>使用</h3><p>定位首个分叉，点选任一候选 Token，查看两边的精确 logits。需要补采时，复制当前调查上下文。</p>
+  <div class="prompt">
+    <button type="button" class="icon" id="copy-prompt" aria-label="复制调用提示" data-tip="复制调用提示">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+    </button>
+    <pre id="prompt-text">用 ai-infra-investigation 核对 DeepSeek V4 AR 与 MTP 的第一个生成 Token 分叉。先核查同路径复测与提交前缀，再对齐 target row 0 的 Top-K、草稿、接受长度和实际提交窗口。保留版本及原始记录定位。</pre>
+  </div>
+  <output id="prompt-status" role="status"></output>
+  <h3>扩展</h3><p>加入每步草稿、接受长度和提交窗口后，可把缺失的流程格连接到相应记录。需定位算子时，再采集同前缀下 S=1 与 S=2 的逐层输出。</p>
+</dialog>
+<div id="tooltip" role="tooltip" hidden></div>
+<script>/* Liquid Glass Controls v2.0.0 — classic script, no build step. */
+(() => {
+"use strict";
+if (window.LiquidGlassControls) return;
+/*
+MIT License
+
+Copyright (c) 2026 Riz Roze
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/**
+ * Liquid Glass — Real optical refraction for the web.
+ *
+ * Uses Canvas 2D to generate displacement maps fed into SVG feDisplacementMap
+ * filters. Three separate passes (one per RGB channel) with slightly different
+ * scale values create chromatic aberration at the edges.
+ *
+ * Chromium only. Safari/Firefox fall back to regular backdrop-filter: blur().
+ *
+ * @see https://github.com/rizzytoday/liquid-glass
+ * @license MIT
+ */
+
+// Screen-space slab approximation. Separate transmitted face and compressed
+// sidewall rays; both sample the live DOM backdrop. No WebGL or fixed tint.
+function renderB(el,v,id,r){
+ const w=Math.round(el.clientWidth),h=Math.round(el.clientHeight),ss=3;
+ const W=w*ss,H=h*ss,scale=Math.max(128,h*1.5),c=document.createElement('canvas');c.width=W;c.height=H;
+ const ctx=c.getContext('2d'),face=ctx.createImageData(W,H),rim=ctx.createImageData(W,H),mask=ctx.createImageData(W,H),light=ctx.createImageData(W,H);
+ const bezel=Math.min(h*.44,v.bezel*h/74),rimWidth=v.rimWidth*Math.sqrt(h/74),depth=v.depth*h/74;
+ const faceGain=.23+1.15*Math.min(1,Math.pow(74/h,4));
+ // Focus changes both the radial highlight width and its angular concentration.
+ // Keep the approved default (28) as the width reference.
+ const focus=Math.max(0,Math.min(100,v.power));
+ const spread=Math.exp((28-focus)/45);
+ const angularPower=.45+8*Math.pow(focus/100,1.5);
+ // Do not encode a small face displacement against the much larger rim range:
+ // the previous shared 285px range quantized face offsets to >1 CSS pixel.
+ const faceScale=Math.max(8,Math.ceil(depth*(v.strength/60)*faceGain*2.5));
+ for(let py=0;py<H;py++)for(let px=0;px<W;px++){
+  const x=(px+.5)/ss,y=(py+.5)/ss,i=(py*W+px)*4,d=-sdf(x,y,w,h,r),e=.15;
+  let gx=sdf(x+e,y,w,h,r)-sdf(x-e,y,w,h,r),gy=sdf(x,y+e,w,h,r)-sdf(x,y-e,w,h,r),n=Math.hypot(gx,gy)||1;gx/=n;gy/=n;
+  let dx=0,dy=0,nx=0,ny=0,nz=1;
+  if(d>0&&d<bezel){
+   const t=d/bezel,q=1-t,slope=Math.pow(q,3)/Math.pow(Math.max(.0001,1-q**4),.75);
+   nz=1/Math.sqrt(1+slope*slope);nx=gx*slope*nz;ny=gy*slope*nz;
+   const eta=1/v.ior,f=eta*nz-Math.sqrt(1-eta*eta*(1-nz*nz)),tz=-eta+f*nz;
+   const height=depth*(.28+.72*Math.pow(1-q**4,.25));
+   const travel=height/Math.max(.1,-tz)*(v.strength/60)*faceGain;
+   // feDisplacementMap is an inverse lookup (output -> source), not a forward
+   // motion vector. Sample outward to contract the transmitted image at bevels.
+   const entry=Math.min(1,d/2),fade=entry*entry*(3-2*entry);
+   dx=-f*nx*travel*fade;dy=-f*ny*travel*fade;
+  }
+  function encode(img,a,b,range=scale){img.data.set([Math.round(127.5+a/range*255),Math.round(127.5+b/range*255),128,255],i)}
+  encode(face,dx,dy,faceScale);
+  const t=Math.max(0,Math.min(1,d/Math.max(1,rimWidth)));
+  // The rim transports an interior strip to the narrow thickness band.
+  const reach=Math.max(0,h*.45-d*.8);
+  encode(rim,-gx*reach,-gy*reach);
+  const aa=Math.min(1,Math.max(0,d*ss+.5));
+  // Reserve the outer ~0.8 CSS px for the air/glass highlight. The coloured
+  // thickness starts underneath it, rather than painting over the silhouette.
+  const colourD=d-.85,colourGate=Math.max(0,Math.min(1,colourD*2));
+  const band=(Math.exp(-Math.pow((colourD-rimWidth*.43)/(rimWidth*.36),2))+.16*Math.exp(-Math.pow((colourD-rimWidth*1.15)/(rimWidth*.30),2)))*aa*colourGate;
+  mask.data.set([255,255,255,Math.round(255*Math.min(1,band)*v.rim/100)],i);
+  const facing=-gx*.56-gy*.83;
+  // A nearby upper-left area light also varies with position. Normal-only
+  // lighting makes every pixel along a straight top edge equally bright.
+  // Broad softbox rather than a very close point light: keep a readable top
+  // highlight across long toolbars, with a gentle 1 -> 0.33 horizontal falloff.
+  const lightFalloff=Math.exp(-1.1*Math.pow(x/w,.9)-.35*y/h);
+  const edge=Math.exp(-Math.pow((d-.48)/(.44*Math.sqrt(spread)),2));
+  const bevel=Math.exp(-Math.pow((d-rimWidth*.88)/(rimWidth*.65*spread),2));
+  const soft=Math.exp(-Math.pow((d-rimWidth*1.4)/(rimWidth*1.6*spread),2));
+  const directional=Math.pow(Math.max(0,facing),angularPower);
+  const returnLight=Math.pow(Math.max(0,gx*.62+gy*.78),angularPower);
+  const innerReflection=Math.exp(-Math.pow((d-rimWidth*1.7)/(rimWidth*1.2*spread),2));
+  // No constant rim term: the highlight must disappear away from the light,
+  // otherwise the entire silhouette becomes a white UI border in dark mode.
+  const outerWhite=edge*1.2*Math.pow(Math.max(0,facing),Math.max(2,angularPower))*v.shine*lightFalloff;
+  const primaryReflection=(bevel*.24*directional+soft*.07*directional)*lightFalloff;
+  // Lower-right environment reflection has its own footprint; it must not be
+  // attenuated a second time by the upper-left key light's distance field.
+  const returnFalloff=Math.exp(-Math.pow((x/w-.91)/.30,2));
+  const returnCore=Math.exp(-Math.pow((d-rimWidth*.90)/(rimWidth*.32*spread),2));
+  const returnHalo=Math.exp(-Math.pow((d-rimWidth*1.25)/(rimWidth*.50*spread),2));
+  const secondaryReflection=(returnCore*.45+returnHalo*.12)*returnLight*returnFalloff;
+  const innerWhite=(primaryReflection+secondaryReflection)*v.shine*(h<100?.65:1);
+  const white=outerWhite+innerWhite;
+  const innerShade=Math.exp(-Math.pow((d-h*.085)/(h*.045),2))*.025*Math.max(0,facing);
+  const dark=Math.exp(-Math.pow((d-rimWidth*.8)/.75,2))*(.012+.04*Math.max(0,-facing))+innerShade;
+  const a=Math.max(white,dark)*aa;
+  const tone=white>=dark?255:35;
+  light.data.set([tone,tone,tone,Math.round(Math.min(1,a)*255)],i);
+ }
+ function url(img){ctx.putImageData(img,0,0);return c.toDataURL()}
+ const fURL=url(face),rURL=url(rim),mURL=url(mask),lURL=url(light);
+ el.querySelector('.liquid-b-shine').style.backgroundImage=`url(${lURL})`;
+ el.querySelector('.liquid-b-shine').style.backgroundSize='100% 100%';
+ let svg=document.getElementById(id+'-svg');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id=id+'-svg';svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none';document.body.append(svg)}
+ const img=(u,result)=>`<feImage href="${u}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="${result}"/>`;
+ svg.innerHTML=`<filter id="${id}" color-interpolation-filters="sRGB" x="-30%" y="-100%" width="160%" height="300%">${img(fURL,'rawFaceMap')}<feGaussianBlur in="rawFaceMap" stdDeviation=".35" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="${v.strength===0?0:faceScale}" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="${0.22}" result="face"/><feMorphology in="SourceGraphic" operator="erode" radius="2" result="rimChroma"/><feGaussianBlur in="rimChroma" stdDeviation="1" result="rimBackdrop"/>${img(rURL,'rimMap')}<feDisplacementMap in="rimBackdrop" in2="rimMap" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="sideSample"/><feColorMatrix in="sideSample" type="saturate" values="1.3" result="rimColor"/>${img(mURL,'mask')}<feComposite in="rimColor" in2="mask" operator="in" result="side"/><feComposite in="side" in2="face" operator="over"/></filter>`;
+ const filter=/Chrome/.test(navigator.userAgent)?`url(#${id}) blur(${v.blur}px)`:`blur(${v.blur}px)`;el.style.backdropFilter=filter;el.style.webkitBackdropFilter=filter;
+}
+
+
+function sdf(x,y,w,h,r){let qx=Math.abs(x-w/2)-(w/2-r),qy=Math.abs(y-h/2)-(h/2-r);return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r}
+let slabId=0;
+function createLiquidGlass(element,options){
+ if(element.dataset.liquidGlass==='panel')return {destroy(){}};
+ const id='liquid-slab-'+(++slabId),shine=document.createElement('span');
+ shine.className='liquid-b-shine';shine.setAttribute('aria-hidden','true');element.append(shine);
+ let raf=0;
+ const render=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>renderB(element,activeSettings(),id,options.borderRadius));};
+ const resize=new ResizeObserver(render);resize.observe(element);render();
+ return {destroy(){resize.disconnect();cancelAnimationFrame(raf);shine.remove();document.getElementById(id+'-svg')?.remove();}};
+}
+
+const presets=Object.freeze({
+ control:Object.freeze({}),
+ panel:Object.freeze({}),
+ icon:Object.freeze({})
+});
+const selector='[data-liquid-glass]:not(.ub-warning)';
+const instances=new Map();
+const defaults={strength:100,bezel:36,shine:2.2,power:28,depth:37,blur:1,rim:95,rimWidth:2.75,ior:1.5};
+const limits={strength:[0,100],bezel:[2,36],shine:[0,6],power:[0,100],depth:[0,48],blur:[0,20],rim:[0,100],rimWidth:[1,6],ior:[1,1.8]};
+let tuning={...defaults};
+let darkShine=.8;
+try{const saved=JSON.parse(localStorage.getItem('liquid-glass-controls-dark-shine'));if(Number.isFinite(saved))darkShine=Math.max(0,Math.min(6,saved));}catch{}
+function activeSettings(){return {...tuning,...(document.documentElement.dataset.theme!=='light'?{shine:darkShine}:{})};}
+function normalize(values){for(const key of Object.keys(defaults))if(Number.isFinite(values?.[key]))tuning[key]=Math.max(limits[key][0],Math.min(limits[key][1],values[key]));}
+try{normalize(JSON.parse(localStorage.getItem('liquid-glass-controls-v2')));}catch{}
+const properties=['backdrop-filter','-webkit-backdrop-filter','background'];
+let observer=null,frame=0,started=false;
+function restore(element,record){
+ record.glass.destroy();
+ for(const [name,value,priority] of record.styles){
+  if(value)element.style.setProperty(name,value,priority);else element.style.removeProperty(name);
+ }
+}
+function remove(element){const record=instances.get(element);if(record){instances.delete(element);restore(element,record);}}
+function refresh(){
+ if(!started)return;
+ const candidates=new Set(document.querySelectorAll(selector));
+ for(const element of instances.keys())if(!candidates.has(element))remove(element);
+ for(const element of candidates){
+  const preset=element.getAttribute('data-liquid-glass');
+  const rect=element.getBoundingClientRect(),css=getComputedStyle(element);
+  const visible=rect.width>0&&rect.height>0&&css.visibility!=='hidden';
+  const radius=Math.min(parseFloat(css.borderTopLeftRadius)||0,rect.width/2,rect.height/2);
+  const record=instances.get(element);
+  if(record&&(!visible||record.preset!==preset||record.radius!==radius))remove(element);
+  if(!visible||!presets[preset]||instances.has(element))continue;
+  const styles=properties.map(name=>[name,element.style.getPropertyValue(name),element.style.getPropertyPriority(name)]);
+  const glass=createLiquidGlass(element,{...presets[preset],borderRadius:radius});
+  instances.set(element,{glass,styles,preset,radius});
+ }
+}
+function schedule(){if(!started||frame)return;frame=requestAnimationFrame(()=>{frame=0;refresh();});}
+function start(){
+ if(started)return;started=true;
+ observer=new MutationObserver(records=>{if(records.some(r=>r.attributeName==='data-theme')){for(const element of [...instances.keys()])remove(element);window.dispatchEvent(new Event('glass-theme-change'));}schedule();});
+ observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-theme','data-liquid-glass','hidden','class','style']});
+ window.addEventListener('resize',schedule);
+ refresh();
+}
+function disconnect(){
+ started=false;if(observer)observer.disconnect();observer=null;
+ cancelAnimationFrame(frame);frame=0;window.removeEventListener('resize',schedule);
+ for(const element of instances.keys())remove(element);
+}
+window.LiquidGlassControls=Object.freeze({
+ version:'2.0.0',
+ init(element,preset='control'){
+  if(!presets[preset])throw new Error('Unknown liquid glass preset: '+preset);
+  element.setAttribute('data-liquid-glass',preset);start();refresh();return element;
+ },
+ destroy(element){element.removeAttribute('data-liquid-glass');remove(element);},
+ getSettings(){return activeSettings();},
+ configure(values){const next={...values};if(document.documentElement.dataset.theme!=='light'){if(Number.isFinite(next.shine))darkShine=Math.max(0,Math.min(6,next.shine));delete next.shine;}normalize(next);try{localStorage.setItem('liquid-glass-controls-dark-shine',JSON.stringify(darkShine));localStorage.setItem("liquid-glass-controls-v2",JSON.stringify(tuning));}catch{}for(const element of [...instances.keys()])remove(element);schedule();},
+ refresh,start,disconnect
+});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+window.addEventListener('pagehide',disconnect);
+window.addEventListener('pageshow',start);
+})();
+</script>
+<script>(function(global){
+  function mount(root,{items,variant='stage',full=[0,1],onSelect=()=>{},onFocus=()=>{},onRange=()=>{}}){
+    const abort=new AbortController(),on=(n,k,f)=>n.addEventListener(k,f,{signal:abort.signal});
+    root.classList.add('sequence-nav');root.dataset.variant=variant;
+    let current=0,range=[...full],drag=null;
+    const width=full[1]-full[0],pct=t=>(t-full[0])/width*100;
+    const buttons=items.map((item,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',item.label+(item.detail?' · '+item.detail:''));b.title=item.label+(item.detail?'\n'+item.detail:'');if(item.kind==='prefill'||item.label==='Prefill')b.dataset.kind='prefill';if(item.alert)b.dataset.alert='true';
+      if(variant==='time'){b.style.left=`calc(${pct(item.start)}% + 1.5px)`;b.style.width=`max(1px, calc(${(item.end-item.start)/width*100}% - 3px))`;}
+      const label=document.createElement('span');label.className='sequence-label';label.textContent=item.label;b.append(label);root.append(b);on(b,'click',()=>onSelect(i));on(b,'dblclick',()=>onFocus(i));return b;});
+    const window=document.createElement('div');window.className='sequence-window';window.tabIndex=0;window.setAttribute('role','group');window.setAttribute('aria-label','Visible time range. Arrow keys to pan; plus or minus to zoom.');
+    for(const edge of ['start','end']){const h=document.createElement('span');h.className='sequence-handle';h.dataset.edge=edge;window.append(h);}
+    if(variant==='time')root.append(window);
+    function clamp(a,b){const w=Math.min(width,Math.max(width/1500,b-a)),lo=Math.max(full[0],Math.min(full[1]-w,a));return [lo,lo+w];}
+    function update({index=current,range:next=range}={}){current=index;range=[...next];buttons.forEach((b,i)=>{if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});window.style.left=pct(range[0])+'%';window.style.width=(range[1]-range[0])/width*100+'%';window.setAttribute('aria-description',range.map(x=>(x/1000).toFixed(2)+' s').join(' to '));}
+    on(window,'pointerdown',e=>{e.preventDefault();e.stopPropagation();drag={x:e.clientX,range:[...range],edge:e.target.dataset.edge};window.setPointerCapture(e.pointerId);});
+    on(window,'pointermove',e=>{if(!drag)return;const d=(e.clientX-drag.x)/root.clientWidth*width;let [a,b]=drag.range;if(drag.edge==='start')a=Math.max(full[0],Math.min(b-width/1500,a+d));else if(drag.edge==='end')b=Math.min(full[1],Math.max(a+width/1500,b+d));else{a+=d;b+=d;}onRange(clamp(a,b));});
+    const itemAt=e=>{const t=full[0]+(e.clientX-root.getBoundingClientRect().left)/root.clientWidth*width;return items.findIndex(i=>t>=i.start&&t<i.end);};
+    on(window,'pointerup',e=>{if(drag&&!drag.edge&&Math.abs(e.clientX-drag.x)<4){const i=itemAt(e);if(i>=0)onSelect(i);}drag=null;});
+    on(window,'pointercancel',()=>drag=null);
+    on(window,'dblclick',e=>{if(e.target.dataset.edge)return;const i=itemAt(e);if(i>=0)onFocus(i);});
+    on(root,'keydown',e=>{if(e.target===window){let [a,b]=range;const w=b-a;if(e.key==='ArrowLeft'){a-=w*.15;b-=w*.15;}else if(e.key==='ArrowRight'){a+=w*.15;b+=w*.15;}else if(['+','=','-'].includes(e.key)){const f=e.key==='-'?1.25:.8;a+=(w-w*f)/2;b-=(w-w*f)/2;}else return;e.preventDefault();e.stopPropagation();onRange(clamp(a,b));}else if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();e.stopPropagation();const i=Math.max(0,Math.min(items.length-1,current+(e.key==='ArrowRight'?1:-1)));onSelect(i);buttons[i].focus();}});
+    update();return {update,destroy(){abort.abort();root.replaceChildren();root.classList.remove('sequence-nav');}};
+  }
+  global.SequenceNavigation={mount};
+})(globalThis);
+</script>
+<script>/* Reusable SVG grammar. No DOM or report runtime dependency. */
+(function(root){
+'use strict';
+const tokens=Object.freeze({font:14,gap:24,dataWidth:160,dataHeight:64,opWidth:260,opHeight:48,cell:24,role:{activation:'#B1EF6B',weight:'#BCA0F3',aggregate:'#F2C45F',gradient:'#79D4F2',optimizer:'#B0B0B0'},parallel:{DP:'#8CE580',TP:'#B58AF7',SP:'#80B7F7',CP:'#80E5D3',PP:'#E580CF',EP:'#F7B080'}});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const text=(x,y,s,size=14,color='#E8E8E8',anchor='start')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${color}" text-anchor="${anchor}" dominant-baseline="middle">${esc(s)}</text>`;
+const rect=(x,y,w,h,rx=4,stroke='#888',fill='#202020',extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" stroke="${stroke}" fill="${fill}" ${extra}/>`;
+function rankBoard(x,y,w,h,fill='#393939'){
+const compact=h<64,inset=compact?9:16,r=compact?3:5;
+let body=`<rect class="rank-outline outline" x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${fill}"/>`;
+for(const px of [x+inset,x+w-inset])for(const py of [y+inset,y+h-inset])body+=`<circle class="rank-pin" cx="${px}" cy="${py}" r="${r}" fill="#2b2b2b"/>`;
+return body;
+}
+function data(o,x,y,opts={}){
+ const expanded=opts.expanded,shape=o.shape||[2,4],rows=shape.length===1?1:shape[0],cols=shape.length===1?shape[0]:shape[1],w=expanded?cols*tokens.cell:tokens.dataWidth,h=expanded?rows*tokens.cell:tokens.dataHeight,color=tokens.role[o.role]||'#B0B0B0';
+ let body=expanded?'':rect(x,y,w,h,6,'none','#2d2d2d');
+ if(expanded){for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){body+=rect(x+c*24+2,y+r*24+2,20,20,1,'none',color,'fill-opacity=".18" data-element="true"');if(o.values)body+=text(x+c*24+12,y+r*24+12,o.values[r*cols+c],11,color,'middle')}body+=text(x,y-14,`${o.label} · [${shape}]`,14)}
+ else {
+  for(let i=0;i<4;i++)body+=rect(x+8,y+8+i*12,10,10,0,'none',color,`fill-opacity="${[1,.8,.6,.4][i]}"`);
+  body+=text(x+27,y+22,o.label,16,'#fff')+text(x+27,y+46,`${shape.join(' × ')}  ${o.dtype||'FP16'}`,12,'#ccc');
+ }
+ if(opts.parallel&&opts.parallel!=='none'){let pc=tokens.parallel[opts.parallel];body+=`<path data-decoration="distribution" d="M${x},${y+h+8}v6h${w}v-6" stroke="${pc}" fill="none"/>`+text(x+w/2,y+h+30,`${opts.parallel} · ${opts.placement||'分片'}`,12,pc,'middle')}
+ return `<g data-object="${esc(o.id)}" data-kind="${o.kind||'value'}" data-role="${esc(o.role||'activation')}" data-representation="${expanded?'expanded':'collapsed'}">${body}</g>`;
+}
+// Memory grid is a surface texture, not an element or capacity scale.
+function memory(id,label,detail,x,y,w=300,h=106,physical=false){
+ let b=rect(x,y,w,h,12,'none',physical?'#087CFA':'#2d2d2d');
+ const cols=17,rows=5,gap=3,pad=9,cw=(w-pad*2-gap*(cols-1))/cols,ch=(h-pad*2-gap*(rows-1))/rows;
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)b+=rect(x+pad+c*(cw+gap),y+pad+r*(ch+gap),cw,ch,1.5,physical?'#B3D7FF':'#aaa','#000','fill-opacity=".10" style="stroke-width:.65;stroke-opacity:.30"');
+ b+=text(x+24,y+h*.36,label,Math.min(32,w*.09),'#fff')+text(x+24,y+h*.74,detail,Math.min(18,w*.047),'#eee');
+ return `<g data-object="${esc(id)}" data-kind="${physical?'storage':'memref'}">${b}</g>`;
+}
+function node(kind,id,label,x,y){let w=180,h=64,b='';
+ if(kind==='op'||kind==='communication'){w=tokens.opWidth;h=tokens.opHeight;b=rect(x,y,w,h,24,'#858585','#505050',kind==='communication'?'stroke-dasharray="5 4"':'')+`<g font-weight="650">${text(x+w/2,y+24,label,18,'#fff','middle')}</g>`}
+ else if(kind==='add'||kind==='multiply'){w=h=48;const cx=x+24,cy=y+24;b=`<circle cx="${cx}" cy="${cy}" r="24" stroke="#ddd" fill="#111" style="stroke-width:1.5"/><path d="${kind==='add'?`M${cx-8} ${cy}H${cx+8} M${cx} ${cy-8}V${cy+8}`:`M${cx-6} ${cy-6}L${cx+6} ${cy+6} M${cx-6} ${cy+6}L${cx+6} ${cy-6}`}" stroke="#eee" fill="none" style="stroke-width:2" stroke-linecap="round"/>`}
+ else if(kind==='memref'||kind==='storage'){return memory(id,label,kind==='memref'?'MemRef':'内存分配',x,y,w,h,kind==='storage')}
+ else if(kind==='instruction'||kind==='task'){
+ w=260;h=60;const green='#9EF04B';
+ b=rect(x,y,w,h,0,'none',green)+rect(x+10,y+12,36,36,3,'none','#080b05');
+ const icon=kind==='instruction'?'M9 9 L16 17 L9 25 M20 25 H29':'M9 10 H27 M9 18 H20 M9 26 H16 M23 22 L28 26 L23 30';
+ b+=`<path data-icon="${kind}" transform="translate(${x+10} ${y+12})" d="${icon}" fill="none" stroke="${green}" style="stroke-width:2.6"/>`;
+ b+=`<g font-weight="650">${text(x+62,y+30,label,20,'#080b05')}</g>`;
+ }
+ else if(kind==='rank'){b=rankBoard(x,y,w,h)+text(x+24,y+27,label,14)}
+ else if(kind==='pass'){h=32;b=rect(x,y,w,h,0,'#aaa')+text(x+w/2,y+16,label,14,'#eee','middle')}
+ else {const purple=['kernel','task','function','loop'].includes(kind),color=purple?'#9B91FF':'#999';b=rect(x,y,w,h,kind==='task'?8:2,color,'#202020',kind==='loop'?'stroke-dasharray="5 4"':'')+text(x+12,y+17,kind.toUpperCase(),10,color)+text(x+12,y+43,label);if(['kernel','function','rank','storage'].includes(kind))b+=`<path d="M${x},${y+28}h${w}" stroke="${color}"/>`;if(kind==='loop')b+=`<path d="M${x},${y}v${h}" stroke="${color}" stroke-width="3"/>`}
+ return `<g data-object="${esc(id)}" data-kind="${kind}">${b}</g>`;
+}
+function edge(x1,y1,x2,y2,kind='data',label=''){let binding=kind==='binding',mapping=kind==='mapping',dash=kind==='call'?'8 5':mapping?'2 5':'';return `<path data-relation="${kind}" d="M${x1} ${y1} H${(x1+x2)/2} V${y2} H${x2}" fill="none" stroke="#aaa" ${dash?`stroke-dasharray="${dash}"`:''} marker-end="url(#${binding?'bind':mapping?'map':'arrow'})"/>`+(label?text((x1+x2)/2,(y1+y2)/2-12,label,12,'#aaa','middle'):'')}
+function wrap(body,w=900,h=340){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="对象与关系示例"><style>text{font-family:Inter,'PingFang SC',system-ui,sans-serif}path,rect,circle{stroke-width:1.5}</style><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" stroke="#aaa" fill="none"/></marker><marker id="bind" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7"><circle cx="5" cy="5" r="3" stroke="#aaa" fill="#202020"/></marker><marker id="map" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8"><path d="M1 5L5 1L9 5L5 9Z" stroke="#aaa" fill="#202020"/></marker></defs>${body}</svg>`}
+function render(id,o={}){let b='',ex=!!o.expanded;const v=(id,label,role,shape,values)=>({id,label,role,shape,values});
+ if(id==='pattern-compute'){
+ // Expanded dimensions: X 2x4, W 4x3, Y 2x3. Fixed cell pitch throughout.
+ b=edge(ex?136:200,190,350,190)+edge(480,ex?126:94,480,166,'data','参数输入')+edge(610,190,680,190)+data(v('X','X','activation',[2,4]),40,166,{expanded:ex})+data(v('W','W','weight',[4,3]),ex?444:400,30,{expanded:ex})+node('op','matmul','MatMul',350,166)+data(v('Y','Y','activation',[2,3]),680,166,{expanded:ex})+text(40,290,'X [2,4] × W [4,3] → Y [2,3]；示例尺寸，格子不编码数值。',14);
+ }else if(id==='pattern-distribution'){
+ const mode=o.mode||'shard',lab={shard:'分片',replica:'复制',partial:'部分结果'}[mode];
+ b=text(40,26,mode==='shard'?'按列切分 W：局部 [4,2]，全局 [4,4]':mode==='replica'?'每个 Rank 保存完整 W [4,4] 的副本':'沿 K 维切分 MatMul：Y = Y₀ + Y₁，各部分结果均为 [2,4]',16);
+ for(let i=0;i<2;i++){let x=40+i*440;b+=rankBoard(x,55,390,235)+text(x+24,82,'Rank '+i,14)+data(v(mode==='replica'?'W':mode==='partial'?'Y'+i:'W'+i,mode==='replica'?'W · 副本 '+i:mode==='partial'?'Y'+i+' · 待求和':'W'+i+' · 列 '+(i===0?'[0,2)':'[2,4)'),mode==='partial'?'activation':'weight',mode==='shard'?[4,2]:mode==='partial'?[2,4]:[4,4]),x+45,110,{expanded:ex,parallel:'TP',placement:lab})}b+=text(40,320,mode==='partial'?'部分结果不是输出的互斥分片；求和归约后得到完整输出。':'角色色位于数据内部；TP 标记位于对象外侧。Rank 表示进程身份。',13);
+ }else if(id==='pattern-storage'){
+ b=data(v('V','V','activation',[4,4]),40,70,{expanded:ex})+data({...v('view','V 的视图','activation',[2,4]),kind:'view'},40,225,{expanded:ex})+node('memref','M0','M0 · offset 0 B',345,70)+node('memref','M1','M1 · offset 16 B',345,225)+node('storage','B0','B0 · 32 B',660,135)+edge(ex?136:200,102,345,102,'binding')+edge(ex?136:200,257,345,257,'binding')+edge(525,102,660,167,'binding')+edge(525,257,660,183,'binding')+text(660,240,'FP16 · 连续行布局',13)+text(660,265,'视图引用 [16,32) B',13)+text(40,335,'同一底层分配 B0；视图改变索引范围，不创建新的数据副本。示例偏移以字节计。',13);
+ return wrap(b,900,375);
+ }else if(id==='system-value') b=data(v(o.vector?'vector-0':'value-0',o.vector?'v':'X',o.role||'activation',o.vector?[6]:[2,4],o.vector?[1,2,3,4,5,6]:undefined),80,65,{...o,expanded:ex});
+ else if(id.startsWith('relation-')) b=edge(60,100,330,100,id.slice(9))+text(195,155,{data:'生产者 → 消费者',call:'调用方 → 被调用函数',binding:'值 / 视图 — 存储引用',mapping:'跨阶段对应（需要证据）'}[id.slice(9)],13,'#aaa','middle');
+ else b=node(id.replace('system-',''),id,'示例 '+id.replace('system-',''),85,75);
+ return wrap(b,id.startsWith('pattern-')?900:420,id.startsWith('pattern-')?350:280);
+}
+const api={tokens,rankBoard,data,memory,node,edge,wrap,render};if(typeof module!=='undefined')module.exports=api;root.VisualSystem=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script>
+<script type="application/json" id="evidence">{
+  "schema": "mtp-divergence.v1",
+  "indexBase": 0,
+  "model": "DeepSeek V4 Flash W8A8",
+  "source": {
+    "issue": "https://github.com/hw-native-sys/pypto-serving/issues/161",
+    "correction": "https://github.com/hw-native-sys/pypto-serving/issues/161#issuecomment-5302373081",
+    "retest": "https://github.com/hw-native-sys/pypto-serving/issues/161#issuecomment-5391624964"
+  },
+  "scope": {
+    "fixture": "authorization_code_255",
+    "promptTokens": 255,
+    "generatedTokenBudget": 64,
+    "temperature": 0,
+    "topP": 1,
+    "topK": 0,
+    "ignoreEos": true,
+    "draftDepth": 1,
+    "platform": "A2/A3",
+    "devices": [0, 2, 4, 6, 8, 10, 12, 14],
+    "serving": "40ebf9a30b6a17a9f93e95396dffed9554137157",
+    "lib": "aea5bcba2489d6dc183ed35a5a784d8806e7ba4d"
+  },
+  "history": [
+    {
+      "id": "original",
+      "label": "原始发布",
+      "task": "task_20260815_044128_115197417619",
+      "firstDiff": 21,
+      "source": "issue",
+      "top": null,
+      "draft": null,
+      "acceptedCount": null,
+      "windowId": null,
+      "committedSuffix": null
+    },
+    {
+      "id": "canonical",
+      "label": "修正发布后",
+      "task": "task_20260815_045502_130087127809",
+      "firstDiff": 48,
+      "source": "issue",
+      "top": {
+        "ar": [[3831, 32.758774], [95, 32.471817], [41653, 29.725901], [37236, 27.758673]],
+        "target": [[95, 32.133121], [3831, 31.175119], [41653, 28.329367], [37236, 26.542364]]
+      },
+      "draft": null,
+      "acceptedCount": null,
+      "windowId": null,
+      "committedSuffix": null
+    }
+  ],
+  "retest": {
+    "id": "retest",
+    "date": "2026-08-24",
+    "task": "task_20260823_211658_241330213585",
+    "source": "retest",
+    "serving": "013cabe853203f906d931089e3113b103fd439a3",
+    "lib": "2cd5f828bd3a54e2d073a7950b5fcfc0806b8bae",
+    "devices": [8, 9, 10, 11, 12, 13, 14, 15],
+    "checks": [
+      {"id":"huawei", "label":"Huawei is", "path":"AR ↔ MTP", "tokens":"equal", "answer":null, "detail":"24 个生成 Token 完全一致。"},
+      {"id":"math", "label":"2 + 3", "path":"AR ↔ MTP", "tokens":"different", "answer":"5", "detail":"两条路径的 Token 序列不同，均给出正确答案 5。"},
+      {"id":"auth", "label":"授权码提取", "path":"AR ↔ MTP", "tokens":"different", "answer":"CEDAR-4821", "detail":"两条路径的 Token 序列不同，均返回正确授权码。"},
+      {"id":"ar-repeat", "label":"AR 自身重复", "path":"AR ↔ AR", "tokens":"different", "answer":null, "detail":"同一授权码请求的两次 AR 序列出现差异。"},
+      {"id":"mtp-repeat", "label":"MTP 自身重复", "path":"MTP ↔ MTP", "tokens":"different", "answer":null, "detail":"同一授权码请求的 K=1 MTP 序列出现差异。"}
+    ]
+  }
+}
+</script>
+<script>'use strict';
+
+const $ = id => document.getElementById(id);
+const evidence = JSON.parse($('evidence').textContent);
+const historyById = new Map(evidence.history.map(run => [run.id, run]));
+const state = { mode: 'canonical', index: 48, side: 'ar', token: 3831, check: 'ar-repeat' };
+const view = { x: 0, y: 0, scale: 1, fitted: 1 };
+const missing = [
+  ['specStepId', '验证窗口 ID'],
+  ['draftTokenIds', '草稿 Token ID'],
+  ['acceptedCount', '接受长度'],
+  ['committedSuffix', '实际提交窗口']
+];
+const sides = { ar: 'AR · S=1', target: 'MTP 主模型 · S=2' };
+const escaped = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+const text = (x, y, label, size, kind = '', anchor = 'start') =>
+  `<text x="${x}" y="${y}" class="${kind}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="middle">${escaped(label)}</text>`;
+const rect = (x, y, width, height, kind, radius = 3) =>
+  `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${radius}" class="${kind}"/>`;
+const sourceLink = (id, label) => `<a href="${evidence.source[id]}" target="_blank" rel="noopener" data-tip="打开 ${escaped(label)}">${escaped(label)} ↗</a>`;
+const run = () => historyById.get(state.mode);
+const comparison = () => run()?.firstDiff === state.index ? run().top : null;
+const baseline = () => evidence.retest.checks.find(item => item.id === state.check);
+const counts = run => Array.from({ length: run.firstDiff + 1 }, (_, index) => index);
+let width = 1120;
+const height = 568;
+let navigation;
+let drag;
+let tipTarget;
+
+const officialMarkers = new DOMParser().parseFromString(VisualSystem.wrap(''), 'image/svg+xml');
+$('markers').append(document.importNode(officialMarkers.querySelector('#map'), true));
+$('markers').insertAdjacentHTML('beforeend', `<pattern id="uncollected" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 5L5 0M4 6L6 4" stroke="#474747" stroke-width="1"/></pattern>`);
+
+function layout() {
+  const compact = width < 800;
+  return { compact, left: compact ? 150 : 182, right: width - 22 };
+}
+
+function renderTapes(record) {
+  const { compact, left, right } = layout();
+  const step = (right - left) / (record.firstDiff + 1);
+  const center = left + step * (state.index + .5);
+  const split = left + step * (record.firstDiff + .5);
+  const rows = [
+    ['AR 输出', 'S=1', record.top?.ar[0][0]],
+    ['MTP 草稿', 'K=1', null],
+    ['MTP 目标验证', 'row 0', record.top?.target[0][0]],
+    ['MTP 接受', '长度', null],
+    ['MTP 提交', 'Serving', record.top?.target[0][0]]
+  ];
+  const rowY = index => 104 + index * 24;
+  let body = text(0, 18, '生成 Token 序列', compact ? 22 : 21);
+  body += text(0, 45, record.label + ' · 2026-08-15', 13, 'muted mono');
+  body += text(left, 24, `[0, ${record.firstDiff})  提交序列一致`, 13, 'muted mono');
+  body += text(right, 24, `首个分叉 #${record.firstDiff}`, 14, 'diff-text mono', 'end');
+  body += text(left, 52, '0', 12, 'dim mono');
+  for (let index = 8; index < record.firstDiff - 2; index += 8) {
+    body += text(left + step * (index + .5), 52, index, 12, 'dim mono', 'middle');
+  }
+  body += text(right, 52, record.firstDiff, 12, 'diff-text mono', 'end');
+  body += `<path class="index-rule" d="M${center} 79V214"/>`;
+  rows.forEach(([label, detail, value], index) => {
+    const y = rowY(index);
+    const prefixCompared = index === 0 || index === rows.length - 1;
+    body += text(0, y + 7, label, 14);
+    body += text(left - 14, y + 7, detail, 11, 'dim mono', 'end');
+    body += rect(left, y, prefixCompared ? step * record.firstDiff : right - left, 14, prefixCompared ? 'band' : 'tape-empty', 2);
+    if (prefixCompared || value !== null) {
+      body += rect(split - step / 2 + .5, y, step - 1, 14, 'tape-mark', 2);
+    }
+  });
+  body += `<path class="rule" d="M0 229H${right}"/>`;
+  return body;
+}
+
+function renderRanks(record) {
+  const { compact, right } = layout();
+  const titleSize = compact ? 24 : 27;
+  const selectedFirst = record.firstDiff === state.index;
+  let body = text(0, 268, `#${state.index}`, titleSize, 'mono');
+  const headingX = compact ? 76 : 88;
+  if (!comparison()) {
+    body += text(headingX, 268, selectedFirst ? '首个分叉位置' : '提交序列一致', titleSize);
+    body += text(0, 310, selectedFirst ? '该运行记录未公开此位置的候选 Token 和 logits。' : '记录确认了这段提交序列一致。', compact ? 17 : 15, 'muted');
+    body += text(0, 336, selectedFirst ? '在修正发布后的记录中，索引 48 有 Top-4 对照。' : '此位置的 Token ID 与 Top-4 未公开。', compact ? 17 : 15, 'muted');
+    body += rect(0, 370, right, 116, 'tape-empty', 8);
+    body += text(right / 2, 428, '当前索引 · 缺少候选分数', 16, '', 'middle');
+    return body;
+  }
+
+  body += text(headingX, 268, '同一前缀，Top‑1 换位', titleSize);
+  body += text(right, 268, '48 个已提交 Token 一致', 13, 'muted mono', 'end');
+  const top = comparison();
+  const cardWidth = compact ? 174 : 284;
+  const leftCard = compact ? 16 : 104;
+  const rightCard = right - leftCard - cardWidth;
+  const y = rank => 346 + rank * 43;
+  const centerY = rank => y(rank) + 18;
+  body += text(leftCard, 321, sides.ar, 16);
+  body += text(rightCard, 321, sides.target, 16);
+  body += text(leftCard + cardWidth, 321, 'LOGIT', 10, 'dim mono', 'end');
+  body += text(rightCard + cardWidth, 321, 'LOGIT', 10, 'dim mono', 'end');
+  const targetRanks = new Map(top.target.map(([id], rank) => [id, rank]));
+  top.ar.forEach(([id], rank) => {
+    if (!targetRanks.has(id)) return;
+    const targetRank = targetRanks.get(id);
+    const x1 = leftCard + cardWidth;
+    const x2 = rightCard;
+    body += `<g class="rank-match ${rank === 0 || targetRank === 0 ? 'first' : ''}" data-link="${id}"><path data-relation="mapping" d="M${x1} ${centerY(rank)} L${x2} ${centerY(targetRank)}" fill="none" stroke="#aaa" stroke-width="1.5" stroke-dasharray="2 5" marker-end="url(#map)"/></g>`;
+  });
+  for (const [side, x] of [['ar', leftCard], ['target', rightCard]]) {
+    top[side].forEach(([id, value], rank) => {
+      const label = `${sides[side]}，第 ${rank + 1} 名，Token ${id}，logit ${value.toFixed(6)}`;
+      body += `<g data-token="${id}" data-side="${side}" role="button" tabindex="0" aria-label="${escaped(label)}" data-tip="${escaped(label)}">`;
+      body += rect(x, y(rank), cardWidth, 36, 'rank-cell' + (rank === 0 ? ' winner' : ''), 4);
+      body += text(x + 13, centerY(rank), String(rank + 1).padStart(2, '0'), 11, 'rank-value mono');
+      body += text(x + 43, centerY(rank), id, compact ? 16 : 19, 'rank-id mono');
+      body += text(x + cardWidth - 12, centerY(rank), value.toFixed(compact ? 3 : 6), compact ? 13 : 15, 'rank-value mono', 'end');
+      body += '</g>';
+    });
+  }
+  body += text(right / 2, 535, '虚线连接相同 Token ID', 12, 'muted', 'middle');
+  return body;
+}
+
+function renderRetest() {
+  const { compact, right } = layout();
+  const rowTop = 163;
+  const rowPitch = 61;
+  const titleWidth = compact ? 196 : 360;
+  const tokensX = titleWidth + 12;
+  const answerX = compact ? 423 : 790;
+  let body = text(0, 51, '同路径重复基线', 27);
+  body += text(0, 84, '2026-08-24 · A2/A3 · K=1 · 串行运行', 14, 'muted mono');
+  body += text(12, 142, '比较对象', 14, 'muted');
+  body += text(tokensX + 12, 142, '逐 Token 对照', 14, 'muted');
+  body += text(answerX + 12, 142, '核心答案', 14, 'muted');
+  evidence.retest.checks.forEach((item, index) => {
+    const y = rowTop + index * rowPitch + (index > 2 ? 14 : 0);
+    const label = `${item.label} · ${item.path} · ${item.detail}`;
+    body += `<g data-check="${item.id}" role="button" tabindex="0" aria-label="${escaped(label)}" aria-pressed="${item.id === state.check}" data-tip="${escaped(label)}">`;
+    body += rect(0, y, titleWidth, 48, 'check-title', 4);
+    body += text(12, y + 24, item.label, 16, 'check-name');
+    body += text(titleWidth - 12, y + 24, item.path, 12, 'check-name mono', 'end');
+    body += rect(tokensX, y, answerX - tokensX - 12, 48, `check-sequence ${item.tokens}`, 4);
+    body += text(tokensX + 12, y + 24, item.tokens === 'equal' ? '一致 · 24 Token' : '序列有差异', 15, item.tokens === 'equal' ? '' : 'diff-text');
+    body += rect(answerX, y, right - answerX, 48, item.answer ? 'check-answer' : 'tape-empty', 4);
+    body += text(answerX + 12, y + 24, item.answer ?? '未单列', 15, item.answer ? 'skill mono' : 'muted');
+    body += '</g>';
+  });
+  body += `<path class="rule" d="M0 350H${right}"/>`;
+  body += text(0, 527, '同一路径内也出现序列差异。精确 A/B 需要可重复的 AR 基线。', compact ? 15 : 16, 'muted');
+  return body;
+}
+
+function syncHighlight(peek = null) {
+  for (const node of $('scene').querySelectorAll('[data-token]')) {
+    const id = +node.dataset.token;
+    const selected = id === state.token && node.dataset.side === state.side;
+    node.setAttribute('aria-pressed', selected);
+    node.classList.toggle('related', id === state.token && !selected);
+    node.classList.toggle('peek', id === peek && id !== state.token);
+  }
+  for (const node of $('scene').querySelectorAll('[data-link]')) {
+    node.classList.toggle('related', +node.dataset.link === state.token);
+    node.classList.toggle('peek', +node.dataset.link === peek);
+  }
+}
+
+function renderScene() {
+  const record = run();
+  $('scene').innerHTML = record ? renderTapes(record) + renderRanks(record) : renderRetest();
+  syncHighlight();
+  if (!record) return;
+  navigation.update({ index: state.index });
+  for (const [index, button] of [...$('sequence').querySelectorAll('button')].entries()) {
+    button.tabIndex = index === state.index ? 0 : -1;
+  }
+}
+
+function mountNavigation() {
+  navigation?.destroy();
+  const record = run();
+  const { left, right } = layout();
+  $('sequence-host').hidden = !record;
+  if (!record) return;
+  Object.assign($('sequence-host').style, { left: left + 'px', top: '63px', width: right - left + 'px' });
+  navigation = SequenceNavigation.mount($('sequence'), {
+    items: counts(record).map(index => ({
+      label: `生成 Token #${index}`,
+      detail: index === record.firstDiff ? '首个分叉' : '两条路径的提交序列一致',
+      alert: index === record.firstDiff
+    })),
+    onSelect: index => selectIndex(index),
+    onFocus: index => { selectIndex(index); openPanel('inspector'); }
+  });
+  for (const button of $('sequence').querySelectorAll('button')) {
+    button.dataset.tip = button.getAttribute('aria-label');
+    button.removeAttribute('title');
+  }
+}
+
+function selectIndex(index) {
+  state.index = index;
+  state.side = 'ar';
+  state.token = comparison()?.ar[0][0] ?? null;
+  closeTip();
+  renderScene();
+  renderInspector();
+}
+
+function switchMode(mode) {
+  if (mode === state.mode) return;
+  state.mode = mode;
+  for (const button of $('modes').querySelectorAll('[data-mode]')) {
+    button.setAttribute('aria-pressed', button.dataset.mode === mode);
+  }
+  $('locate').hidden = mode === 'retest';
+  $('legend').innerHTML = run()
+    ? '<span><i></i>前缀一致</span><span><i class="diff"></i>首个分叉</span><span><i class="gap"></i>字段未公开</span>'
+    : '<span><i class="diff"></i>逐 Token 有差异</span><span><i class="gap"></i>结果未单列</span>';
+  mountNavigation();
+  if (run()) selectIndex(run().firstDiff);
+  else { renderScene(); renderInspector(); }
+}
+
+function candidateReadouts() {
+  const top = comparison();
+  if (!top || state.token == null) return [];
+  return Object.entries(top).map(([side, values]) => {
+    const rank = values.findIndex(([id]) => id === state.token);
+    return rank === -1 ? { side, rank: null, logit: null } : { side, rank: rank + 1, logit: values[rank][1] };
+  });
+}
+
+function handoff() {
+  const record = run();
+  if (!record) {
+    const check = baseline();
+    return {
+      scope: { id: evidence.retest.id, task: evidence.retest.task, serving: evidence.retest.serving, lib: evidence.retest.lib },
+      object: { id: check.id, path: check.path, tokenSequence: check.tokens, answer: check.answer },
+      evidence: evidence.source.retest,
+      question: '固定请求与运行配置，重复执行 AR，确认基线逐 Token 可重复后，再进行 AR 与 K=1 MTP 的严格对照。',
+      inputsNeeded: ['requestConfiguration', 'samePathRepeatedTokenIds', 'deterministicTargetReduction']
+    };
+  }
+  const config = evidence.scope;
+  const atDiff = state.index === record.firstDiff;
+  return {
+    scope: { id: record.id, task: record.task, serving: config.serving, lib: config.lib },
+    config,
+    object: {
+      id: `generated-token:${state.index}`, index: state.index, indexBase: evidence.indexBase,
+      tokenId: state.token, selectedLane: state.token === null ? null : state.side
+    },
+    firstReportedDifference: record.firstDiff,
+    reportedWinner: comparison() ? { ar: comparison().ar[0][0], target: comparison().target[0][0] } : null,
+    candidate: candidateReadouts(),
+    evidence: evidence.source[record.source],
+    question: !atDiff
+      ? '补采这个位置的提交 Token ID 与对应验证窗口，核对两条路径的前缀相等。'
+      : record.top
+        ? '固定 row 0 与已提交历史，只改变 S=2 的 row 1 草稿，复测 row 0 logits。同步记录接受长度与实际提交窗口。'
+        : '重放该位置的 MTP 验证，核对 accepted_count、sampled_ids 与实际发布窗口，定位提交序列为何开始分叉。',
+    inputsNeeded: [...missing.map(([key]) => key), ...(!comparison() ? ['topKLogits'] : [])]
+  };
+}
+
+function renderInspector() {
+  const payload = handoff();
+  const record = run();
+  const rows = values => '<dl>' + values.map(([label, value]) => `<dt>${escaped(label)}</dt><dd>${escaped(value)}</dd>`).join('') + '</dl>';
+  const callout = comparison()
+    ? '<p>在相同的已提交前缀上，两条路径的主模型 Top‑1 已不同。</p>'
+    : state.index === record?.firstDiff
+      ? '<p>记录给出首个分叉位置，窗口与 logits 待补采。</p>'
+      : '<p>此索引位于报告的一致前缀内。</p>';
+  const detail = record
+    ? `<h3>#${state.index}${state.token !== null ? ' · Token ' + state.token : ''}</h3>${callout}
+       ${candidateReadouts().length ? rows(candidateReadouts().map(item => [sides[item.side], item.rank === null ? 'Top‑4 之外' : `#${item.rank} · ${item.logit.toFixed(6)}`])) : ''}
+       ${rows([['Serving', evidence.scope.serving.slice(0, 12)], ['Lib', evidence.scope.lib.slice(0, 12)]])}
+       <p>待补采 · ${missing.map(([, value]) => value).join('、')}</p>
+       ${sourceLink(record.source, 'Issue #161 原始记录')}`
+    : `<h3>${escaped(baseline().label)}</h3><p>${escaped(baseline().detail)}</p>
+       ${rows([['比较路径', baseline().path], ['Serving', evidence.retest.serving.slice(0, 12)], ['Lib', evidence.retest.lib.slice(0, 12)]])}
+       ${sourceLink('retest', '2026-08-24 真机复测记录')}`;
+  $('readouts').innerHTML = detail;
+  $('question').textContent = payload.question;
+  $('payload').textContent = JSON.stringify(payload, null, 2);
+  $('copy-status').textContent = '';
+}
+
+const toggles = { inspector: 'evidenceToggle', info: 'infoToggle' };
+let panelReturnFocus;
+function openPanel(id, opener = document.activeElement) {
+  for (const [name, toggle] of Object.entries(toggles)) {
+    $(name).hidden = name !== id;
+    $(toggle).setAttribute('aria-expanded', String(name === id));
+  }
+  panelReturnFocus = opener;
+}
+function closePanel(id) {
+  $(id).hidden = true;
+  $(toggles[id]).setAttribute('aria-expanded', 'false');
+  closeTip();
+  if ($(id).contains(document.activeElement)) {
+    const target = panelReturnFocus?.isConnected ? panelReturnFocus : $(toggles[id]);
+    target.focus();
+  }
+}
+
+function transform() {
+  $('world').style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+  $('zoom').textContent = Math.round(view.scale / view.fitted * 100) + '%';
+}
+
+function fit() {
+  const narrow = innerWidth < 740;
+  const nextWidth = narrow ? 620 : 1120;
+  if (nextWidth !== width) {
+    width = nextWidth;
+    mountNavigation();
+    renderScene();
+  }
+  const top = innerWidth <= 860 ? 164 : 133;
+  const bottom = innerWidth <= 860 ? 116 : 78;
+  const available = Math.max(260, innerHeight - top - bottom);
+  const margin = innerWidth <= 860 ? 18 : 58;
+  view.fitted = Math.min((innerWidth - 2 * margin) / width, available / height, 1.26);
+  view.scale = view.fitted;
+  view.x = (innerWidth - width * view.scale) / 2;
+  view.y = top + (available - height * view.scale) / 2;
+  Object.assign($('world').style, { width: width + 'px', height: height + 'px' });
+  $('diagram').setAttribute('viewBox', `0 0 ${width} ${height}`);
+  transform();
+}
+
+function zoomAt(factor, x = innerWidth / 2, y = innerHeight / 2) {
+  const scale = Math.min(view.fitted * 4, Math.max(view.fitted * .48, view.scale * factor));
+  view.x = x - (x - view.x) * scale / view.scale;
+  view.y = y - (y - view.y) * scale / view.scale;
+  view.scale = scale;
+  transform();
+}
+
+function closeTip() {
+  if (tipTarget) tipTarget.removeAttribute('aria-describedby');
+  tipTarget = null;
+  $('tooltip').hidden = true;
+  syncHighlight();
+}
+
+function showTip(target) {
+  if (!target?.dataset.tip) return;
+  if (target === tipTarget) return;
+  closeTip();
+  const tip = $('tooltip');
+  const dialog = target.closest('dialog');
+  (dialog ?? document.body).append(tip);
+  tipTarget = target;
+  target.setAttribute('aria-describedby', 'tooltip');
+  tip.hidden = false;
+  tip.textContent = target.dataset.tip;
+  const anchor = target.getBoundingClientRect();
+  const x = anchor.left + (anchor.width - tip.offsetWidth) / 2;
+  tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 6, x)) + 'px';
+  tip.style.top = (anchor.top > tip.offsetHeight + 14 ? anchor.top - tip.offsetHeight - 7 : anchor.bottom + 7) + 'px';
+  if (target.dataset.token) syncHighlight(+target.dataset.token);
+}
+
+async function copyText(text, status, fallbackId) {
+  try {
+    await navigator.clipboard.writeText(text);
+    $(status).textContent = '已复制';
+  } catch {
+    const selection = getSelection();
+    const range = document.createRange();
+    range.selectNodeContents($(fallbackId));
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $(status).textContent = '内容已选中，可手动复制。';
+  }
+}
+
+function selectDiagramObject(target) {
+  if (target.dataset.check) {
+    state.check = target.dataset.check;
+    for (const item of $('scene').querySelectorAll('[data-check]')) {
+      item.setAttribute('aria-pressed', String(item.dataset.check === state.check));
+    }
+  } else {
+    state.token = +target.dataset.token;
+    state.side = target.dataset.side;
+    syncHighlight(state.token);
+  }
+  renderInspector();
+  openPanel('inspector', target);
+}
+
+$('scene').addEventListener('click', event => {
+  const node = event.target.closest('[data-token], [data-check]');
+  if (node) selectDiagramObject(node);
+});
+$('scene').addEventListener('keydown', event => {
+  const node = event.target.closest('[data-token], [data-check]');
+  if (!node || !['Enter', ' '].includes(event.key)) return;
+  event.preventDefault();
+  selectDiagramObject(node);
+});
+$('modes').addEventListener('click', event => {
+  const button = event.target.closest('[data-mode]');
+  if (button) switchMode(button.dataset.mode);
+});
+$('modes').addEventListener('keydown', event => {
+  if (!['ArrowRight', 'ArrowLeft'].includes(event.key)) return;
+  const buttons = [...$('modes').querySelectorAll('button')];
+  const index = buttons.indexOf(event.target);
+  if (index < 0) return;
+  event.preventDefault();
+  const delta = event.key === 'ArrowRight' ? 1 : -1;
+  const button = buttons[(index + delta + buttons.length) % buttons.length];
+  switchMode(button.dataset.mode);
+  button.focus();
+});
+for (const [panel, toggle] of Object.entries(toggles)) {
+  $(toggle).addEventListener('click', () => $(panel).hidden ? openPanel(panel, $(toggle)) : closePanel(panel));
+  document.querySelector(`[data-close="${panel}"]`).addEventListener('click', () => closePanel(panel));
+}
+$('locate').addEventListener('click', () => { selectIndex(run().firstDiff); fit(); });
+$('next').addEventListener('click', () => {
+  openPanel('inspector', $('next'));
+  $('handoff').open = true;
+  $('handoff').querySelector('summary').focus({ preventScroll: true });
+  $('handoff').scrollIntoView({ block: 'nearest' });
+});
+$('copy').addEventListener('click', () => copyText($('payload').textContent, 'copy-status', 'payload'));
+$('copy-prompt').addEventListener('click', () => copyText($('prompt-text').textContent, 'prompt-status', 'prompt-text'));
+$('usage').addEventListener('click', () => { closeTip(); $('tutorial').showModal(); });
+$('tutorial-close').addEventListener('click', () => $('tutorial').close());
+$('tutorial').addEventListener('close', closeTip);
+$('fit').addEventListener('click', fit);
+$('plus').addEventListener('click', () => zoomAt(1.22));
+$('minus').addEventListener('click', () => zoomAt(1 / 1.22));
+$('info-links').innerHTML = [
+  sourceLink('issue', 'Issue #161 原始记录'),
+  sourceLink('correction', '重复性更正'),
+  sourceLink('retest', '固定版本复测')
+].map(link => '<p>' + link + '</p>').join('');
+
+const canvas = $('canvas');
+canvas.addEventListener('wheel', event => {
+  event.preventDefault();
+  closeTip();
+  zoomAt(Math.exp(-Math.max(-110, Math.min(110, event.deltaY)) * .004), event.clientX, event.clientY);
+}, { passive: false });
+canvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || event.target.closest('button, [role="button"]')) return;
+  closeTip();
+  drag = { pointer: event.pointerId, dx: event.clientX - view.x, dy: event.clientY - view.y };
+  canvas.setPointerCapture(event.pointerId);
+  canvas.classList.add('dragging');
+});
+canvas.addEventListener('pointermove', event => {
+  if (drag?.pointer !== event.pointerId) return;
+  view.x = event.clientX - drag.dx;
+  view.y = event.clientY - drag.dy;
+  transform();
+});
+canvas.addEventListener('lostpointercapture', () => { drag = null; canvas.classList.remove('dragging'); });
+
+document.addEventListener('pointerover', event => {
+  if (event.pointerType !== 'touch') showTip(event.target.closest('[data-tip]'));
+});
+document.addEventListener('pointerout', event => {
+  if (tipTarget && tipTarget.contains(event.target) && !tipTarget.contains(event.relatedTarget)) closeTip();
+});
+document.addEventListener('focusin', event => showTip(event.target.closest('[data-tip]')));
+document.addEventListener('focusout', event => {
+  if (tipTarget?.contains(event.target)) closeTip();
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || $('tutorial').open) return;
+  if (!$('info').hidden) closePanel('info');
+  else if (!$('inspector').hidden) closePanel('inspector');
+  else closeTip();
+});
+window.addEventListener('resize', fit);
+
+const initialMode = state.mode;
+state.mode = null;
+switchMode(initialMode);
+fit();
+</script>
+</body>
+</html>

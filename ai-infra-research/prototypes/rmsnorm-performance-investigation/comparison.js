@@ -65,7 +65,7 @@ function prepareExecution(){const key=config().shape.join()+'/'+config().dtype+'
 function closeQueueOverview(){const win=$('reuseWindow'),restore=reuseSplit&&reuseMainView?{...reuseMainView}:null;win.close();reuseSplit=false;reuseMainView=null;document.body.classList.remove('reuse-split');if(restore){Object.assign(view,restore);transform()}$('reuseSplit').setAttribute('aria-pressed','false');destroyQueueOverview();}
 function syncQueueSelection(){
  if(!reuseViewer.length||!$('reuseWindow').open)return;if(reuseDataKey!==executionKey){if(!queueLifetimeData()){closeQueueOverview();return}openQueueViewer()}const tick=queueCursorTick??executionStep;
- for(const v of reuseViewer){const active=v.data.tensors.find(t=>t.allocTick<=tick&&tick<t.freeTick);v.state.selected=active?.id||null;if(!lastQueueTensor){v.detailPopover.hidden=true;v.tip.style.display='none'}v.draw()}
+ for(const v of reuseViewer){const active=bindSourceLifetimes(v.data.tensors,t=>[t.allocTick,t.freeTick]).at(tick)[0];v.state.selected=active?.id||null;if(!lastQueueTensor){v.detailPopover.hidden=true;v.tip.style.display='none'}v.draw()}
  if(reuseSplit&&!lastQueueTensor){const object=executionModel().events[executionStep]?.id,buffer=object==='weight'?(selected().template==='row_split_2pass'?'gQ':'gammaQ'):object==='y'||object==='scale'?'outQ':object==='vf'?'workBuf':'inQ',i=reuseViewer.findIndex(v=>v.data.buffers[0].name===buffer);if(i>=0){const sc=$('reuseHost').querySelector('.queue-scroll'),col=sc.querySelectorAll('.queue-column')[i];if(col.offsetLeft<sc.scrollLeft||col.offsetLeft+col.offsetWidth>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=col.offsetLeft-sc.querySelector('.queue-columns').offsetLeft;}}
 }
 $('reuseSplit').hidden=true;$('reuseClose').onclick=closeQueueOverview;

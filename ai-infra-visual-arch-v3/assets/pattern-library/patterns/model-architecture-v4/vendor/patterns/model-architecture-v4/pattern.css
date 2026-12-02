@@ -159,8 +159,8 @@
   background-color:#F8F8F8;
   --v4-report-value:#578700;
   --v4-report-parameter:#8550c8;
-  --v4-report-compute:#d2d2d2;
-  --v4-report-ink:#202020;
+  --v4-report-compute:#d5d5d5;
+  --v4-report-ink:#161616;
 }
 .pto-dv4-architecture.is-report-architecture .pto-model-graphviz-node[data-report-kind='compute'] > rect {
   fill:var(--v4-report-compute) !important;
@@ -292,3 +292,10 @@
 .pto-dv4-architecture .v4-overlay-control-edge[data-control-kind="feedback"],.pto-dv4-architecture .v4-overlay-control-edge[data-control-kind="state"]{stroke-dasharray:3 4 10 4 !important}
 .v4-overlay-control-label{font-size:12px;fill:var(--foreground);stroke:var(--background);stroke-width:4px;paint-order:stroke fill;pointer-events:none}
 .v4-overlay-state-marker{font-size:12px;fill:var(--foreground);stroke:var(--background);stroke-width:5px;paint-order:stroke fill;pointer-events:none}
+
+:root[data-theme='dark'] .is-report-architecture .pto-model-graphviz-cluster[data-report-foldable='true'] > rect:first-child {
+  fill:#1b1b1b; fill-opacity:1; stroke:none;
+}
+:root[data-theme='dark'] .is-report-architecture .pto-model-graphviz-cluster[data-report-foldable='true'][data-report-depth='1'] > rect:first-child {
+  fill:#242424;
+}

@@ -1,6 +1,7 @@
 // Pure planner extracted verbatim from local model-parallel-rank-deck. See provenance.json.
 (function(global){'use strict';
 const AXES=['tp','pp','ep','edp'];
+  const rankCoordinates=globalThis.TrainingRankCoordinates || require('./coordinate-binding.js');
   const DEFAULT_TOPOLOGY={
     worldSize:128,
     dimensions:{tp:2,pp:4,cp:1,ep:8,edp:2},
@@ -25,10 +26,8 @@ const AXES=['tp','pp','ep','edp'];
 
   function enumerateRanks(topologyInput={}){
     const topology=normalizeTopology(topologyInput),d=topology.dimensions,coordinates=[];
-    for(let edp=0;edp<d.edp;edp+=1)for(let ep=0;ep<d.ep;ep+=1)for(let cp=0;cp<d.cp;cp+=1)for(let pp=0;pp<d.pp;pp+=1)for(let tp=0;tp<d.tp;tp+=1){
-      const rank=(((((edp*d.ep)+ep)*d.cp+cp)*d.pp+pp)*d.tp+tp);
-      coordinates.push({rank,tp,pp,cp,ep,edp});
-    }
+    const binding=rankCoordinates.bind(d,['tp','pp','cp','ep','edp']);
+    for(let rank=0;rank<binding.world;rank++)coordinates.push({rank,...binding.decode(rank)});
     if(coordinates.length!==topology.worldSize)throw new Error('Rank enumeration did not produce worldSize coordinates');
     return coordinates;
   }

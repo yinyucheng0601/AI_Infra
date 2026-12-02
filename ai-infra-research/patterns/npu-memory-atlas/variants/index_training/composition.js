@@ -142,6 +142,11 @@
  stack.addEventListener('focusout',e=>{const g=e.target.closest('.plane[data-layer]');if(g)planeLabels.get(+g.dataset.layer).style.textDecoration='';});
  for(const [id,factor] of [['plus',1.2],['minus',1/1.2]]){const fn=$(id).onclick;$(id).onclick=()=>{if(stackPrimary){zoomStack(factor);sync();}else fn?.();};}
  $('fit').onclick=()=>{if(stackPrimary){fitStack();sync();}else originalFit();};
+ const zoomIcons={minus:'M5 12h14',plus:'M5 12h14M12 5v14',fit:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5'};
+ for(const [id,path] of Object.entries(zoomIcons)){
+  const button=$(id);button.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+  const label=id==='fit'?'适应画布':button.getAttribute('aria-label');button.setAttribute('aria-label',label);button.dataset.wbTip=label;
+ }
  // Reuse inference's segmented request-track with Pangu's discrete F/B layer cursor.
  const progress=$('ep-playback'),controls=document.createElement('div'),track=document.createElement('div'),steps=document.createElement('nav');
  progress.className='training-progress';controls.className='mb-process';track.className='request-track';steps.id='training-steps';steps.setAttribute('aria-label','完整训练 Step：每个微批前向与反向');
@@ -151,7 +156,7 @@
   if(progressConfig!==key){progressConfig=key;steps.replaceChildren();for(let mb=0;mb<atlasConfig.ga;mb++)for(let backward=0;backward<2;backward++){const b=document.createElement('button');b.type='button';b.textContent=`μ${mb+1} ${backward?'B':'F'}`;b.dataset.start=String((mb*2+backward)*L);b.dataset.wbTip=`微批 ${mb+1} · ${backward?'反向 L'+(L-1)+' → L0':'前向 L0 → L'+(L-1)}`;b.onclick=()=>seekCursor(+b.dataset.start);steps.append(b);}for(const [offset,label]of [[0,'累积'],[1,'更新']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.start=String(atlasConfig.ga*L*2+offset);b.dataset.wbTip=label+'梯度 / 参数';b.onclick=()=>seekCursor(+b.dataset.start);steps.append(b);}}
   progress.hidden=false;steps.hidden=mode==='comm';if(mode==='comm')return;
   const axis=$('timeline');axis.min='0';axis.max=String(atlasConfig.ga*L*2+1);axis.step='1';axis.value=String(process.cursor);axis.setAttribute('aria-label','训练 Step 逐层播放轴');axis.style.setProperty('--played',`${process.cursor/Number(axis.max)*100}%`);
-  const active=process.layer===null?atlasConfig.ga*2+(process.phase==='update'?1:0):process.mb*2+(process.backward?1:0);steps.style.gridTemplateColumns=`repeat(${atlasConfig.ga*2+2},minmax(0,1fr))`;[...steps.children].forEach((n,i)=>n.setAttribute('aria-current',i===active?'step':'false'));
+  const active=process.layer===null?atlasConfig.ga*2+(process.phase==='update'?1:0):process.mb*2+(process.backward?1:0);steps.style.gridTemplateColumns=`repeat(${atlasConfig.ga*2+2},minmax(30px,1fr))`;[...steps.children].forEach((n,i)=>n.setAttribute('aria-current',i===active?'step':'false'));
   phase.textContent=`Step ${step} · μb ${process.mb+1}/${atlasConfig.ga} · ${process.phase==='forward'?'前向':process.phase==='backward'?'反向':process.phase==='update'?'权重更新':'梯度累积'}${process.layer===null?'':' · L'+process.layer}`;
   axis.setAttribute('aria-valuetext',phase.textContent);
  }
@@ -163,6 +168,8 @@
  // so the copied host can update its existing bindings without null lookups.
  const scopeTabs=document.querySelector('.scope-switch');scopeTabs.hidden=true;scopeTabs.inert=true;
  const graphEntry=document.createElement('nav');graphEntry.className='bar training-graph-entry';graphEntry.setAttribute('aria-label','计算图操作');document.body.append(graphEntry);graphEntry.append($('graph-mode'));
+ $('graph-mode').classList.add('training-scene-control');
+ $('graph-mode').dataset.wbTip='查看当前层的计算图、专家分发和通信关系';
  const toggleGraphEntry=$('graph-mode').onclick;$('graph-mode').onclick=()=>{toggleGraphEntry();if(W.state.query){W.setGraphWidth(innerWidth<760?innerWidth-48:innerWidth*.48);W.focusMoe(false);render();}};
  const scenarioStrip=document.querySelector('#ep-dock>nav[aria-label="视图操作"]');scenarioStrip.hidden=true;scenarioStrip.inert=true;scenarioStrip.querySelectorAll('button,select').forEach(n=>{n.disabled=true;n.tabIndex=-1;});
  $('communication-menu').remove();mode='explode';epIncidentActive=false;

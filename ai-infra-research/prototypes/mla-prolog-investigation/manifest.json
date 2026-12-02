@@ -1,0 +1,38 @@
+{
+  "case": "mla-prolog-v1-bf16-cache",
+  "revision": "f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+  "fixture": "model.js",
+  "model": "evidence-graph.json",
+  "artifact": "index.html",
+  "artifactSha256": "5239ba3fc57a90aa21a6b12d13578f49b9d1113e8608bd53d6cefe93a42ddc66",
+  "generatedAt": "2026-11-28T02:36:44+00:00",
+  "assets": {
+    "methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.css": "380d09842e9e1257b1b59d03f731d01c4a45359321ac3e016f4642ac1a3cb099",
+    "methods/design-spatial-systems-ui/assets/liquid-glass-controls/LICENSE": "62d298ef9dab08ee1ceb20877aa4ad38c3bb71aa0cb779a8738ecfa652160052",
+    "methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.js": "657032739bd903c6259b4de81eb5f780c2ef269381216a3935293ed20e31bb4a",
+    "reports/llm-compute/diagram-legend-library/logic-glyphs.css": "0c146c7ba63c4d20a879928f1a0a70366ba505083527564c270d4169701816ff",
+    "reports/llm-compute/diagram-legend-library/op-icons.js": "a2d430dcf655d38bcb09428f7b2645990e761a3b6abee1b3401b8cc18e804408",
+    "reports/llm-compute/diagram-legend-library/logic-glyphs.js": "d47f974c4f8dbd000c44b5c4085792fed1bd85cc12fe29c3c6ef86e0ac5426d0",
+    "prototypes/_shared/demo-ui.js": "2b2fc3bc3821c349afa7932c79d1ff80dd3a240773bcb865b8dad501b445398d",
+    "prototypes/_shared/demo-ui.css": "012b8733259a20044e168ace42a5b615142cd81332372f23aaccf04035f2523b",
+    "patterns/paged-attention-graph/Design/Toolkit Studio/graph-preview-assets/architecture-routing.js": "ff4b13661a944ab0f1bd9e55f6b81fb7201c92ea62430a7b4c9212cecd8d8adc",
+    "prototypes/mla-prolog-investigation/model.js": "02447d686d7040a169dac5e759d7a50b099c3843dedfc4c38c6c147d7928e614",
+    "prototypes/mla-prolog-investigation/app.js": "cccc21214bd2e100b6338808351edeb53394c3c1bd1ab1eba36c5f37134cf187",
+    "prototypes/mla-prolog-investigation/style.css": "c0091d99a092fa6aed8285963bc95c40b572c16f0c4b355a10ba25566da7ed0d",
+    "prototypes/mla-prolog-investigation/evidence-graph.json": "adeb020bc7a3068d16e9644bb98f1b91fae13a68f76843ed824b92a1a4dfb6dc"
+  },
+  "glyphBindings": {
+    "tensor": "LogicGlyphs.dataObject · gm / scalar",
+    "weight": "LogicGlyphs.dataObject · mat",
+    "matmul": "LogicGlyphs.op · matmul",
+    "rmsNorm": "LogicGlyphs.op · reduce",
+    "rope": "LogicGlyphs.op · elementwise",
+    "cache/workspace": "LogicGlyphs.memory",
+    "barrier/parameter": "named neutral/amber host nodes"
+  },
+  "patterns": {
+    "paged-attention-graph": "shared architecture router for obstructed routes and staged graph navigation",
+    "scale-broadcast-inspector": "cache-cell fill and stable selection interaction adapted to cache layout",
+    "critical-path-swimlane": "source evidence panel interaction reference"
+  }
+}

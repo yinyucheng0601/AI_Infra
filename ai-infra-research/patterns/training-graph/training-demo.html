@@ -813,7 +813,44 @@ body.deployment-graph-primary.deployment-trace-open #stage{bottom:440px}
 <button id="graph-return" hidden data-tip="返回计算图，保留参数与播放位置" aria-label="将计算图切换为主体"></button><section id="rank-surface" aria-label="Rank 视图"><button id="rank-open" aria-expanded="false" aria-controls="rank-canvas" data-tip="展开 Rank 视图" aria-label="展开 Rank 视图"><span id="rank-preview"></span><span id="rank-preview-caption"></span></button><svg id="rank-canvas" hidden aria-label="训练 Rank 与分片归属" viewBox="0 0 1200 800"><g id="rank-world"></g></svg><button id="rank-return" hidden data-tip="返回计算图，保留视野">返回计算图 ↗</button></section><div class="explanation-row"><div id="extension" hidden></div></div>
 <footer><div class="evolution-bottom"><button id="play" aria-label="播放推导过程" aria-pressed="false" data-tip="播放七个推导阶段"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-symbol" d="M8 5L19 12L8 19Z"/></svg></button><div class="layer-scroll"><nav id="layer-list" class="layer-list" aria-label="推导进度，点击或拖动选择阶段"></nav><div id="stage-labels" aria-label="推导阶段"></div><section id="expert-count-control" hidden aria-label="专家总数"><label for="expert-count-input">专家数 <output id="expert-count-value">4</output></label><input id="expert-count-input" type="range" min="0" max="4" step="1" value="0" aria-label="专家总数，保持每位专家大小与 Top-2 不变" data-tip="调节专家数，保持每位专家大小和 Top-2 不变"><span id="expert-count-labels"></span></section><div id="token-controls" aria-label="跟踪来源组 0 的 token" hidden></div><section id="secondary-control" hidden aria-label="当前步骤的参数"><div class="secondary-heading"><span id="secondary-title"></span><output id="secondary-value"></output></div><input id="secondary-input" type="range" min="0" max="2" step="1" value="2"><div id="secondary-labels"></div><small id="secondary-hint"></small></section></div></div><div id="tools" data-liquid-glass="control"><button id="minus" data-tip="缩小画布">−</button><button id="fit" data-tip="自动适配当前阶段">适应</button><button id="plus" data-tip="放大画布">＋</button></div></footer>
 <aside id="info-panel" data-liquid-glass="panel" hidden aria-label="图例与官方依据"><button id="info-close" aria-label="关闭图例与依据" data-tip="关闭">×</button><h2>图例与官方依据</h2><div id="info-content"></div></aside><aside id="panel" data-liquid-glass="panel" hidden><button id="close" data-tip="关闭详情">×</button><h2 id="ptitle"></h2><div id="pbody"></div></aside><div id="tip" hidden></div>
-<script>
+<script>/* Filled Tensor role glyph for AI Infra. Grid cells express role, independent of shape. */
+(function(root){
+'use strict';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=4,cell=12,gap=2,pitch=cell+gap;
+function minHeight(rows){return 2*pad+rows*pitch-gap;}
+function dataTiles(w,h,color,variant){
+ const cols=Math.floor((w-2*pad+gap)/pitch);
+ const rows=Math.floor((h-2*pad+gap)/pitch);
+ const dx=cols>1?(w-2*pad-cell)/(cols-1):0;
+ const dy=rows>1?(h-2*pad-cell)/(rows-1):0;
+ const left=cols>1?pad:(w-cell)/2;
+ const top=rows>1?pad:(h-cell)/2;
+ let tiles='';
+ for(let row=0;row<rows;row++){
+  for(let col=0;col<cols;col++){
+   if(variant==='kv-cache'){
+    tiles+=`<circle cx="${left+col*dx+cell/2}" cy="${top+row*dy+cell/2}" r="${cell/2}" fill="${color}"/>`;
+    continue;
+   }
+   tiles+=`<rect class="data-tile" x="${left+col*dx}" y="${top+row*dy}" width="${cell}" height="${cell}" fill="${color}"/>`;
+  }
+ }
+ return `<g pointer-events="none">${tiles}</g>`;
+}
+function render({variant,id,label,metadata='',color,width=280,height=metadata?64:35}){
+ if(variant!=='tensor'&&variant!=='kv-cache')throw new TypeError(`Unknown tensor glyph variant: ${variant}`);
+ if(!id||typeof label!=='string'||!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)||![width,height].every(n=>Number.isFinite(n)&&n>=20)){
+  throw new TypeError(`Invalid tensor glyph parameters for ${id}`);
+ }
+ const w=width,h=height;
+ const fit=(value,size)=>Math.min(size,(w-24)/Math.max(1,[...String(value)].reduce((n,c)=>n+(c.charCodeAt(0)>255?1:.56),0)));
+ const text=(value,y,size)=>`<text x="${w/2}" y="${y}" text-anchor="middle" style="fill:#080b0b;font-weight:600;font-size:${fit(value,size)}px">${esc(value)}</text>`;
+ return `<svg class="ai-role-tensor" data-tensor-variant="${variant}" style="--data-role:${color}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" width="${w}" height="${h}" role="img" aria-label="${esc([label,metadata].filter(Boolean).join(' · '))}"><g data-object="${esc(id)}"><rect class="ai-role-outline" x=".6" y=".6" width="${w-1.2}" height="${h-1.2}" rx="6" fill="${color}" fill-opacity=".75" stroke="${color}" stroke-width="1.2"/>${dataTiles(w,h,color,variant)}${text(label,metadata?h/2-3:h/2+5,15)}${metadata?text(metadata,h/2+14,12):''}</g></svg>`;
+}
+root.PtoTensorRoleGlyph=Object.freeze({render,minHeight});
+})(typeof window==='undefined'?globalThis:window);
+</script><script>
 const opGlyph=(i,x,y)=>`<path d="${i.path}" transform="translate(${x} ${y}) scale(1.25)" fill="none" stroke="#eee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
 const opNode=(i,x,y)=>i.id==='add'?`<circle cx="${x+180}" cy="${y+32}" r="30" fill="#101010" stroke="#aaa" stroke-width="2"/><path d="M${x+168} ${y+32}h24M${x+180} ${y+20}v24" stroke="#eee" stroke-width="2.5"/>`:`<rect x="${x}" y="${y}" width="360" height="64" rx="32" fill="#4f4f4f"/><circle cx="${x+32}" cy="${y+32}" r="22" fill="#101010"/>${opGlyph(i,x+17,y+17)}<text x="${x+180}" y="${y+33}" fill="#eee" font-size="20" text-anchor="middle" dominant-baseline="middle">${esc(i.name)}</text>`;
 
@@ -1071,7 +1108,6 @@ function comm(x,y,name,id,body,w=140){
 function path(d,col='n',dash=false,arrow=true){return `<path class="wire" d="${d}" stroke="${C[col]||col}"${dash?' stroke-dasharray="6 5"':''}${arrow?` marker-end="url(#m-${col in C?col:'n'})"`:''}/>`}
 function line(x1,y1,x2,y2,c='n',dash=false){return path(`M${x1} ${y1}L${x2} ${y2}`,c,dash)}
 function frame(x,y,w,h,label){return `<rect class="panel-frame" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>${text(x+18,y+27,label,'small')}`}
-function tensor(x,y,rows,cols,role,label,shape,id,body,cell=10){const gap=3,c=C[role],w=cols*(cell+gap)+9,h=rows*(cell+gap)+9;let s=`<rect class="outline" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#111" stroke="${c}" stroke-opacity=".7"/>`;for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)s+=`<rect x="${x+6+k*(cell+gap)}" y="${y+6+r*(cell+gap)}" width="${cell}" height="${cell}" fill="${c}" opacity="${.23+((r*3+k*5)%7)*.075}"/>`;s+=text(x+w/2,y+h+23,label,'text','middle',c)+text(x+w/2,y+h+43,shape,'small mono','middle');return hit(id,s,label+' '+shape,body)}
 function rankBox(x,y,label,id,body,extra=''){let s=GLYPHS.rank.replace(/R00/g,label);return hit(id,`<g transform="translate(${x-70} ${y-30})">${s}</g>${extra}`,label,body)}
 function svg(body,w=900,h=650){const pre='figure-'+page+'-';const content=body.replace(/url\(#m-([^)]+)\)/g,(_,k)=>'url(#'+pre+'m-'+k+')').replace(/url\(#map\)/g,'url(#'+pre+'map)');return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(pages[page].title||'模型计算与集群通信主题图')}"><defs>${Object.entries(C).map(([k,c])=>`<marker id="${pre}m-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="${c}" stroke-width="1.4"/></marker>`).join('')}<marker id="${pre}map" viewBox="0 0 12 12" refX="6" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 6L6 1L11 6L6 11Z" fill="#131313" stroke="#aaa"/></marker></defs><g data-viewport="true">${content}</g></svg>`}
 function mapline(d){return `<path d="${d}" fill="none" stroke="#888" stroke-width="1.3" stroke-dasharray="2 5" marker-end="url(#map)"/>`}
@@ -1086,7 +1122,7 @@ function matrixValue(cx,y,label,shape,role,id,objectId,body,labelSide='right'){
  const sh='['+shape.join(',')+']';if(labelSide==='bottom')b+=text(cx,y+94,label,'small','middle',color)+text(cx,y+114,sh,'small mono','middle');else{const lx=cx+(labelSide==='left'?-52:52),an=labelSide==='left'?'end':'start';b+=text(lx,y+28,label,'small',an,color)+text(lx,y+52,sh,'small mono',an);}
  b+='</g>';const rendered=hit(id,b,label+' '+sh,body);Object.assign(registry[id],{objectId,shape,role});return rendered;
 }
-function cachedCollection(x,y,id){const objectId='attention-state';let b=`<g data-object="${objectId}" data-role="activation" data-representation="collapsed"><rect class="outline" x="${x}" y="${y}" width="160" height="64" rx="4" stroke="#888" fill="#202020"/><rect x="${x+10}" y="${y+12}" width="4" height="40" rx="1" stroke="none" fill="${C.i}"/>${text(x+24,y+24,'Attention 状态','small','start','#E8E8E8')}${text(x+24,y+46,'Qᵣ / Kᵣ / Vᵣ / P','tiny','start')}</g>`;const r=hit(id,b,'Attention 前向状态','折叠的数据集合图元：包含 Qᵣ、Kᵣ、Vᵣ 各 [8,2] 与 P[8,8]。MHA grad 使用这些前向状态；实现可选择保存或重计算。');registry[id].objectId=objectId;return r;}
+function cachedCollection(x,y,id){const objectId='attention-state';const glyph=window.PtoTensorRoleGlyph.render({variant:'tensor',id:objectId,label:'Attention 状态',metadata:'Qᵣ / Kᵣ / Vᵣ / P',color:C.i,width:160,height:64});const b=`<g data-object="${objectId}" data-role="activation" data-representation="collapsed" transform="translate(${x} ${y})">${glyph}</g>`;const r=hit(id,b,'Attention 前向状态','折叠的数据集合图元：包含 Qᵣ、Kᵣ、Vᵣ 各 [8,2] 与 P[8,8]。MHA grad 使用这些前向状态；实现可选择保存或重计算。');registry[id].objectId=objectId;return r;}
 const LINEAR_WEIGHTS={qkv:{name:'Wqkvᵣ',shape:[8,6]},proj:{name:'Wprojᵣ',shape:[2,8]},fc1:{name:'W1ᵣ',shape:[8,4]},fc2:{name:'W2ᵣ',shape:[4,8]}};
 function paramRef(cx,y,key,id,side='bottom'){const p=LINEAR_WEIGHTS[key];return matrixValue(cx,y,p.name,p.shape,'w',id,'weight-'+key,'本 Rank 的同一份参数 '+p.name+'，shape ['+p.shape+']。前向线性计算读取 W；DGRAD 读取其转置。两处图形是同一对象的不同引用，选中时联动。',side);}
 function parameterWire(x1,y,x2,transpose=false){return path(`M${x1} ${y}H${x2}`,'w',true)+ (transpose?text((x1+x2)/2,y-30,'Wᵀ','tiny','middle',C.w):'');}
@@ -1398,9 +1434,45 @@ document.querySelector('#secondary-input').addEventListener('pointerdown',()=>pa
 document.querySelector('#token-controls').addEventListener('click',e=>{const b=e.target.closest('[data-token]');if(!b)return;pausePlayback();parameterState.token=+b.dataset.token;scheduleRender();});
 
 document.querySelector('#expert-count-input').addEventListener('input',e=>{pausePlayback();parameterState.experts=expertCounts[+e.target.value];selected='';panelOpen=false;document.querySelector('#panel').hidden=true;parameterChanged=true;scheduleRender();});
+</script><script>(function(root){
+  'use strict';
+
+  // Rank order is fastest axis first. The selected view supplies its own topology.
+  function bind(dimensions,order){
+    if(new Set(order).size!==order.length ||
+       order.length!==Object.keys(dimensions).length ||
+       order.some(axis=>!Number.isSafeInteger(dimensions[axis])||dimensions[axis]<1)){
+      throw new RangeError('Expected one positive dimension per rank axis');
+    }
+    let world=1;
+    const axes=order.map(axis=>{
+      const size=dimensions[axis],stride=world;
+      world*=size;
+      if(!Number.isSafeInteger(world))throw new RangeError('Rank world exceeds safe integers');
+      return {axis,size,stride};
+    });
+    function decode(rank){
+      if(!Number.isSafeInteger(rank)||rank<0||rank>=world)throw new RangeError('Rank outside topology');
+      return Object.fromEntries(axes.map(({axis,size,stride})=>[axis,Math.floor(rank/stride)%size]));
+    }
+    function encode(coordinate){
+      return axes.reduce((rank,{axis,size,stride})=>{
+        const value=coordinate[axis];
+        if(!Number.isSafeInteger(value)||value<0||value>=size)throw new RangeError('Coordinate outside '+axis);
+        return rank+value*stride;
+      },0);
+    }
+    return {world,decode,encode};
+  }
+
+  const api={bind};
+  root.TrainingRankCoordinates=api;
+  if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
 </script><script>// Pure planner extracted verbatim from local model-parallel-rank-deck. See provenance.json.
 (function(global){'use strict';
 const AXES=['tp','pp','ep','edp'];
+  const rankCoordinates=globalThis.TrainingRankCoordinates || require('./coordinate-binding.js');
   const DEFAULT_TOPOLOGY={
     worldSize:128,
     dimensions:{tp:2,pp:4,cp:1,ep:8,edp:2},
@@ -1425,10 +1497,8 @@ const AXES=['tp','pp','ep','edp'];
 
   function enumerateRanks(topologyInput={}){
     const topology=normalizeTopology(topologyInput),d=topology.dimensions,coordinates=[];
-    for(let edp=0;edp<d.edp;edp+=1)for(let ep=0;ep<d.ep;ep+=1)for(let cp=0;cp<d.cp;cp+=1)for(let pp=0;pp<d.pp;pp+=1)for(let tp=0;tp<d.tp;tp+=1){
-      const rank=(((((edp*d.ep)+ep)*d.cp+cp)*d.pp+pp)*d.tp+tp);
-      coordinates.push({rank,tp,pp,cp,ep,edp});
-    }
+    const binding=rankCoordinates.bind(d,['tp','pp','cp','ep','edp']);
+    for(let rank=0;rank<binding.world;rank++)coordinates.push({rank,...binding.decode(rank)});
     if(coordinates.length!==topology.worldSize)throw new Error('Rank enumeration did not produce worldSize coordinates');
     return coordinates;
   }

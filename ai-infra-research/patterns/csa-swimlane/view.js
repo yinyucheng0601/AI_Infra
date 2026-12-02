@@ -43,7 +43,52 @@ const mw=mini.clientWidth;mc.clearRect(0,0,mw,30);const bins=new Array(Math.max(
 function range(start,length){span=Math.max(data.end/300,Math.min(data.end,length));lo=Math.max(0,Math.min(data.end-span,start));draw()}
 function zoom(f,anchor=.5){const t=lo+span*anchor;range(t-span*f*anchor,span*f)}
 function hit(e){const b=c.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;if(px<left)return null;let best=null;data.tasks.forEach((t,i)=>{if(Math.abs(y(t.lane)-py)<Math.min(9,row/2)&&px>=x(t.start)-2&&px<=x(t.end)+2)best=i});return best}
-function inspect(i){const t=data.tasks[i],ins=data.edges.filter(e=>e[1]===i).length,outs=data.edges.filter(e=>e[0]===i).length;panel.hidden=false;panel.replaceChildren();const close=document.createElement("button");close.textContent="×";close.onclick=()=>{panel.hidden=true;selected=null;draw()};panel.append(close);const title=document.createElement("h2");title.textContent=t.name;panel.append(title);const content=document.createElement("div");content.innerHTML=`<p>Rank ${t.rank} · ${data.lanes[t.lane]}</p><dl><dt>Start</dt><dd>${t.start.toFixed(2)} µs</dd><dt>Duration</dt><dd>${(t.end-t.start).toFixed(2)} µs</dd><dt>Task ID</dt><dd>${t.task}</dd><dt>Incoming / outgoing</dt><dd>${ins} / ${outs}</dd></dl><p>Execution within visible window</p><svg width="280" height="36" viewBox="0 0 280 36"><path d="M0 22H280" stroke="#555"/><path d="M${Math.max(0,(t.start-lo)/span*280)} 22H${Math.min(280,(t.end-lo)/span*280)}" stroke="#eee" stroke-width="6"/></svg>`;panel.append(content);const evidence=document.createElement("section");evidence.innerHTML=CSAAnalysis.detail(analysis,i);panel.append(evidence)}
+function inspect(i){
+ const task=data.tasks[i];
+ const incoming=data.edges.filter(edge=>edge[1]===i).length;
+ const outgoing=data.edges.filter(edge=>edge[0]===i).length;
+ const capture=CSA_DATA.find(rank=>rank.rank===task.rank);
+ panel.hidden=false;
+ panel.replaceChildren();
+ const close=document.createElement('button');
+ close.textContent='×';
+ close.title='关闭任务证据';
+ close.onclick=()=>{panel.hidden=true;selected=null;c.focus();draw()};
+ panel.append(close);
+ const title=document.createElement('h2');
+ title.textContent=task.name;
+ panel.append(title);
+ const facts=document.createElement('dl');
+ const values=[
+  ['Rank / lane',`Rank ${task.rank} · ${data.lanes[task.lane]}`],
+  ['Start',`${task.start.toFixed(2)} µs`],
+  ['Duration',`${(task.end-task.start).toFixed(2)} µs`],
+  ['Task ID',task.task],
+  ['Incoming / outgoing',`${incoming} / ${outgoing}`],
+  ['Trace file',capture.source]
+ ];
+ if(task.evidence){
+  const {eventIndex,pid,tid,ts,dur}=task.evidence;
+  values.push(['Original event',`traceEvents[${eventIndex}] · pid ${pid} · tid ${tid}`],
+              ['Raw time',`ts ${ts} µs · dur ${dur} µs`]);
+  if(task.id!=null)values.push(['Original ID',task.id]);
+ }else{
+  values.push(['Original event','此存档缺少原始索引，请重新载入原 Trace。']);
+ }
+ if(capture.sha256)values.push(['SHA-256',capture.sha256]);
+ for(const [label,value] of values){
+  const dt=document.createElement('dt'),dd=document.createElement('dd');
+  dt.textContent=label;dd.textContent=value;facts.append(dt,dd);
+ }
+ panel.append(facts);
+ const position=time=>Math.min(280,Math.max(0,(time-lo)/span*280));
+ const windowChart=document.createElement('div');
+ windowChart.innerHTML=`<p>Execution within visible window</p><svg width="280" height="36" viewBox="0 0 280 36"><path d="M0 22H280" stroke="#555"/><path d="M${position(task.start)} 22H${position(task.end)}" stroke="#eee" stroke-width="6"/></svg>`;
+ panel.append(windowChart);
+ const evidence=document.createElement('section');
+ evidence.innerHTML=CSAAnalysis.detail(analysis,i);
+ panel.append(evidence);
+}
 c.onpointermove=e=>{if(drag){range(drag.lo-(e.clientX-drag.x)/(w-left-24)*span,span);return}hover=hit(e);draw();tip.hidden=hover==null;if(hover!=null){const t=data.tasks[hover];tip.textContent=`${t.name}\n${analysis[hover].type} · ${analysis[hover].level ? "Duration deviation " + analysis[hover].ratio.toFixed(2)+"× median" : "No duration flag"}\nRank ${t.rank} · ${data.lanes[t.lane]} · ${(t.end-t.start).toFixed(2)} µs\n${t.start.toFixed(2)} → ${t.end.toFixed(2)} µs\n${linksFor(hover).filter(e=>!e[2]).length} trace flows · ${linksFor(hover).filter(e=>e[2]).length} logical task links`;tip.style.left=Math.max(8,Math.min(innerWidth-360,e.clientX+16))+"px";tip.style.top=Math.min(innerHeight-110,e.clientY+16)+"px"}};
 c.onpointerleave=()=>{hover=null;tip.hidden=true;draw()};c.onpointerdown=e=>{drag={x:e.clientX,lo};c.setPointerCapture(e.pointerId)};c.onpointerup=e=>{if(drag&&Math.abs(e.clientX-drag.x)<4){selected=hit(e);if(selected!=null)inspect(selected)}drag=null;draw()};c.onpointercancel=()=>drag=null;
 c.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(Math.exp(e.deltaY*.005),Math.max(0,Math.min(1,(e.offsetX-left)/(w-left-24))))}else if(e.shiftKey){e.preventDefault();range(lo+e.deltaY/(w-left-24)*span,span)}},{passive:false});
@@ -60,7 +105,7 @@ mini.onclick=e=>range(e.offsetX/mini.clientWidth*data.end-span/2,span);
 function focusRank(value){rankFocus=value==='all'?null:Number(value);$("#rank").value=value;size();scroll.scrollTop=rankFocus===null?0:y(blocks.find(b=>b.rank===rankFocus).first)-50}
 $("#rank").onchange=e=>focusRank(e.target.value);
 c.ondblclick=e=>{const b=c.getBoundingClientRect(),py=e.clientY-b.top;focusRank(String((blocks.find(b=>py<y(b.last)+30)||blocks.at(-1)).rank));if(e.offsetX>=left)zoom(.5,Math.max(0,Math.min(1,(e.offsetX-left)/(w-left-24))))};
-$("#info").onclick=()=>{panel.hidden=false;panel.innerHTML=`<button onclick="this.parentElement.hidden=true">×</button><h2>读图指南</h2><p>查看当前文件的核心执行：哪些核心耗时更长，task 之间如何衔接。</p><dl><dt>Rank</dt><dd>一张计算卡</dd><dt>AIC / AIV</dt><dd>矩阵 / 向量计算核心</dd><dt>横轴 / 条长</dt><dd>时间 / 耗时（µs）</dd></dl><h3 class="evidence-heading">颜色</h3><div id="legend" aria-live="polite">${legend()}</div><h3 class="evidence-heading">检查任务</h3><p>悬停看依赖连线；点击看耗时与跨核对比。展开行高可读 task 名称。</p><h3 class="evidence-heading">浏览画布</h3><p>拖动平移 · ⌘ / Ctrl + 滚轮缩放<br>滚动查看核心 · Fit 返回全景</p>`};
+$("#info").onclick=()=>{panel.hidden=false;panel.innerHTML=`<button onclick="this.parentElement.hidden=true">×</button><h2>读图指南</h2><p>查看当前文件的核心执行：哪些核心耗时更长，task 之间如何衔接。</p><dl><dt>Rank</dt><dd>一张计算卡</dd><dt>AIC / AIV</dt><dd>矩阵 / 向量计算核心</dd><dt>横轴 / 条长</dt><dd>各 Rank 的 Trace 时间 / 耗时（µs），文件间时钟独立</dd></dl><h3 class="evidence-heading">颜色</h3><div id="legend" aria-live="polite">${legend()}</div><h3 class="evidence-heading">检查任务</h3><p>悬停看依赖连线；点击看耗时与跨核对比。展开行高可读 task 名称。</p><h3 class="evidence-heading">浏览画布</h3><p>拖动平移 · ⌘ / Ctrl + 滚轮缩放<br>滚动查看核心 · Fit 返回全景</p>`};
 // Compact strokes need more luminance than expanded area fills.
 const compactColors=Object.fromEntries(Object.entries(CSAAnalysis.colors).map(([key,hex])=>[key,brightStroke(hex)]));
 function brightStroke(hex){

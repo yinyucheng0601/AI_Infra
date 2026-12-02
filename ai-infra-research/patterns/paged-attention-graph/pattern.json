@@ -1,0 +1,13 @@
+{
+  "id": "paged-attention-graph",
+  "entry": "Design/Toolkit Studio/graph-style-preview.html",
+  "usageContract": "TEMPLATE.md",
+  "template": {
+    "id": "paged-attention-task-graph",
+    "input": "Paged Attention source graph, logical page width and stack size, Task identity, and known sequence length",
+    "binding": "page-stack-binding.js",
+    "instances": [
+      {"entry": "Design/Toolkit Studio/graph-style-preview.html", "data": "validation-inputs.json"}
+    ]
+  }
+}

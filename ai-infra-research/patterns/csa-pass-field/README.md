@@ -1,6 +1,6 @@
 # CSA Pass Field：自动构建收录
 
-唯一源码为 `PyPTO3-main/Design/csa-pass-field`。本目录只维护生成的 `index.html` 和 `artifact-manifest.json`，请勿直接编辑 HTML。
+唯一源码为 `PyPTO3-main/Design/csa-pass-field`。本目录由收录脚本同步 `index.html`、`artifact-manifest.json`、文档和 `pass-evidence.json`。从 [模板契约](TEMPLATE.md) 查看 callable、Pass 和源码证据的调用方法。
 
 两个 checkout 默认并列放置；自定义位置用构建环境变量 `CSA_SOURCE_ROOT` 指向源码目录。构建过程需要来源仓库中的 CSA 运行数据和 architecture 投影文件，以及已安装的 npm 依赖。源码缺失或构建失败时明确报错，不沿用旧页面冒充最新版本。
 

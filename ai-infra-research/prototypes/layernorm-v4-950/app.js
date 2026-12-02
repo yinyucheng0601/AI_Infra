@@ -8,7 +8,7 @@ const view = { x: 0, y: 0, scale: 1 };
 let caseIndex = 0, step = 0, lifeId = null, timer = null, panel = null, previousPanel = null;
 const current = () => DATA.cases[caseIndex];
 const activeEvent = () => current().events[step];
-const living = () => current().life.filter(l => l.start <= step && step < l.end);
+const living = () => bindSourceLifetimes(current().life).at(step);
 const selection = '#fff';
 const tracks = ['MTE2', 'Vector', 'MTE3'];
 const role = {activation:'#B1EF6B', weight:'#BCA0F3', aggregate:'#F2C45F'};
@@ -207,8 +207,9 @@ function activate(button) {
   stop();
   const life = button.dataset.life || button.dataset.bufferId;
   if (life) {
-    const l = current().life.find(l => l.id === life);
-    select(l.start<=step && step<l.end ? step : l.start, true, l.id);
+    const location = bindSourceLifetimes(current().life).locate(life, step);
+    if (!location) return;
+    select(location.step, true, location.item.id);
   } else {
     select(+button.dataset.step, true);
   }

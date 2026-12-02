@@ -1,0 +1,2979 @@
+{
+  "runId": "_jit_l3_decode_csa_20260903_010617",
+  "htmlSha256": "b166a67dd1148e16064bb09c5d329b342abcce1f47d6725438da4cd16e4dc6d2",
+  "cases": {
+    "qk_pv": {
+      "scenarioId": "l3_decode_csa.qk_pv",
+      "stages": [
+        {
+          "index": 1,
+          "name": "InlineFunctions",
+          "before": {
+            "file": "00_frontend.py",
+            "sha256": "1788e957a6f1a15c68eca812baf32406012604910a06d2553a8df065644ac9db"
+          },
+          "after": {
+            "file": "01_after_InlineFunctions.py",
+            "sha256": "8aa2e1e4bc41e71815f994a121f54700872c36de44226f293f2562f0667ccac0"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "control.qk",
+            "region.iter",
+            "region.guard",
+            "region.runs",
+            "gather.0"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/01_after_InlineFunctions.py",
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "UnrollLoops",
+          "before": {
+            "file": "01_after_InlineFunctions.py",
+            "sha256": "8aa2e1e4bc41e71815f994a121f54700872c36de44226f293f2562f0667ccac0"
+          },
+          "after": {
+            "file": "02_after_UnrollLoops.py",
+            "sha256": "cbdf84af244b85b673dbf1c18a7a8ee60a7f7357995dd7991f4d317eb3a70ac4"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "control.qk",
+            "region.runs",
+            "gather.0",
+            "gather.1",
+            "gather.2",
+            "gather.3",
+            "gather.4",
+            "gather.folded-kv",
+            "gather.next.0",
+            "gather.next.1",
+            "gather.next.2",
+            "gather.next.3",
+            "gather.next.4"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/02_after_UnrollLoops.py",
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "CtrlFlowTransform",
+          "before": {
+            "file": "02_after_UnrollLoops.py",
+            "sha256": "cbdf84af244b85b673dbf1c18a7a8ee60a7f7357995dd7991f4d317eb3a70ac4"
+          },
+          "after": {
+            "file": "03_after_CtrlFlowTransform.py",
+            "sha256": "cbdf84af244b85b673dbf1c18a7a8ee60a7f7357995dd7991f4d317eb3a70ac4"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/03_after_CtrlFlowTransform.py",
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "name": "ConvertToSSA",
+          "before": {
+            "file": "03_after_CtrlFlowTransform.py",
+            "sha256": "cbdf84af244b85b673dbf1c18a7a8ee60a7f7357995dd7991f4d317eb3a70ac4"
+          },
+          "after": {
+            "file": "04_after_ConvertToSSA.py",
+            "sha256": "5ad19daf7cb61e8d48adaac142d1617b8230b35040d19f1cf8a5210995ab7a65"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "control.qk",
+            "region.iter",
+            "region.runs",
+            "gather.0",
+            "gather.1",
+            "gather.2",
+            "gather.3",
+            "gather.4"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/04_after_ConvertToSSA.py",
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "name": "Simplify",
+          "before": {
+            "file": "04_after_ConvertToSSA.py",
+            "sha256": "5ad19daf7cb61e8d48adaac142d1617b8230b35040d19f1cf8a5210995ab7a65"
+          },
+          "after": {
+            "file": "05_after_Simplify.py",
+            "sha256": "4bf10996b2bde2536f2e4ceda841ad13539c24d532ed649f62e35c75b4392263"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "control.qk",
+            "region.guard",
+            "region.runs",
+            "gather.0",
+            "gather.1",
+            "gather.2",
+            "gather.3",
+            "gather.4"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/05_after_Simplify.py",
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "name": "NormalizeStmtStructure",
+          "before": {
+            "file": "05_after_Simplify.py",
+            "sha256": "4bf10996b2bde2536f2e4ceda841ad13539c24d532ed649f62e35c75b4392263"
+          },
+          "after": {
+            "file": "06_after_NormalizeStmtStructure.py",
+            "sha256": "4bf10996b2bde2536f2e4ceda841ad13539c24d532ed649f62e35c75b4392263"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/06_after_NormalizeStmtStructure.py",
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "name": "FlattenCallExpr",
+          "before": {
+            "file": "06_after_NormalizeStmtStructure.py",
+            "sha256": "4bf10996b2bde2536f2e4ceda841ad13539c24d532ed649f62e35c75b4392263"
+          },
+          "after": {
+            "file": "07_after_FlattenCallExpr.py",
+            "sha256": "c1908510a033a7e14665c62d85edf767ae7902e5308753a936360980faafcd4f"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "control.qk",
+            "region.guard",
+            "gather.0",
+            "gather.1",
+            "gather.2",
+            "gather.3",
+            "gather.4"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/07_after_FlattenCallExpr.py",
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "name": "OutlineHierarchyScopes",
+          "before": {
+            "file": "07_after_FlattenCallExpr.py",
+            "sha256": "c1908510a033a7e14665c62d85edf767ae7902e5308753a936360980faafcd4f"
+          },
+          "after": {
+            "file": "08_after_OutlineHierarchyScopes.py",
+            "sha256": "c1908510a033a7e14665c62d85edf767ae7902e5308753a936360980faafcd4f"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/08_after_OutlineHierarchyScopes.py",
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "name": "OutlineIncoreScopes",
+          "before": {
+            "file": "08_after_OutlineHierarchyScopes.py",
+            "sha256": "c1908510a033a7e14665c62d85edf767ae7902e5308753a936360980faafcd4f"
+          },
+          "after": {
+            "file": "09_after_OutlineIncoreScopes.py",
+            "sha256": "cdddb289e57b57b2570fb8384d39250f76f6ef80149ee03c128686ca4b3f7932"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "task.plan",
+            "scope.qk-pv",
+            "control.qk",
+            "gather.0",
+            "gather.1",
+            "gather.2",
+            "gather.3",
+            "gather.4"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/09_after_OutlineIncoreScopes.py",
+              "line": 1338,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "name": "OutlineClusterScopes",
+          "before": {
+            "file": "09_after_OutlineIncoreScopes.py",
+            "sha256": "cdddb289e57b57b2570fb8384d39250f76f6ef80149ee03c128686ca4b3f7932"
+          },
+          "after": {
+            "file": "10_after_OutlineClusterScopes.py",
+            "sha256": "45b61c6823648993b6dc702a02f26aaa01b5c50135f31ce447c23833a478c337"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "task.qk-pv",
+            "control.qk",
+            "gather.0",
+            "gather.1",
+            "gather.2",
+            "gather.3",
+            "gather.4"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/10_after_OutlineClusterScopes.py",
+              "line": 1442,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/10_after_OutlineClusterScopes.py",
+              "line": 1588,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "name": "ConvertTensorToTileOps",
+          "before": {
+            "file": "10_after_OutlineClusterScopes.py",
+            "sha256": "45b61c6823648993b6dc702a02f26aaa01b5c50135f31ce447c23833a478c337"
+          },
+          "after": {
+            "file": "11_after_ConvertTensorToTileOps.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "control.qk",
+            "value.q",
+            "value.kv",
+            "value.scores",
+            "value.max",
+            "value.prob",
+            "value.sum",
+            "value.out",
+            "op.qk",
+            "op.rowmax",
+            "op.exp",
+            "op.rowsum",
+            "op.pv",
+            "region.runs",
+            "gather.0",
+            "gather.1",
+            "gather.2",
+            "gather.3",
+            "gather.4",
+            "control.valid-gather",
+            "gather.next.0",
+            "gather.next.1",
+            "gather.next.2",
+            "gather.next.3",
+            "gather.next.4",
+            "scope.qk-pv"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/11_after_ConvertTensorToTileOps.py",
+              "line": 1559,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/11_after_ConvertTensorToTileOps.py",
+              "line": 1711,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "name": "OptimizeOrchTensors",
+          "before": {
+            "file": "11_after_ConvertTensorToTileOps.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "after": {
+            "file": "12_after_OptimizeOrchTensors.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/12_after_OptimizeOrchTensors.py",
+              "line": 1559,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/12_after_OptimizeOrchTensors.py",
+              "line": 1711,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "name": "LowerCompositeOps",
+          "before": {
+            "file": "12_after_OptimizeOrchTensors.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "after": {
+            "file": "13_after_LowerCompositeOps.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/13_after_LowerCompositeOps.py",
+              "line": 1559,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/13_after_LowerCompositeOps.py",
+              "line": 1711,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "name": "FlattenTileNdTo2D",
+          "before": {
+            "file": "13_after_LowerCompositeOps.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "after": {
+            "file": "14_after_FlattenTileNdTo2D.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/14_after_FlattenTileNdTo2D.py",
+              "line": 1558,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/14_after_FlattenTileNdTo2D.py",
+              "line": 1710,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "name": "BlockNzTensorViews",
+          "before": {
+            "file": "14_after_FlattenTileNdTo2D.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "after": {
+            "file": "15_after_BlockNzTensorViews.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/15_after_BlockNzTensorViews.py",
+              "line": 1558,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/15_after_BlockNzTensorViews.py",
+              "line": 1710,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "name": "LegalizeTileCast",
+          "before": {
+            "file": "15_after_BlockNzTensorViews.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "after": {
+            "file": "16_after_LegalizeTileCast.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/16_after_LegalizeTileCast.py",
+              "line": 1558,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/16_after_LegalizeTileCast.py",
+              "line": 1710,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "name": "AutoTileMatmulL0",
+          "before": {
+            "file": "16_after_LegalizeTileCast.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "after": {
+            "file": "17_after_AutoTileMatmulL0.py",
+            "sha256": "0213574797d6f08bb12b37fb76c82d2f4800c2713bc647254e2a775c8be23fbd"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "op.qk",
+            "op.pv",
+            "scope.qk-pv"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/17_after_AutoTileMatmulL0.py",
+              "line": 1598,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/17_after_AutoTileMatmulL0.py",
+              "line": 1761,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "name": "CanonicalizeTileSlice",
+          "before": {
+            "file": "17_after_AutoTileMatmulL0.py",
+            "sha256": "0213574797d6f08bb12b37fb76c82d2f4800c2713bc647254e2a775c8be23fbd"
+          },
+          "after": {
+            "file": "18_after_CanonicalizeTileSlice.py",
+            "sha256": "1ece0b5bfbb53f905ab448ed4a647245df6fee9646dd79dbacb9cb485ef70d9e"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/18_after_CanonicalizeTileSlice.py",
+              "line": 1599,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/18_after_CanonicalizeTileSlice.py",
+              "line": 1762,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "name": "InferTileMemorySpace",
+          "before": {
+            "file": "18_after_CanonicalizeTileSlice.py",
+            "sha256": "1ece0b5bfbb53f905ab448ed4a647245df6fee9646dd79dbacb9cb485ef70d9e"
+          },
+          "after": {
+            "file": "19_after_InferTileMemorySpace.py",
+            "sha256": "15c9daa23820893052e748cc1e93c3d73e63073ce9798cfc2c3ad7236eb8faa6"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "value.scores"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/19_after_InferTileMemorySpace.py",
+              "line": 1614,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/19_after_InferTileMemorySpace.py",
+              "line": 1778,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "name": "InsertMxScaleAddr",
+          "before": {
+            "file": "19_after_InferTileMemorySpace.py",
+            "sha256": "15c9daa23820893052e748cc1e93c3d73e63073ce9798cfc2c3ad7236eb8faa6"
+          },
+          "after": {
+            "file": "20_after_InsertMxScaleAddr.py",
+            "sha256": "15c9daa23820893052e748cc1e93c3d73e63073ce9798cfc2c3ad7236eb8faa6"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/20_after_InsertMxScaleAddr.py",
+              "line": 1614,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/20_after_InsertMxScaleAddr.py",
+              "line": 1778,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 21,
+          "name": "ResolveBackendOpLayouts",
+          "before": {
+            "file": "20_after_InsertMxScaleAddr.py",
+            "sha256": "15c9daa23820893052e748cc1e93c3d73e63073ce9798cfc2c3ad7236eb8faa6"
+          },
+          "after": {
+            "file": "21_after_ResolveBackendOpLayouts.py",
+            "sha256": "400d1954b788e9d55c9606f315ee585216d265dfc1228fde155238ca162825c2"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/21_after_ResolveBackendOpLayouts.py",
+              "line": 1671,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/21_after_ResolveBackendOpLayouts.py",
+              "line": 1835,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 22,
+          "name": "LowerAutoVectorSplit",
+          "before": {
+            "file": "21_after_ResolveBackendOpLayouts.py",
+            "sha256": "400d1954b788e9d55c9606f315ee585216d265dfc1228fde155238ca162825c2"
+          },
+          "after": {
+            "file": "22_after_LowerAutoVectorSplit.py",
+            "sha256": "400d1954b788e9d55c9606f315ee585216d265dfc1228fde155238ca162825c2"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/22_after_LowerAutoVectorSplit.py",
+              "line": 1671,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/22_after_LowerAutoVectorSplit.py",
+              "line": 1835,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 23,
+          "name": "ExpandMixedKernel",
+          "before": {
+            "file": "22_after_LowerAutoVectorSplit.py",
+            "sha256": "400d1954b788e9d55c9606f315ee585216d265dfc1228fde155238ca162825c2"
+          },
+          "after": {
+            "file": "23_after_ExpandMixedKernel.py",
+            "sha256": "dd8db3430d3bbd6fcd7429887fa422d7fa7b326cf6c2aa9a497c60987d0a377e"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.aic",
+            "kernel.aiv",
+            "handoff.c2v-push",
+            "handoff.c2v-pop",
+            "handoff.v2c-push",
+            "handoff.v2c-pop",
+            "data.qk-scores",
+            "data.prob-pv",
+            "data.qk-c2v-push",
+            "control.c2v",
+            "data.c2v-scores",
+            "data.prob-v2c-push",
+            "control.v2c",
+            "data.v2c-pv",
+            "task.qk-aic",
+            "task.qk-aiv",
+            "region.iter",
+            "region.guard",
+            "region.aic.iter",
+            "region.aic.guard",
+            "region.aiv.iter",
+            "region.aiv.guard",
+            "scope.qk-pv"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/23_after_ExpandMixedKernel.py",
+              "line": 1917,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/23_after_ExpandMixedKernel.py",
+              "line": 1714,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/23_after_ExpandMixedKernel.py",
+              "line": 1851,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/23_after_ExpandMixedKernel.py",
+              "line": 1922,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 24,
+          "name": "InjectGMPipeBuffer",
+          "before": {
+            "file": "23_after_ExpandMixedKernel.py",
+            "sha256": "dd8db3430d3bbd6fcd7429887fa422d7fa7b326cf6c2aa9a497c60987d0a377e"
+          },
+          "after": {
+            "file": "24_after_InjectGMPipeBuffer.py",
+            "sha256": "81af19da53ba88177d7d9d3a8221c9875d9da935ba891afba377f06d3e96dae2"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "scope.qk-pv",
+            "kernel.aic",
+            "region.aic.iter",
+            "region.aic.guard",
+            "kernel.aiv",
+            "region.aiv.iter",
+            "region.aiv.guard"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/24_after_InjectGMPipeBuffer.py",
+              "line": 1917,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/24_after_InjectGMPipeBuffer.py",
+              "line": 1714,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/24_after_InjectGMPipeBuffer.py",
+              "line": 1851,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/24_after_InjectGMPipeBuffer.py",
+              "line": 1922,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 25,
+          "name": "SplitVectorKernel",
+          "before": {
+            "file": "24_after_InjectGMPipeBuffer.py",
+            "sha256": "81af19da53ba88177d7d9d3a8221c9875d9da935ba891afba377f06d3e96dae2"
+          },
+          "after": {
+            "file": "25_after_SplitVectorKernel.py",
+            "sha256": "08e4cfeb340036ea4b263d7e2f7996a80f529ce8d4618ee0d782031c662c0084"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "scope.qk-pv",
+            "region.aic.iter",
+            "region.aic.guard",
+            "kernel.aiv",
+            "region.aiv.iter",
+            "region.aiv.guard"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/25_after_SplitVectorKernel.py",
+              "line": 2031,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/25_after_SplitVectorKernel.py",
+              "line": 1767,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/25_after_SplitVectorKernel.py",
+              "line": 1904,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/25_after_SplitVectorKernel.py",
+              "line": 2036,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 26,
+          "name": "StampTfreeSplit",
+          "before": {
+            "file": "25_after_SplitVectorKernel.py",
+            "sha256": "08e4cfeb340036ea4b263d7e2f7996a80f529ce8d4618ee0d782031c662c0084"
+          },
+          "after": {
+            "file": "26_after_StampTfreeSplit.py",
+            "sha256": "42867bd26d87d44d5582b9fd3984c52c78cd116efd8b8dfc87f2e453e212084c"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "scope.qk-pv",
+            "kernel.aic",
+            "region.aic.iter",
+            "region.aic.guard",
+            "kernel.aiv",
+            "region.aiv.iter",
+            "region.aiv.guard"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/26_after_StampTfreeSplit.py",
+              "line": 2031,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/26_after_StampTfreeSplit.py",
+              "line": 1767,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/26_after_StampTfreeSplit.py",
+              "line": 1904,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/26_after_StampTfreeSplit.py",
+              "line": 2036,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 27,
+          "name": "NormalizeReturnOrder",
+          "before": {
+            "file": "26_after_StampTfreeSplit.py",
+            "sha256": "42867bd26d87d44d5582b9fd3984c52c78cd116efd8b8dfc87f2e453e212084c"
+          },
+          "after": {
+            "file": "27_after_NormalizeReturnOrder.py",
+            "sha256": "66218c360ba0b502d585aabc27fe5f281f2aa725f757db5069ecdfd8eb26a982"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/27_after_NormalizeReturnOrder.py",
+              "line": 2031,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/27_after_NormalizeReturnOrder.py",
+              "line": 1767,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/27_after_NormalizeReturnOrder.py",
+              "line": 1904,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/27_after_NormalizeReturnOrder.py",
+              "line": 2036,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 28,
+          "name": "SkewCrossCorePipeline",
+          "before": {
+            "file": "27_after_NormalizeReturnOrder.py",
+            "sha256": "66218c360ba0b502d585aabc27fe5f281f2aa725f757db5069ecdfd8eb26a982"
+          },
+          "after": {
+            "file": "28_after_SkewCrossCorePipeline.py",
+            "sha256": "4f0d54cb81face4199b1797938190603e0303dc27448120bf2ce8a5d754f23af"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "handoff.c2v-push",
+            "handoff.v2c-push",
+            "scope.qk-pv",
+            "kernel.aic",
+            "region.aic.iter",
+            "region.aic.guard",
+            "kernel.aiv",
+            "region.aiv.iter",
+            "region.aiv.guard"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/28_after_SkewCrossCorePipeline.py",
+              "line": 2065,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/28_after_SkewCrossCorePipeline.py",
+              "line": 1767,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/28_after_SkewCrossCorePipeline.py",
+              "line": 1938,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/28_after_SkewCrossCorePipeline.py",
+              "line": 2070,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 29,
+          "name": "LowerPipelineToSlots",
+          "before": {
+            "file": "28_after_SkewCrossCorePipeline.py",
+            "sha256": "4f0d54cb81face4199b1797938190603e0303dc27448120bf2ce8a5d754f23af"
+          },
+          "after": {
+            "file": "29_after_LowerPipelineToSlots.py",
+            "sha256": "4f0d54cb81face4199b1797938190603e0303dc27448120bf2ce8a5d754f23af"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/29_after_LowerPipelineToSlots.py",
+              "line": 2065,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/29_after_LowerPipelineToSlots.py",
+              "line": 1767,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/29_after_LowerPipelineToSlots.py",
+              "line": 1938,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/29_after_LowerPipelineToSlots.py",
+              "line": 2070,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "name": "LowerPipelineLoops",
+          "before": {
+            "file": "29_after_LowerPipelineToSlots.py",
+            "sha256": "4f0d54cb81face4199b1797938190603e0303dc27448120bf2ce8a5d754f23af"
+          },
+          "after": {
+            "file": "30_after_LowerPipelineLoops.py",
+            "sha256": "d3f90d469f126ff5210266ee136d1570bd5a4281360a09077b2d085606bf54cb"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "scope.qk-pv",
+            "kernel.aic",
+            "region.aic.iter",
+            "region.aic.guard",
+            "region.aiv.iter",
+            "region.aiv.guard"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/30_after_LowerPipelineLoops.py",
+              "line": 2873,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/30_after_LowerPipelineLoops.py",
+              "line": 2563,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/30_after_LowerPipelineLoops.py",
+              "line": 2746,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/30_after_LowerPipelineLoops.py",
+              "line": 2878,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 31,
+          "name": "CanonicalizeIOOrder",
+          "before": {
+            "file": "30_after_LowerPipelineLoops.py",
+            "sha256": "d3f90d469f126ff5210266ee136d1570bd5a4281360a09077b2d085606bf54cb"
+          },
+          "after": {
+            "file": "31_after_CanonicalizeIOOrder.py",
+            "sha256": "27b34c1338e38f94857af09588e8fd3b949836e1014e4c1a54446312d6a5573b"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "scope.qk-pv",
+            "kernel.aic",
+            "region.aic.iter",
+            "region.aic.guard",
+            "region.aiv.iter",
+            "region.aiv.guard"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/31_after_CanonicalizeIOOrder.py",
+              "line": 2873,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/31_after_CanonicalizeIOOrder.py",
+              "line": 2563,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/31_after_CanonicalizeIOOrder.py",
+              "line": 2746,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/31_after_CanonicalizeIOOrder.py",
+              "line": 2878,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 32,
+          "name": "MaterializeTensorStrides",
+          "before": {
+            "file": "31_after_CanonicalizeIOOrder.py",
+            "sha256": "27b34c1338e38f94857af09588e8fd3b949836e1014e4c1a54446312d6a5573b"
+          },
+          "after": {
+            "file": "32_after_MaterializeTensorStrides.py",
+            "sha256": "27b34c1338e38f94857af09588e8fd3b949836e1014e4c1a54446312d6a5573b"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/32_after_MaterializeTensorStrides.py",
+              "line": 2873,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/32_after_MaterializeTensorStrides.py",
+              "line": 2563,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/32_after_MaterializeTensorStrides.py",
+              "line": 2746,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/32_after_MaterializeTensorStrides.py",
+              "line": 2878,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 33,
+          "name": "InitMemRef",
+          "before": {
+            "file": "32_after_MaterializeTensorStrides.py",
+            "sha256": "27b34c1338e38f94857af09588e8fd3b949836e1014e4c1a54446312d6a5573b"
+          },
+          "after": {
+            "file": "33_after_InitMemRef.py",
+            "sha256": "984af37ae834df2137da0ebaa9ea6f4767f48553d705c0329284bd6a093bb453"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "memory.qk-pv",
+            "memory.pipe",
+            "binding.qk-memory",
+            "binding.softmax-memory",
+            "binding.pipe",
+            "region.aic.iter",
+            "region.aic.guard",
+            "region.aiv.iter",
+            "region.aiv.guard"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/33_after_InitMemRef.py",
+              "line": 3946,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/33_after_InitMemRef.py",
+              "line": 3583,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/33_after_InitMemRef.py",
+              "line": 3789,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/33_after_InitMemRef.py",
+              "line": 3951,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 34,
+          "name": "MaterializeSemanticAliases",
+          "before": {
+            "file": "33_after_InitMemRef.py",
+            "sha256": "984af37ae834df2137da0ebaa9ea6f4767f48553d705c0329284bd6a093bb453"
+          },
+          "after": {
+            "file": "34_after_MaterializeSemanticAliases.py",
+            "sha256": "0e445c7519a537b56a13ab24fe5d075fce0b6982b801f81cf9f77059d1eaeb25"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/34_after_MaterializeSemanticAliases.py",
+              "line": 3946,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/34_after_MaterializeSemanticAliases.py",
+              "line": 3583,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/34_after_MaterializeSemanticAliases.py",
+              "line": 3789,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/34_after_MaterializeSemanticAliases.py",
+              "line": 3951,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 35,
+          "name": "MemoryReuse",
+          "before": {
+            "file": "34_after_MaterializeSemanticAliases.py",
+            "sha256": "0e445c7519a537b56a13ab24fe5d075fce0b6982b801f81cf9f77059d1eaeb25"
+          },
+          "after": {
+            "file": "35_after_MemoryReuse.py",
+            "sha256": "43c674032651b6071c665e62162a4f63a682668d2523285da126d4adbf26b885"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "memory.qk-pv",
+            "scope.qk-pv",
+            "kernel.aic",
+            "region.aic.iter",
+            "region.aic.guard",
+            "region.aiv.iter",
+            "region.aiv.guard"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/35_after_MemoryReuse.py",
+              "line": 3083,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/35_after_MemoryReuse.py",
+              "line": 2761,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/35_after_MemoryReuse.py",
+              "line": 2951,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/35_after_MemoryReuse.py",
+              "line": 3088,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 36,
+          "name": "AllocateMemoryAddr",
+          "before": {
+            "file": "35_after_MemoryReuse.py",
+            "sha256": "43c674032651b6071c665e62162a4f63a682668d2523285da126d4adbf26b885"
+          },
+          "after": {
+            "file": "36_after_AllocateMemoryAddr.py",
+            "sha256": "c56f0e7e631013a86ffc5baea71bc29e10dee288ff528655a149f0a41f129b95"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "memory.qk-pv",
+            "memory.pipe",
+            "region.aic.iter",
+            "region.aic.guard",
+            "region.aiv.iter",
+            "region.aiv.guard"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/36_after_AllocateMemoryAddr.py",
+              "line": 3083,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/36_after_AllocateMemoryAddr.py",
+              "line": 2761,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/36_after_AllocateMemoryAddr.py",
+              "line": 2951,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/36_after_AllocateMemoryAddr.py",
+              "line": 3088,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 37,
+          "name": "FoldNoOpReshape",
+          "before": {
+            "file": "36_after_AllocateMemoryAddr.py",
+            "sha256": "c56f0e7e631013a86ffc5baea71bc29e10dee288ff528655a149f0a41f129b95"
+          },
+          "after": {
+            "file": "37_after_FoldNoOpReshape.py",
+            "sha256": "97a3d116524f2904cc49e96345410815aa44045bd88d4ee48b97e493feed4c62"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/37_after_FoldNoOpReshape.py",
+              "line": 3083,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/37_after_FoldNoOpReshape.py",
+              "line": 2761,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/37_after_FoldNoOpReshape.py",
+              "line": 2951,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/37_after_FoldNoOpReshape.py",
+              "line": 3088,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 38,
+          "name": "FuseCreateAssembleToSlice",
+          "before": {
+            "file": "37_after_FoldNoOpReshape.py",
+            "sha256": "97a3d116524f2904cc49e96345410815aa44045bd88d4ee48b97e493feed4c62"
+          },
+          "after": {
+            "file": "38_after_FuseCreateAssembleToSlice.py",
+            "sha256": "97a3d116524f2904cc49e96345410815aa44045bd88d4ee48b97e493feed4c62"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/38_after_FuseCreateAssembleToSlice.py",
+              "line": 3083,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/38_after_FuseCreateAssembleToSlice.py",
+              "line": 2761,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/38_after_FuseCreateAssembleToSlice.py",
+              "line": 2951,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/38_after_FuseCreateAssembleToSlice.py",
+              "line": 3088,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 39,
+          "name": "DeriveCallDirections",
+          "before": {
+            "file": "38_after_FuseCreateAssembleToSlice.py",
+            "sha256": "97a3d116524f2904cc49e96345410815aa44045bd88d4ee48b97e493feed4c62"
+          },
+          "after": {
+            "file": "39_after_DeriveCallDirections.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "scope.qk-pv",
+            "region.aic.iter",
+            "region.aic.guard",
+            "region.aiv.iter",
+            "region.aiv.guard"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/39_after_DeriveCallDirections.py",
+              "line": 3083,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/39_after_DeriveCallDirections.py",
+              "line": 2761,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/39_after_DeriveCallDirections.py",
+              "line": 2951,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/39_after_DeriveCallDirections.py",
+              "line": 3088,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 40,
+          "name": "AutoDeriveTaskDependencies",
+          "before": {
+            "file": "39_after_DeriveCallDirections.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "after": {
+            "file": "40_after_AutoDeriveTaskDependencies.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/40_after_AutoDeriveTaskDependencies.py",
+              "line": 3083,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/40_after_AutoDeriveTaskDependencies.py",
+              "line": 2761,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/40_after_AutoDeriveTaskDependencies.py",
+              "line": 2951,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/40_after_AutoDeriveTaskDependencies.py",
+              "line": 3088,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 41,
+          "name": "ExpandManualPhaseFence",
+          "before": {
+            "file": "40_after_AutoDeriveTaskDependencies.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "after": {
+            "file": "41_after_ExpandManualPhaseFence.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/41_after_ExpandManualPhaseFence.py",
+              "line": 3083,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/41_after_ExpandManualPhaseFence.py",
+              "line": 2761,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/41_after_ExpandManualPhaseFence.py",
+              "line": 2951,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/41_after_ExpandManualPhaseFence.py",
+              "line": 3088,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 42,
+          "name": "SynthesizeAllReduceSignals",
+          "before": {
+            "file": "41_after_ExpandManualPhaseFence.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "after": {
+            "file": "42_after_SynthesizeAllReduceSignals.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/42_after_SynthesizeAllReduceSignals.py",
+              "line": 3083,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/42_after_SynthesizeAllReduceSignals.py",
+              "line": 2761,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/42_after_SynthesizeAllReduceSignals.py",
+              "line": 2951,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/42_after_SynthesizeAllReduceSignals.py",
+              "line": 3088,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 43,
+          "name": "MaterializeCommDomainScopes",
+          "before": {
+            "file": "42_after_SynthesizeAllReduceSignals.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "after": {
+            "file": "43_after_MaterializeCommDomainScopes.py",
+            "sha256": "e040d609ec0878647be57ffbb749df37faa124396065f01a18a619a88dd1ca3a"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/43_after_MaterializeCommDomainScopes.py",
+              "line": 3083,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/43_after_MaterializeCommDomainScopes.py",
+              "line": 2761,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/43_after_MaterializeCommDomainScopes.py",
+              "line": 2951,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/43_after_MaterializeCommDomainScopes.py",
+              "line": 3088,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 44,
+          "name": "LowerHostTensorCollectives",
+          "before": {
+            "file": "43_after_MaterializeCommDomainScopes.py",
+            "sha256": "e040d609ec0878647be57ffbb749df37faa124396065f01a18a619a88dd1ca3a"
+          },
+          "after": {
+            "file": "44_after_LowerHostTensorCollectives.py",
+            "sha256": "e040d609ec0878647be57ffbb749df37faa124396065f01a18a619a88dd1ca3a"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/44_after_LowerHostTensorCollectives.py",
+              "line": 3083,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/44_after_LowerHostTensorCollectives.py",
+              "line": 2761,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/44_after_LowerHostTensorCollectives.py",
+              "line": 2951,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/44_after_LowerHostTensorCollectives.py",
+              "line": 3088,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 45,
+          "name": "MaterializeDistTensorCtx",
+          "before": {
+            "file": "44_after_LowerHostTensorCollectives.py",
+            "sha256": "e040d609ec0878647be57ffbb749df37faa124396065f01a18a619a88dd1ca3a"
+          },
+          "after": {
+            "file": "45_after_MaterializeDistTensorCtx.py",
+            "sha256": "c89ffeddd9eaf78b2e5fcd51df0246b748b19e77aa4179d5c6a6dc47137dec92"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/45_after_MaterializeDistTensorCtx.py",
+              "line": 3083,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/45_after_MaterializeDistTensorCtx.py",
+              "line": 2761,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/45_after_MaterializeDistTensorCtx.py",
+              "line": 2951,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/45_after_MaterializeDistTensorCtx.py",
+              "line": 3088,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 46,
+          "name": "Simplify",
+          "before": {
+            "file": "45_after_MaterializeDistTensorCtx.py",
+            "sha256": "c89ffeddd9eaf78b2e5fcd51df0246b748b19e77aa4179d5c6a6dc47137dec92"
+          },
+          "after": {
+            "file": "46_after_Simplify.py",
+            "sha256": "f2a6cb2f9891c2b7882abc7efa38f824a2dddd5ba7dbaabc06ffdd809dcb8a54"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "scope.qk-pv",
+            "kernel.aic",
+            "region.aic.iter",
+            "region.aic.guard",
+            "region.aiv.iter",
+            "region.aiv.guard"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/46_after_Simplify.py",
+              "line": 2935,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/46_after_Simplify.py",
+              "line": 2627,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/46_after_Simplify.py",
+              "line": 2815,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/46_after_Simplify.py",
+              "line": 2940,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 47,
+          "name": "LegalizeGraphBoundary",
+          "before": {
+            "file": "46_after_Simplify.py",
+            "sha256": "f2a6cb2f9891c2b7882abc7efa38f824a2dddd5ba7dbaabc06ffdd809dcb8a54"
+          },
+          "after": {
+            "file": "47_after_LegalizeGraphBoundary.py",
+            "sha256": "f2a6cb2f9891c2b7882abc7efa38f824a2dddd5ba7dbaabc06ffdd809dcb8a54"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/47_after_LegalizeGraphBoundary.py",
+              "line": 2935,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/47_after_LegalizeGraphBoundary.py",
+              "line": 2627,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/47_after_LegalizeGraphBoundary.py",
+              "line": 2815,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/47_after_LegalizeGraphBoundary.py",
+              "line": 2940,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 48,
+          "name": "MaterializeRuntimeScopes",
+          "before": {
+            "file": "47_after_LegalizeGraphBoundary.py",
+            "sha256": "f2a6cb2f9891c2b7882abc7efa38f824a2dddd5ba7dbaabc06ffdd809dcb8a54"
+          },
+          "after": {
+            "file": "48_after_MaterializeRuntimeScopes.py",
+            "sha256": "3f180124321ef0128579e399a3a254c107d975ada81d30c4adb74e3905c2aa51"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/48_after_MaterializeRuntimeScopes.py",
+              "line": 2935,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/48_after_MaterializeRuntimeScopes.py",
+              "line": 2627,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/48_after_MaterializeRuntimeScopes.py",
+              "line": 2815,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/48_after_MaterializeRuntimeScopes.py",
+              "line": 2940,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 49,
+          "name": "ClassifyIterArgCarry",
+          "before": {
+            "file": "48_after_MaterializeRuntimeScopes.py",
+            "sha256": "3f180124321ef0128579e399a3a254c107d975ada81d30c4adb74e3905c2aa51"
+          },
+          "after": {
+            "file": "49_after_ClassifyIterArgCarry.py",
+            "sha256": "81df4973ec6940956cbe073ae6cd5b1595a0bd313834092285952a6d67a73109"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/49_after_ClassifyIterArgCarry.py",
+              "line": 2935,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/49_after_ClassifyIterArgCarry.py",
+              "line": 2627,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/49_after_ClassifyIterArgCarry.py",
+              "line": 2815,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/49_after_ClassifyIterArgCarry.py",
+              "line": 2940,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 50,
+          "name": "InsertCommFence",
+          "before": {
+            "file": "49_after_ClassifyIterArgCarry.py",
+            "sha256": "81df4973ec6940956cbe073ae6cd5b1595a0bd313834092285952a6d67a73109"
+          },
+          "after": {
+            "file": "50_after_InsertCommFence.py",
+            "sha256": "9f91aba3cc6c0d0af0793c90100036aa471fb5ef1a317c4f2c9d185383497d01"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/50_after_InsertCommFence.py",
+              "line": 2943,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/50_after_InsertCommFence.py",
+              "line": 2635,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/50_after_InsertCommFence.py",
+              "line": 2823,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/50_after_InsertCommFence.py",
+              "line": 2948,
+              "evidence": "observed"
+            }
+          ]
+        },
+        {
+          "index": 51,
+          "name": "MaterializeValidShapeSymbols",
+          "before": {
+            "file": "50_after_InsertCommFence.py",
+            "sha256": "9f91aba3cc6c0d0af0793c90100036aa471fb5ef1a317c4f2c9d185383497d01"
+          },
+          "after": {
+            "file": "51_after_MaterializeValidShapeSymbols.py",
+            "sha256": "9f91aba3cc6c0d0af0793c90100036aa471fb5ef1a317c4f2c9d185383497d01"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/51_after_MaterializeValidShapeSymbols.py",
+              "line": 2943,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/51_after_MaterializeValidShapeSymbols.py",
+              "line": 2635,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/51_after_MaterializeValidShapeSymbols.py",
+              "line": 2823,
+              "evidence": "observed"
+            },
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/51_after_MaterializeValidShapeSymbols.py",
+              "line": 2948,
+              "evidence": "observed"
+            }
+          ]
+        }
+      ]
+    },
+    "csa_merge_pack_publish": {
+      "scenarioId": "l3_decode_csa.csa_merge_pack_publish",
+      "stages": [
+        {
+          "index": 1,
+          "name": "InlineFunctions",
+          "before": {
+            "file": "00_frontend.py",
+            "sha256": "1788e957a6f1a15c68eca812baf32406012604910a06d2553a8df065644ac9db"
+          },
+          "after": {
+            "file": "01_after_InlineFunctions.py",
+            "sha256": "8aa2e1e4bc41e71815f994a121f54700872c36de44226f293f2562f0667ccac0"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/01_after_InlineFunctions.py",
+              "line": 1614
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "UnrollLoops",
+          "before": {
+            "file": "01_after_InlineFunctions.py",
+            "sha256": "8aa2e1e4bc41e71815f994a121f54700872c36de44226f293f2562f0667ccac0"
+          },
+          "after": {
+            "file": "02_after_UnrollLoops.py",
+            "sha256": "cbdf84af244b85b673dbf1c18a7a8ee60a7f7357995dd7991f4d317eb3a70ac4"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/02_after_UnrollLoops.py",
+              "line": 1660
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "CtrlFlowTransform",
+          "before": {
+            "file": "02_after_UnrollLoops.py",
+            "sha256": "cbdf84af244b85b673dbf1c18a7a8ee60a7f7357995dd7991f4d317eb3a70ac4"
+          },
+          "after": {
+            "file": "03_after_CtrlFlowTransform.py",
+            "sha256": "cbdf84af244b85b673dbf1c18a7a8ee60a7f7357995dd7991f4d317eb3a70ac4"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/03_after_CtrlFlowTransform.py",
+              "line": 1660
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "name": "ConvertToSSA",
+          "before": {
+            "file": "03_after_CtrlFlowTransform.py",
+            "sha256": "cbdf84af244b85b673dbf1c18a7a8ee60a7f7357995dd7991f4d317eb3a70ac4"
+          },
+          "after": {
+            "file": "04_after_ConvertToSSA.py",
+            "sha256": "5ad19daf7cb61e8d48adaac142d1617b8230b35040d19f1cf8a5210995ab7a65"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/04_after_ConvertToSSA.py",
+              "line": 1800
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "name": "Simplify",
+          "before": {
+            "file": "04_after_ConvertToSSA.py",
+            "sha256": "5ad19daf7cb61e8d48adaac142d1617b8230b35040d19f1cf8a5210995ab7a65"
+          },
+          "after": {
+            "file": "05_after_Simplify.py",
+            "sha256": "4bf10996b2bde2536f2e4ceda841ad13539c24d532ed649f62e35c75b4392263"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/05_after_Simplify.py",
+              "line": 1781
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "name": "NormalizeStmtStructure",
+          "before": {
+            "file": "05_after_Simplify.py",
+            "sha256": "4bf10996b2bde2536f2e4ceda841ad13539c24d532ed649f62e35c75b4392263"
+          },
+          "after": {
+            "file": "06_after_NormalizeStmtStructure.py",
+            "sha256": "4bf10996b2bde2536f2e4ceda841ad13539c24d532ed649f62e35c75b4392263"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/06_after_NormalizeStmtStructure.py",
+              "line": 1781
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "name": "FlattenCallExpr",
+          "before": {
+            "file": "06_after_NormalizeStmtStructure.py",
+            "sha256": "4bf10996b2bde2536f2e4ceda841ad13539c24d532ed649f62e35c75b4392263"
+          },
+          "after": {
+            "file": "07_after_FlattenCallExpr.py",
+            "sha256": "c1908510a033a7e14665c62d85edf767ae7902e5308753a936360980faafcd4f"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/07_after_FlattenCallExpr.py",
+              "line": 2145
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "name": "OutlineHierarchyScopes",
+          "before": {
+            "file": "07_after_FlattenCallExpr.py",
+            "sha256": "c1908510a033a7e14665c62d85edf767ae7902e5308753a936360980faafcd4f"
+          },
+          "after": {
+            "file": "08_after_OutlineHierarchyScopes.py",
+            "sha256": "c1908510a033a7e14665c62d85edf767ae7902e5308753a936360980faafcd4f"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/08_after_OutlineHierarchyScopes.py",
+              "line": 2145
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "name": "OutlineIncoreScopes",
+          "before": {
+            "file": "08_after_OutlineHierarchyScopes.py",
+            "sha256": "c1908510a033a7e14665c62d85edf767ae7902e5308753a936360980faafcd4f"
+          },
+          "after": {
+            "file": "09_after_OutlineIncoreScopes.py",
+            "sha256": "cdddb289e57b57b2570fb8384d39250f76f6ef80149ee03c128686ca4b3f7932"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/09_after_OutlineIncoreScopes.py",
+              "line": 241
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "name": "OutlineClusterScopes",
+          "before": {
+            "file": "09_after_OutlineIncoreScopes.py",
+            "sha256": "cdddb289e57b57b2570fb8384d39250f76f6ef80149ee03c128686ca4b3f7932"
+          },
+          "after": {
+            "file": "10_after_OutlineClusterScopes.py",
+            "sha256": "45b61c6823648993b6dc702a02f26aaa01b5c50135f31ce447c23833a478c337"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "task.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/10_after_OutlineClusterScopes.py",
+              "line": 263
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "name": "ConvertTensorToTileOps",
+          "before": {
+            "file": "10_after_OutlineClusterScopes.py",
+            "sha256": "45b61c6823648993b6dc702a02f26aaa01b5c50135f31ce447c23833a478c337"
+          },
+          "after": {
+            "file": "11_after_ConvertTensorToTileOps.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/11_after_ConvertTensorToTileOps.py",
+              "line": 272
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "name": "OptimizeOrchTensors",
+          "before": {
+            "file": "11_after_ConvertTensorToTileOps.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "after": {
+            "file": "12_after_OptimizeOrchTensors.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/12_after_OptimizeOrchTensors.py",
+              "line": 272
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "name": "LowerCompositeOps",
+          "before": {
+            "file": "12_after_OptimizeOrchTensors.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "after": {
+            "file": "13_after_LowerCompositeOps.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/13_after_LowerCompositeOps.py",
+              "line": 272
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "name": "FlattenTileNdTo2D",
+          "before": {
+            "file": "13_after_LowerCompositeOps.py",
+            "sha256": "53e2cec808266b3a1efb28eb55228f485a9fe6b052e5b4a40da80ec70e152b99"
+          },
+          "after": {
+            "file": "14_after_FlattenTileNdTo2D.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/14_after_FlattenTileNdTo2D.py",
+              "line": 272
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "name": "BlockNzTensorViews",
+          "before": {
+            "file": "14_after_FlattenTileNdTo2D.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "after": {
+            "file": "15_after_BlockNzTensorViews.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/15_after_BlockNzTensorViews.py",
+              "line": 272
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "name": "LegalizeTileCast",
+          "before": {
+            "file": "15_after_BlockNzTensorViews.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "after": {
+            "file": "16_after_LegalizeTileCast.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/16_after_LegalizeTileCast.py",
+              "line": 272
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "name": "AutoTileMatmulL0",
+          "before": {
+            "file": "16_after_LegalizeTileCast.py",
+            "sha256": "d421ec912fddc232d6041347734459a77193ce788fe1e37c3c8709649f246b30"
+          },
+          "after": {
+            "file": "17_after_AutoTileMatmulL0.py",
+            "sha256": "0213574797d6f08bb12b37fb76c82d2f4800c2713bc647254e2a775c8be23fbd"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/17_after_AutoTileMatmulL0.py",
+              "line": 272
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "name": "CanonicalizeTileSlice",
+          "before": {
+            "file": "17_after_AutoTileMatmulL0.py",
+            "sha256": "0213574797d6f08bb12b37fb76c82d2f4800c2713bc647254e2a775c8be23fbd"
+          },
+          "after": {
+            "file": "18_after_CanonicalizeTileSlice.py",
+            "sha256": "1ece0b5bfbb53f905ab448ed4a647245df6fee9646dd79dbacb9cb485ef70d9e"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/18_after_CanonicalizeTileSlice.py",
+              "line": 272
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "name": "InferTileMemorySpace",
+          "before": {
+            "file": "18_after_CanonicalizeTileSlice.py",
+            "sha256": "1ece0b5bfbb53f905ab448ed4a647245df6fee9646dd79dbacb9cb485ef70d9e"
+          },
+          "after": {
+            "file": "19_after_InferTileMemorySpace.py",
+            "sha256": "15c9daa23820893052e748cc1e93c3d73e63073ce9798cfc2c3ad7236eb8faa6"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/19_after_InferTileMemorySpace.py",
+              "line": 272
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "name": "InsertMxScaleAddr",
+          "before": {
+            "file": "19_after_InferTileMemorySpace.py",
+            "sha256": "15c9daa23820893052e748cc1e93c3d73e63073ce9798cfc2c3ad7236eb8faa6"
+          },
+          "after": {
+            "file": "20_after_InsertMxScaleAddr.py",
+            "sha256": "15c9daa23820893052e748cc1e93c3d73e63073ce9798cfc2c3ad7236eb8faa6"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/20_after_InsertMxScaleAddr.py",
+              "line": 272
+            }
+          ]
+        },
+        {
+          "index": 21,
+          "name": "ResolveBackendOpLayouts",
+          "before": {
+            "file": "20_after_InsertMxScaleAddr.py",
+            "sha256": "15c9daa23820893052e748cc1e93c3d73e63073ce9798cfc2c3ad7236eb8faa6"
+          },
+          "after": {
+            "file": "21_after_ResolveBackendOpLayouts.py",
+            "sha256": "400d1954b788e9d55c9606f315ee585216d265dfc1228fde155238ca162825c2"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/21_after_ResolveBackendOpLayouts.py",
+              "line": 280
+            }
+          ]
+        },
+        {
+          "index": 22,
+          "name": "LowerAutoVectorSplit",
+          "before": {
+            "file": "21_after_ResolveBackendOpLayouts.py",
+            "sha256": "400d1954b788e9d55c9606f315ee585216d265dfc1228fde155238ca162825c2"
+          },
+          "after": {
+            "file": "22_after_LowerAutoVectorSplit.py",
+            "sha256": "400d1954b788e9d55c9606f315ee585216d265dfc1228fde155238ca162825c2"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/22_after_LowerAutoVectorSplit.py",
+              "line": 280
+            }
+          ]
+        },
+        {
+          "index": 23,
+          "name": "ExpandMixedKernel",
+          "before": {
+            "file": "22_after_LowerAutoVectorSplit.py",
+            "sha256": "400d1954b788e9d55c9606f315ee585216d265dfc1228fde155238ca162825c2"
+          },
+          "after": {
+            "file": "23_after_ExpandMixedKernel.py",
+            "sha256": "dd8db3430d3bbd6fcd7429887fa422d7fa7b326cf6c2aa9a497c60987d0a377e"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/23_after_ExpandMixedKernel.py",
+              "line": 280
+            }
+          ]
+        },
+        {
+          "index": 24,
+          "name": "InjectGMPipeBuffer",
+          "before": {
+            "file": "23_after_ExpandMixedKernel.py",
+            "sha256": "dd8db3430d3bbd6fcd7429887fa422d7fa7b326cf6c2aa9a497c60987d0a377e"
+          },
+          "after": {
+            "file": "24_after_InjectGMPipeBuffer.py",
+            "sha256": "81af19da53ba88177d7d9d3a8221c9875d9da935ba891afba377f06d3e96dae2"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/24_after_InjectGMPipeBuffer.py",
+              "line": 280
+            }
+          ]
+        },
+        {
+          "index": 25,
+          "name": "SplitVectorKernel",
+          "before": {
+            "file": "24_after_InjectGMPipeBuffer.py",
+            "sha256": "81af19da53ba88177d7d9d3a8221c9875d9da935ba891afba377f06d3e96dae2"
+          },
+          "after": {
+            "file": "25_after_SplitVectorKernel.py",
+            "sha256": "08e4cfeb340036ea4b263d7e2f7996a80f529ce8d4618ee0d782031c662c0084"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/25_after_SplitVectorKernel.py",
+              "line": 280
+            }
+          ]
+        },
+        {
+          "index": 26,
+          "name": "StampTfreeSplit",
+          "before": {
+            "file": "25_after_SplitVectorKernel.py",
+            "sha256": "08e4cfeb340036ea4b263d7e2f7996a80f529ce8d4618ee0d782031c662c0084"
+          },
+          "after": {
+            "file": "26_after_StampTfreeSplit.py",
+            "sha256": "42867bd26d87d44d5582b9fd3984c52c78cd116efd8b8dfc87f2e453e212084c"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/26_after_StampTfreeSplit.py",
+              "line": 280
+            }
+          ]
+        },
+        {
+          "index": 27,
+          "name": "NormalizeReturnOrder",
+          "before": {
+            "file": "26_after_StampTfreeSplit.py",
+            "sha256": "42867bd26d87d44d5582b9fd3984c52c78cd116efd8b8dfc87f2e453e212084c"
+          },
+          "after": {
+            "file": "27_after_NormalizeReturnOrder.py",
+            "sha256": "66218c360ba0b502d585aabc27fe5f281f2aa725f757db5069ecdfd8eb26a982"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/27_after_NormalizeReturnOrder.py",
+              "line": 280
+            }
+          ]
+        },
+        {
+          "index": 28,
+          "name": "SkewCrossCorePipeline",
+          "before": {
+            "file": "27_after_NormalizeReturnOrder.py",
+            "sha256": "66218c360ba0b502d585aabc27fe5f281f2aa725f757db5069ecdfd8eb26a982"
+          },
+          "after": {
+            "file": "28_after_SkewCrossCorePipeline.py",
+            "sha256": "4f0d54cb81face4199b1797938190603e0303dc27448120bf2ce8a5d754f23af"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/28_after_SkewCrossCorePipeline.py",
+              "line": 280
+            }
+          ]
+        },
+        {
+          "index": 29,
+          "name": "LowerPipelineToSlots",
+          "before": {
+            "file": "28_after_SkewCrossCorePipeline.py",
+            "sha256": "4f0d54cb81face4199b1797938190603e0303dc27448120bf2ce8a5d754f23af"
+          },
+          "after": {
+            "file": "29_after_LowerPipelineToSlots.py",
+            "sha256": "4f0d54cb81face4199b1797938190603e0303dc27448120bf2ce8a5d754f23af"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/29_after_LowerPipelineToSlots.py",
+              "line": 280
+            }
+          ]
+        },
+        {
+          "index": 30,
+          "name": "LowerPipelineLoops",
+          "before": {
+            "file": "29_after_LowerPipelineToSlots.py",
+            "sha256": "4f0d54cb81face4199b1797938190603e0303dc27448120bf2ce8a5d754f23af"
+          },
+          "after": {
+            "file": "30_after_LowerPipelineLoops.py",
+            "sha256": "d3f90d469f126ff5210266ee136d1570bd5a4281360a09077b2d085606bf54cb"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/30_after_LowerPipelineLoops.py",
+              "line": 341
+            }
+          ]
+        },
+        {
+          "index": 31,
+          "name": "CanonicalizeIOOrder",
+          "before": {
+            "file": "30_after_LowerPipelineLoops.py",
+            "sha256": "d3f90d469f126ff5210266ee136d1570bd5a4281360a09077b2d085606bf54cb"
+          },
+          "after": {
+            "file": "31_after_CanonicalizeIOOrder.py",
+            "sha256": "27b34c1338e38f94857af09588e8fd3b949836e1014e4c1a54446312d6a5573b"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/31_after_CanonicalizeIOOrder.py",
+              "line": 341
+            }
+          ]
+        },
+        {
+          "index": 32,
+          "name": "MaterializeTensorStrides",
+          "before": {
+            "file": "31_after_CanonicalizeIOOrder.py",
+            "sha256": "27b34c1338e38f94857af09588e8fd3b949836e1014e4c1a54446312d6a5573b"
+          },
+          "after": {
+            "file": "32_after_MaterializeTensorStrides.py",
+            "sha256": "27b34c1338e38f94857af09588e8fd3b949836e1014e4c1a54446312d6a5573b"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/32_after_MaterializeTensorStrides.py",
+              "line": 341
+            }
+          ]
+        },
+        {
+          "index": 33,
+          "name": "InitMemRef",
+          "before": {
+            "file": "32_after_MaterializeTensorStrides.py",
+            "sha256": "27b34c1338e38f94857af09588e8fd3b949836e1014e4c1a54446312d6a5573b"
+          },
+          "after": {
+            "file": "33_after_InitMemRef.py",
+            "sha256": "984af37ae834df2137da0ebaa9ea6f4767f48553d705c0329284bd6a093bb453"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/33_after_InitMemRef.py",
+              "line": 486
+            }
+          ]
+        },
+        {
+          "index": 34,
+          "name": "MaterializeSemanticAliases",
+          "before": {
+            "file": "33_after_InitMemRef.py",
+            "sha256": "984af37ae834df2137da0ebaa9ea6f4767f48553d705c0329284bd6a093bb453"
+          },
+          "after": {
+            "file": "34_after_MaterializeSemanticAliases.py",
+            "sha256": "0e445c7519a537b56a13ab24fe5d075fce0b6982b801f81cf9f77059d1eaeb25"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/34_after_MaterializeSemanticAliases.py",
+              "line": 486
+            }
+          ]
+        },
+        {
+          "index": 35,
+          "name": "MemoryReuse",
+          "before": {
+            "file": "34_after_MaterializeSemanticAliases.py",
+            "sha256": "0e445c7519a537b56a13ab24fe5d075fce0b6982b801f81cf9f77059d1eaeb25"
+          },
+          "after": {
+            "file": "35_after_MemoryReuse.py",
+            "sha256": "43c674032651b6071c665e62162a4f63a682668d2523285da126d4adbf26b885"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/35_after_MemoryReuse.py",
+              "line": 366
+            }
+          ]
+        },
+        {
+          "index": 36,
+          "name": "AllocateMemoryAddr",
+          "before": {
+            "file": "35_after_MemoryReuse.py",
+            "sha256": "43c674032651b6071c665e62162a4f63a682668d2523285da126d4adbf26b885"
+          },
+          "after": {
+            "file": "36_after_AllocateMemoryAddr.py",
+            "sha256": "c56f0e7e631013a86ffc5baea71bc29e10dee288ff528655a149f0a41f129b95"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/36_after_AllocateMemoryAddr.py",
+              "line": 366
+            }
+          ]
+        },
+        {
+          "index": 37,
+          "name": "FoldNoOpReshape",
+          "before": {
+            "file": "36_after_AllocateMemoryAddr.py",
+            "sha256": "c56f0e7e631013a86ffc5baea71bc29e10dee288ff528655a149f0a41f129b95"
+          },
+          "after": {
+            "file": "37_after_FoldNoOpReshape.py",
+            "sha256": "97a3d116524f2904cc49e96345410815aa44045bd88d4ee48b97e493feed4c62"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/37_after_FoldNoOpReshape.py",
+              "line": 366
+            }
+          ]
+        },
+        {
+          "index": 38,
+          "name": "FuseCreateAssembleToSlice",
+          "before": {
+            "file": "37_after_FoldNoOpReshape.py",
+            "sha256": "97a3d116524f2904cc49e96345410815aa44045bd88d4ee48b97e493feed4c62"
+          },
+          "after": {
+            "file": "38_after_FuseCreateAssembleToSlice.py",
+            "sha256": "97a3d116524f2904cc49e96345410815aa44045bd88d4ee48b97e493feed4c62"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/38_after_FuseCreateAssembleToSlice.py",
+              "line": 366
+            }
+          ]
+        },
+        {
+          "index": 39,
+          "name": "DeriveCallDirections",
+          "before": {
+            "file": "38_after_FuseCreateAssembleToSlice.py",
+            "sha256": "97a3d116524f2904cc49e96345410815aa44045bd88d4ee48b97e493feed4c62"
+          },
+          "after": {
+            "file": "39_after_DeriveCallDirections.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/39_after_DeriveCallDirections.py",
+              "line": 366
+            }
+          ]
+        },
+        {
+          "index": 40,
+          "name": "AutoDeriveTaskDependencies",
+          "before": {
+            "file": "39_after_DeriveCallDirections.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "after": {
+            "file": "40_after_AutoDeriveTaskDependencies.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/40_after_AutoDeriveTaskDependencies.py",
+              "line": 366
+            }
+          ]
+        },
+        {
+          "index": 41,
+          "name": "ExpandManualPhaseFence",
+          "before": {
+            "file": "40_after_AutoDeriveTaskDependencies.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "after": {
+            "file": "41_after_ExpandManualPhaseFence.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/41_after_ExpandManualPhaseFence.py",
+              "line": 366
+            }
+          ]
+        },
+        {
+          "index": 42,
+          "name": "SynthesizeAllReduceSignals",
+          "before": {
+            "file": "41_after_ExpandManualPhaseFence.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "after": {
+            "file": "42_after_SynthesizeAllReduceSignals.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/42_after_SynthesizeAllReduceSignals.py",
+              "line": 366
+            }
+          ]
+        },
+        {
+          "index": 43,
+          "name": "MaterializeCommDomainScopes",
+          "before": {
+            "file": "42_after_SynthesizeAllReduceSignals.py",
+            "sha256": "69ad19ad0732161c9add3f1b17e9e3b884092d35975705847414e17cb4b7b14c"
+          },
+          "after": {
+            "file": "43_after_MaterializeCommDomainScopes.py",
+            "sha256": "e040d609ec0878647be57ffbb749df37faa124396065f01a18a619a88dd1ca3a"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/43_after_MaterializeCommDomainScopes.py",
+              "line": 366
+            }
+          ]
+        },
+        {
+          "index": 44,
+          "name": "LowerHostTensorCollectives",
+          "before": {
+            "file": "43_after_MaterializeCommDomainScopes.py",
+            "sha256": "e040d609ec0878647be57ffbb749df37faa124396065f01a18a619a88dd1ca3a"
+          },
+          "after": {
+            "file": "44_after_LowerHostTensorCollectives.py",
+            "sha256": "e040d609ec0878647be57ffbb749df37faa124396065f01a18a619a88dd1ca3a"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/44_after_LowerHostTensorCollectives.py",
+              "line": 366
+            }
+          ]
+        },
+        {
+          "index": 45,
+          "name": "MaterializeDistTensorCtx",
+          "before": {
+            "file": "44_after_LowerHostTensorCollectives.py",
+            "sha256": "e040d609ec0878647be57ffbb749df37faa124396065f01a18a619a88dd1ca3a"
+          },
+          "after": {
+            "file": "45_after_MaterializeDistTensorCtx.py",
+            "sha256": "c89ffeddd9eaf78b2e5fcd51df0246b748b19e77aa4179d5c6a6dc47137dec92"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify",
+            "context.attention_window_ctx",
+            "context.attention_signal_ctx"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/45_after_MaterializeDistTensorCtx.py",
+              "line": 366
+            }
+          ]
+        },
+        {
+          "index": 46,
+          "name": "Simplify",
+          "before": {
+            "file": "45_after_MaterializeDistTensorCtx.py",
+            "sha256": "c89ffeddd9eaf78b2e5fcd51df0246b748b19e77aa4179d5c6a6dc47137dec92"
+          },
+          "after": {
+            "file": "46_after_Simplify.py",
+            "sha256": "f2a6cb2f9891c2b7882abc7efa38f824a2dddd5ba7dbaabc06ffdd809dcb8a54"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify",
+            "context.attention_window_ctx",
+            "context.attention_signal_ctx"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/46_after_Simplify.py",
+              "line": 365
+            }
+          ]
+        },
+        {
+          "index": 47,
+          "name": "LegalizeGraphBoundary",
+          "before": {
+            "file": "46_after_Simplify.py",
+            "sha256": "f2a6cb2f9891c2b7882abc7efa38f824a2dddd5ba7dbaabc06ffdd809dcb8a54"
+          },
+          "after": {
+            "file": "47_after_LegalizeGraphBoundary.py",
+            "sha256": "f2a6cb2f9891c2b7882abc7efa38f824a2dddd5ba7dbaabc06ffdd809dcb8a54"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/47_after_LegalizeGraphBoundary.py",
+              "line": 365
+            }
+          ]
+        },
+        {
+          "index": 48,
+          "name": "MaterializeRuntimeScopes",
+          "before": {
+            "file": "47_after_LegalizeGraphBoundary.py",
+            "sha256": "f2a6cb2f9891c2b7882abc7efa38f824a2dddd5ba7dbaabc06ffdd809dcb8a54"
+          },
+          "after": {
+            "file": "48_after_MaterializeRuntimeScopes.py",
+            "sha256": "3f180124321ef0128579e399a3a254c107d975ada81d30c4adb74e3905c2aa51"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/48_after_MaterializeRuntimeScopes.py",
+              "line": 365
+            }
+          ]
+        },
+        {
+          "index": 49,
+          "name": "ClassifyIterArgCarry",
+          "before": {
+            "file": "48_after_MaterializeRuntimeScopes.py",
+            "sha256": "3f180124321ef0128579e399a3a254c107d975ada81d30c4adb74e3905c2aa51"
+          },
+          "after": {
+            "file": "49_after_ClassifyIterArgCarry.py",
+            "sha256": "81df4973ec6940956cbe073ae6cd5b1595a0bd313834092285952a6d67a73109"
+          },
+          "visualImpact": "program-source-only",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/49_after_ClassifyIterArgCarry.py",
+              "line": 365
+            }
+          ]
+        },
+        {
+          "index": 50,
+          "name": "InsertCommFence",
+          "before": {
+            "file": "49_after_ClassifyIterArgCarry.py",
+            "sha256": "81df4973ec6940956cbe073ae6cd5b1595a0bd313834092285952a6d67a73109"
+          },
+          "after": {
+            "file": "50_after_InsertCommFence.py",
+            "sha256": "9f91aba3cc6c0d0af0793c90100036aa471fb5ef1a317c4f2c9d185383497d01"
+          },
+          "visualImpact": "dag-delta",
+          "affectedObjectIds": [
+            "kernel.main",
+            "op.merge",
+            "op.normalize",
+            "op.rope",
+            "op.pack",
+            "handoff.publish",
+            "handoff.notify",
+            "context.attention_window_ctx",
+            "context.attention_signal_ctx"
+          ],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/50_after_InsertCommFence.py",
+              "line": 369
+            }
+          ]
+        },
+        {
+          "index": 51,
+          "name": "MaterializeValidShapeSymbols",
+          "before": {
+            "file": "50_after_InsertCommFence.py",
+            "sha256": "9f91aba3cc6c0d0af0793c90100036aa471fb5ef1a317c4f2c9d185383497d01"
+          },
+          "after": {
+            "file": "51_after_MaterializeValidShapeSymbols.py",
+            "sha256": "9f91aba3cc6c0d0af0793c90100036aa471fb5ef1a317c4f2c9d185383497d01"
+          },
+          "visualImpact": "none",
+          "affectedObjectIds": [],
+          "sourceRefs": [
+            {
+              "file": "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/51_after_MaterializeValidShapeSymbols.py",
+              "line": 369
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

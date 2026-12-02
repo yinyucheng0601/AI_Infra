@@ -1,0 +1,13 @@
+{
+  "id": "csa-pass-field",
+  "entry": "index.html",
+  "usageContract": "TEMPLATE.md",
+  "template": {
+    "id": "callable-pass-evidence",
+    "input": "A callable and Pass index already bundled into the source-built explorer, plus its scoped before/after snapshot evidence",
+    "binding": "pass-binding.js",
+    "instances": [
+      {"entry": "index.html", "data": "pass-evidence.json"}
+    ]
+  }
+}

@@ -137,8 +137,18 @@ def main(repo):
     cases = [case(True),case(False)]
     refs = [ref for c in cases for ref in [c['allocation'],*c['audit'],
             *(e['ref'] for e in c['events']),*(l['ref'] for l in c['life'])]]
-    sources = {f: subprocess.check_output(['rtk','proxy','git','-C',repo,'show',f'{REV}:{f}']).decode()
-               for f in sorted({r['file'] for r in refs})}
+    if repo == '--reuse-embedded-sources':
+        artifact = (HERE/'index.html').read_text()
+        match = re.search(r'<script>const DATA=(.*?);</script>', artifact, re.S)
+        if not match:
+            raise ValueError('Existing build has no embedded source snapshot')
+        snapshot = json.loads(match.group(1))
+        if snapshot['revision'] != REV:
+            raise ValueError('Embedded source snapshot revision does not match the pinned revision')
+        sources = snapshot['sources']
+    else:
+        sources = {f: subprocess.check_output(['rtk','proxy','git','-C',repo,'show',f'{REV}:{f}']).decode()
+                   for f in sorted({r['file'] for r in refs})}
     for r in refs:
         assert 1 <= r['line'] <= r['end'] <= len(sources[r['file']].splitlines()), r
     assert 'EXPECT_EQ(result.key, 800U)' in sources[UT]
@@ -162,15 +172,12 @@ $('fit').onclick=fit;
 draw();
 fit();
 """
-    tensors = (ROOT/'reports/llm-compute/training-parallel-communication-v1.html').read_text().splitlines()
-    grid = '\n'.join(next(l for l in tensors if l.startswith('function '+name+'('))
-                     for name in ('dataTiles','tensorNode'))
-    grid_style = """const B='#B1EF6B', hit=(key,body)=>body;
-const txt=(x,y,t,cls,anchor,color)=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" fill="${color}">${esc(t)}</text>`;"""
-    grid = "const GridTensor=(()=>{" + grid_style + grid + ";return {render:tensorNode};})();"
+    tensor_source = ROOT/'reports/llm-compute/diagram-legend-library/tensor-role-glyph.js'
+    grid = tensor_source.read_text()+'\n'+'const GridTensor={render(x,y,width,label,color,id){\n return `<g transform="translate(${x} ${y})">${window.PtoTensorRoleGlyph.render({variant:\'tensor\',id,label,color,width,height:35})}</g>`;\n}};'
     pattern = '\n'.join([(PTO/'patterns/swimlane-task/pattern.js').read_text(),
                           (RMS/'memory-inspector-adapter.js').read_text(),
                           (RMS/'buffer-lifetime-plot.js').read_text(),
+                          (HERE.parent/'_shared/source-lifetime.js').read_text(),
                           next(l for l in comparison if l.startswith('function headerTip(')), grid,
                           'const eventBarCache=new Map();',
                           next(l for l in comparison if l.startswith('function taskImage('))
@@ -227,7 +234,7 @@ const txt=(x,y,t,cls,anchor,color)=>`<text x="${x}" y="${y}" class="${cls}" text
                     'RMS_MODULE_BUTTONS':'\n'.join(button_markup), 'RMS_HARDWARE_PANEL':hardware_panel,
                     'PATTERN_JS':pattern+'\n'+hardware_js, 'APP_JS':shared_hardware+'\n'+(HERE/'app.js').read_text()+'\n'+viewport,
                     'GLASS_CSS':(glass/'liquid-glass.css').read_text(),
-                    'GLASS_JS':(glass/'liquid-glass.js').read_text(),
+                    'GLASS_JS':(ROOT/'patterns/liquid-glass-controls/liquid-glass.js').read_text(),
                     'MODEL_JSON':json.dumps(dict(revision=REV,cases=cases,sources=sources),ensure_ascii=False)}
     page = (HERE/'page.html').read_text()
     for marker, content in replacements.items():

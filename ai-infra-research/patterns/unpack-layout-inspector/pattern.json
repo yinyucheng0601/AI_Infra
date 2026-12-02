@@ -1,0 +1,20 @@
+{
+  "id": "unpack-layout-inspector",
+  "entry": "index.html",
+  "usageContract": "template.md",
+  "template": {
+    "id": "unpack-operator-mapping",
+    "input": "Pinned Unpack host/kernel revision, supported shape/axis/element width, and case-specific source anchors",
+    "binding": "../../prototypes/_shared/unpack-mapping.js",
+    "instances": [
+      {
+        "entry": "index.html",
+        "data": "../../prototypes/compute-investigation-trial/model.js"
+      },
+      {
+        "entry": "../unpack-case3-inspector/index.html",
+        "data": "../../prototypes/unpack-case3/model.js"
+      }
+    ]
+  }
+}

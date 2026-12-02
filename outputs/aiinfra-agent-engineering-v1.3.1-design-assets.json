@@ -1,0 +1,3877 @@
+{
+  "schemaVersion": 1,
+  "catalog": {
+    "path": "ai-infra-research/catalog/assets.json",
+    "sha256": "b41da058c03018049f2a731ab1ffa08523e74ef854036b8a63c0bca155572db0",
+    "version": 1
+  },
+  "checkoutHead": "8d201fa7c5256d06c034794a887489af4d7280c5",
+  "bytesFrom": "working-tree",
+  "dependencyCoverage": "static-literal-references",
+  "summary": {
+    "assets": 57,
+    "sourceStatus": {
+      "hash-match": 59,
+      "hash-mismatch": 13,
+      "repository-unmapped": 11,
+      "excluded-by-source-lock": 1
+    },
+    "assetsWithStaticGaps": [
+      "training-graph",
+      "reduction-memory-inspector",
+      "paged-attention-graph",
+      "model-architecture-v41",
+      "critical-path-swimlane",
+      "memory-inspector",
+      "pass-error-cases",
+      "diagram-legend-library",
+      "atlas-950-explorer",
+      "pypto-compilation-guide",
+      "pypto-guides",
+      "pangu-layer-atlas",
+      "devkit-tui-competitive-analysis",
+      "llm-inference-dense-to-clusters",
+      "training-parallel-communication",
+      "dense-ffn-to-moe",
+      "transformer-layer-guide",
+      "pangu-training-user-research",
+      "hnsw-explainer",
+      "pangu-communication",
+      "training-placement",
+      "pto-ux-report"
+    ]
+  },
+  "assets": [
+    {
+      "id": "harmonyos-ai-development-research",
+      "type": "knowledge",
+      "visibility": "public",
+      "entrypoints": [
+        "reports/HarmonyOS_AI_Research 4/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "dynamo-product-analysis"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-11-26：34 页结构、SVG 语法、目录锚点、脚本语法与静态渲染检查通过；未完成浏览器交互验收或设备、模型实测。",
+        "Apple 产品机制依据官方文档；鸿蒙方案与接口为待工程验证的设计建议。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/reports/HarmonyOS_AI_Research 4/index.html",
+          "sha256": "02e5bcddc36eed7d3a5c951a547df81684a61b460584aa7753f32d10cc7c9140",
+          "url": null,
+          "revision": null,
+          "actualSha256": "02e5bcddc36eed7d3a5c951a547df81684a61b460584aa7753f32d10cc7c9140",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/reports/HarmonyOS_AI_Research 4/index.html": "02e5bcddc36eed7d3a5c951a547df81684a61b460584aa7753f32d10cc7c9140"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "reports/HarmonyOS_AI_Research 4/index.html": "02e5bcddc36eed7d3a5c951a547df81684a61b460584aa7753f32d10cc7c9140"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "training-graph",
+      "type": "pattern",
+      "visibility": "public",
+      "entrypoints": [
+        "patterns/training-graph/index.html"
+      ],
+      "variants": [],
+      "related": [],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-11-24：1440×1000 浏览器验证部署下钻、视角/主辅画布、设置收起、TraceView 双向联动与语义色；前九步 DOM 快照回归通过。8 Rank / 64 事件为显式 Mock；未完成移动端验收。",
+        "2026-11-20：超过 8 专家复用用户提供的 SVG 专属图元，保留编号、负载与 Top-2；五档桌面浏览器检查通过。",
+        "2026-11-20：810 Rank 状态、1440×1000 九步/主辅互换/独立镜头/专家定位/DOM 复用检查通过；未完成移动端验收。",
+        "2026-11-19：1440×1000 浏览器验证专家数切换、64 专家阵列、点击展开、EP 联动及原生键盘调参通过；未覆盖移动端。",
+        "2026-11-19：支持 4/8/16/32/64 专家，固定专家大小与 Top-2；612 配置及参数/路由/分组检查通过。",
+        "2026-11-19：324 配置、路由一致性、DOM 复用/帧调度与 TP 求导检查通过。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/training-graph/index.html",
+          "sha256": "0f921aa9718a754bad1c4a5b6f10c407be9d495c45cb5911a0e935f22e8971c0",
+          "url": null,
+          "revision": null,
+          "actualSha256": "c3e40755ba3cc3744e4679fbc22a0038a5da4ff0d59e88f02b20aad051a5287d",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/training-graph/canonical.js": "cfef5923432fd8a374c92cf33ce1474663a4d35f3ac7d29927a61948ac49b41a",
+              "ai-infra-research/patterns/training-graph/content.js": "9ff8cf48840af2f9b788a8655666c7d4ea1183cec9b76f5e8fb8af88a5388a9d",
+              "ai-infra-research/patterns/training-graph/demo.css": "053959db940ce20a992771e885b632b329acff2cf9c0e75add57b225d8ca9f36",
+              "ai-infra-research/patterns/training-graph/demo.js": "0fb2038b7ac4b8de9b1885459ff2b0debee6b8a32cc61516978586e568cb3c20",
+              "ai-infra-research/patterns/training-graph/deployment-model.js": "c09c2a90d1e3564f1cfe8b48116a91bd2ab8986836c0c9208cc3e3f4f923a967",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/approved-icons.js": "dc472e6cb2ce092ebff329c918c4b315cffa60caa120837ee8294983d9f76f9b",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/atlas-controls.js": "9e57fd6d6699e75e935e7c7e736dd4c06012bc4f66d02457633acc074b3e6480",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/ep-copper.js": "6ef2a56905d246dc220bf639427edd718a4dce38bb92c48b29414baf0a0e6057",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/hardware-system.js": "66ef0eb29f31908f37e3a06fea41decb787779af66b2329b36ea568c5042932d",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/hw-glyphs-v2.js": "aacd4adee14343dae7a958b1fcbad123746aeaa5134a2caad885e4dffde4a909",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/hw-icons.js": "8f476efdcdea540b22ca921382c27a54621ce898a4ac102f1dafa5e4d3e65a82",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/lingqu-physical.css": "9ce7174419147a30427f03cbed29afc2a11551985c7290e8b41041077e89b968",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/lingqu-physical.js": "2d3c751c6c93864a8c8a157a9ab9f630cde35d76147cf192642a4c7fd8b2715a",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/trace/task.js": "425f7006d4518ecd6b20fca35bffc1344086f47d4ed706800e476dedd5187f03",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/trace/timeline.css": "a5702b1fd05cbd4c639c379227361e204cb68fb7da7001a2e02b3662898806b8",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/trace/timeline.js": "684fa51cbd1672eec7178dc06040fc47ce3ed6b4371bac5222d22fc8a20030ac",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/trace/tooltip.css": "09813a0f44fdcb159b0463750a784f310da60a83c24ad51a8ae6e8890794fd51",
+              "ai-infra-research/patterns/training-graph/deployment-pattern/view-dial.css": "9a94c8f0e8a98b2bcb9267c5833267d5bbee2a355ee5361d7be548a1b349638e",
+              "ai-infra-research/patterns/training-graph/deployment-physical.js": "f5fb3d65b464a15a946ccf030a82dc4e88b5e3508e82502ab33e1751efb23f91",
+              "ai-infra-research/patterns/training-graph/deployment-step.css": "2a8a6cf02c2e4f99999849982d5263f561c739e49291faedd6f7ca9f1a56acf5",
+              "ai-infra-research/patterns/training-graph/deployment-step.js": "2749d1435c296634f41150b203f2dd16f52edc161003ca7ac226827790ee18fe",
+              "ai-infra-research/patterns/training-graph/deployment-views.js": "d5c2903e2633e2c94629573e4dfc307d2a33fb7ce5f518021873e20d28ba3429",
+              "ai-infra-research/patterns/training-graph/design-tokens.css": "e34f224f6f86db4ae0bc9097ff08b98f8712b2d913e706b3a15eb2e4cdf2884e",
+              "ai-infra-research/patterns/training-graph/expert-glyph.js": "d7e5eed4090b71d48833a413794a7c79466b2f8cc1e99603266e55fcb035d932",
+              "ai-infra-research/patterns/training-graph/graph-layout.js": "5bf131fbd5f43e6588b7455f47163ecad867ab4173cda84bd11bb6bae0ffd12c",
+              "ai-infra-research/patterns/training-graph/graph-model.js": "150d3351c7258f9b6f536b41e55ab449073bf8c1697fcefc579733983996ff37",
+              "ai-infra-research/patterns/training-graph/graph-renderer.js": "c283e3d6c2c6169265b91d4361994283512732d0ecc248ba72cca45c37d01911",
+              "ai-infra-research/patterns/training-graph/index.html": "c3e40755ba3cc3744e4679fbc22a0038a5da4ff0d59e88f02b20aad051a5287d",
+              "ai-infra-research/patterns/training-graph/layer-stack-progress.css": "ca209226c07d63470c0b0cc9b7eb644de93c75d9eff0773cf1e1dcfad38ff15f",
+              "ai-infra-research/patterns/training-graph/liquid-glass.css": "380d09842e9e1257b1b59d03f731d01c4a45359321ac3e016f4642ac1a3cb099",
+              "ai-infra-research/patterns/training-graph/liquid-glass.js": "8123f18de99d7371b68aaf66ae344bbbb6b5e4d187b6daeaf2d8759c6b1780b9",
+              "ai-infra-research/patterns/training-graph/observation/configured-trace-mock.js": "ffcace836fde41301f73dfe79aedfabb14794b878a781e3be1aed3f3d9773026",
+              "ai-infra-research/patterns/training-graph/observation/model.js": "cbef4f3c55959612e06d47389cdc1df4e627893fa3f95f0953a19ac28f6382a3",
+              "ai-infra-research/patterns/training-graph/observation/trace-view.css": "a82c2e3583c49308ad0b3de4bfdf6a6b341213046bcd00feedb011a8e1e70286",
+              "ai-infra-research/patterns/training-graph/observation/trace-view.js": "0420b5b448c6c5be6883ed64199bef6e48034dd715cb0058a36f41bfe98811b7",
+              "ai-infra-research/patterns/training-graph/observation/view.css": "cf32e8a7e7f0f97c14274a53df6452766fd7bb386de6f740b093b44fe2bdfce9",
+              "ai-infra-research/patterns/training-graph/observation/view.js": "bb3aa121b20d6a8c86af651c147fd09c6c5a87fabdbc47a7a90530b408caf7b4",
+              "ai-infra-research/patterns/training-graph/rank-model.js": "00eac40a059f9b4c48a51246855b61ebf5250695a5fa145be761bf4b3c744eb3",
+              "ai-infra-research/patterns/training-graph/rank-pattern/memory-geometry.js": "ae454361cf78a82fe427575e78843a61e0ed0b91427cc0c2619ca826fe8f3a63",
+              "ai-infra-research/patterns/training-graph/rank-pattern/planner.js": "09a1f45d08656bdc48fdd15592664bbf9d92f5fef6a04fad7442dcd0f57787c1",
+              "ai-infra-research/patterns/training-graph/rank-view.js": "1a94d8a7defb063378f92e3db39d37a6e3971cfaffe30ec357e9a992ac02290c",
+              "ai-infra-research/patterns/training-graph/secondary.js": "8edb64230bbd9b9a7e161a9ae6d4aa049c9ddcec5f6d52d8e3d9bf2b1bc37ae9",
+              "ai-infra-research/patterns/training-graph/training-graph.js": "89023f64d832b70209dc48b840500de305a2e3f08ca13299f47de230dfcd4c5e"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/training-graph/canonical.js": "cfef5923432fd8a374c92cf33ce1474663a4d35f3ac7d29927a61948ac49b41a",
+          "patterns/training-graph/content.js": "9ff8cf48840af2f9b788a8655666c7d4ea1183cec9b76f5e8fb8af88a5388a9d",
+          "patterns/training-graph/demo.css": "053959db940ce20a992771e885b632b329acff2cf9c0e75add57b225d8ca9f36",
+          "patterns/training-graph/demo.js": "0fb2038b7ac4b8de9b1885459ff2b0debee6b8a32cc61516978586e568cb3c20",
+          "patterns/training-graph/deployment-model.js": "c09c2a90d1e3564f1cfe8b48116a91bd2ab8986836c0c9208cc3e3f4f923a967",
+          "patterns/training-graph/deployment-pattern/approved-icons.js": "dc472e6cb2ce092ebff329c918c4b315cffa60caa120837ee8294983d9f76f9b",
+          "patterns/training-graph/deployment-pattern/atlas-controls.js": "9e57fd6d6699e75e935e7c7e736dd4c06012bc4f66d02457633acc074b3e6480",
+          "patterns/training-graph/deployment-pattern/ep-copper.js": "6ef2a56905d246dc220bf639427edd718a4dce38bb92c48b29414baf0a0e6057",
+          "patterns/training-graph/deployment-pattern/hardware-system.js": "66ef0eb29f31908f37e3a06fea41decb787779af66b2329b36ea568c5042932d",
+          "patterns/training-graph/deployment-pattern/hw-glyphs-v2.js": "aacd4adee14343dae7a958b1fcbad123746aeaa5134a2caad885e4dffde4a909",
+          "patterns/training-graph/deployment-pattern/hw-icons.js": "8f476efdcdea540b22ca921382c27a54621ce898a4ac102f1dafa5e4d3e65a82",
+          "patterns/training-graph/deployment-pattern/lingqu-physical.css": "9ce7174419147a30427f03cbed29afc2a11551985c7290e8b41041077e89b968",
+          "patterns/training-graph/deployment-pattern/lingqu-physical.js": "2d3c751c6c93864a8c8a157a9ab9f630cde35d76147cf192642a4c7fd8b2715a",
+          "patterns/training-graph/deployment-pattern/trace/task.js": "425f7006d4518ecd6b20fca35bffc1344086f47d4ed706800e476dedd5187f03",
+          "patterns/training-graph/deployment-pattern/trace/timeline.css": "a5702b1fd05cbd4c639c379227361e204cb68fb7da7001a2e02b3662898806b8",
+          "patterns/training-graph/deployment-pattern/trace/timeline.js": "684fa51cbd1672eec7178dc06040fc47ce3ed6b4371bac5222d22fc8a20030ac",
+          "patterns/training-graph/deployment-pattern/trace/tooltip.css": "09813a0f44fdcb159b0463750a784f310da60a83c24ad51a8ae6e8890794fd51",
+          "patterns/training-graph/deployment-pattern/view-dial.css": "9a94c8f0e8a98b2bcb9267c5833267d5bbee2a355ee5361d7be548a1b349638e",
+          "patterns/training-graph/deployment-physical.js": "f5fb3d65b464a15a946ccf030a82dc4e88b5e3508e82502ab33e1751efb23f91",
+          "patterns/training-graph/deployment-step.css": "2a8a6cf02c2e4f99999849982d5263f561c739e49291faedd6f7ca9f1a56acf5",
+          "patterns/training-graph/deployment-step.js": "2749d1435c296634f41150b203f2dd16f52edc161003ca7ac226827790ee18fe",
+          "patterns/training-graph/deployment-views.js": "d5c2903e2633e2c94629573e4dfc307d2a33fb7ce5f518021873e20d28ba3429",
+          "patterns/training-graph/design-tokens.css": "e34f224f6f86db4ae0bc9097ff08b98f8712b2d913e706b3a15eb2e4cdf2884e",
+          "patterns/training-graph/expert-glyph.js": "d7e5eed4090b71d48833a413794a7c79466b2f8cc1e99603266e55fcb035d932",
+          "patterns/training-graph/graph-layout.js": "5bf131fbd5f43e6588b7455f47163ecad867ab4173cda84bd11bb6bae0ffd12c",
+          "patterns/training-graph/graph-model.js": "150d3351c7258f9b6f536b41e55ab449073bf8c1697fcefc579733983996ff37",
+          "patterns/training-graph/graph-renderer.js": "c283e3d6c2c6169265b91d4361994283512732d0ecc248ba72cca45c37d01911",
+          "patterns/training-graph/index.html": "c3e40755ba3cc3744e4679fbc22a0038a5da4ff0d59e88f02b20aad051a5287d",
+          "patterns/training-graph/layer-stack-progress.css": "ca209226c07d63470c0b0cc9b7eb644de93c75d9eff0773cf1e1dcfad38ff15f",
+          "patterns/training-graph/liquid-glass.css": "380d09842e9e1257b1b59d03f731d01c4a45359321ac3e016f4642ac1a3cb099",
+          "patterns/training-graph/liquid-glass.js": "8123f18de99d7371b68aaf66ae344bbbb6b5e4d187b6daeaf2d8759c6b1780b9",
+          "patterns/training-graph/observation/configured-trace-mock.js": "ffcace836fde41301f73dfe79aedfabb14794b878a781e3be1aed3f3d9773026",
+          "patterns/training-graph/observation/model.js": "cbef4f3c55959612e06d47389cdc1df4e627893fa3f95f0953a19ac28f6382a3",
+          "patterns/training-graph/observation/trace-view.css": "a82c2e3583c49308ad0b3de4bfdf6a6b341213046bcd00feedb011a8e1e70286",
+          "patterns/training-graph/observation/trace-view.js": "0420b5b448c6c5be6883ed64199bef6e48034dd715cb0058a36f41bfe98811b7",
+          "patterns/training-graph/observation/view.css": "cf32e8a7e7f0f97c14274a53df6452766fd7bb386de6f740b093b44fe2bdfce9",
+          "patterns/training-graph/observation/view.js": "bb3aa121b20d6a8c86af651c147fd09c6c5a87fabdbc47a7a90530b408caf7b4",
+          "patterns/training-graph/rank-model.js": "00eac40a059f9b4c48a51246855b61ebf5250695a5fa145be761bf4b3c744eb3",
+          "patterns/training-graph/rank-pattern/memory-geometry.js": "ae454361cf78a82fe427575e78843a61e0ed0b91427cc0c2619ca826fe8f3a63",
+          "patterns/training-graph/rank-pattern/planner.js": "09a1f45d08656bdc48fdd15592664bbf9d92f5fef6a04fad7442dcd0f57787c1",
+          "patterns/training-graph/rank-view.js": "1a94d8a7defb063378f92e3db39d37a6e3971cfaffe30ec357e9a992ac02290c",
+          "patterns/training-graph/secondary.js": "8edb64230bbd9b9a7e161a9ae6d4aa049c9ddcec5f6d52d8e3d9bf2b1bc37ae9",
+          "patterns/training-graph/training-graph.js": "89023f64d832b70209dc48b840500de305a2e3f08ca13299f47de230dfcd4c5e"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "ai-infra-visual-framework-v2",
+      "type": "case",
+      "visibility": "internal",
+      "entrypoints": [
+        "reports/ai-infra-visual-framework-v2/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "critical-path-swimlane",
+        "observability-design-style"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-11-16：收录当前 13 页 Slidev 汇报；原型交互、预设 Gantt 与未来 Skill 自动接入分别表述。",
+        "本轮执行构建及目录校验，视觉和交互效果由用户验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-visual-arch-v3/presentation/slides.md",
+          "sha256": "3bbb47e6c32d85a546743b9c57575861500ad4a901727327c84ecb1090c34a5f",
+          "url": "https://yinyucheng0601.github.io/AI_Infra/ai-infra-visual-arch-v3/ppt/#/1",
+          "revision": null,
+          "actualSha256": "3bbb47e6c32d85a546743b9c57575861500ad4a901727327c84ecb1090c34a5f",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-visual-arch-v3/presentation/slides.md": "3bbb47e6c32d85a546743b9c57575861500ad4a901727327c84ecb1090c34a5f"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "reports/ai-infra-visual-framework-v2/index.html": "803903e0316a3ef16dcb1a3798cd38d4dac58f7e25231d30f52cbc59e6bd4d6b"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "ai-infra-investigation",
+      "type": "method",
+      "visibility": "internal",
+      "entrypoints": [
+        "methods/ai-infra-investigation/SKILL.md",
+        "methods/ai-infra-investigation/README.md"
+      ],
+      "variants": [],
+      "related": [
+        "operator-mapping-investigation",
+        "ai-infra-glyphs",
+        "observability-design-style",
+        "spatial-systems-ui-style-guide",
+        "diagram-legend-library"
+      ],
+      "skillRole": "总入口 · 调度调查到交付",
+      "catalogValidation": [
+        "2026-10-28：按调查任务职责拆分；格式、引用与分发包校验不代表真实任务效果验收。",
+        "2026-10-29：补充空间调查工作台、定稿参考复用、Let layout explain itself 与骨架优先验收；真实渲染需逐产物验证。",
+        "2026-10-29：吸收两例调查工具评审：主动核查、关系完整性、稳定证据层级、控件反馈与联合操作路径验收；未宣称新任务行为已验证。",
+        "2026-10-29：加入教程四段结构、代码复制图标、跨页右上角按钮与全部控件单一 hover/focus tip 的交付自检；原型代码检查与实际视觉验收分开记录。",
+        "2026-10-30：加入表达约定、实例身份与关系、配置范围发现及分屏恢复验收；已核对单包/组合包与源码一致，尚未验证后续任务返工是否减少。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/methods/ai-infra-investigation/SKILL.md",
+          "sha256": "0ca54742a8c5457a1f2dd4b047b722da4b53f91d8ccf79b8a6a18101341fbf90",
+          "url": null,
+          "revision": null,
+          "actualSha256": "0ca54742a8c5457a1f2dd4b047b722da4b53f91d8ccf79b8a6a18101341fbf90",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/methods/ai-infra-investigation/SKILL.md": "0ca54742a8c5457a1f2dd4b047b722da4b53f91d8ccf79b8a6a18101341fbf90"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "methods/ai-infra-investigation/README.md": "d37967f944579df3af45cf380e7f10fba442b95e1936a575ff8bc4bbf57689e7",
+          "methods/ai-infra-investigation/SKILL.md": "0ca54742a8c5457a1f2dd4b047b722da4b53f91d8ccf79b8a6a18101341fbf90"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "operator-mapping-investigation",
+      "type": "method",
+      "visibility": "internal",
+      "entrypoints": [
+        "methods/operator-mapping-investigation/SKILL.md",
+        "methods/operator-mapping-investigation/README.md"
+      ],
+      "variants": [],
+      "related": [
+        "ai-infra-investigation",
+        "ai-infra-glyphs",
+        "observability-design-style",
+        "spatial-systems-ui-style-guide",
+        "diagram-legend-library"
+      ],
+      "skillRole": "领域层 · 建模与核查",
+      "catalogValidation": [
+        "2026-10-28：按调查任务职责拆分；格式、引用与分发包校验不代表真实任务效果验收。",
+        "2026-10-29：吸收两例调查工具评审：主动核查、关系完整性、稳定证据层级、控件反馈与联合操作路径验收；未宣称新任务行为已验证。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/methods/operator-mapping-investigation/SKILL.md",
+          "sha256": "e5b8fd2b62803a8746e5018bc971479e84b7552770809d99bde23e51aa68b2cd",
+          "url": null,
+          "revision": null,
+          "actualSha256": "e5b8fd2b62803a8746e5018bc971479e84b7552770809d99bde23e51aa68b2cd",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/methods/operator-mapping-investigation/SKILL.md": "e5b8fd2b62803a8746e5018bc971479e84b7552770809d99bde23e51aa68b2cd"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "methods/operator-mapping-investigation/README.md": "11febee4b7c02759cfe9f7967eb6c3cb0eb1ed260154d3520c34999306ec3924",
+          "methods/operator-mapping-investigation/SKILL.md": "e5b8fd2b62803a8746e5018bc971479e84b7552770809d99bde23e51aa68b2cd"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "ai-infra-glyphs",
+      "type": "method",
+      "visibility": "internal",
+      "entrypoints": [
+        "methods/ai-infra-glyphs/SKILL.md",
+        "methods/ai-infra-glyphs/README.md"
+      ],
+      "variants": [],
+      "related": [
+        "ai-infra-investigation",
+        "operator-mapping-investigation",
+        "observability-design-style",
+        "spatial-systems-ui-style-guide",
+        "diagram-legend-library"
+      ],
+      "skillRole": "图元层 · 选型与复用",
+      "catalogValidation": [
+        "2026-10-28：按调查任务职责拆分；格式、引用与分发包校验不代表真实任务效果验收。",
+        "2026-10-29：吸收两例调查工具评审：主动核查、关系完整性、稳定证据层级、控件反馈与联合操作路径验收；未宣称新任务行为已验证。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/methods/ai-infra-glyphs/SKILL.md",
+          "sha256": "158a2e666f7a1596b230706b3a6a5b383687fc9d560a095693524417fc0de5a4",
+          "url": null,
+          "revision": null,
+          "actualSha256": "158a2e666f7a1596b230706b3a6a5b383687fc9d560a095693524417fc0de5a4",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/methods/ai-infra-glyphs/SKILL.md": "158a2e666f7a1596b230706b3a6a5b383687fc9d560a095693524417fc0de5a4"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "methods/ai-infra-glyphs/README.md": "233fa2eab747ac13ddf0c2abc7aaaab5a29670486773be2a4978f1b9af9b1331",
+          "methods/ai-infra-glyphs/SKILL.md": "158a2e666f7a1596b230706b3a6a5b383687fc9d560a095693524417fc0de5a4"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "reduction-memory-inspector",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/reduction-memory-inspector/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "diagram-legend-library"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-28：用户多轮评审后要求收录 Library / Pattern；删除顶部坐标输入条，保留矩阵点选。",
+        "2067 个输出、390663 项输入映射与 12773 项上下文检查通过；图元契约检查通过。",
+        "固定版本的条件源码映射；未执行 CANN / NPU，未完成本轮浏览器验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/logsumexp-case5/index.html",
+          "sha256": "e505ecd47cc4f6bd9c3730ce6f7365beb2a0f5acbe2d600595b2b370a2f07851",
+          "url": null,
+          "revision": null,
+          "actualSha256": "46f24d2e9439d1fdf15316140d9abb1539c8acf1614593e2f2e3252464cef3ca",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/prototypes/logsumexp-case5/index.html": "46f24d2e9439d1fdf15316140d9abb1539c8acf1614593e2f2e3252464cef3ca"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/reduction-memory-inspector/index.html": "e505ecd47cc4f6bd9c3730ce6f7365beb2a0f5acbe2d600595b2b370a2f07851"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "expand-broadcast-inspector",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/expand-broadcast-inspector/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "reduction-memory-inspector",
+        "ai-infra-investigation",
+        "unpack-layout-inspector"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-29：用户多轮评审后确认收录 Library / Pattern。",
+        "223169 个元素映射、任务/阶段关联、参数边界核查和 DOM 替身交互检查通过。",
+        "固定源码与新建验证配置；未运行 NPU。真实浏览器验收未由自动化完成。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/expand-broadcast-inspector/index.html",
+          "sha256": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab",
+          "url": null,
+          "revision": null,
+          "actualSha256": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/expand-broadcast-inspector/index.html": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/compute-investigation-trial/expand.html",
+          "sha256": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab",
+          "url": null,
+          "revision": null,
+          "actualSha256": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/prototypes/compute-investigation-trial/expand.html": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/expand-broadcast-inspector/index.html": "520bc41bdf4bb791b7ecad8d15ac84783815cc135acfb97f2439d3de9f60feab"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "unpack-layout-inspector",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/unpack-layout-inspector/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "reduction-memory-inspector",
+        "ai-infra-investigation",
+        "expand-broadcast-inspector"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-29：用户多轮评审后确认收录 Library / Pattern。",
+        "223169 个元素映射、任务/阶段关联、参数边界核查和 DOM 替身交互检查通过。",
+        "固定源码与新建验证配置；未运行 NPU。真实浏览器验收未由自动化完成。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/unpack-layout-inspector/index.html",
+          "sha256": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef",
+          "url": null,
+          "revision": null,
+          "actualSha256": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/unpack-layout-inspector/index.html": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/compute-investigation-trial/unpack.html",
+          "sha256": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef",
+          "url": null,
+          "revision": null,
+          "actualSha256": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/prototypes/compute-investigation-trial/unpack.html": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/unpack-layout-inspector/index.html": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "paged-attention-graph",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/paged-attention-graph/Design/Toolkit Studio/graph-style-preview.html"
+      ],
+      "variants": [],
+      "related": [],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-23：12 项布局和语义测试通过；用户要求收录并发布。",
+        "相对依赖闭包与文件哈希已检查。"
+      ],
+      "sources": [
+        {
+          "repository": "pypto",
+          "path": "Design/Toolkit Studio/graph-style-preview.html",
+          "sha256": "a95ee8fcdc6ba46c205ada322e322cb11d80aa62544057c64998fe7e6bc796a4",
+          "url": null,
+          "revision": null,
+          "actualSha256": "bf0dce16a7cc59a4c4f1ca0df4e15c492be131534fa36cbf7e767139a0e940a5",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "Design/Toolkit Studio/assets/viz2-tabs/assignment.svg": "641c685f06480bbb41074f230b136d510d49f83c37387650407c091320677496",
+              "Design/Toolkit Studio/assets/viz2-tabs/block-scope.svg": "fe5e21d13a1a5ff9907a4cdc1ca84c9b8d037b726901356cfb5af53294944332",
+              "Design/Toolkit Studio/assets/viz2-tabs/graph.svg": "61b66c8957794fc12f848612118278b357ef19c366920cd774304f4c6d41d60f",
+              "Design/Toolkit Studio/assets/viz2-tabs/pipeline.svg": "f977561d914e6a610faeb119f532c69273fb5bbeb699d14178ab608a3e1a253e",
+              "Design/Toolkit Studio/graph-preview-assets/architecture-routing.js": "ff4b13661a944ab0f1bd9e55f6b81fb7201c92ea62430a7b4c9212cecd8d8adc",
+              "Design/Toolkit Studio/graph-preview-assets/op-icons.js": "508326e86ed8498840c2dff6ba875e262c69ad235c5d52fe004c556fd314184d",
+              "Design/Toolkit Studio/graph-preview-assets/visual-system.js": "dfe3ce4b8fef227778dfde20bb5ceb22ab1a5fbd293cec6a7eaca4791f67eee8",
+              "Design/Toolkit Studio/graph-style-preview.html": "bf0dce16a7cc59a4c4f1ca0df4e15c492be131534fa36cbf7e767139a0e940a5",
+              "Design/Toolkit Studio/js/graph-style-preview.js": "16b5c8dc64746e93521d6bd57f97ac5e7ee23914e72ddf1c64a05159f1a93a40",
+              "Design/Toolkit Studio/js/paged-attention-execution.js": "fade8eb748ccc352762c993b3ea58e5b602a654dd538fdf987d47d16033ac72c",
+              "Design/Toolkit Studio/js/paged-attention-intro.js": "314c0facd9639e4b5d443d0577308c0ab5760a72abb4554c9306e03fa3e22770",
+              "Design/Toolkit Studio/js/paged-attention-pypto-source.js": "056f26a4c56e7d9f60ba2e3e85f0c869cd23a453765e00855dabfeaaf2a2f2a9",
+              "Design/Toolkit Studio/js/paged-attention-semantic-graph.js": "82fe3a13c38007561ce227c4e8469782c7ddfc8010598bb1a14fa9dbbfb40db0",
+              "Design/Toolkit Studio/js/semantic-computation-graph.js": "0eabb16952acd75e2684e958a0b9526503adb442a45af6d86a2fa67905d1e722",
+              "Design/Toolkit Studio/js/semantic-computation-layout.js": "182b67fa4d7f4fa7d100a074b3716a289bf6fd508ba3f675bdd412be4e0af5ea",
+              "Design/Toolkit Studio/js/semantic-computation-presentation.js": "c5b62bf59a275638724a05f37fb0a60efb45f664c73da35e40373d5d9669f920",
+              "Design/Toolkit Studio/js/studio-graph-legend-skin.js": "35762bc330ed96f60939d23280d3200d9ec58955e91363e133e586fff3c58dda",
+              "Design/Toolkit Studio/js/studio-graph-scene.js": "338716b42d5ece389f78fa305a8c7d594f07df7c2b23527a30763c7c9cf6cf4b",
+              "Design/Toolkit Studio/styles/coding-v2.css": "c60a2e973c18f8906ccc18551bb4bf5ee4dbd955639f90c9b905a66e0ad415a4",
+              "Design/Toolkit Studio/styles/demo.css": "03148c5881dcea0d8e32965b99146c04a3ab8f5aabaf0b7d8bd2402bf2480fe5",
+              "Design/Toolkit Studio/styles/diagnostic-semantic-trace.css": "b97fcd57c179c591de0eb87cd5fd3e8d8a8bab31ad05591e92ce401d32b2b8e3",
+              "Design/Toolkit Studio/styles/fusion-catalog.css": "2cfdef2ac1f69b1464802af4cf29031869461a531732e6bb51a70f26d4527a68",
+              "Design/Toolkit Studio/styles/fusion-hardware.css": "a61a12a3cb611c6ca4160d539df250342f7fe92003f173311e014d67f415e5c2",
+              "Design/Toolkit Studio/styles/fusion.css": "9b4f784730b58cbc5f3e382a8ad370114f44cb93490d4ea8babd641a78fa3807",
+              "Design/Toolkit Studio/styles/graph-style-preview.css": "e25c6b777380e9b0334732ffa8eaef26680bb0a3ac6c2ecf756469ec9fd103c2",
+              "Design/Toolkit Studio/styles/ir-compilation-view.css": "8f92a44b111e1db6b2eacf89c055741fcee3af4f42f7d4c39ee2a3ec74327946",
+              "Design/Toolkit Studio/styles/ir-compile-guard.css": "b538897eaf4eada262d89159e4a42ba8e772fbbbdda76335c972044f79ea805c",
+              "Design/Toolkit Studio/styles/matmul-intro.css": "ae0c333aefee3b64f4633864421516407ffbcb9cbb56ca56ad9094b48d52b773",
+              "Design/Toolkit Studio/styles/operator-inspector.css": "846268359f0ecf012de91f773d79284d95cde458231071c1f0ceec3ebc583cae",
+              "Design/Toolkit Studio/styles/paged-attention-intro.css": "4a2ec6f10888ff0f601a218464e9b4a030be0d7cb4108aa2787a23406c252881",
+              "Design/Toolkit Studio/styles/profiler.css": "48cfb039790fe495b24f26ccfe34a8f4c8db47bb7e1b15ebb2ceefb6373d1022",
+              "Design/Toolkit Studio/styles/qwen3-performance-swimlane.css": "a76d6539aa886588868f65a30ab060ec0233b5bb8e5715fe3e76c225b164f497",
+              "Design/Toolkit Studio/styles/run-fan.css": "c3a185ee654d81fb5c856096ba9d1de2fc6eec67af3b8348cccd94a819c413c4",
+              "Design/Toolkit Studio/styles/run-investigation.css": "3a644c94b31e2a72075f3823ae855618cb47e0cd6a1bf21665966114d6c8dfec",
+              "Design/Toolkit Studio/styles/run-timeline.css": "cce4fb3860a4c3ea9dc58558ac55ce30771d1fb530726b56b8221144bbc9f4d7",
+              "Design/Toolkit Studio/styles/task-history.css": "87e29dee55b4d56aef42a36f541274fe6021e6674fad2ba19fddb97f22d7bedf",
+              "Design/Toolkit Studio/styles/typography-responsive.css": "6f30d2036177bb16d0af1c7ed2403560fff1476fd58e160c445564f25b7fbab7",
+              "Design/Toolkit Studio/styles/visualization2-anatomy.css": "8b30ceaac5eccb7a624f300a34889af419c44af2806484773c6c0b1814e5e03c",
+              "Design/Toolkit Studio/styles/visualization2-assignment-morph.css": "686089c30e926d6f85cdf700a2b21223a644cbaa0f478c8498ece91e09bd63a9",
+              "Design/Toolkit Studio/styles/visualization2-graph-intra.css": "69dfa3e05b9ea57e896a831b8648a1ee871e95354a6654e0aa3c8baa359bf190",
+              "Design/Toolkit Studio/styles/visualization2-graph.css": "330afaea75ec34e68332662991c5a6bcc8a146ee25082cee71c20ece9c4b4340",
+              "Design/Toolkit Studio/styles/visualization2-phase0-morph.css": "15166e54fc78fdc29ff41c72197bf92c2fd9e32daf87e1935ada18471d1b33b9",
+              "Design/Toolkit Studio/styles/visualization2-pipeline-intra.css": "fbf91608e25adbf1f56eb60af6a9cb416f565714394acb7c6edd524516ffa832",
+              "Design/Toolkit Studio/styles/visualization2-pipeline.css": "fed594b0484679a8e842b639ff3a866763ebc02419c0d75d8975de73886c50fa",
+              "Design/Toolkit Studio/styles/visualization2.css": "c13f04d1cb4e3c771f8377401cac675494b4705870c7249abbd501143aeec9ae",
+              "vendor/pto-design-system/css/style.css": "9897d354b9155e8536b1f4dcc2133786fbb33cf93a8bf9cb7a0df3ad6c05d242",
+              "vendor/pto-design-system/patterns/aic-core-object/pattern.css": "8bf3752d8a69970344ebd99c9dd364ddb830b0e1c2d467ed00997e66295d2114",
+              "vendor/pto-design-system/patterns/aiv-core-object/pattern.css": "b679b0dbc3a66dab50cb9af51ae74836e28e99e85ce4b17953b2c11af22068c0",
+              "vendor/pto-design-system/patterns/ide-frame/pattern.css": "8d5d1ebf147e298df62a52c2f779ab07b02549996a758e073241d7e4aa779f65",
+              "vendor/pto-design-system/patterns/investigation-map/pattern.css": "4e288a1bd1a162ea523bc5dd3de7b9431d9b26b394232cae338596f251a7bc9f",
+              "vendor/pto-design-system/patterns/memory-architecture/pattern.css": "27d7af870ccb964c8154f78564f247a46d0e09111a302a540b1d09d3ed7a8f4d",
+              "vendor/pto-design-system/patterns/model-graphviz/pattern.css": "68df75af089836e2288a1bd7840fcdd42e8c79cecc05e02446dde70ca422a520",
+              "vendor/pto-design-system/patterns/pass-ir-graph-node/pattern.css": "3b31062791145b3d7ec251d52a60789b8bff05c84b06f9b1c091cbacacc913ab",
+              "vendor/pto-design-system/patterns/workbench-shell/pattern.css": "fae714c93cbe7725722b85c5d35d24483233409e758007cb0d892497187601ac",
+              "vendor/pto-design-system/tokens/components.css": "9ad87944b2a9338378ecb2b9161b8f5a332b7101492d7fe54d65fa25e94a319f",
+              "vendor/pto-design-system/tokens/foundation.css": "4627f2807150c0eb23a7e5c99b4c15da1b72f4d476ce45fbddccb0d0f4fc439a",
+              "vendor/pto-design-system/tokens/semantic.css": "d1a160a95ebed46997702ee556b34922afbea9b23527bf57171f5e682aacce90"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/paged-attention-graph/Design/Toolkit Studio/assets/viz2-tabs/assignment.svg": "641c685f06480bbb41074f230b136d510d49f83c37387650407c091320677496",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/assets/viz2-tabs/block-scope.svg": "fe5e21d13a1a5ff9907a4cdc1ca84c9b8d037b726901356cfb5af53294944332",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/assets/viz2-tabs/graph.svg": "61b66c8957794fc12f848612118278b357ef19c366920cd774304f4c6d41d60f",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/assets/viz2-tabs/pipeline.svg": "f977561d914e6a610faeb119f532c69273fb5bbeb699d14178ab608a3e1a253e",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/graph-preview-assets/architecture-routing.js": "ff4b13661a944ab0f1bd9e55f6b81fb7201c92ea62430a7b4c9212cecd8d8adc",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/graph-preview-assets/op-icons.js": "508326e86ed8498840c2dff6ba875e262c69ad235c5d52fe004c556fd314184d",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/graph-preview-assets/visual-system.js": "dfe3ce4b8fef227778dfde20bb5ceb22ab1a5fbd293cec6a7eaca4791f67eee8",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/graph-style-preview.html": "a8243eb6c44edb0ac12f37f62bb00fa455d4dbced9214f703e8a88262aea377e",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/js/graph-style-preview.js": "d36256a26de824b76a2578ef9c3b4aeb1f40ead34980a8be5a3ba884278b5123",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/js/paged-attention-execution.js": "fade8eb748ccc352762c993b3ea58e5b602a654dd538fdf987d47d16033ac72c",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/js/paged-attention-intro.js": "314c0facd9639e4b5d443d0577308c0ab5760a72abb4554c9306e03fa3e22770",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/js/paged-attention-pypto-source.js": "056f26a4c56e7d9f60ba2e3e85f0c869cd23a453765e00855dabfeaaf2a2f2a9",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/js/paged-attention-semantic-graph.js": "82fe3a13c38007561ce227c4e8469782c7ddfc8010598bb1a14fa9dbbfb40db0",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/js/semantic-computation-graph.js": "0eabb16952acd75e2684e958a0b9526503adb442a45af6d86a2fa67905d1e722",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/js/semantic-computation-layout.js": "182b67fa4d7f4fa7d100a074b3716a289bf6fd508ba3f675bdd412be4e0af5ea",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/js/semantic-computation-presentation.js": "c5b62bf59a275638724a05f37fb0a60efb45f664c73da35e40373d5d9669f920",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/js/studio-graph-legend-skin.js": "35762bc330ed96f60939d23280d3200d9ec58955e91363e133e586fff3c58dda",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/js/studio-graph-scene.js": "338716b42d5ece389f78fa305a8c7d594f07df7c2b23527a30763c7c9cf6cf4b",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/coding-v2.css": "c60a2e973c18f8906ccc18551bb4bf5ee4dbd955639f90c9b905a66e0ad415a4",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/demo.css": "03148c5881dcea0d8e32965b99146c04a3ab8f5aabaf0b7d8bd2402bf2480fe5",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/diagnostic-semantic-trace.css": "b97fcd57c179c591de0eb87cd5fd3e8d8a8bab31ad05591e92ce401d32b2b8e3",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/fusion-catalog.css": "2cfdef2ac1f69b1464802af4cf29031869461a531732e6bb51a70f26d4527a68",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/fusion-hardware.css": "a61a12a3cb611c6ca4160d539df250342f7fe92003f173311e014d67f415e5c2",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/fusion.css": "9b4f784730b58cbc5f3e382a8ad370114f44cb93490d4ea8babd641a78fa3807",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/graph-style-preview.css": "2d31521154e5098e3e7356e93120a0b6b76d282bd7310057c1836d4104c21c27",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/ir-compilation-view.css": "8f92a44b111e1db6b2eacf89c055741fcee3af4f42f7d4c39ee2a3ec74327946",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/ir-compile-guard.css": "b538897eaf4eada262d89159e4a42ba8e772fbbbdda76335c972044f79ea805c",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/matmul-intro.css": "ae0c333aefee3b64f4633864421516407ffbcb9cbb56ca56ad9094b48d52b773",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/operator-inspector.css": "846268359f0ecf012de91f773d79284d95cde458231071c1f0ceec3ebc583cae",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/paged-attention-intro.css": "4a2ec6f10888ff0f601a218464e9b4a030be0d7cb4108aa2787a23406c252881",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/profiler.css": "48cfb039790fe495b24f26ccfe34a8f4c8db47bb7e1b15ebb2ceefb6373d1022",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/qwen3-performance-swimlane.css": "a76d6539aa886588868f65a30ab060ec0233b5bb8e5715fe3e76c225b164f497",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/run-fan.css": "c3a185ee654d81fb5c856096ba9d1de2fc6eec67af3b8348cccd94a819c413c4",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/run-investigation.css": "3a644c94b31e2a72075f3823ae855618cb47e0cd6a1bf21665966114d6c8dfec",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/run-timeline.css": "cce4fb3860a4c3ea9dc58558ac55ce30771d1fb530726b56b8221144bbc9f4d7",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/task-history.css": "87e29dee55b4d56aef42a36f541274fe6021e6674fad2ba19fddb97f22d7bedf",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/typography-responsive.css": "6f30d2036177bb16d0af1c7ed2403560fff1476fd58e160c445564f25b7fbab7",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/visualization2-anatomy.css": "e82c9471bd86ad30404c0042fc000b22b75bb14a3e2466add0be09734a33fee1",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/visualization2-assignment-morph.css": "686089c30e926d6f85cdf700a2b21223a644cbaa0f478c8498ece91e09bd63a9",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/visualization2-graph-intra.css": "69dfa3e05b9ea57e896a831b8648a1ee871e95354a6654e0aa3c8baa359bf190",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/visualization2-graph.css": "330afaea75ec34e68332662991c5a6bcc8a146ee25082cee71c20ece9c4b4340",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/visualization2-phase0-morph.css": "15166e54fc78fdc29ff41c72197bf92c2fd9e32daf87e1935ada18471d1b33b9",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/visualization2-pipeline-intra.css": "fa5d21949b91be7573830a90bb47d2b7bf022e3f79fb102fd02c045d2c417dc5",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/visualization2-pipeline.css": "fed594b0484679a8e842b639ff3a866763ebc02419c0d75d8975de73886c50fa",
+          "patterns/paged-attention-graph/Design/Toolkit Studio/styles/visualization2.css": "c13f04d1cb4e3c771f8377401cac675494b4705870c7249abbd501143aeec9ae",
+          "patterns/paged-attention-graph/vendor/pto-design-system/css/style.css": "9897d354b9155e8536b1f4dcc2133786fbb33cf93a8bf9cb7a0df3ad6c05d242",
+          "patterns/paged-attention-graph/vendor/pto-design-system/patterns/aic-core-object/pattern.css": "8bf3752d8a69970344ebd99c9dd364ddb830b0e1c2d467ed00997e66295d2114",
+          "patterns/paged-attention-graph/vendor/pto-design-system/patterns/aiv-core-object/pattern.css": "b679b0dbc3a66dab50cb9af51ae74836e28e99e85ce4b17953b2c11af22068c0",
+          "patterns/paged-attention-graph/vendor/pto-design-system/patterns/ide-frame/pattern.css": "8d5d1ebf147e298df62a52c2f779ab07b02549996a758e073241d7e4aa779f65",
+          "patterns/paged-attention-graph/vendor/pto-design-system/patterns/investigation-map/pattern.css": "4e288a1bd1a162ea523bc5dd3de7b9431d9b26b394232cae338596f251a7bc9f",
+          "patterns/paged-attention-graph/vendor/pto-design-system/patterns/memory-architecture/pattern.css": "27d7af870ccb964c8154f78564f247a46d0e09111a302a540b1d09d3ed7a8f4d",
+          "patterns/paged-attention-graph/vendor/pto-design-system/patterns/model-graphviz/pattern.css": "68df75af089836e2288a1bd7840fcdd42e8c79cecc05e02446dde70ca422a520",
+          "patterns/paged-attention-graph/vendor/pto-design-system/patterns/pass-ir-graph-node/pattern.css": "3b31062791145b3d7ec251d52a60789b8bff05c84b06f9b1c091cbacacc913ab",
+          "patterns/paged-attention-graph/vendor/pto-design-system/patterns/workbench-shell/pattern.css": "fae714c93cbe7725722b85c5d35d24483233409e758007cb0d892497187601ac",
+          "patterns/paged-attention-graph/vendor/pto-design-system/tokens/components.css": "9ad87944b2a9338378ecb2b9161b8f5a332b7101492d7fe54d65fa25e94a319f",
+          "patterns/paged-attention-graph/vendor/pto-design-system/tokens/foundation.css": "4627f2807150c0eb23a7e5c99b4c15da1b72f4d476ce45fbddccb0d0f4fc439a",
+          "patterns/paged-attention-graph/vendor/pto-design-system/tokens/semantic.css": "d1a160a95ebed46997702ee556b34922afbea9b23527bf57171f5e682aacce90"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "model-architecture-v41",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/model-architecture-v41/index.html",
+        "patterns/model-architecture-v4/index.html"
+      ],
+      "variants": [
+        {
+          "label": "DeepSeek V4",
+          "content": "patterns/model-architecture-v4/index.html",
+          "description": "打开 DeepSeek V4 模型架构 · CSA、MoE 与 mHC 残差路径"
+        },
+        {
+          "label": "DeepSeek V4.1",
+          "content": "patterns/model-architecture-v41/index.html",
+          "description": "打开 DeepSeek V4.1 模型架构 · CSA2、跨层复用与分支"
+        }
+      ],
+      "related": [],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-23：用户要求将当前 V4.1 架构图收录 Library / Pattern。",
+        "收录快照文件哈希、资源依赖和 JavaScript 语法检查通过；目录校验通过。",
+        "2026-10-23：Library 卡片主链接已切换到 AI_Infra 当前维护的 Pattern 入口。",
+        "2026-10-22：用户多轮视觉与交互评审后明确确认 V4 定稿，并要求收录 Library / Patterns。",
+        "63 种 CSA 展开组合布局回归通过；收录快照与来源文件哈希核对、JS 语法和本地依赖闭包检查通过。",
+        "2026-10-23：同步已确认的 OP 语义图标；保留节点高度、整体居中文字与展开按钮。",
+        "2026-10-23：Library 卡片主链接已切换到 AI_Infra 当前维护的 Pattern 入口。",
+        "2026-10-30：V4 与 V4.1 合并为单张分组卡片，保留两个原始页面入口。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/model-architecture-v41/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "1548c4200fa93dedd9a749e0f3f2d7da927de4db42d44cf947953af9bbdbebc5",
+          "actualSha256": "1548c4200fa93dedd9a749e0f3f2d7da927de4db42d44cf947953af9bbdbebc5",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/model-architecture-v41/index.html": "1548c4200fa93dedd9a749e0f3f2d7da927de4db42d44cf947953af9bbdbebc5"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v41/pattern.html",
+          "url": null,
+          "revision": null,
+          "sha256": "9669da0e55bfce30423f730bbe3896a53542a0397d056cd1a3735a71707e5a5b",
+          "actualSha256": null,
+          "status": "repository-unmapped",
+          "dependencies": null
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v41/adapter.js",
+          "url": null,
+          "revision": null,
+          "sha256": "2b2bb9e496b3b56efea125bda17063bb36ac87eb4898f57da08c469527ae4de6",
+          "actualSha256": null,
+          "status": "repository-unmapped",
+          "dependencies": null
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v41/model_architecture_graph.json",
+          "url": null,
+          "revision": null,
+          "sha256": "0ac91a91527cb80dc4966c7e626cc9c479e1cbd70730a7650d5a37f09239f204",
+          "actualSha256": null,
+          "status": "repository-unmapped",
+          "dependencies": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/model-architecture-v4/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "8c2e613ab418071800fb58c7255a44ad51ccfd2523989a3f206961f80be69804",
+          "actualSha256": "8c2e613ab418071800fb58c7255a44ad51ccfd2523989a3f206961f80be69804",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/model-architecture-v4/index.html": "8c2e613ab418071800fb58c7255a44ad51ccfd2523989a3f206961f80be69804",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/css/style.css": "9897d354b9155e8536b1f4dcc2133786fbb33cf93a8bf9cb7a0df3ad6c05d242",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4-architecture-data.js": "3839e7f464c044c487db0d96504bcbb81621c50cede53efb1fd866d9f2ba7a04",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4.css": "b2a47ac444a159b00ac7092ca96c89f8e9fffdf5b9aa4fd2759765456e69605e",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4.js": "2da3683bb781ce35ae64279aee84499cc69f911361599050130168372a2ea587",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/implementation-programs.js": "4add35dc2eb56cc839c30fc50341ceb7118c3803cb865db8892a013cb0dd06a2",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/information-layers.js": "0273ea898ed4c92e6c7043d3bde26e41a2792627e343e060e9c1fd4938dfb7a5",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/mapping-registry.js": "a5134ef26d0a75b81fd9319f158e710c1570a1463d4675e777235043b9f51638",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/pattern.css": "d01ad6859b06dc0af071b2aa2a964c252ccf74025d41411869004710d89f35e9",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/pattern.js": "32a1977a7b376c19af0d253b305f59b4b3ce27f76cdde237c85fa861d2c12733",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/preview.js": "61e4ad7335f83c82524d1ad229e61fb73096c0e123f9c2c3af8a25672cf97222",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/runtime-evidence.json": "aad69eb315d5d312a35d953b3fecc6ad3b9d1ae7b01f58bb19e8c6a80986967e",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/source-manifest.js": "58fd2a6eae18242235cd467906663711759087c0ac33cdad111be0cd602b4e19",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-graphviz/pattern.css": "808fd7dbcee73ec95686359d385a02d361ccd77b92c47eae40879149774c31f7",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-graphviz/pattern.js": "41acf6cee95d2c09f66afb2c064ec04edae8e635f103595213b8bc29d57d8929",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/patterns/op-icons/pattern.js": "508326e86ed8498840c2dff6ba875e262c69ad235c5d52fe004c556fd314184d",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/tokens/components.css": "9ad87944b2a9338378ecb2b9161b8f5a332b7101492d7fe54d65fa25e94a319f",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/tokens/foundation.css": "4627f2807150c0eb23a7e5c99b4c15da1b72f4d476ce45fbddccb0d0f4fc439a",
+              "ai-infra-research/patterns/model-architecture-v4/vendor/tokens/semantic.css": "d1a160a95ebed46997702ee556b34922afbea9b23527bf57171f5e682aacce90"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v4/pattern.html",
+          "url": null,
+          "revision": null,
+          "sha256": "4204c4fe27f8842c4093bba5375547cf52e2975f1c665e7d977c047918f4f2e6",
+          "actualSha256": null,
+          "status": "repository-unmapped",
+          "dependencies": null
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v4/pattern.js",
+          "url": null,
+          "revision": null,
+          "sha256": "259589933d8b241f123e521c253356bdaefca5f001a7b06ce803c7a837c0d81e",
+          "actualSha256": null,
+          "status": "repository-unmapped",
+          "dependencies": null
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v4/pattern.css",
+          "url": null,
+          "revision": null,
+          "sha256": "889354268812028b196ba5134e35af1c8b74f88533c981c06232daa408b784f9",
+          "actualSha256": null,
+          "status": "repository-unmapped",
+          "dependencies": null
+        },
+        {
+          "repository": "pto-design-system",
+          "path": "patterns/model-architecture-v4/preview.js",
+          "url": null,
+          "revision": null,
+          "sha256": "c4a167ddf208937df911b31b27550d8f5beedccecebdf6b05d79f6dfac657fe3",
+          "actualSha256": null,
+          "status": "repository-unmapped",
+          "dependencies": null
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/model-architecture-v4/index.html": "8c2e613ab418071800fb58c7255a44ad51ccfd2523989a3f206961f80be69804",
+          "patterns/model-architecture-v4/pattern.json": "4b4aa0cee5ab1d71cddb29fde9323c92ce5835c7a6f6ff889a88fce7ca836b79",
+          "patterns/model-architecture-v4/vendor/css/style.css": "9897d354b9155e8536b1f4dcc2133786fbb33cf93a8bf9cb7a0df3ad6c05d242",
+          "patterns/model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4-architecture-data.js": "3839e7f464c044c487db0d96504bcbb81621c50cede53efb1fd866d9f2ba7a04",
+          "patterns/model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4.css": "b2a47ac444a159b00ac7092ca96c89f8e9fffdf5b9aa4fd2759765456e69605e",
+          "patterns/model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4.js": "2da3683bb781ce35ae64279aee84499cc69f911361599050130168372a2ea587",
+          "patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/implementation-programs.js": "4add35dc2eb56cc839c30fc50341ceb7118c3803cb865db8892a013cb0dd06a2",
+          "patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/information-layers.js": "0273ea898ed4c92e6c7043d3bde26e41a2792627e343e060e9c1fd4938dfb7a5",
+          "patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/mapping-registry.js": "a5134ef26d0a75b81fd9319f158e710c1570a1463d4675e777235043b9f51638",
+          "patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/pattern.css": "d01ad6859b06dc0af071b2aa2a964c252ccf74025d41411869004710d89f35e9",
+          "patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/pattern.js": "32a1977a7b376c19af0d253b305f59b4b3ce27f76cdde237c85fa861d2c12733",
+          "patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/preview.js": "61e4ad7335f83c82524d1ad229e61fb73096c0e123f9c2c3af8a25672cf97222",
+          "patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/runtime-evidence.json": "aad69eb315d5d312a35d953b3fecc6ad3b9d1ae7b01f58bb19e8c6a80986967e",
+          "patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/source-manifest.js": "58fd2a6eae18242235cd467906663711759087c0ac33cdad111be0cd602b4e19",
+          "patterns/model-architecture-v4/vendor/patterns/model-graphviz/pattern.css": "808fd7dbcee73ec95686359d385a02d361ccd77b92c47eae40879149774c31f7",
+          "patterns/model-architecture-v4/vendor/patterns/model-graphviz/pattern.js": "41acf6cee95d2c09f66afb2c064ec04edae8e635f103595213b8bc29d57d8929",
+          "patterns/model-architecture-v4/vendor/patterns/op-icons/pattern.js": "508326e86ed8498840c2dff6ba875e262c69ad235c5d52fe004c556fd314184d",
+          "patterns/model-architecture-v4/vendor/tokens/components.css": "9ad87944b2a9338378ecb2b9161b8f5a332b7101492d7fe54d65fa25e94a319f",
+          "patterns/model-architecture-v4/vendor/tokens/foundation.css": "4627f2807150c0eb23a7e5c99b4c15da1b72f4d476ce45fbddccb0d0f4fc439a",
+          "patterns/model-architecture-v4/vendor/tokens/semantic.css": "d1a160a95ebed46997702ee556b34922afbea9b23527bf57171f5e682aacce90",
+          "patterns/model-architecture-v41/index.html": "1548c4200fa93dedd9a749e0f3f2d7da927de4db42d44cf947953af9bbdbebc5",
+          "patterns/model-architecture-v41/pattern.json": "63b49b6b7f0c61a22282fbb66894ad201f87a10f5440e02f1ead2f736c2d378f"
+        },
+        "missing": [
+          "patterns/model-architecture-v41/model-architecture-v4/pattern.css",
+          "patterns/model-architecture-v41/model-graphviz"
+        ],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {
+        "patterns/model-architecture-v41/pattern.json": {
+          "id": "model-architecture-v41",
+          "requiredApis": [
+            "PtoV41Adapter.project(data,state)",
+            "PtoV41Adapter.defaults(data,layer,level)"
+          ],
+          "allowedOverrides": [
+            "selected layer",
+            "expanded module IDs",
+            "theme",
+            "viewport dimensions"
+          ],
+          "forbiddenOverrides": [
+            "using V4-specific fact builders",
+            "inventing runtime or compiler evidence",
+            "inferring topology from node order"
+          ],
+          "sha256": "63b49b6b7f0c61a22282fbb66894ad201f87a10f5440e02f1ead2f736c2d378f"
+        },
+        "patterns/model-architecture-v4/pattern.json": {
+          "id": "model-architecture-v4",
+          "globalApi": "window.PtoV4ModelArchitecturePattern",
+          "requiredApis": [
+            "render(root, {modelGraph:true,level,initialTheme,onEvent})",
+            "controller.setRootFolded(boolean)",
+            "controller.setAllCompounds(boolean)",
+            "controller.fit({whole:true})",
+            "controller.setTheme(theme)",
+            "controller.getState()",
+            "controller.destroy()"
+          ],
+          "allowedOverrides": [
+            "host dimensions",
+            "initialTheme",
+            "l1/l2 initial level",
+            "onEvent selection callback",
+            "sourceGraph/sourceGraphUrl for existing L3 consumers"
+          ],
+          "forbiddenOverrides": [
+            "Rebuilding SVG node/edge geometry in the preview",
+            "Changing model facts while extracting presentation",
+            "Copying V4 facts into V4.1",
+            "Adding synthetic implementation/runtime mappings"
+          ],
+          "limitations": [
+            "Source references are metadata; source files are not bundled in this preview.",
+            "Flash layer 2 is calibrated against the local model.py and inference-config.json; runtime values are not collected.",
+            "V4-specific fixture, not a generic schema adapter."
+          ],
+          "sha256": "4b4aa0cee5ab1d71cddb29fde9323c92ce5835c7a6f6ff889a88fce7ca836b79"
+        }
+      },
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "csa-swimlane",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/csa-swimlane/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "critical-path-swimlane"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-22：用户多轮截图评审后要求收录 Library。",
+        "语法、默认数据与诊断阈值检查通过；本地 JSON 导入未完成浏览器验证。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "3f0be081e98f9c69ad39bfd5728a7b2b7605285246bd188b5cf4194a2cf66858",
+          "actualSha256": "3f0be081e98f9c69ad39bfd5728a7b2b7605285246bd188b5cf4194a2cf66858",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/csa-swimlane/analysis.js": "b77c2c97a5cc9aed23c93d9c5ae73bbe33d7674b5296e4859a8c443991bd7d21",
+              "ai-infra-research/patterns/csa-swimlane/data.js": "0d69458d185687268b95b45d1b736ff0b79a496d1c9b2b2e97d669a8739243a6",
+              "ai-infra-research/patterns/csa-swimlane/import.js": "6cc36e61d1cd04759616571a36b9a02f6f136b2d40cc25f647ddf1bc2f87c011",
+              "ai-infra-research/patterns/csa-swimlane/index.html": "3f0be081e98f9c69ad39bfd5728a7b2b7605285246bd188b5cf4194a2cf66858",
+              "ai-infra-research/patterns/csa-swimlane/style.css": "701e734e1b4eddb2bbe334d9f2a9e6ea13ff7a8a75504c4fcdb8251933c97340",
+              "ai-infra-research/patterns/sequence-navigation/navigation.css": "b8ef0b8f3b5103e1e484b8291677ca42ad68682136f521acd49c37fc19d1cb9a",
+              "ai-infra-research/patterns/sequence-navigation/navigation.js": "579cc8d07244eaa70376a02121d9c4cf23ef5adb4b3314bbce22e00049b73885"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/view.js",
+          "url": null,
+          "revision": null,
+          "sha256": "4212b57121037e1e274eaa802cb37de25de4d8c5e3ee1ab14effa9cffc03b4dc",
+          "actualSha256": "4212b57121037e1e274eaa802cb37de25de4d8c5e3ee1ab14effa9cffc03b4dc",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/csa-swimlane/view.js": "4212b57121037e1e274eaa802cb37de25de4d8c5e3ee1ab14effa9cffc03b4dc"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/analysis.js",
+          "url": null,
+          "revision": null,
+          "sha256": "b77c2c97a5cc9aed23c93d9c5ae73bbe33d7674b5296e4859a8c443991bd7d21",
+          "actualSha256": "b77c2c97a5cc9aed23c93d9c5ae73bbe33d7674b5296e4859a8c443991bd7d21",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/csa-swimlane/analysis.js": "b77c2c97a5cc9aed23c93d9c5ae73bbe33d7674b5296e4859a8c443991bd7d21"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/import.js",
+          "url": null,
+          "revision": null,
+          "sha256": "6cc36e61d1cd04759616571a36b9a02f6f136b2d40cc25f647ddf1bc2f87c011",
+          "actualSha256": "6cc36e61d1cd04759616571a36b9a02f6f136b2d40cc25f647ddf1bc2f87c011",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/csa-swimlane/import.js": "6cc36e61d1cd04759616571a36b9a02f6f136b2d40cc25f647ddf1bc2f87c011"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-swimlane/data.js",
+          "url": null,
+          "revision": null,
+          "sha256": "0d69458d185687268b95b45d1b736ff0b79a496d1c9b2b2e97d669a8739243a6",
+          "actualSha256": "0d69458d185687268b95b45d1b736ff0b79a496d1c9b2b2e97d669a8739243a6",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/csa-swimlane/data.js": "0d69458d185687268b95b45d1b736ff0b79a496d1c9b2b2e97d669a8739243a6"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/csa-swimlane/analysis.js": "b77c2c97a5cc9aed23c93d9c5ae73bbe33d7674b5296e4859a8c443991bd7d21",
+          "patterns/csa-swimlane/data.js": "0d69458d185687268b95b45d1b736ff0b79a496d1c9b2b2e97d669a8739243a6",
+          "patterns/csa-swimlane/import.js": "6cc36e61d1cd04759616571a36b9a02f6f136b2d40cc25f647ddf1bc2f87c011",
+          "patterns/csa-swimlane/index.html": "3f0be081e98f9c69ad39bfd5728a7b2b7605285246bd188b5cf4194a2cf66858",
+          "patterns/csa-swimlane/style.css": "701e734e1b4eddb2bbe334d9f2a9e6ea13ff7a8a75504c4fcdb8251933c97340",
+          "patterns/sequence-navigation/navigation.css": "b8ef0b8f3b5103e1e484b8291677ca42ad68682136f521acd49c37fc19d1cb9a",
+          "patterns/sequence-navigation/navigation.js": "579cc8d07244eaa70376a02121d9c4cf23ef5adb4b3314bbce22e00049b73885"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "deepinfer-performance-atlas",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "reports/llm-compute/deepinfer-performance-atlas-v2.html"
+      ],
+      "variants": [],
+      "related": [
+        "llm-compute-diagrams",
+        "diagram-legend-library"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-21：按用户要求收录当前 v2 报告；用户已反馈并迭代系统结构、文案、配色和图例。",
+        "12 章、31 个状态通过静态与模拟 DOM 检查，包含源码锚点、EPLB 守恒与导航逻辑；未完成自动浏览器视觉验收。",
+        "官方文档与源码证据固定到 DeepInfer commit 9bd9cf243fc53ef9afbf8f04d391d989117d6ab9。",
+        "2026-10-21：新增 Ascend 950 专章；13 章、35 状态通过静态与模拟 DOM 检查，所有 SVG 可解析。配套库微基准与端到端性能明确区分；未运行 NPU 实测。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/reports/llm-compute/deepinfer-performance-atlas-v2.html",
+          "url": null,
+          "revision": null,
+          "sha256": "2f693a2e21d81a68daaad6953486cb2b54cfff4c4ea0a0a3fadb50a5ae6ccd51",
+          "actualSha256": "2f693a2e21d81a68daaad6953486cb2b54cfff4c4ea0a0a3fadb50a5ae6ccd51",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/reports/llm-compute/deepinfer-performance-atlas-v2.html": "2f693a2e21d81a68daaad6953486cb2b54cfff4c4ea0a0a3fadb50a5ae6ccd51"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "reports/llm-compute/deepinfer-performance-atlas-v2.html": "2f693a2e21d81a68daaad6953486cb2b54cfff4c4ea0a0a3fadb50a5ae6ccd51"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "critical-path-swimlane",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/critical-path-swimlane/index.html"
+      ],
+      "variants": [],
+      "related": [],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-20：用户多轮截图评审及迭代后明确要求收录 Library / Pattern。",
+        "54 step / 864 lane 与原始 STRACE 回查通过；D09 指标、时间窗约束与范围边界检查通过。",
+        "代码与目录校验通过；未执行浏览器自动化及完整交互回归。",
+        "2026-10-21：采用用户指定截图作为卡片封面，修正卡片入口为 index.html，保留 pattern.js 来源指纹。",
+        "2026-11-27：DeepSeek V4 原始 Trace、DSpark 回归、两套采集的 DOM 挂载与调用约束通过；当前界面的浏览器视觉待验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/critical-path-swimlane/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "7135addb0b4627d6eb9e40780089af2dc8f69a30dd906aa089dff33ec8c50c9d",
+          "actualSha256": "d85e4fe050d5fefe390f2078a8f5fa5fd348e6892857fb7873411f8fc61ebfc5",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/critical-path-swimlane/data.js": "22de2fef45744ba3adcf593b98bb0c3dabce60dc2b528e9e0e76eedcbea012e6",
+              "ai-infra-research/patterns/critical-path-swimlane/evidence-view.css": "98a50b5b02b8fcd023ee4ce0365dc6576c79e7a1ac3418c4a1ed53025066d7ea",
+              "ai-infra-research/patterns/critical-path-swimlane/evidence-view.js": "f1774592e574cbe2daafe213bad5b12c3a1931161a7e9fe09aa7daf06f0310ea",
+              "ai-infra-research/patterns/critical-path-swimlane/index.html": "d85e4fe050d5fefe390f2078a8f5fa5fd348e6892857fb7873411f8fc61ebfc5",
+              "ai-infra-research/patterns/critical-path-swimlane/liquid-glass/liquid-glass.css": "c7deb86b934d96f632ed04d80ba01839f922471fd762db6fd11b5967f501d4bc",
+              "ai-infra-research/patterns/critical-path-swimlane/liquid-glass/liquid-glass.js": "077d76e1431fb6400960d1ef8497359f8855b72e6d0a3e8396e5710effa4cf6c",
+              "ai-infra-research/patterns/critical-path-swimlane/pattern.css": "e5008e231c4b33f24ef7dd594cefb1c852732c66b68550cb220eefd03a5bf06f",
+              "ai-infra-research/patterns/critical-path-swimlane/pattern.js": "2f830de5077fd0dd80880307a0d7509791d701cbe5e1fd6e95b840484ac0c54b",
+              "ai-infra-research/patterns/critical-path-swimlane/provenance.json": "98b2fb5a05cfe3b68ab5020aae9f6a492bb6cccc5e4b6252e57819b75adc5b85",
+              "ai-infra-research/patterns/critical-path-swimlane/selector.css": "07601a5fb0de8a7b8fbc45d9ab9e9724449e7d7e165f3c9794439ceeeb52d8f0",
+              "ai-infra-research/patterns/critical-path-swimlane/selector.js": "f6cd1b70ddaa64550f06654e4a190c2ade437eabb6d1f23d6555a0081bc15ade",
+              "ai-infra-research/patterns/critical-path-swimlane/tokens.css": "e34f224f6f86db4ae0bc9097ff08b98f8712b2d913e706b3a15eb2e4cdf2884e",
+              "ai-infra-research/patterns/critical-path-swimlane/trace-data.js": "4e41c540c846477117b1ae3b06d45f737edc4db4e3566b5ded4a8e88de55b657",
+              "ai-infra-research/patterns/critical-path-swimlane/trace-provenance.json": "977e63579a4730c3643b5bf9c78a2b889fcca04cf74ce83ada6055d7432a8b91",
+              "ai-infra-research/patterns/critical-path-swimlane/workbench.js": "be4fdac03ac0e58907cae21666b450bfc936815c81576039f2827e258eef001e",
+              "ai-infra-research/patterns/sequence-navigation/navigation.css": "b8ef0b8f3b5103e1e484b8291677ca42ad68682136f521acd49c37fc19d1cb9a",
+              "ai-infra-research/patterns/sequence-navigation/navigation.js": "579cc8d07244eaa70376a02121d9c4cf23ef5adb4b3314bbce22e00049b73885"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/critical-path-swimlane/pattern.js",
+          "url": null,
+          "revision": null,
+          "sha256": "2f830de5077fd0dd80880307a0d7509791d701cbe5e1fd6e95b840484ac0c54b",
+          "actualSha256": "2f830de5077fd0dd80880307a0d7509791d701cbe5e1fd6e95b840484ac0c54b",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/critical-path-swimlane/pattern.js": "2f830de5077fd0dd80880307a0d7509791d701cbe5e1fd6e95b840484ac0c54b"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "PyPTO3-main",
+          "path": "Data/serving-strace-swimlane(2).json",
+          "sha256": "6216131acbd07fbe453279e729296e88276efcdf690b31d4d6d9d1ea36aebb60",
+          "url": "https://github.com/yinyucheng0601/PyPTO3/blob/5547283136bca92467a9b02dd0a02697e39fc4d4/Data/serving-strace-swimlane(2).json",
+          "revision": "5547283136bca92467a9b02dd0a02697e39fc4d4",
+          "actualSha256": null,
+          "status": "repository-unmapped",
+          "dependencies": null
+        },
+        {
+          "repository": "PyPTO3-main",
+          "path": "Design/execution-triage-workbench/home.js",
+          "sha256": "dd3ced4ca616b8577a216e8eaea6e3f26d524c7a6494bd3c1badee6d419b2add",
+          "url": "https://github.com/yinyucheng0601/PyPTO3/blob/5547283136bca92467a9b02dd0a02697e39fc4d4/Design/execution-triage-workbench/home.js",
+          "revision": "5547283136bca92467a9b02dd0a02697e39fc4d4",
+          "actualSha256": null,
+          "status": "repository-unmapped",
+          "dependencies": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/critical-path-swimlane/workbench.js",
+          "url": null,
+          "revision": null,
+          "sha256": "be4fdac03ac0e58907cae21666b450bfc936815c81576039f2827e258eef001e",
+          "actualSha256": "be4fdac03ac0e58907cae21666b450bfc936815c81576039f2827e258eef001e",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/critical-path-swimlane/workbench.js": "be4fdac03ac0e58907cae21666b450bfc936815c81576039f2827e258eef001e"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/critical-path-swimlane/evidence-view.js",
+          "url": null,
+          "revision": null,
+          "sha256": "f1774592e574cbe2daafe213bad5b12c3a1931161a7e9fe09aa7daf06f0310ea",
+          "actualSha256": "f1774592e574cbe2daafe213bad5b12c3a1931161a7e9fe09aa7daf06f0310ea",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/critical-path-swimlane/evidence-view.js": "f1774592e574cbe2daafe213bad5b12c3a1931161a7e9fe09aa7daf06f0310ea"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/critical-path-swimlane/data.js": "22de2fef45744ba3adcf593b98bb0c3dabce60dc2b528e9e0e76eedcbea012e6",
+          "patterns/critical-path-swimlane/evidence-view.css": "98a50b5b02b8fcd023ee4ce0365dc6576c79e7a1ac3418c4a1ed53025066d7ea",
+          "patterns/critical-path-swimlane/evidence-view.js": "f1774592e574cbe2daafe213bad5b12c3a1931161a7e9fe09aa7daf06f0310ea",
+          "patterns/critical-path-swimlane/index.html": "d85e4fe050d5fefe390f2078a8f5fa5fd348e6892857fb7873411f8fc61ebfc5",
+          "patterns/critical-path-swimlane/liquid-glass/liquid-glass.css": "c7deb86b934d96f632ed04d80ba01839f922471fd762db6fd11b5967f501d4bc",
+          "patterns/critical-path-swimlane/liquid-glass/liquid-glass.js": "077d76e1431fb6400960d1ef8497359f8855b72e6d0a3e8396e5710effa4cf6c",
+          "patterns/critical-path-swimlane/pattern.css": "e5008e231c4b33f24ef7dd594cefb1c852732c66b68550cb220eefd03a5bf06f",
+          "patterns/critical-path-swimlane/pattern.html": "767e048ed2b0ab9c81de670700ea7ae281ab09c3548be9d4cdfdcf43f1b4065e",
+          "patterns/critical-path-swimlane/pattern.js": "2f830de5077fd0dd80880307a0d7509791d701cbe5e1fd6e95b840484ac0c54b",
+          "patterns/critical-path-swimlane/pattern.json": "8e1ffee190a8ecf427cf46a51b2a3e43af2b34ff8b699a34ad61242f2b69ecd5",
+          "patterns/critical-path-swimlane/provenance.json": "98b2fb5a05cfe3b68ab5020aae9f6a492bb6cccc5e4b6252e57819b75adc5b85",
+          "patterns/critical-path-swimlane/selector.css": "07601a5fb0de8a7b8fbc45d9ab9e9724449e7d7e165f3c9794439ceeeb52d8f0",
+          "patterns/critical-path-swimlane/selector.js": "f6cd1b70ddaa64550f06654e4a190c2ade437eabb6d1f23d6555a0081bc15ade",
+          "patterns/critical-path-swimlane/tokens.css": "e34f224f6f86db4ae0bc9097ff08b98f8712b2d913e706b3a15eb2e4cdf2884e",
+          "patterns/critical-path-swimlane/trace-data.js": "4e41c540c846477117b1ae3b06d45f737edc4db4e3566b5ded4a8e88de55b657",
+          "patterns/critical-path-swimlane/trace-provenance.json": "977e63579a4730c3643b5bf9c78a2b889fcca04cf74ce83ada6055d7432a8b91",
+          "patterns/critical-path-swimlane/workbench.js": "be4fdac03ac0e58907cae21666b450bfc936815c81576039f2827e258eef001e",
+          "patterns/sequence-navigation/navigation.css": "b8ef0b8f3b5103e1e484b8291677ca42ad68682136f521acd49c37fc19d1cb9a",
+          "patterns/sequence-navigation/navigation.js": "579cc8d07244eaa70376a02121d9c4cf23ef5adb4b3314bbce22e00049b73885"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {
+        "patterns/critical-path-swimlane/pattern.json": {
+          "id": "critical-path-swimlane",
+          "api": {
+            "mount": "CriticalPathSwimlane.mount(root,data,options)",
+            "instance": [
+              "setStep(id)",
+              "getState()",
+              "destroy()"
+            ]
+          },
+          "sha256": "8e1ffee190a8ecf427cf46a51b2a3e43af2b34ff8b699a34ad61242f2b69ecd5"
+        }
+      },
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "pass-observability-guide",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "reports/llm-compute/pass-observability-guide/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "pypto-compilation-guide",
+        "diagram-legend-library",
+        "llm-compute-diagrams"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-20：用户要求收录到 Library；报告已完成多轮交互与布局检查，保存来源依据与验证记录。",
+        "代码依据来自固定版本 PyPTO3 测试及实现，未执行编译器或 NPU 验证。",
+        "2026-10-20：对照远端四框架分析修订决策流程、职责交接、语义别名及验证视图。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/reports/llm-compute/pass-observability-guide/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "457a6cef2befde44cb9bc0b5f3a66f0d3444db9d9a786e69dbf32a03a3c4585d",
+          "actualSha256": "457a6cef2befde44cb9bc0b5f3a66f0d3444db9d9a786e69dbf32a03a3c4585d",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/reports/llm-compute/pass-observability-guide/index.html": "457a6cef2befde44cb9bc0b5f3a66f0d3444db9d9a786e69dbf32a03a3c4585d"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "reports/llm-compute/pass-observability-guide/index.html": "457a6cef2befde44cb9bc0b5f3a66f0d3444db9d9a786e69dbf32a03a3c4585d"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "memory-inspector",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/memory-inspector/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "pass-error-cases",
+        "csa-pass-field"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-16：用户确认当前页面定稿并要求收录至 Pattern 页。",
+        "保存来源独立 HTML 快照与 SHA256；数据来自 memory_map.py AST 静态分析。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/memory-inspector/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "3f41434c096ededee3a9ebd90e12e837c31cec00358cf1b5b117e40bce527a9a",
+          "actualSha256": "3f41434c096ededee3a9ebd90e12e837c31cec00358cf1b5b117e40bce527a9a",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/memory-inspector/index.html": "3f41434c096ededee3a9ebd90e12e837c31cec00358cf1b5b117e40bce527a9a"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "PyPTO3-main",
+          "path": "Design/pass-error-cases/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "8d57de3d75d41fe0c042cc7925602ff904eeb06f6ad2cc2f5f24bf6b41e5d33c",
+          "actualSha256": null,
+          "status": "repository-unmapped",
+          "dependencies": null
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/memory-inspector/index.html": "3f41434c096ededee3a9ebd90e12e837c31cec00358cf1b5b117e40bce527a9a"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "pass-error-cases",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/pass-error-cases/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "csa-pass-field",
+        "spatial-systems-ui-style-guide"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-16：用户确认定稿并要求作为新卡片收录。",
+        "已在来源页面验证告警、方案选择、应用推荐方案、四路高亮与重置；应用后检查器关闭、状态恢复中性色。",
+        "案例依据 Issue #1723；逐 Pass 快照尚未接入，未执行硬件复验。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/pass-error-cases/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "ecf3836a5af3b28b3282fb343781ac062462c868d79fd306c61bdce5a5a0845c",
+          "actualSha256": "088db958199061fe31781c68a5c15905e1d88272a9e101399b5d8433466dcdf3",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/pass-error-cases/index.html": "088db958199061fe31781c68a5c15905e1d88272a9e101399b5d8433466dcdf3"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "PyPTO3-main",
+          "path": "Design/pass-error-cases/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "ecf3836a5af3b28b3282fb343781ac062462c868d79fd306c61bdce5a5a0845c",
+          "actualSha256": null,
+          "status": "repository-unmapped",
+          "dependencies": null
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/pass-error-cases/index.html": "088db958199061fe31781c68a5c15905e1d88272a9e101399b5d8433466dcdf3"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "anatomy",
+      "type": "method",
+      "visibility": "internal",
+      "entrypoints": [
+        "methods/anatomy.md",
+        "methods/anatomy.README.md"
+      ],
+      "variants": [],
+      "related": [
+        "atlas-950-anatomy"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-15：核对官网、作者及用途；按用户要求直接跳转官网，不分发 Skill 包。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": "https://skills.wheresryan.sh/anatomy",
+          "path": "ai-infra-research/methods/anatomy.md",
+          "revision": null,
+          "sha256": "cd3d454100fbd725681c20f1d40f97359e9ab97c7b0659cf32de8416f79d8526",
+          "actualSha256": "cd3d454100fbd725681c20f1d40f97359e9ab97c7b0659cf32de8416f79d8526",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/methods/anatomy.md": "cd3d454100fbd725681c20f1d40f97359e9ab97c7b0659cf32de8416f79d8526"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "methods/anatomy.README.md": "4cb4f2c83f436392fe7a6fa9a89297bd2833bd1836c6a4993cdf626be725e378",
+          "methods/anatomy.md": "cd3d454100fbd725681c20f1d40f97359e9ab97c7b0659cf32de8416f79d8526"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "atlas-950-anatomy",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/atlas-950-anatomy.md"
+      ],
+      "variants": [],
+      "related": [
+        "atlas-950-explorer",
+        "spatial-systems-ui-style-guide"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-14：用户认可当前页面并要求收录；此前已完成 1440×1000 浏览器检查，验证五步切换、播放暂停、终点停播与封装标注。",
+        "2026-10-14：直接链接同仓库原页面，复用已生成的组件展开截图为封面；结构为依据源页面重绘的 SVG，非官方 CAD。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "atlas-950-anatomy/index.html",
+          "revision": null,
+          "sha256": "277fe86c3d94647eaabcdffa08f7550d4068ebe5d3d6f9521555c742dce43963",
+          "actualSha256": "277fe86c3d94647eaabcdffa08f7550d4068ebe5d3d6f9521555c742dce43963",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "atlas-950-anatomy/index.html": "277fe86c3d94647eaabcdffa08f7550d4068ebe5d3d6f9521555c742dce43963"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/atlas-950-anatomy.md": "47814fd403e274105760d58d17f9a24f87c95ff7e99fe939d7f777f90ee0fe12"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "csa-pass-field",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/csa-pass-field/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "diagram-legend-library",
+        "pypto-compilation-guide"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-15：PyPTO3-main/Design/csa-pass-field 为唯一源码；由 AI_Infra 构建自动收录独立 HTML。来源和产物哈希见同目录 artifact-manifest.json。",
+        "2026-10-16：已接入 qk_pv / csa_merge_pack_publish 选择器、分配播放与两份 HTML 文档。数据及构建检查通过；完整浏览器视觉验收尚未完成。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/csa-pass-field/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "b166a67dd1148e16064bb09c5d329b342abcce1f47d6725438da4cd16e4dc6d2",
+          "actualSha256": "b166a67dd1148e16064bb09c5d329b342abcce1f47d6725438da4cd16e4dc6d2",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/csa-pass-field/index.html": "b166a67dd1148e16064bb09c5d329b342abcce1f47d6725438da4cd16e4dc6d2"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/csa-pass-field/index.html": "b166a67dd1148e16064bb09c5d329b342abcce1f47d6725438da4cd16e4dc6d2"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "diagram-legend-library",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "reports/llm-compute/diagram-legend-library/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "pypto-compilation-guide",
+        "pypto-guides"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-12：用户指定收录；目录、来源链接、搜索、详情导航和 SVG 导出通过静态及模拟 DOM 检查；未执行浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/reports/llm-compute/diagram-legend-library/index.html",
+          "url": null,
+          "revision": null,
+          "sha256": "69860fd1f593fe3b876cb18bc4c52289da556160d0f38fd86b5eca01911b03a5",
+          "actualSha256": "3ad38df6b34839e92916ce58f7571355c11edd649dab1df094c505a78ed8053c",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/reports/llm-compute/diagram-legend-library/index.html": "3ad38df6b34839e92916ce58f7571355c11edd649dab1df094c505a78ed8053c"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "reports/llm-compute/diagram-legend-library/OBJECT-SYSTEM.md": "13f3bfd889b81100c089690d62a84ddc031ae410f7385b732b4dc5b6ba615fe7",
+          "reports/llm-compute/diagram-legend-library/index.html": "3ad38df6b34839e92916ce58f7571355c11edd649dab1df094c505a78ed8053c",
+          "reports/llm-compute/diagram-legend-library/inventory.json": "97c0255fefd311cc8914b63680dd435ac64719ef5681ce1a34f14d71dbe22d4a",
+          "reports/llm-compute/diagram-legend-library/op-icons.js": "a2d430dcf655d38bcb09428f7b2645990e761a3b6abee1b3401b8cc18e804408",
+          "reports/llm-compute/diagram-legend-library/visual-system.js": "dfe3ce4b8fef227778dfde20bb5ceb22ab1a5fbd293cec6a7eaca4791f67eee8"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {
+        "glyphInventory": [
+          "reports/llm-compute/diagram-legend-library/inventory.json"
+        ],
+        "renderer": [
+          "reports/llm-compute/diagram-legend-library/visual-system.js",
+          "reports/llm-compute/diagram-legend-library/op-icons.js"
+        ],
+        "usageContract": [
+          "reports/llm-compute/diagram-legend-library/OBJECT-SYSTEM.md"
+        ]
+      },
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "atlas-950-explorer",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/atlas-950-explorer.md"
+      ],
+      "variants": [],
+      "related": [
+        "spatial-systems-ui-style-guide"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-10：按用户指定的 index.html 收录，检查源文件、目录字段、链接解析及生成入口。未进行浏览器视觉验收；非华为官方 CAD，机械布局不代表官方产品规格。",
+        "2026-10-10：采用用户提供的整柜截图作为 Pattern 卡片封面；未重新执行浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "atlas-950-explorer/index.html",
+          "revision": null,
+          "sha256": "556f6923cdd6afe3da93182185f65fccd7e231a331563d5e27de8c24eb653d13",
+          "actualSha256": "556f6923cdd6afe3da93182185f65fccd7e231a331563d5e27de8c24eb653d13",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "atlas-950-explorer/index.html": "556f6923cdd6afe3da93182185f65fccd7e231a331563d5e27de8c24eb653d13"
+            },
+            "missing": [
+              "atlas-950-explorer/atlas/DRACOLoader.js",
+              "atlas-950-explorer/atlas/GLTFLoader.js",
+              "atlas-950-explorer/atlas/OrbitControls.js",
+              "atlas-950-explorer/atlas/RoomEnvironment.js"
+            ],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/atlas-950-explorer.md": "d0431566d0f00c56d092c7214dbfa503974d575c769d676c49814224a7802822"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "pypto-compilation-guide",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/pypto-compilation-guide.md"
+      ],
+      "variants": [],
+      "related": [
+        "llm-compute-diagrams",
+        "transformer-layer-guide",
+        "pypto-guides"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-10：用户确认收录；源报告已检查布局与交互。本次检查目录、脚本语法与生成入口，未重新执行浏览器验收或编译器实验。",
+        "2026-10-12：按用户指定入口更新至独立定稿版本，核对文件指纹与目录链接；报告正文未改动。",
+        "2026-10-13：同步已确认的运行时图元与 Kernel 样式，清理教学示意措辞；脚本与 SVG 检查通过，未完成浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/reports/llm-compute/pypto-compilation-guide/index.html",
+          "revision": null,
+          "sha256": "328eece3a72ea49dbb2678d078240a638c1c2113a1a1cb66688702c61c7a14e2",
+          "actualSha256": "7a1a14e0a566ae5731a25cfeff4c5c86d1e77f605df63184b7dff36576562294",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/reports/llm-compute/pypto-compilation-guide/index.html": "7a1a14e0a566ae5731a25cfeff4c5c86d1e77f605df63184b7dff36576562294"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/pypto-compilation-guide.md": "66fdcd0521c1fd0ed08625556cc73f9d2483b0dd70f8328de6c39b1b3aefde36"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "pypto-guides",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/pypto-guides.md"
+      ],
+      "variants": [],
+      "related": [
+        "pypto-compilation-guide",
+        "llm-compute-diagrams"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-12：用户确认收录第 2–6 篇合并报告；已通过 24 节、61 种图示状态的静态与模拟 DOM 检查。本次核对目录、文件指纹与入口，不新增浏览器视觉验收或编译器实验结论。",
+        "2026-10-13：同步已确认的运行时图元与 Kernel 样式，清理教学示意措辞；脚本与 SVG 检查通过，未完成浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/reports/llm-compute/pypto-guides/index.html",
+          "revision": null,
+          "sha256": "1af831b187727a3e9172d9e7c41be9c4fcd4784449b0ff7740971137c55b622a",
+          "actualSha256": "5852dc6c20a21c02307bbfb194320062a0ca2a66acf6e3f4469d81ee0e67d14e",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/reports/llm-compute/pypto-guides/index.html": "5852dc6c20a21c02307bbfb194320062a0ca2a66acf6e3f4469d81ee0e67d14e"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/pypto-guides.md": "876737e4ef7dae36ba8348bfea2cfca44b59f659cda83364502e7b6cff971de8"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "inference-layer-stack",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/inference-layer-stack/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "pangu-layer-atlas-2"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-11-04：本地 Chrome 检查阶段切换、Token 联动、KV 读写箭头和层弹起时主线路径。",
+        "2026-11-10：更新 Info、深浅色、视窗控制、默认 L1 播放、残差路径与 Rank；脚本及依赖检查通过。浏览器最终视觉复核因连接超时未完成。",
+        "2026-11-19：Qwen TP2 调用摘要、PA 语义图、双 Rank 与用户授权 Token/Page mock；Node 逻辑检查通过，未完成最终浏览器视觉验收。",
+        "2026-11-20：接入参考 PA Task 完整语义模型及执行次数，底部支持多 Batch 的 Token/Page、Task、Block 映射与直接下钻；Node 模型、模拟 DOM 交互及目录校验通过，最终浏览器视觉验收由用户完成。",
+        "2026-11-24：DeepSeek TP1/DP16 serving trace适配，16请求/26dispatch/16Worker；Chrome 1600×1000与800×900完整操作链及Qwen回归通过，新增内容消融已记录。",
+        "2026-11-25：接入共享 Traceview；26阶段/32调用组与原始事件双向定位，浏览器验证画布保持、阶段内时间窗保持、刷新恢复、深浅色和800px视窗；物理Rank映射保持禁用。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "layer_stack/inference-layer-stack.html",
+          "revision": null,
+          "sha256": "8770b84d7bd74ab89d64ea502e91c07952bb02eb05a2eb5573f456c9cbef4a01",
+          "actualSha256": "8770b84d7bd74ab89d64ea502e91c07952bb02eb05a2eb5573f456c9cbef4a01",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "layer_stack/inference-controls/liquid-glass.css": "70742469fd0bace18b22a97b97be7ddf2dc3344146eeecd57d9f5ab022ad8b6d",
+              "layer_stack/inference-controls/liquid-glass.js": "8123f18de99d7371b68aaf66ae344bbbb6b5e4d187b6daeaf2d8759c6b1780b9",
+              "layer_stack/inference-kv-memory.js": "0f155354fa94bbe321c6ab11cd402f410d0e83b72ae1642c7b6013ff8cc63ecd",
+              "layer_stack/inference-layer-stack.css": "b450b20f0e6255fa8a52869dd006cf97e1f5994e8685aefccf4a8cfe7a2367d1",
+              "layer_stack/inference-layer-stack.html": "8770b84d7bd74ab89d64ea502e91c07952bb02eb05a2eb5573f456c9cbef4a01",
+              "layer_stack/rank-memory-view.js": "d4dfb4e2a9af61241ab8a1df068bd47f53ac7a804ff50dde173d39737f9c9f2f"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/inference-layer-stack/index.html": "6c59e38797907d9fae0b5846ef679f0d30b755e213c5c90f1f585c5cdc80b2c1"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "pangu-layer-atlas-2",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/pangu-layer-atlas-2.md"
+      ],
+      "variants": [],
+      "related": [
+        "pangu-layer-atlas"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-29：按用户指定入口与名称收录，使用用户截图作封面，检查静态资源引用；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "layer_stack/pangu-layer-stack_2.html",
+          "revision": null,
+          "sha256": "4f67a132107c1eed53204b1ab7f17d97d00d53e3e414e1fe642cfc89b4fefdd2",
+          "actualSha256": "4f67a132107c1eed53204b1ab7f17d97d00d53e3e414e1fe642cfc89b4fefdd2",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "layer_stack/layer-data.js": "99cba3fcb34d462b159ec1b8fbfdae16d728a52f0613b268b85f1c7b8b5f04ee",
+              "layer_stack/layer-front.css": "b51e0efadd229eb40f574e40407fb7704465f9613f6a600094f34f62ec6e54c9",
+              "layer_stack/layer-front.js": "5870e1180f22c5bfb21dc7e4bbd6101c859fdb1d0bb6dc1960434d88b1a1b295",
+              "layer_stack/layer-stack-face.css": "72d0b8db3e78f24c820e361bfe7fdc12a03e78a0a10429ae34b6116bf074ac03",
+              "layer_stack/layer-stack-face.js": "5361925e2d207ddd7b1866371ce2b5939c25b795ceea84830d1bcca3e1b687cb",
+              "layer_stack/pangu-layer-stack_2.html": "4f67a132107c1eed53204b1ab7f17d97d00d53e3e414e1fe642cfc89b4fefdd2"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/pangu-layer-atlas-2.md": "2de5bbc84da253ddee4a5be18307cbefe33b659f310073f42ccf5f182626ae00"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "pangu-layer-atlas",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/pangu-layer-atlas.md"
+      ],
+      "variants": [],
+      "related": [
+        "npu-memory-atlas-training",
+        "spatial-systems-ui-style-guide"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-28：按用户指定入口收录，核对页面与本地资源引用。数据为教学模拟，未独立复核技术事实或进行浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "layer_stack/pangu-layer-stack_副本.html",
+          "revision": null,
+          "sha256": "24f6e149fef5736772e4874e5da3103fc98d1febc93b096a306010b0ed0991cf",
+          "actualSha256": "b99da9b02631e0f6b6165359a30d238f81e8abc965ce3ac46be1e2762abcc4ca",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/npu-memory-atlas/index.html": "d28e3af6146092c1c65b9cbcbc9de3b2515ac6ceaf68592d00b44393936fb32d",
+              "ai-infra-research/patterns/npu-memory-atlas/npu-memory-atlas-embed.js": "64181fcfe92b2a65468c902bc15bf20d3cb7f576d52fe37157cad52ad4a65083",
+              "layer_stack/global-legend.js": "12c4cf6ac9759a739ff625f63d56fad50a8d9f2405d581adcdf2411ea0c8bfd8",
+              "layer_stack/layer-data.js": "99cba3fcb34d462b159ec1b8fbfdae16d728a52f0613b268b85f1c7b8b5f04ee",
+              "layer_stack/layer-front.css": "b51e0efadd229eb40f574e40407fb7704465f9613f6a600094f34f62ec6e54c9",
+              "layer_stack/layer-front.js": "5870e1180f22c5bfb21dc7e4bbd6101c859fdb1d0bb6dc1960434d88b1a1b295",
+              "layer_stack/pangu-layer-stack-preview.css": "5dd91136ebe472490738c4326bac6fc411abb57097d96f82074d1d66b40bb222",
+              "layer_stack/pangu-layer-stack-preview.js": "fb009382661a84af3497fe33684b2acb994d3587220c5866393dc7fcba8203c6",
+              "layer_stack/pangu-layer-stack_副本.html": "b99da9b02631e0f6b6165359a30d238f81e8abc965ce3ac46be1e2762abcc4ca",
+              "layer_stack/rank-memory-bootstrap.js": "1ec33c4bbdf3df8597e0b3485baf8cf7e18ab6a2744b768ea4cd0cd948e9be65",
+              "layer_stack/rank-memory-data.js": "6f5637d998269462cd0182ff20c4e2d89fc69afa54793eb1169466f4f1e97ec5",
+              "layer_stack/rank-memory-drawer.js": "f18baadb1d7ee580d6141a75f078ce6ae28e9f2e4962cd3fec7009f3f6883e5a",
+              "layer_stack/rank-memory-view.js": "d4dfb4e2a9af61241ab8a1df068bd47f53ac7a804ff50dde173d39737f9c9f2f",
+              "layer_stack/rank-memory.css": "9554dd5eaf42d5393066e8db7a8e96d307a449c9d18a5e20e829d81441b48402",
+              "layer_stack/rank-shard-inspection.js": "933e95bddc6034a216dd4c7b4efdc4880db309f62dfeb2ca32003ed416b00212"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/pangu-layer-atlas.md": "e6496660407b7d3b4404327a921e19b35cc56a0545115eb471f07bf436d23b84"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "training-visualization-integrated-v2",
+      "type": "pattern",
+      "visibility": "public",
+      "entrypoints": [
+        "patterns/npu-memory-atlas/variants/index_training.html"
+      ],
+      "variants": [],
+      "related": [
+        "training-graph",
+        "npu-memory-atlas-training",
+        "pangu-layer-atlas-2"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-11-26：1440×900 与 390×844 本地浏览器检查覆盖连续 Layer 吸附、F/B 定位、转正及 MoE 聚焦、返回视角、Rank 计算图入口、EP/TP 组关联、深浅主题及无模糊播放条；Liquid Glass v2 文件与定稿源一致。",
+        "模型、分片、容量与路由基于宿主配置推导；播放表示步骤顺序，不作为实测性能 Trace。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_training.html",
+          "sha256": "1e96b9354d52569f95839a1c64150ac1cfcfc20c61b87e890d2b5333a2e48259",
+          "url": null,
+          "revision": null,
+          "actualSha256": "1e96b9354d52569f95839a1c64150ac1cfcfc20c61b87e890d2b5333a2e48259",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/npu-memory-atlas/npu-memory-atlas-embed.js": "64181fcfe92b2a65468c902bc15bf20d3cb7f576d52fe37157cad52ad4a65083",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/atlas-controls.css": "6c5577fffa48d305954ea11d968dbd2b4fe394260996c09ebef6a207b9fb0a97",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/atlas-controls.js": "9e57fd6d6699e75e935e7c7e736dd4c06012bc4f66d02457633acc074b3e6480",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/atlas-runtime.js": "cafb1a7f306d9a918d6541a95622e391d51b2139fa497b28762ef681877cf7d9",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/approved-glyphs.js": "5514ace3b11f737dd9500f8228a0ee4d5a121e66db4bd85b7803e4759f68d1d9",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/compute-graph.js": "4e6d43206d1837d31dea459259f99afcec851ec30b51b0a7c350544a27bf2a73",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/physical-layout.js": "8b64e6268ddaccc6d952002e43299a5847a5ed2d5ad6aa8b3d2cf2e0772c4002",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/rank-model.js": "68854ed0b2b0db73151cf716d1a2ad884c69aa4c6a8542ed01e06c73f0c3de2d",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/rank-workbench.css": "496da908540a191124237fbf725d1f58d1eda476572889363171ec18c9312cbe",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training.html": "1e96b9354d52569f95839a1c64150ac1cfcfc20c61b87e890d2b5333a2e48259",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/composition.css": "f896ae2d7968f14a8e498d618749c5719cda04ed4640aa8c185e8f41c07a0eb8",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/composition.js": "a8ddb3a7c1a7cda6bfd2e79cce384881d8d1527de95c18a30b23cecaf3b97990",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/ep-model.js": "a0dbbbda05196972b655eab7b78a0f1d539579cb4d79fdf679cd3b51df2d7c51",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/full-graph-adapter.js": "d9d5d5d7d0c0c2794455d36717b9f46b98bfd7267ad49283a2552dd68fe64bff",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/full-graph-source.css": "67914949f18989e18167891bbc547ade7774d5e0f05dd27ff6e0a73e4fecefec",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/full-graph-source.js": "672845d09212eb1a68f537a978003b5eb5f05a87ed0a2d4b7961c6f284725e4e",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/glass-adapter.js": "8933ccce9ce3dc82739ddcad613ddaf1a40b39fa90aa9a1c9cbc5e1fecc7eba5",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/graph-renderer-source.js": "c283e3d6c2c6169265b91d4361994283512732d0ecc248ba72cca45c37d01911",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/help-source.css": "d094cce3e9f0768bb1a668555af588ee9e19e41af99c5621e710db048cc3a247",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/liquid-glass.css": "380d09842e9e1257b1b59d03f731d01c4a45359321ac3e016f4642ac1a3cb099",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/liquid-glass.js": "8123f18de99d7371b68aaf66ae344bbbb6b5e4d187b6daeaf2d8759c6b1780b9",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/menu-source.css": "93578c5a6f74e801e11296e5cf46b15b9f68d5a50e228a62ff2383de41946008",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/model.js": "bc93ed0108aeeae3c2c324f2dc864f14163efee1be883d9ae954c761fe3c6779",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/rank-workbench.js": "f13d5c97e087aece2b9c722c2225b5b1ccffa094555fdb886ceed2327f660be5",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/reference-ui.css": "9d9c6d51154734651afc20c85002a5b15033fe5d6a0332c6eae2b7dd92e9a35d",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/reference-ui.js": "26ad3643a7dfa9d0ff28634beec52cac43954129377e2e36d10929f357105562",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/stack-face-source.css": "52c2e09b9771a682cbef3f50fb937a1335892631f86fc35f3fc4f414daf12317",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/stack-face-source.js": "663a16f785c790e173bbdc70a369dc318ea93da70173ad339e0c3aeaa785a93a",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/stack-geometry-source.js": "65e20eac08d3c3494dfe43c0efd4956a311beb4f2dd909741199cfad7bc8d296",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/stack-rails.js": "cb4ae62e24e227a5d4d367d8101ddba5128678b191b6947e344f85ff12ed6e3e",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/stack-shell-source.css": "8095857566ca83c5bfca3d3af5d9912ccba6ea482e3249d7dcbf8b42b2021ab8",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_training/training-clock.js": "3aa06fda60560ca185769bd6536268197636205a614a47d38bc6496ecceb8c95",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/physical-rank-view.js": "ba1c3d3fe8323d2db4c9b7a7c977073c624f73b81bc011a069f3eafa70843fc2",
+              "ai-infra-research/patterns/training-graph/expert-glyph.js": "d7e5eed4090b71d48833a413794a7c79466b2f8cc1e99603266e55fcb035d932",
+              "ai-infra-research/patterns/training-graph/graph-layout.js": "5bf131fbd5f43e6588b7455f47163ecad867ab4173cda84bd11bb6bae0ffd12c"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/npu-memory-atlas/npu-memory-atlas-embed.js": "64181fcfe92b2a65468c902bc15bf20d3cb7f576d52fe37157cad52ad4a65083",
+          "patterns/npu-memory-atlas/variants/atlas-controls.css": "6c5577fffa48d305954ea11d968dbd2b4fe394260996c09ebef6a207b9fb0a97",
+          "patterns/npu-memory-atlas/variants/atlas-controls.js": "9e57fd6d6699e75e935e7c7e736dd4c06012bc4f66d02457633acc074b3e6480",
+          "patterns/npu-memory-atlas/variants/atlas-runtime.js": "cafb1a7f306d9a918d6541a95622e391d51b2139fa497b28762ef681877cf7d9",
+          "patterns/npu-memory-atlas/variants/index_comm/approved-glyphs.js": "5514ace3b11f737dd9500f8228a0ee4d5a121e66db4bd85b7803e4759f68d1d9",
+          "patterns/npu-memory-atlas/variants/index_comm/compute-graph.js": "4e6d43206d1837d31dea459259f99afcec851ec30b51b0a7c350544a27bf2a73",
+          "patterns/npu-memory-atlas/variants/index_comm/physical-layout.js": "8b64e6268ddaccc6d952002e43299a5847a5ed2d5ad6aa8b3d2cf2e0772c4002",
+          "patterns/npu-memory-atlas/variants/index_comm/rank-model.js": "68854ed0b2b0db73151cf716d1a2ad884c69aa4c6a8542ed01e06c73f0c3de2d",
+          "patterns/npu-memory-atlas/variants/index_comm/rank-workbench.css": "496da908540a191124237fbf725d1f58d1eda476572889363171ec18c9312cbe",
+          "patterns/npu-memory-atlas/variants/index_training.html": "1e96b9354d52569f95839a1c64150ac1cfcfc20c61b87e890d2b5333a2e48259",
+          "patterns/npu-memory-atlas/variants/index_training/composition.css": "f896ae2d7968f14a8e498d618749c5719cda04ed4640aa8c185e8f41c07a0eb8",
+          "patterns/npu-memory-atlas/variants/index_training/composition.js": "a8ddb3a7c1a7cda6bfd2e79cce384881d8d1527de95c18a30b23cecaf3b97990",
+          "patterns/npu-memory-atlas/variants/index_training/ep-model.js": "a0dbbbda05196972b655eab7b78a0f1d539579cb4d79fdf679cd3b51df2d7c51",
+          "patterns/npu-memory-atlas/variants/index_training/full-graph-adapter.js": "d9d5d5d7d0c0c2794455d36717b9f46b98bfd7267ad49283a2552dd68fe64bff",
+          "patterns/npu-memory-atlas/variants/index_training/full-graph-source.css": "67914949f18989e18167891bbc547ade7774d5e0f05dd27ff6e0a73e4fecefec",
+          "patterns/npu-memory-atlas/variants/index_training/full-graph-source.js": "672845d09212eb1a68f537a978003b5eb5f05a87ed0a2d4b7961c6f284725e4e",
+          "patterns/npu-memory-atlas/variants/index_training/glass-adapter.js": "8933ccce9ce3dc82739ddcad613ddaf1a40b39fa90aa9a1c9cbc5e1fecc7eba5",
+          "patterns/npu-memory-atlas/variants/index_training/graph-renderer-source.js": "c283e3d6c2c6169265b91d4361994283512732d0ecc248ba72cca45c37d01911",
+          "patterns/npu-memory-atlas/variants/index_training/help-source.css": "d094cce3e9f0768bb1a668555af588ee9e19e41af99c5621e710db048cc3a247",
+          "patterns/npu-memory-atlas/variants/index_training/liquid-glass.css": "380d09842e9e1257b1b59d03f731d01c4a45359321ac3e016f4642ac1a3cb099",
+          "patterns/npu-memory-atlas/variants/index_training/liquid-glass.js": "8123f18de99d7371b68aaf66ae344bbbb6b5e4d187b6daeaf2d8759c6b1780b9",
+          "patterns/npu-memory-atlas/variants/index_training/menu-source.css": "93578c5a6f74e801e11296e5cf46b15b9f68d5a50e228a62ff2383de41946008",
+          "patterns/npu-memory-atlas/variants/index_training/model.js": "bc93ed0108aeeae3c2c324f2dc864f14163efee1be883d9ae954c761fe3c6779",
+          "patterns/npu-memory-atlas/variants/index_training/rank-workbench.js": "f13d5c97e087aece2b9c722c2225b5b1ccffa094555fdb886ceed2327f660be5",
+          "patterns/npu-memory-atlas/variants/index_training/reference-ui.css": "9d9c6d51154734651afc20c85002a5b15033fe5d6a0332c6eae2b7dd92e9a35d",
+          "patterns/npu-memory-atlas/variants/index_training/reference-ui.js": "26ad3643a7dfa9d0ff28634beec52cac43954129377e2e36d10929f357105562",
+          "patterns/npu-memory-atlas/variants/index_training/stack-face-source.css": "52c2e09b9771a682cbef3f50fb937a1335892631f86fc35f3fc4f414daf12317",
+          "patterns/npu-memory-atlas/variants/index_training/stack-face-source.js": "663a16f785c790e173bbdc70a369dc318ea93da70173ad339e0c3aeaa785a93a",
+          "patterns/npu-memory-atlas/variants/index_training/stack-geometry-source.js": "65e20eac08d3c3494dfe43c0efd4956a311beb4f2dd909741199cfad7bc8d296",
+          "patterns/npu-memory-atlas/variants/index_training/stack-rails.js": "cb4ae62e24e227a5d4d367d8101ddba5128678b191b6947e344f85ff12ed6e3e",
+          "patterns/npu-memory-atlas/variants/index_training/stack-shell-source.css": "8095857566ca83c5bfca3d3af5d9912ccba6ea482e3249d7dcbf8b42b2021ab8",
+          "patterns/npu-memory-atlas/variants/index_training/training-clock.js": "3aa06fda60560ca185769bd6536268197636205a614a47d38bc6496ecceb8c95",
+          "patterns/npu-memory-atlas/variants/physical-rank-view.js": "ba1c3d3fe8323d2db4c9b7a7c977073c624f73b81bc011a069f3eafa70843fc2",
+          "patterns/training-graph/expert-glyph.js": "d7e5eed4090b71d48833a413794a7c79466b2f8cc1e99603266e55fcb035d932",
+          "patterns/training-graph/graph-layout.js": "5bf131fbd5f43e6588b7455f47163ecad867ab4173cda84bd11bb6bae0ffd12c"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "npu-memory-atlas-training",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/npu-memory-atlas/variants/index_comm.html"
+      ],
+      "variants": [],
+      "related": [],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-10：卡片指向 index_comm 页面，使用站点相对路径兼容 Pages 和本地预览；历史 UI 评审仅适用于原快照。",
+        "2026-09-24：按用户要求收录 v10 页面并使用指定截图作为封面；已核对页面入口与交互控件。数据与时间过程为教学模拟，未进行技术事实复审或浏览器视觉验收。",
+        "2026-09-28：用户明确确认当前版本已评审、所有 UI 样式 approved。已保存完整快照与 SHA256；后续仅接入并行关系逻辑，保留既有样式。新增关系功能不自动视为已获用户评审。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm.html",
+          "revision": null,
+          "sha256": "4895539ee7180b2bab3c1f5f24847f5cb4ed711a55a883887e391d633415ad21",
+          "actualSha256": "4895539ee7180b2bab3c1f5f24847f5cb4ed711a55a883887e391d633415ad21",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/npu-memory-atlas/npu-memory-atlas-embed.js": "64181fcfe92b2a65468c902bc15bf20d3cb7f576d52fe37157cad52ad4a65083",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/atlas-controls.css": "6c5577fffa48d305954ea11d968dbd2b4fe394260996c09ebef6a207b9fb0a97",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/atlas-controls.js": "9e57fd6d6699e75e935e7c7e736dd4c06012bc4f66d02457633acc074b3e6480",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/atlas-runtime.js": "cafb1a7f306d9a918d6541a95622e391d51b2139fa497b28762ef681877cf7d9",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm.html": "4895539ee7180b2bab3c1f5f24847f5cb4ed711a55a883887e391d633415ad21",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/approved-glyphs.js": "5514ace3b11f737dd9500f8228a0ee4d5a121e66db4bd85b7803e4759f68d1d9",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/compute-graph.js": "4e6d43206d1837d31dea459259f99afcec851ec30b51b0a7c350544a27bf2a73",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/ep-model.js": "06689a880884ab09507ed851cebd4e9d46b0f8924b928c0c9f565dd95544de44",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/physical-layout.js": "8b64e6268ddaccc6d952002e43299a5847a5ed2d5ad6aa8b3d2cf2e0772c4002",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/rank-model.js": "68854ed0b2b0db73151cf716d1a2ad884c69aa4c6a8542ed01e06c73f0c3de2d",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/rank-workbench.css": "496da908540a191124237fbf725d1f58d1eda476572889363171ec18c9312cbe",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm/rank-workbench.js": "b167254d1f4622cd09bd1634e8413e5887020172f6d3016aac9771e019c9c591",
+              "ai-infra-research/patterns/npu-memory-atlas/variants/physical-rank-view.js": "ba1c3d3fe8323d2db4c9b7a7c977073c624f73b81bc011a069f3eafa70843fc2"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/npu-memory-atlas/npu-memory-atlas-embed.js": "64181fcfe92b2a65468c902bc15bf20d3cb7f576d52fe37157cad52ad4a65083",
+          "patterns/npu-memory-atlas/variants/atlas-controls.css": "6c5577fffa48d305954ea11d968dbd2b4fe394260996c09ebef6a207b9fb0a97",
+          "patterns/npu-memory-atlas/variants/atlas-controls.js": "9e57fd6d6699e75e935e7c7e736dd4c06012bc4f66d02457633acc074b3e6480",
+          "patterns/npu-memory-atlas/variants/atlas-runtime.js": "cafb1a7f306d9a918d6541a95622e391d51b2139fa497b28762ef681877cf7d9",
+          "patterns/npu-memory-atlas/variants/index_comm.html": "4895539ee7180b2bab3c1f5f24847f5cb4ed711a55a883887e391d633415ad21",
+          "patterns/npu-memory-atlas/variants/index_comm/approved-glyphs.js": "5514ace3b11f737dd9500f8228a0ee4d5a121e66db4bd85b7803e4759f68d1d9",
+          "patterns/npu-memory-atlas/variants/index_comm/compute-graph.js": "4e6d43206d1837d31dea459259f99afcec851ec30b51b0a7c350544a27bf2a73",
+          "patterns/npu-memory-atlas/variants/index_comm/ep-model.js": "06689a880884ab09507ed851cebd4e9d46b0f8924b928c0c9f565dd95544de44",
+          "patterns/npu-memory-atlas/variants/index_comm/physical-layout.js": "8b64e6268ddaccc6d952002e43299a5847a5ed2d5ad6aa8b3d2cf2e0772c4002",
+          "patterns/npu-memory-atlas/variants/index_comm/rank-model.js": "68854ed0b2b0db73151cf716d1a2ad884c69aa4c6a8542ed01e06c73f0c3de2d",
+          "patterns/npu-memory-atlas/variants/index_comm/rank-workbench.css": "496da908540a191124237fbf725d1f58d1eda476572889363171ec18c9312cbe",
+          "patterns/npu-memory-atlas/variants/index_comm/rank-workbench.js": "b167254d1f4622cd09bd1634e8413e5887020172f6d3016aac9771e019c9c591",
+          "patterns/npu-memory-atlas/variants/physical-rank-view.js": "ba1c3d3fe8323d2db4c9b7a7c977073c624f73b81bc011a069f3eafa70843fc2"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "devkit-tui-competitive-analysis",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/devkit-tui-competitive-analysis.md"
+      ],
+      "variants": [],
+      "related": [
+        "dynamo-product-analysis"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-23：按用户要求收录，核对标题、章节与静态依赖并保存页面快照；未独立复核竞品事实或进行浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "devkit",
+          "url": null,
+          "path": "web/competitive-analysis.html",
+          "revision": null,
+          "sha256": "370f01e98fbb6b90486690944d4ed2ce41df812d373bd45aafa17c38d6740066",
+          "actualSha256": null,
+          "status": "excluded-by-source-lock",
+          "dependencies": null
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/devkit-tui-competitive-analysis.md": "26522cdca4e048f6457004525b9f47a9c864a175e57da7eb1828f43abf8a9332"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "spatial-systems-ui-style-guide",
+      "type": "method",
+      "visibility": "internal",
+      "entrypoints": [
+        "methods/design-spatial-systems-ui/SKILL.md",
+        "methods/design-spatial-systems-ui/README.md"
+      ],
+      "variants": [],
+      "related": [
+        "observability-design-style"
+      ],
+      "skillRole": "界面层 · 布局与交互",
+      "catalogValidation": [
+        "2026-09-23：替换为用户提供的完整 Skill 包，保留截图；核对入口与打包内容，未进行跨场景设计验证。",
+        "2026-10-29：吸收两例调查工具评审：主动核查、关系完整性、稳定证据层级、控件反馈与联合操作路径验收；未宣称新任务行为已验证。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/methods/design-spatial-systems-ui/SKILL.md",
+          "revision": null,
+          "sha256": "1c1f8715f5fab47b1e1dfee738eb2bb88fd7bd371ed9e4159a4d04a5f9ca003d",
+          "actualSha256": "1c1f8715f5fab47b1e1dfee738eb2bb88fd7bd371ed9e4159a4d04a5f9ca003d",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/methods/design-spatial-systems-ui/SKILL.md": "1c1f8715f5fab47b1e1dfee738eb2bb88fd7bd371ed9e4159a4d04a5f9ca003d"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "methods/design-spatial-systems-ui/README.md": "334b2227573a4db4210a8b65f6940eb95f83baa402ee64bf5d97e8adf0ce4bb8",
+          "methods/design-spatial-systems-ui/SKILL.md": "1c1f8715f5fab47b1e1dfee738eb2bb88fd7bd371ed9e4159a4d04a5f9ca003d",
+          "methods/design-spatial-systems-ui/assets/design-tokens.css": "93ea8b3231ce6da20c99301c71f3caf36d14abf7a38b5ee2fd9bb0d763801d14",
+          "methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.css": "380d09842e9e1257b1b59d03f731d01c4a45359321ac3e016f4642ac1a3cb099",
+          "methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.js": "657032739bd903c6259b4de81eb5f780c2ef269381216a3935293ed20e31bb4a"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {
+        "tokens": [
+          "methods/design-spatial-systems-ui/assets/design-tokens.css"
+        ],
+        "component": [
+          "methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.css",
+          "methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.js"
+        ]
+      },
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "llm-inference-dense-to-clusters",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/llm-inference-dense-to-clusters.md"
+      ],
+      "variants": [],
+      "related": [
+        "transformer-layer-guide",
+        "dense-ffn-to-moe",
+        "training-parallel-communication"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-21：用户指定收录并发布，核对题名与章节并提取浅色封面；未独立复审技术结论。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/reports/llm-compute/llm-inference-dense-to-clusters-v1.html",
+          "revision": null,
+          "sha256": "d6d574d67f2eb6a97b0e03b27b0c9081f08d2e97189247908af78da974ada629",
+          "actualSha256": "17e11e0a2eec5e4746628da0080c73d813aad381f18eb08d5a5e3a0d991cd692",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/reports/llm-compute/llm-inference-dense-to-clusters-v1.html": "17e11e0a2eec5e4746628da0080c73d813aad381f18eb08d5a5e3a0d991cd692"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/llm-inference-dense-to-clusters.md": "6bb82b183342117f4da286c628902616d4e8625fb4aa39d256ff70ed302decd3"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "training-parallel-communication",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/training-parallel-communication.md"
+      ],
+      "variants": [],
+      "related": [
+        "dense-ffn-to-moe",
+        "transformer-layer-guide",
+        "pangu-communication"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-21：用户指定收录并发布；核对页面题名与章节，直接提取原封面图解并转换为浅色缩略图。未独立复审技术结论。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/reports/llm-compute/training-parallel-communication-v1.html",
+          "revision": null,
+          "sha256": "1fac5579be507b8c231548fd283e731cb30ac30e5cc11ade35bc7384a229cf68",
+          "actualSha256": "d15171048b433886355d1c786afa56f5d8f5f96582ec0ed81161e5e5acb6bc07",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/reports/llm-compute/training-parallel-communication-v1.html": "d15171048b433886355d1c786afa56f5d8f5f96582ec0ed81161e5e5acb6bc07"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/training-parallel-communication.md": "d8a459e9111e3c78c834b12d891ca47f3dd7c91a4059f32449fedb1cca59ef0b"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "observability-design-style",
+      "type": "method",
+      "visibility": "internal",
+      "entrypoints": [
+        "methods/observability-design-style/SKILL.md",
+        "methods/observability-design-style/README.md"
+      ],
+      "variants": [],
+      "related": [
+        "ai-infra-investigation",
+        "operator-mapping-investigation",
+        "ai-infra-glyphs",
+        "spatial-systems-ui-style-guide",
+        "diagram-legend-library"
+      ],
+      "skillRole": "证据层 · 选择、检查与交接",
+      "catalogValidation": [
+        "2026-09-20：用户指定将 Markdown 规范收录到 Skill 库，使用提供的截图；文档为 v0.1 草案，尚未完成跨场景验证。",
+        "2026-10-29：吸收两例调查工具评审：主动核查、关系完整性、稳定证据层级、控件反馈与联合操作路径验收；未宣称新任务行为已验证。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/methods/observability-design-style/SKILL.md",
+          "sha256": "e361a0453b8f535ea15d14ed530861e2da5aa5c9068662e6d0f71dd8c09e4aa5",
+          "url": null,
+          "revision": null,
+          "actualSha256": "e361a0453b8f535ea15d14ed530861e2da5aa5c9068662e6d0f71dd8c09e4aa5",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/methods/observability-design-style/SKILL.md": "e361a0453b8f535ea15d14ed530861e2da5aa5c9068662e6d0f71dd8c09e4aa5"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/methods/observability-design-style/observability-design-system.md",
+          "revision": null,
+          "sha256": "023585b7fffcde132db460ac89d65ffa2091df1ce0d8bc2bfa45a18fb15fa448",
+          "actualSha256": "023585b7fffcde132db460ac89d65ffa2091df1ce0d8bc2bfa45a18fb15fa448",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/methods/observability-design-style/observability-design-system.md": "023585b7fffcde132db460ac89d65ffa2091df1ce0d8bc2bfa45a18fb15fa448"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "methods/observability-design-style/README.md": "c6c9f79ce232df3b5fb5340624fd213481bacf81ec7a2d78e5deef6f91ed5bdb",
+          "methods/observability-design-style/SKILL.md": "e361a0453b8f535ea15d14ed530861e2da5aa5c9068662e6d0f71dd8c09e4aa5"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "llm-compute-diagrams",
+      "type": "method",
+      "visibility": "internal",
+      "entrypoints": [
+        "methods/llm-compute-diagrams/SKILL.md",
+        "methods/llm-compute-diagrams/README.md"
+      ],
+      "variants": [],
+      "related": [
+        "dense-ffn-to-moe",
+        "transformer-layer-guide"
+      ],
+      "skillRole": "机制讲解 · 渐进式图解",
+      "catalogValidation": [
+        "2026-09-20：按用户指定收录 Skill 文件夹与截图，核对说明和配套资源；未执行技能生成任务。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/methods/llm-compute-diagrams/SKILL.md",
+          "revision": null,
+          "sha256": "89a3a52e52e110e06f25a09f513b6f6ffa01e7225d5a4e1d0f9756e872bded97",
+          "actualSha256": "89a3a52e52e110e06f25a09f513b6f6ffa01e7225d5a4e1d0f9756e872bded97",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/methods/llm-compute-diagrams/SKILL.md": "89a3a52e52e110e06f25a09f513b6f6ffa01e7225d5a4e1d0f9756e872bded97"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "methods/llm-compute-diagrams/README.md": "ee4f0b6cb3935658a9f945a64bd6991142b593b471d0aec1f9b0528514815cbd",
+          "methods/llm-compute-diagrams/SKILL.md": "89a3a52e52e110e06f25a09f513b6f6ffa01e7225d5a4e1d0f9756e872bded97"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "dense-ffn-to-moe",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/dense-ffn-to-moe.md"
+      ],
+      "variants": [],
+      "related": [
+        "transformer-layer-guide",
+        "inference-knowledge-map"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-20：用户指定收录；核对题名和章节，并将源页面封面 SVG 转为白底浅色缩略图。未独立复审技术结论。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/reports/llm-compute/dense-ffn-to-moe-v1.html",
+          "revision": null,
+          "sha256": "743d50d4cbb6dd35378f36a1c17e684c3201b178d835c42c69f142d979d261ba",
+          "actualSha256": "dd84b450f56cec6311c3e5a6e66e32844f7d6d023dc55e46d669753b5e0d2cc6",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/reports/llm-compute/dense-ffn-to-moe-v1.html": "dd84b450f56cec6311c3e5a6e66e32844f7d6d023dc55e46d669753b5e0d2cc6"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/dense-ffn-to-moe.md": "15215df36629ec8818a596af1104784e51c961d9d21e816f1e1b8deb92c95587"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "transformer-layer-guide",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/transformer-layer-guide.md"
+      ],
+      "variants": [],
+      "related": [
+        "inference-knowledge-map",
+        "pangu-communication",
+        "training-placement"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-20：用户指定收录；已核对页面题名、11 节导航与封面双子层图解，并将该图解用于卡片封面。未进行技术事实复审。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/reports/llm-compute/transformer-layer-guide-v3.html",
+          "revision": null,
+          "sha256": "969a400c25c1b545ff44ebf1de979546c5a6a898e8b654517ac9887ffe338dee",
+          "actualSha256": "a56e481ccd6a63fdbdf268bf09f88b7437b6fbb556531e5575cb8398661d8a45",
+          "status": "hash-mismatch",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/reports/llm-compute/transformer-layer-guide-v3.html": "a56e481ccd6a63fdbdf268bf09f88b7437b6fbb556531e5575cb8398661d8a45"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/transformer-layer-guide.md": "12d046aa9cbeea3ef6bdd94a8a544493e700b30752fa2af72a6f939d905cf7b8"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "pangu-training-user-research",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/pangu-training-user-research.md"
+      ],
+      "variants": [],
+      "related": [
+        "pto-ux-report",
+        "pangu-communication",
+        "training-placement"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-17：用户指定收录；已核对报告题名与章节。仅内部使用，不开放原始研究 docs 目录；未作公开发布审查或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pangu-research",
+          "url": null,
+          "path": "index.html",
+          "revision": null,
+          "sha256": "098f0f171d87c5fe4d50ab461e18062ee350153111ec0a36d907c4019aa9c8b2",
+          "actualSha256": "098f0f171d87c5fe4d50ab461e18062ee350153111ec0a36d907c4019aa9c8b2",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "assets/ascend-tiling-viz-workbench.png": "2f1f886566f7cc3d36c7da6931ecef90ca76e377a6281e6db94d3741692668dd",
+              "assets/deepseek-report-overlay.png": "fa3eb59b7adafcdbe4ca3547977dd042559b7895540bc5fc8e55c9938b1f5d79",
+              "assets/train-manage.png": "77918f120a8919ea42488ddfdd057a095b386a25a4aaad65a7ab572f7c17a0d1",
+              "assets/trainscope-pangu-moe-trainviz.png": "d65e60d3c39432b2183e3b0828270f293e95c5d4b749baaef7d49b99f32d6843",
+              "av/dongguyin.svg": "9cd22ba986b1c376aa47072da37674dc4563baa24ee9f0df17e4843606cffa8a",
+              "av/huangxing.svg": "f06f4f913591e82a62a92a644c3e223ac050b84184ad3c86bb33cb7620fbb9ce",
+              "av/pangxibao.svg": "4da7a569e88f04b4385b5dd1b9ddda81a335791a3ae7a1e60b403e4cfa82932e",
+              "av/role-asc.svg": "dd87de41d72ba006c64988b99288f92447ebdd5c0c4519116766022d0a00f0d7",
+              "av/role-data.svg": "ed9888626dba9c6dfc09567c6b3a6378f812818fc9e12e08cda420692821452e",
+              "av/role-demand.svg": "1bccb5fcc8906fe43d541931ddf5a6ddd6f67da6ae09d64e2f01644a7ee52647",
+              "av/role-mde.svg": "2d36db8fee32dc2f55dc77b0f4d359db941c3335ea1223d9d40e1041049e10e1",
+              "av/role-operator.svg": "a3f1de063fde878b3448dbe20b62fa01ad1176a5fb17cdcaa298363f624127e0",
+              "av/role-performance.svg": "4da7a569e88f04b4385b5dd1b9ddda81a335791a3ae7a1e60b403e4cfa82932e",
+              "av/role-precision.svg": "f424c0572e5d4809412531abe2210eeb97d85b966840ae66082b843e198c5966",
+              "av/role-train.svg": "f06f4f913591e82a62a92a644c3e223ac050b84184ad3c86bb33cb7620fbb9ce",
+              "av/wanggang.svg": "ed9888626dba9c6dfc09567c6b3a6378f812818fc9e12e08cda420692821452e",
+              "av/wangyao.svg": "a3f1de063fde878b3448dbe20b62fa01ad1176a5fb17cdcaa298363f624127e0",
+              "av/xiongyonglong.svg": "6d4d65850acbfcfc06b0783f207864bc4c5cc199b356bef442b406b51d728215",
+              "av/zhangnaifu.svg": "59413b8ace4be051d0481e3a79c8c0e1a82c2068c4db76ea01535298df237169",
+              "av/zhoulisa.svg": "2d36db8fee32dc2f55dc77b0f4d359db941c3335ea1223d9d40e1041049e10e1",
+              "cmp-nsight.jpg": "28fe874af2b2101094be8163258d684ac91ada79eb0879b12f1984290f6acf2f",
+              "cmp-rocm-tool.jpg": "48c994f999337c212b43b268d00df4d947c5133e7d93ef39305659da301d4ba8",
+              "cmp-vtune.jpg": "6aa2d3cc7e9d795af15879a9a322a0dcb2317e70071de6be9afc04ccf07df8ab",
+              "cover-bg.png": "7353d5017e8460feda80d23d63ea147ff3d611b31671bfab1112ddf010eb0c75",
+              "index.html": "098f0f171d87c5fe4d50ab461e18062ee350153111ec0a36d907c4019aa9c8b2",
+              "lib/echarts.min.js": "42f8329d989b6f6539dd2b15bbdf0d82025762ac112fbb60dc57b27d7bcf3946"
+            },
+            "missing": [],
+            "external": [
+              "https://cdn.jsdelivr.net/gh/IKKI2000/harmonyos-fonts@master/css/harmonyos_sans_sc.css",
+              "https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Noto+Sans+SC:wght@200;300;400;500;700&display=swap"
+            ],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/pangu-training-user-research.md": "7d4fde5aa456b873d22912b58d0c7ec48f2060af82e3ea8543d4c6edd3c7095d"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "aicpu-aicore",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/aicpu-aicore.md"
+      ],
+      "variants": [],
+      "related": [
+        "pto-toolchain",
+        "ascend-tiling"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pto",
+          "url": null,
+          "path": "ai-cpu-aicore/whitepaper.html",
+          "revision": null,
+          "sha256": "0bdf0283e5bb889e6f5b0cd857c4a711944c9da91ac28d4e1137723974fe9827",
+          "actualSha256": "0bdf0283e5bb889e6f5b0cd857c4a711944c9da91ac28d4e1137723974fe9827",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-cpu-aicore/shared.css": "06b27b02bf8924f30dee7bc6dd091d0bb06af1381fe895690c626ceabecadc38",
+              "ai-cpu-aicore/whitepaper.html": "0bdf0283e5bb889e6f5b0cd857c4a711944c9da91ac28d4e1137723974fe9827"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/aicpu-aicore.md": "d3ded9d643956369cc47c9ea902ec052f8f764f27abfd6fa5c7f15f9615195a7"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "hnsw-explainer",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/hnsw-explainer.md"
+      ],
+      "variants": [],
+      "related": [
+        "h-anchor-placement",
+        "vlsi-placement"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pto",
+          "url": null,
+          "path": "HNSW/HNSW-whitepaper.html",
+          "revision": null,
+          "sha256": "3db177c380bf2e0d1bc427483c584239ff1626956c45a2eb53262144ccaeb41a",
+          "actualSha256": "3db177c380bf2e0d1bc427483c584239ff1626956c45a2eb53262144ccaeb41a",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "HNSW/HNSW-whitepaper.html": "3db177c380bf2e0d1bc427483c584239ff1626956c45a2eb53262144ccaeb41a",
+              "HNSW/shared.css": "2f5fbf5f7b03f62a0865f0df038f8a9aa95a79f0a1466d5db62d59deedeb1260"
+            },
+            "missing": [],
+            "external": [
+              "https://pic1.zhimg.com/v2-cf9013713eb2e716a3a4c31bd0d44d24_1440w.jpg",
+              "https://pic2.zhimg.com/v2-20e4cfd5231d0d48569eecc2b95fbcd1_1440w.jpg",
+              "https://pic3.zhimg.com/v2-830a19793d09ab76a6327f103b2d11f2_1440w.jpg",
+              "https://pic3.zhimg.com/v2-940f8d9112dacfac42e34c70862f2204_1440w.jpg",
+              "https://pic3.zhimg.com/v2-d1d19c25d155e9b00fdeb03c279e00de_1440w.jpg",
+              "https://pic3.zhimg.com/v2-edb9bb723c4890db96b655a6cb15b010_1440w.jpg",
+              "https://pic4.zhimg.com/v2-140a2191575fbcecc15c4e1a73fff741_1440w.jpg",
+              "https://pica.zhimg.com/v2-410b50a9c483dfb9bc0500a6ea6b73ee_1440w.jpg",
+              "https://pica.zhimg.com/v2-72a82c7e88f6058acf35b307b4a65554_1440w.jpg",
+              "https://picx.zhimg.com/v2-5391286d7d93ce7614ae213c1d4f1451_1440w.jpg",
+              "https://picx.zhimg.com/v2-cbf8c0a96030015f6035664dd4c09d1f_1440w.jpg"
+            ],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/hnsw-explainer.md": "d81127ed5497e56749f63aa3b66287fd2b512bddfc495a5d8f8a7ebfe2955a95"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "hardware-native-systems",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/hardware-native-systems.md"
+      ],
+      "variants": [],
+      "related": [
+        "ascend-ecosystem",
+        "ascend-mind-platform",
+        "deepseek-migration"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pto",
+          "url": null,
+          "path": "hw-native-sys/index.html",
+          "revision": null,
+          "sha256": "9d6567805a41b8f1de78ee9265f4a2e11fc32601f357683104d3bf19ba635ad2",
+          "actualSha256": "9d6567805a41b8f1de78ee9265f4a2e11fc32601f357683104d3bf19ba635ad2",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "hw-native-sys/index.html": "9d6567805a41b8f1de78ee9265f4a2e11fc32601f357683104d3bf19ba635ad2",
+              "hw-native-sys/nav.js": "e8f5785ab371a5f268bf72ef784571974fd1feef231b49a13637e82e46d71a3c",
+              "hw-native-sys/shared.css": "3e8d62f470ecc580ea85f283cf1125138334261752ba83cd1a20ddd4727b0d65"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/hardware-native-systems.md": "e35654bda5f9c89b9c4f5fa29ff886bd9169e66be5c158c60d54325b2120dd6c"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "pangu-communication",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/pangu-communication.md"
+      ],
+      "variants": [],
+      "related": [
+        "training-placement",
+        "inference-knowledge-map"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pto",
+          "url": null,
+          "path": "pangu-moe-trainviz/docs/communication-operator-visual-whitepaper.html",
+          "revision": null,
+          "sha256": "edc9f03357c0a19226737b172814ecbb74ff36cf024e6378255045fa5076ebea",
+          "actualSha256": "edc9f03357c0a19226737b172814ecbb74ff36cf024e6378255045fa5076ebea",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "pangu-moe-trainviz/docs/communication-operator-visual-whitepaper.html": "edc9f03357c0a19226737b172814ecbb74ff36cf024e6378255045fa5076ebea"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": [
+              "vendor/pto-design-system/css/style.css",
+              "vendor/pto-design-system/patterns/swimlane-task/pattern.css",
+              "vendor/pto-design-system/patterns/swimlane-task/pattern.js",
+              "vendor/pto-design-system/tokens/components.css",
+              "vendor/pto-design-system/tokens/foundation.css",
+              "vendor/pto-design-system/tokens/semantic.css"
+            ]
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/pangu-communication.md": "31b494e477e9b3755f2ef641e091bca540a36619a0d2cb7b2d043954a33f5859"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "training-placement",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/training-placement.md"
+      ],
+      "variants": [],
+      "related": [
+        "pangu-communication",
+        "inference-knowledge-map"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pto",
+          "url": null,
+          "path": "pangu-moe-trainviz/docs/knowledge-whitepaper.html",
+          "revision": null,
+          "sha256": "3b61fbf1c71df1d57e0a97c208b30eec76e811cdd907adafb51bdec6a238e741",
+          "actualSha256": "3b61fbf1c71df1d57e0a97c208b30eec76e811cdd907adafb51bdec6a238e741",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "pangu-moe-trainviz/docs/knowledge-whitepaper.html": "3b61fbf1c71df1d57e0a97c208b30eec76e811cdd907adafb51bdec6a238e741",
+              "pangu-moe-trainviz/shared.css": "06b27b02bf8924f30dee7bc6dd091d0bb06af1381fe895690c626ceabecadc38"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": [
+              "vendor/pto-design-system/patterns/swimlane-task/pattern.js"
+            ]
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/training-placement.md": "5078ef0e54a472dc300b63909a6319c49b2cd5967dd91928e382178a9809876a"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "h-anchor-placement",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/h-anchor-placement.md"
+      ],
+      "variants": [],
+      "related": [
+        "hnsw-explainer",
+        "vlsi-placement"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pto",
+          "url": null,
+          "path": "PycPlacer/pycplacer-whitepaper.html",
+          "revision": null,
+          "sha256": "7654c6e6e58cfca1a0d72903fd7075ddc844089b7ca1beb388714228793bd183",
+          "actualSha256": "7654c6e6e58cfca1a0d72903fd7075ddc844089b7ca1beb388714228793bd183",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "PycPlacer/pycplacer-whitepaper.html": "7654c6e6e58cfca1a0d72903fd7075ddc844089b7ca1beb388714228793bd183",
+              "PycPlacer/shared.css": "fd8dac0002c9cd3e09f76ae773f0bbd14d5ae6de8b5228aabd29cf89d5a348e0"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/h-anchor-placement.md": "ed2e20fc3049b992f6a9d45e9cf484746cb8683b143dfcdbbdf3cc898860e42c"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "pto-toolchain",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/pto-toolchain.md"
+      ],
+      "variants": [],
+      "related": [
+        "aicpu-aicore",
+        "ascend-tiling"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pto",
+          "url": null,
+          "path": "pypto-toolchain-whitepaper/index.html",
+          "revision": null,
+          "sha256": "5a18365a0032ebcfca783e86ce9485d9f8092f455c995d07cc0363d47a0709dc",
+          "actualSha256": "5a18365a0032ebcfca783e86ce9485d9f8092f455c995d07cc0363d47a0709dc",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "pypto-toolchain-whitepaper/PTO 白皮书总地图.svg": "d10a3ca72e453d88cb0e1ecf07a3aab7534aa41897ac139fb30cac483f4d2f3c",
+              "pypto-toolchain-whitepaper/index.html": "5a18365a0032ebcfca783e86ce9485d9f8092f455c995d07cc0363d47a0709dc",
+              "pypto-toolchain-whitepaper/shared.css": "06b27b02bf8924f30dee7bc6dd091d0bb06af1381fe895690c626ceabecadc38"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/pto-toolchain.md": "94ac6c8f3d0cceeaa3b780d813d07c05df277d3a1076cbb6ba8a2f91288f51fb"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "ascend-tiling",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/ascend-tiling.md"
+      ],
+      "variants": [],
+      "related": [
+        "aicpu-aicore",
+        "pto-toolchain"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pto",
+          "url": null,
+          "path": "tiling/tiling-whitepaper.html",
+          "revision": null,
+          "sha256": "116a92531a0da72a6776fb1da7299ab0b94e3cca6709e39912e9b5486d0e774c",
+          "actualSha256": "116a92531a0da72a6776fb1da7299ab0b94e3cca6709e39912e9b5486d0e774c",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "tiling/shared.css": "05beabb21506908ebce54999125777f8d6f44755413eb0d9d27b2b1320f56f3c",
+              "tiling/tiling-whitepaper.html": "116a92531a0da72a6776fb1da7299ab0b94e3cca6709e39912e9b5486d0e774c"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/ascend-tiling.md": "b9e133ee224940a2aeab14f0c1cb134c7a4fb2fc2fcfb45e5101ba60900076e1"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "vlsi-placement",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/vlsi-placement.md"
+      ],
+      "variants": [],
+      "related": [
+        "hnsw-explainer",
+        "h-anchor-placement"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pto",
+          "url": null,
+          "path": "vlsi-placement-whitepaper/index.html",
+          "revision": null,
+          "sha256": "bfbe5113466af971c66fed5602475df8be50470ed4165cfcfa0048d55f4639e0",
+          "actualSha256": "bfbe5113466af971c66fed5602475df8be50470ed4165cfcfa0048d55f4639e0",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "vlsi-placement-whitepaper/index.html": "bfbe5113466af971c66fed5602475df8be50470ed4165cfcfa0048d55f4639e0",
+              "vlsi-placement-whitepaper/shared.css": "ee7e516270c115ba07e1068209d396b17e2dce55a83e0a509ae2f0a59f28abe3"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/vlsi-placement.md": "3cc8e0e895aa47407bbb4a0b8c4e5a370fe7635452cdf61855750490ccdb8fe5"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "pto-ux-report",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/pto-ux-report.md"
+      ],
+      "variants": [],
+      "related": [
+        "dynamo-product-analysis"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pto",
+          "url": null,
+          "path": "reports/pto-ascend-cann-ux-report.html",
+          "revision": null,
+          "sha256": "c581ec6edc8b08c89eacbabae7269ef47f85f2446b1c39b3f358785d38e5386b",
+          "actualSha256": "c581ec6edc8b08c89eacbabae7269ef47f85f2446b1c39b3f358785d38e5386b",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "Profiling_Insight_and_Tool/AI_Profiling_Tool/graph-evidence-workbench.html": "c7358a1f56bb9462d226823be3cddec8c30074b11a0cad61ded122d29b89032e",
+              "Profiling_Insight_and_Tool/AI_Profiling_Tool/js/graph-evidence/app.js": "8ef8acb3b55dc915c9a6011b09125d01c456bf0b78be13a25d94ae3d48917e5e",
+              "Profiling_Insight_and_Tool/AI_Profiling_Tool/js/graph-evidence/core.js": "e0965e790cea7860cdf6e0dd77bd032f29b924e66265c2e684a3ee83d67df6d4",
+              "Profiling_Insight_and_Tool/AI_Profiling_Tool/js/graph-evidence/graph-stage.js": "1777d10966b59b5a0768169d8c730d8aa09c94a2407525a9d2d869d97ec927c5",
+              "Profiling_Insight_and_Tool/AI_Profiling_Tool/js/graph-evidence/inspector.js": "ff42ac981f14614773f490312aed43bb28c08ec06c9a3763c437598de95496cc",
+              "Profiling_Insight_and_Tool/AI_Profiling_Tool/js/graph-evidence/loader.js": "24464a3722dfa6ac9e34038abd958265501cb083824468d0f7ce36935921e9d7",
+              "Profiling_Insight_and_Tool/AI_Profiling_Tool/js/graph-evidence/swimlane-stage.js": "4c05cb92eeb0741c53fdaf6d7be65c1d9660b350bbe750af3e4885ed6693a01e",
+              "Profiling_Insight_and_Tool/AI_Profiling_Tool/js/graph-evidence/trace-parser.js": "e3e6ba0bb80679cd4d8a2f60caf6af5c97428f05e5cc2515c36bcd91fa6c79b7",
+              "ascend-950-workbench-demo/hardware-frame.html": "a115ac8229460d2289c1df49631ac6d992521ad51765f729142a337ff5054692",
+              "ascend-950-workbench-demo/index.html": "38f3145c82cfdad30bd1c163be54adad0ac1de247be045fb58cfe72bce7b62ab",
+              "ascend-950-workbench-demo/kernels/c_api_add.js": "87888f713630750e942e5746644471b10a24b21fb0d492632607408db91da3ee",
+              "ascend-950-workbench-demo/kernels/c_api_add_a3_a5_compare.js": "c0c095df92ec3ab08e53e693c28d44b16e955b8fc3fbd6418bb6c1f3a071cab9",
+              "ascend-950-workbench-demo/kernels/fp8_mmad_masked_reduce.js": "19c8d5810cc422977f485efc0c6a00f4b547739d1f37d4cecad4ad7931bae3c5",
+              "ascend-950-workbench-demo/kernels/gelu_high_api.js": "b9731b47a478645d30fddf56f9d12c68507e7f630311a92e8fcea195cab22c65",
+              "ascend-950-workbench-demo/kernels/gelu_high_performance.js": "864be345f949e21e50d0e24175a06235f5ba69853569c6c7af831eb4ca971f85",
+              "ascend-950-workbench-demo/kernels/registry.js": "ddade801285853a01298681ae59d4a5ad02f9bcd0a4fca1048380a44e0bc3b57",
+              "ascend-950-workbench-demo/rules/ascend_migration_rules.js": "7760f9d1f81fb45bb2285c044291c5e8938419cf9845f7f7846465c77b587c42",
+              "ascend-950-workbench-demo/rules/kernel_analyzer.js": "e7f586df5e815c58bccc8359121e86a13192281487934ca3d853dbf36d6b5ab5",
+              "assets/bg.png": "f45343ac245fc252cdeb041f0aef22119ad8977501e26c64bf2c834ea850d1a9",
+              "assets/logo-cann.svg": "f1ca145ef5d7e918e80796af67e5f7dd6957bb9746ce5ce111c82eabc310bf9c",
+              "js/app.js": "ac2054fd242211c1351275e4222cc79154cd6688f2b7ef74b9d291340dd665ad",
+              "js/colormap.js": "8175ff0598384b2c8cdfe7a05842ab585cd47eb4b8bb656c8a3c4aa394d18b26",
+              "js/controlflow-data.js": "94a78cc05b5bd843842c92a0bb8b5afecbe52aacb1552c47d21204296d57018a",
+              "js/controlflow.js": "a6a67056865f055d09ea88ecc365aee80a4e29d3e6e8ce80ed924a0e63e8f6ec",
+              "js/layout.js": "3eebbd17ac82589f90af24935210b5d904c02ba8bc9dc7b17743339b0f245bdc",
+              "js/nav.js": "54f669c7bec89f3e3f310c7fa58ddc882ee6d0414c837784adafb34aef4a3635",
+              "js/nav_index_builder.js": "f91cc7a77700cb6eaf5588f72e8cd3b8f288a14ab94f2bd2ee78970c04b05a29",
+              "js/parser.js": "cafbfc0246753d72f6511f03b3d64e706c300645f43fc4e5cc6fb965055f3c96",
+              "js/renderer.js": "d7e1c20c4d4ec7f3c0e83ce739b8f324410d55ea2e80a4ed50926badbd21e871",
+              "launch-v2.html": "1f89a96bf9824694c471cc59caa894914c4a180c3a3aaaa0df11c925f6151ed9",
+              "mem_viewer/data/ops.js": "9ce733b162855779e09acf7dbcb5a30505fa1e216b81bdc51a4055ec7b00d38b",
+              "mem_viewer/data/sample-graph.json": "b3819c57b5cbd4465bd127eec7c4d0b435b92bc9469a88b9a249c255322f371a",
+              "mem_viewer/index-v2.html": "bf7db47563a96c850d8615a2d6bc4104bb1c7a1a57ea9fc2b2d740cd42eac4ed",
+              "mem_viewer/js/constants.js": "963479a1b638a46fc780cc5ef97eaf872b915ddb2ea489908ee5c04da11708d7",
+              "mem_viewer/js/graph-viewer.js": "565ffb557a85beedf1a8cbf88a4e1ff9bfec88360dcc6aff68e8edd6919780e0",
+              "mem_viewer/js/memory-architecture-v2.js": "26ee4c88932ba2bfb229a541bc082afd732bc6580fe15087e8a3db4d29362d76",
+              "mem_viewer/js/op-detail.js": "854fa099e7baeef1641006fa0bf1065fa326735160d33ccf8ef1b52bb5dfc294",
+              "mem_viewer/js/playback-v2.js": "722915d9d5b580835d9bc3955e5c08bb7774cb1d2a0ed3efd46400746a13c3d2",
+              "mem_viewer/js/schedule.js": "c351f2851f35617b98dc338d334b27313fcd39c55880ea2b317289f0a73366e7",
+              "mem_viewer/styles/main.css": "0c7bd89db9038aa576c3d87407876faf1a7fc549ad3b42832254f4d834c9a690",
+              "mem_viewer/styles/v2.css": "732b2f5bd4c75b4bbc909ef0579f67b1dfbf994483c235fcef608632792aa3b7",
+              "pass-ir/index.html": "14694696cd85db09dd5d351be5898f23b506ab5799d53bb49868c3d6411f65cf",
+              "pass-ir/samples/glm-ifa/TensorGraph/TENSOR_ifa_func_kernel.json": "ec6e94e6b43fd50c7ee7bef6f8fb2380cda016528c5b864100f748ed3ee7a8a9",
+              "reports/pto-ascend-cann-ux-report.html": "c581ec6edc8b08c89eacbabae7269ef47f85f2446b1c39b3f358785d38e5386b",
+              "swimlane/app.js": "56f0a56c78efe6677c6ab5be4b3b552e8228c6d5e247443800c0f4aad210c80c",
+              "swimlane/data.js": "e5e6191da69634bedf4f09e33b14f378c4762bd24baa9615e2119726730956c0",
+              "swimlane/index.html": "6d3e793f7a81914bb07ba89b91efb60404894a7b1b1e2fe2c1cd6f5540d53125",
+              "swimlane/styles.css": "f8e7709d0dd222aa0db81359616aa9611430621ce3ef62429c2ecc0c999e1cb2",
+              "tiling/index.html": "b4a0903ab1f43ae3c860dcf87a40829096e283f40e22dc66ade9e0db1c8489bc",
+              "tiling/src/app.js": "c4cd96b29d5c8aa2e5d99170d8d281f6f682ad4cd43d1319453a1e1b16f886df",
+              "tiling/src/styles.css": "59c961d13b09fcafe3bfbbde050bc577b37877cf1781ce2865c29c6f2d1324b7",
+              "train/training-run-twin.css": "05bf77ebefbe15c9bf5dd85d680bb9ae7331b9b4712146bc9a2114e61ff8ed00",
+              "train/training-run-twin.html": "ab3042138b1bd55f5ccb9f4165fd2ddc370ab0d766b9d57c4f3827444a922b03",
+              "train/training-run-twin.js": "aa49c93a9eea111dff525a40bc91a5c3890ecab8a1b756634bdcc3750be0eb4a"
+            },
+            "missing": [
+              "../../pto-design-system/css/style.css",
+              "../../pto-design-system/patterns/model-graphviz/pattern.css",
+              "../../pto-design-system/patterns/model-graphviz/pattern.js",
+              "../../pto-design-system/patterns/model-training-graphviz/pattern.css",
+              "../../pto-design-system/patterns/model-training-graphviz/pattern.js",
+              "../../pto-design-system/tokens/components.css",
+              "../../pto-design-system/tokens/foundation.css",
+              "../../pto-design-system/tokens/semantic.css",
+              "design-system-preview.html"
+            ],
+            "external": [
+              "https://cdn.jsdelivr.net/gh/IKKI2000/harmonyos-fonts@master/css/harmonyos_sans_sc.css"
+            ],
+            "excluded": [
+              "vendor/pto-design-system/css/style.css",
+              "vendor/pto-design-system/patterns/aic-core-object/pattern.css",
+              "vendor/pto-design-system/patterns/aic-core-object/pattern.js",
+              "vendor/pto-design-system/patterns/aiv-core-object/pattern.css",
+              "vendor/pto-design-system/patterns/aiv-core-object/pattern.js",
+              "vendor/pto-design-system/patterns/floating-playback-control/pattern.css",
+              "vendor/pto-design-system/patterns/floating-playback-control/pattern.js",
+              "vendor/pto-design-system/patterns/hardware-architecture-viewport/pattern.css",
+              "vendor/pto-design-system/patterns/hardware-architecture-viewport/pattern.js",
+              "vendor/pto-design-system/patterns/ide-frame/pattern.css",
+              "vendor/pto-design-system/patterns/ide-frame/pattern.js",
+              "vendor/pto-design-system/patterns/memory-architecture/pattern.css",
+              "vendor/pto-design-system/patterns/memory-architecture/pattern.js",
+              "vendor/pto-design-system/patterns/model-graphviz/pattern.css",
+              "vendor/pto-design-system/patterns/model-graphviz/pattern.js",
+              "vendor/pto-design-system/patterns/swimlane-task/pattern.css",
+              "vendor/pto-design-system/patterns/swimlane-task/pattern.js",
+              "vendor/pto-design-system/patterns/workbench-shell/pattern.css",
+              "vendor/pto-design-system/patterns/workbench-shell/pattern.js",
+              "vendor/pto-design-system/tokens/components.css",
+              "vendor/pto-design-system/tokens/foundation.css",
+              "vendor/pto-design-system/tokens/semantic.css"
+            ]
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/pto-ux-report.md": "3031169e538207652507521221502e106acfd5f4558c5f8ae77813f497713fdf"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "ascend-ecosystem",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/ascend-ecosystem.md"
+      ],
+      "variants": [],
+      "related": [
+        "hardware-native-systems",
+        "ascend-mind-platform",
+        "deepseek-migration"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pypto",
+          "url": null,
+          "path": "Insight/Ascend-ecosystem-whitepaper/index.html",
+          "revision": null,
+          "sha256": "6275ac9d01d09db55b51ba8d94419804ad426ea7aee2951cbc763ef4c84fb52d",
+          "actualSha256": "6275ac9d01d09db55b51ba8d94419804ad426ea7aee2951cbc763ef4c84fb52d",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "Insight/Ascend-ecosystem-whitepaper/index.html": "6275ac9d01d09db55b51ba8d94419804ad426ea7aee2951cbc763ef4c84fb52d",
+              "Insight/Ascend-ecosystem-whitepaper/shared.css": "2f5d1288e1333e2526a30fbd0c1ddc617911f569b8adca191fec0024c69e5c34"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/ascend-ecosystem.md": "b91c3346bc44afdb4c22d1e6072d0ae990da8482938f5fd909d0907c8c882c27"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "ascend-mind-platform",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/ascend-mind-platform.md"
+      ],
+      "variants": [],
+      "related": [
+        "hardware-native-systems",
+        "ascend-ecosystem",
+        "deepseek-migration"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pypto",
+          "url": null,
+          "path": "Insight/Ascend-ecosystem2-whitepaper/index.html",
+          "revision": null,
+          "sha256": "4ddf57d68bf9731b8af20b756c858ac10acd9674cfce8fab2d417bec10448291",
+          "actualSha256": "4ddf57d68bf9731b8af20b756c858ac10acd9674cfce8fab2d417bec10448291",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "Insight/Ascend-ecosystem2-whitepaper/index.html": "4ddf57d68bf9731b8af20b756c858ac10acd9674cfce8fab2d417bec10448291",
+              "Insight/Ascend-ecosystem2-whitepaper/shared.css": "088e909f72cec7cd5967bf1eedbec5f1f936e09bfce6c8c58fbda23124838986"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/ascend-mind-platform.md": "e59b0505223af6283e952b012d3d8ed0fb5f944efefa3296ffb52de994f6998a"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "deepseek-migration",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/deepseek-migration.md"
+      ],
+      "variants": [],
+      "related": [
+        "hardware-native-systems",
+        "ascend-ecosystem",
+        "ascend-mind-platform"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pypto",
+          "url": null,
+          "path": "Insight/dpsk模型迁移-whitepaper/index.html",
+          "revision": null,
+          "sha256": "891de58fe3b043d51eda6547187e1a58a805147f1c758b6ee5d2568f647a2e2e",
+          "actualSha256": "891de58fe3b043d51eda6547187e1a58a805147f1c758b6ee5d2568f647a2e2e",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "Insight/dpsk模型迁移-whitepaper/index.html": "891de58fe3b043d51eda6547187e1a58a805147f1c758b6ee5d2568f647a2e2e",
+              "Insight/dpsk模型迁移-whitepaper/knowledge-map-theme.css": "fdd23314713be0bf4e80344c1443ed8188236c13e0eb373a3d04cb347d3766c4",
+              "Insight/dpsk模型迁移-whitepaper/shared.css": "1dfe4f5b8b4340f736371f9e766ba7a23f1bafe71125f6a995cbb8befea4b83b"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/deepseek-migration.md": "a316ea0fa47844af83ae2040fc09ef84111c663d4107a3844c5f6051012d6542"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "inference-knowledge-map",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/inference-knowledge-map.md"
+      ],
+      "variants": [],
+      "related": [
+        "pangu-communication",
+        "training-placement"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pypto",
+          "url": null,
+          "path": "Insight/knowledge-map-whitepaper/index.html",
+          "revision": null,
+          "sha256": "14f70571f653ad10dc98ad70b848fde282469c053a4c0a8c3f3de9758ead5f3d",
+          "actualSha256": "14f70571f653ad10dc98ad70b848fde282469c053a4c0a8c3f3de9758ead5f3d",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "Insight/knowledge-map-whitepaper/ds32_residual_architecture_main.svg": "60c8c351e4801704c950ed0ceafb9e8422a833acc0d3317510731bcfae311201",
+              "Insight/knowledge-map-whitepaper/index.html": "14f70571f653ad10dc98ad70b848fde282469c053a4c0a8c3f3de9758ead5f3d",
+              "Insight/knowledge-map-whitepaper/pypto-theme.css": "11889dea6ac65606e3e44885f8be3e677e2538b080737ce86c489d4bceb84f7e",
+              "Insight/knowledge-map-whitepaper/shared.css": "a719c1ec50069f77a301f3c07ea44ebd84fdd85503753070deebe77a823fd6cb"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/inference-knowledge-map.md": "a073de3bdeb69ed449ebd8e8c276956c6cbede003642023bb6e85a49e3ef0063"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "dynamo-product-analysis",
+      "type": "knowledge",
+      "visibility": "internal",
+      "entrypoints": [
+        "knowledge/dynamo-product-analysis.md"
+      ],
+      "variants": [],
+      "related": [
+        "pto-ux-report"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-09-16：已检查来源文件存在，并核对题名/章节与设计 scope；未进行技术事实复审或浏览器视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "pypto",
+          "url": null,
+          "path": "Insight/nvidia_dynamo_ux_product_analysis.html",
+          "revision": null,
+          "sha256": "57a5478aa7dcb9d1650c51cf72fe9770c27b4baacd1902edc13e465e21bd950f",
+          "actualSha256": "57a5478aa7dcb9d1650c51cf72fe9770c27b4baacd1902edc13e465e21bd950f",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "Insight/nvidia_dynamo_ux_product_analysis.html": "57a5478aa7dcb9d1650c51cf72fe9770c27b4baacd1902edc13e465e21bd950f"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "knowledge/dynamo-product-analysis.md": "895b20ff5763e5409cdc5aedbdcb8bcb1d2683de5ea53515fe3e7426324ac590"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "unpack-case3-inspector",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/unpack-case3-inspector/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "unpack-layout-inspector",
+        "operator-mapping-investigation"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-29：用户要求将新 demo 收录 Pattern；内容成熟度与验证证据分别记录。",
+        "已有来源与模型 / CPU 或测量数据检查记录；本轮检查打包、依赖和链接，不代表设备复现或自动视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/unpack-case3-inspector/index.html",
+          "sha256": "de54b568a836c38389aec08eeacffbf8fe5bd837cbd3ddf269a8631916698f34",
+          "url": null,
+          "revision": null,
+          "actualSha256": "de54b568a836c38389aec08eeacffbf8fe5bd837cbd3ddf269a8631916698f34",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/unpack-case3-inspector/index.html": "de54b568a836c38389aec08eeacffbf8fe5bd837cbd3ddf269a8631916698f34"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/unpack-case3/index.html",
+          "sha256": "ca8d14d2573e479e6001890f79bbf77826c743c41f21b8b962833e99c08154d1",
+          "url": null,
+          "revision": null,
+          "actualSha256": "ca8d14d2573e479e6001890f79bbf77826c743c41f21b8b962833e99c08154d1",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/prototypes/unpack-case3/index.html": "ca8d14d2573e479e6001890f79bbf77826c743c41f21b8b962833e99c08154d1"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/unpack-case3-inspector/index.html": "de54b568a836c38389aec08eeacffbf8fe5bd837cbd3ddf269a8631916698f34"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "scale-broadcast-inspector",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/scale-broadcast-inspector/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "expand-broadcast-inspector",
+        "operator-mapping-investigation"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-29：用户要求将新 demo 收录 Pattern；内容成熟度与验证证据分别记录。",
+        "已有来源与模型 / CPU 或测量数据检查记录；本轮检查打包、依赖和链接，不代表设备复现或自动视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/scale-broadcast-inspector/index.html",
+          "sha256": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95",
+          "url": null,
+          "revision": null,
+          "actualSha256": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/scale-broadcast-inspector/index.html": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/scale-investigation-trial/index.html",
+          "sha256": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95",
+          "url": null,
+          "revision": null,
+          "actualSha256": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/prototypes/scale-investigation-trial/index.html": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/scale-broadcast-inspector/index.html": "d743e3599ae86f147ec90b2c29d4d454992970cd346aac01dd30bd4675a82e95"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "rsfa-performance-comparison",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/rsfa-performance-comparison/index.html"
+      ],
+      "variants": [],
+      "related": [
+        "ai-infra-investigation",
+        "observability-design-style"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-29：用户要求将新 demo 收录 Pattern；内容成熟度与验证证据分别记录。",
+        "已有来源与模型 / CPU 或测量数据检查记录；本轮检查打包、依赖和链接，不代表设备复现或自动视觉验收。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/rsfa-performance-comparison/index.html",
+          "sha256": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+          "url": null,
+          "revision": null,
+          "actualSha256": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/patterns/rsfa-performance-comparison/app.js": "276f95ddc89f7802d98b30a86c57e82c7938eb3ce87c27d7de143aa96edadafd",
+              "ai-infra-research/patterns/rsfa-performance-comparison/design-tokens.css": "e34f224f6f86db4ae0bc9097ff08b98f8712b2d913e706b3a15eb2e4cdf2884e",
+              "ai-infra-research/patterns/rsfa-performance-comparison/index.html": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+              "ai-infra-research/patterns/rsfa-performance-comparison/liquid-glass-controls/liquid-glass.css": "c7deb86b934d96f632ed04d80ba01839f922471fd762db6fd11b5967f501d4bc",
+              "ai-infra-research/patterns/rsfa-performance-comparison/liquid-glass-controls/liquid-glass.js": "077d76e1431fb6400960d1ef8497359f8855b72e6d0a3e8396e5710effa4cf6c",
+              "ai-infra-research/patterns/rsfa-performance-comparison/model.js": "85708bb2d78b8347596e61b86407acefea55880d6d869e9cf15e10e99197db31",
+              "ai-infra-research/patterns/rsfa-performance-comparison/style.css": "ec6bd8fb6d35e262c36a12b96756e243b867496db17dda0e1ddccc692e84e93c",
+              "ai-infra-research/patterns/rsfa-performance-comparison/system-controls.css": "fc02ddae40720e72d7efe104ca90ca6e03522d75e50516fffe9b891567ce864d"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/rsfa-performance-trial/index.html",
+          "sha256": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+          "url": null,
+          "revision": null,
+          "actualSha256": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/prototypes/rsfa-performance-trial/app.js": "276f95ddc89f7802d98b30a86c57e82c7938eb3ce87c27d7de143aa96edadafd",
+              "ai-infra-research/prototypes/rsfa-performance-trial/design-tokens.css": "e34f224f6f86db4ae0bc9097ff08b98f8712b2d913e706b3a15eb2e4cdf2884e",
+              "ai-infra-research/prototypes/rsfa-performance-trial/index.html": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+              "ai-infra-research/prototypes/rsfa-performance-trial/liquid-glass-controls/liquid-glass.css": "c7deb86b934d96f632ed04d80ba01839f922471fd762db6fd11b5967f501d4bc",
+              "ai-infra-research/prototypes/rsfa-performance-trial/liquid-glass-controls/liquid-glass.js": "077d76e1431fb6400960d1ef8497359f8855b72e6d0a3e8396e5710effa4cf6c",
+              "ai-infra-research/prototypes/rsfa-performance-trial/model.js": "85708bb2d78b8347596e61b86407acefea55880d6d869e9cf15e10e99197db31",
+              "ai-infra-research/prototypes/rsfa-performance-trial/style.css": "ec6bd8fb6d35e262c36a12b96756e243b867496db17dda0e1ddccc692e84e93c",
+              "ai-infra-research/prototypes/rsfa-performance-trial/system-controls.css": "fc02ddae40720e72d7efe104ca90ca6e03522d75e50516fffe9b891567ce864d"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/rsfa-performance-comparison/app.js": "276f95ddc89f7802d98b30a86c57e82c7938eb3ce87c27d7de143aa96edadafd",
+          "patterns/rsfa-performance-comparison/design-tokens.css": "e34f224f6f86db4ae0bc9097ff08b98f8712b2d913e706b3a15eb2e4cdf2884e",
+          "patterns/rsfa-performance-comparison/index.html": "527cff550b53914ed70bac28ad804be2eda1c5ad5bf556f9ff5dc629da226cfb",
+          "patterns/rsfa-performance-comparison/liquid-glass-controls/liquid-glass.css": "c7deb86b934d96f632ed04d80ba01839f922471fd762db6fd11b5967f501d4bc",
+          "patterns/rsfa-performance-comparison/liquid-glass-controls/liquid-glass.js": "077d76e1431fb6400960d1ef8497359f8855b72e6d0a3e8396e5710effa4cf6c",
+          "patterns/rsfa-performance-comparison/model.js": "85708bb2d78b8347596e61b86407acefea55880d6d869e9cf15e10e99197db31",
+          "patterns/rsfa-performance-comparison/style.css": "ec6bd8fb6d35e262c36a12b96756e243b867496db17dda0e1ddccc692e84e93c",
+          "patterns/rsfa-performance-comparison/system-controls.css": "fc02ddae40720e72d7efe104ca90ca6e03522d75e50516fffe9b891567ce864d"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    },
+    {
+      "id": "rmsnorm-residency-reuse",
+      "type": "pattern",
+      "visibility": "internal",
+      "entrypoints": [
+        "patterns/rmsnorm-residency-reuse/index.html",
+        "patterns/rmsnorm-residency-reuse/fused-add.html",
+        "patterns/rmsnorm-residency-reuse/layer-norm-v4.html"
+      ],
+      "variants": [
+        {
+          "label": "RMSNorm · 950",
+          "content": "patterns/rmsnorm-residency-reuse/index.html",
+          "description": "打开 RMSNorm 整行驻留与两遍分块对照 · Ascend 950"
+        },
+        {
+          "label": "Add + RMSNorm · 910B",
+          "content": "patterns/rmsnorm-residency-reuse/fused-add.html",
+          "description": "打开 Fused Add RMSNorm 源码步骤、内存复用与硬件联动 · Ascend 910B"
+        },
+        {
+          "label": "LayerNormV4 · 950",
+          "content": "patterns/rmsnorm-residency-reuse/layer-norm-v4.html",
+          "description": "打开 LayerNormV4 两条 Host tiling 路径、UB 生命周期与 Kernel 源码核查 · Ascend 950"
+        }
+      ],
+      "related": [
+        "ai-infra-investigation",
+        "rsfa-performance-comparison"
+      ],
+      "skillRole": null,
+      "catalogValidation": [
+        "2026-10-30：按用户要求收录，封面采用用户指定截图。",
+        "离线模型与源码核对、页面交互已检查；尚未独立验证设备预测精度。",
+        "2026-10-30：同卡片收录独立 Fused Add RMSNorm；973 项模型检查及浏览器联动检查通过，未进行 NPU 实测。"
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/rmsnorm-performance-investigation/index.html",
+          "sha256": "2c9fa21e4c3967991cfe3be242cac13d965d5ac3aaa2ff3e40247a35a44ff55d",
+          "url": null,
+          "revision": null,
+          "actualSha256": "2c9fa21e4c3967991cfe3be242cac13d965d5ac3aaa2ff3e40247a35a44ff55d",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/prototypes/rmsnorm-performance-investigation/index.html": "2c9fa21e4c3967991cfe3be242cac13d965d5ac3aaa2ff3e40247a35a44ff55d"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/fused-add-rmsnorm-independent/index.html",
+          "sha256": "fc36808ef8c1b960fe36fcadc78b62772199b5372157ce8a926dad3c6352cd94",
+          "url": null,
+          "revision": null,
+          "actualSha256": "fc36808ef8c1b960fe36fcadc78b62772199b5372157ce8a926dad3c6352cd94",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/prototypes/fused-add-rmsnorm-independent/index.html": "fc36808ef8c1b960fe36fcadc78b62772199b5372157ce8a926dad3c6352cd94"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/prototypes/layernorm-v4-950/index.html",
+          "sha256": "eb3dc912f2657e2e27e1319833132880e56094fa734726058bd80ca9cb005b07",
+          "url": null,
+          "revision": null,
+          "actualSha256": "eb3dc912f2657e2e27e1319833132880e56094fa734726058bd80ca9cb005b07",
+          "status": "hash-match",
+          "dependencies": {
+            "sha256": {
+              "ai-infra-research/prototypes/layernorm-v4-950/index.html": "eb3dc912f2657e2e27e1319833132880e56094fa734726058bd80ca9cb005b07"
+            },
+            "missing": [],
+            "external": [],
+            "excluded": []
+          }
+        }
+      ],
+      "libraryDependencies": {
+        "sha256": {
+          "patterns/rmsnorm-residency-reuse/fused-add.html": "fc36808ef8c1b960fe36fcadc78b62772199b5372157ce8a926dad3c6352cd94",
+          "patterns/rmsnorm-residency-reuse/index.html": "2c9fa21e4c3967991cfe3be242cac13d965d5ac3aaa2ff3e40247a35a44ff55d",
+          "patterns/rmsnorm-residency-reuse/layer-norm-v4.html": "eb3dc912f2657e2e27e1319833132880e56094fa734726058bd80ca9cb005b07"
+        },
+        "missing": [],
+        "external": [],
+        "excluded": []
+      },
+      "integrationResources": {},
+      "interactionContracts": {},
+      "browserValidation": "not-run"
+    }
+  ]
+}

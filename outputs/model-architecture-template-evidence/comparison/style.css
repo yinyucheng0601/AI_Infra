@@ -1,0 +1,65 @@
+:root {
+  color-scheme: dark;
+  --surface:#161616; --card:#202020; --ink:#eee; --secondary:#a6a6a6;
+  --faint:#363636; --high:#c1f278; --only:#f6bd83; --field:#272725;
+}
+[data-theme=light] {
+  color-scheme:light;
+  --surface:#eee; --card:#f9f9f9; --ink:#151515; --secondary:#4c4c4c;
+  --faint:#d3d3d3; --high:#bbed68; --only:#834600; --field:#e8e8e6;
+}
+* {box-sizing:border-box}
+body {margin:0;background:radial-gradient(var(--faint) 1px,transparent 1px) 0 0/20px 20px var(--surface); color:var(--ink);font:13px/1.35 system-ui,sans-serif}
+main {max-width:1350px;margin:auto;padding:16px 34px 48px}
+.intro {display:flex; align-items:start; justify-content:space-between;margin-bottom:10px}
+h1 {font-size:26px;letter-spacing:-.035em;margin:0}
+p {margin:.26em 0;color:var(--secondary)}
+h2,h3 {margin:0}
+h2 {font-size:19px;letter-spacing:-.03em;display:flex;gap:.5em;align-items:baseline}
+h2 strong {color:var(--high);font-weight:700}
+[data-theme=light] h2 strong {color:#487000}
+.paired {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.lane-title {padding:8px 12px;background:var(--surface);border-top:1px solid var(--faint)}
+.relation {margin-top:4px}
+.row-label {grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;padding:0 5px;margin:0 0 -7px;gap:8px}
+.row-label h3 {font-size:12px;font-weight:650}
+.row-label small {color:var(--secondary);font-size:10px}
+.relation[data-single] .row-label small {color:var(--only)}
+.edge, .absent {min-width:0;min-height:45px;border:0;border-radius:8px;background:var(--card);color:var(--ink);width:100%;margin:0}
+.edge {cursor:pointer;font:inherit;text-align:left;padding:5px 7px;display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);align-items:center;gap:6px}
+.endpoint {background:var(--field);border-radius:5px;display:flex;align-items:center;gap:5px;min-height:31px;padding:4px 8px;font-size:11px;font-weight:570}
+.endpoint svg {width:31px;flex-shrink:0}
+.arrow {width:100%;display:block;color:var(--secondary)}
+.arrow text {fill:currentColor;font:10px system-ui,sans-serif}
+.edge[aria-pressed=true] {background:var(--high); color:#141411}
+.edge[aria-pressed=true] .endpoint {background:rgba(0,0,0,.08)}
+.edge[aria-pressed=true] .arrow {color:#314512}
+.edge[data-active-origin] .arrow {color:#15160c}
+.absent {display:flex;align-items:center;gap:8px;padding:8px 14px;color:var(--secondary);background:var(--surface)}
+.absent .dash {font-size:16px;color:var(--only)}
+.absent[data-located] {color:var(--ink);background:var(--field)}
+#status {min-height:18px;font-size:12px;margin:8px 0}
+button {position:relative;background:var(--card);color:inherit;border:none;border-radius:999px;padding:7px 11px;cursor:pointer}
+button:focus-visible {outline:none;text-decoration:underline;text-underline-offset:5px}
+.edge:focus-visible .endpoint {text-decoration:underline;text-underline-offset:3px}
+button[data-tip]:is(:hover,:focus-visible)::after {content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:12px;width:max-content;max-width:220px;padding:4px 8px;background:var(--ink);color:var(--surface);border-radius:5px;font-size:10px;z-index:4;pointer-events:none}
+#theme {font-size:20px;padding:4px 9px}
+#theme[data-tip]::after {left:auto;right:0;top:calc(100% + 4px);bottom:auto}
+.evidence {min-width:0;padding:7px 10px;background:var(--surface);border-top:1px solid var(--faint)}
+.evidence-bar {display:flex;justify-content:space-between;align-items:center}
+.evidence h3 {font-size:12px}
+.evidence p {font-size:11px}
+.evidence button {font-size:11px}
+.source {margin-top:8px}
+.source summary {cursor:pointer;font-weight:650}
+.source pre {max-height:180px;overflow:auto;background:var(--card);border-radius:6px;padding:11px 9px;font-size:11px}
+.source .offset {color:var(--secondary);display:inline-block;width:5em;user-select:none}
+[hidden] {display:none!important}
+@media(max-width:750px) {
+  main {padding:12px}
+  .paired {gap:5px}
+  .edge {grid-template-columns:minmax(0,1fr) 23px minmax(0,1fr);gap:2px;padding:4px}
+  .endpoint {padding:4px;overflow-wrap:anywhere}
+  .endpoint svg,.arrow text {display:none}
+  .row-label small {text-align:right}
+}

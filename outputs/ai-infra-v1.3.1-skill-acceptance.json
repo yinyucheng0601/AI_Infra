@@ -1,0 +1,81 @@
+{
+  "bundleSha256": "7c15f409956e9eef54b4dd30fa44ed9325f8fc703fa0474f3e5dad17a496f2f9",
+  "installedFilesVerified": 182,
+  "browser": {
+    "catalog": {
+      "path": "ai-infra-research/catalog/assets.json",
+      "sha256": "b41da058c03018049f2a731ab1ffa08523e74ef854036b8a63c0bca155572db0",
+      "version": 1
+    },
+    "viewport": [
+      1440,
+      1000
+    ],
+    "results": [
+      {
+        "id": "unpack-layout-inspector",
+        "entry": "patterns/unpack-layout-inspector/index.html",
+        "sha256": "148bbd86223305c11efc679ba60dcd0d977d18c6b5d1a505771e1bf756bc35ef",
+        "checks": [
+          "zoom",
+          "drag pan",
+          "configuration change",
+          "source inspector"
+        ],
+        "status": "passed"
+      },
+      {
+        "id": "model-architecture-v41",
+        "entry": "patterns/model-architecture-v4/index.html",
+        "sha256": "8c2e613ab418071800fb58c7255a44ad51ccfd2523989a3f206961f80be69804",
+        "checks": [
+          "renderer mount and API",
+          "legend toggle",
+          "theme change",
+          "information-layer toggle"
+        ],
+        "status": "passed"
+      }
+    ]
+  },
+  "engineering": {
+    "package_version": "1.3.1",
+    "executed_at_utc": "2026-11-28T02:08:08.460060+00:00",
+    "checks": [
+      {
+        "name": "package_structure_and_json",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "PASS package structure/json: 37 required paths; 37 manifest hashes",
+        "stderr": ""
+      },
+      {
+        "name": "graph_schema_and_semantics",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "lowered-value: VALID — Registered endpoints, context and evidence references passed\nbufferization: CANDIDATE — Need compiler bufferization output.\nstorage: INSUFFICIENT_EVIDENCE — Matching source evidence required\nplacement: AMBIGUOUS — No pinned launch-to-device correlation.\nPASS structure and graph semantics: 2 graphs",
+        "stderr": ""
+      },
+      {
+        "name": "python_syntax",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "name": "contract_unit_tests",
+        "status": "passed",
+        "returncode": 0,
+        "stdout": "Relation compatibility: 17 relations × 17 × 17 = 4913 checks",
+        "stderr": "test_approved_mapping_candidate (test_contracts.ContractTests.test_approved_mapping_candidate) ... ok\ntest_fixture_edges_resolve (test_contracts.ContractTests.test_fixture_edges_resolve) ... ok\ntest_invalid_layer_does_not_leak (test_contracts.ContractTests.test_invalid_layer_does_not_leak) ... ok\ntest_rank_collective_participants_exist (test_contracts.ContractTests.test_rank_collective_participants_exist) ... ok\ntest_trace_normalization_preserves_unknowns (test_contracts.ContractTests.test_trace_normalization_preserves_unknowns) ... ok\ntest_trace_observed_when_timestamp_present (test_contracts.ContractTests.test_trace_observed_when_timestamp_present) ... ok\ntest_unknown_mapping_stays_unresolved (test_contracts.ContractTests.test_unknown_mapping_stays_unresolved) ... ok\ntest_cross_process_interval_cannot_confirm_containment (test_contracts.ScopedTraceTests.test_cross_process_interval_cannot_confirm_containment) ... ok\ntest_cross_scope_and_revision_rejected (test_contracts.ScopedTraceTests.test_cross_scope_and_revision_rejected) ... ok\ntest_duplicate_identity_rejected (test_contracts.ScopedTraceTests.test_duplicate_identity_rejected) ... ok\ntest_invalid_measurements_stay_unknown (test_contracts.ScopedTraceTests.test_invalid_measurements_stay_unknown) ... ok\ntest_missing_evidence_cannot_confirm (test_contracts.ScopedTraceTests.test_missing_evidence_cannot_confirm) ... ok\ntest_projected_graph_has_two_confirmed_edges (test_contracts.ScopedTraceTests.test_projected_graph_has_two_confirmed_edges) ... ok\ntest_raw_records_must_support_the_mapping (test_contracts.ScopedTraceTests.test_raw_records_must_support_the_mapping) ... ok\ntest_same_name_without_ids_stays_distinct_in_batch (test_contracts.ScopedTraceTests.test_same_name_without_ids_stays_distinct_in_batch) ... ok\ntest_schema_rejects_incomplete_object_ref (test_contracts.ScopedTraceTests.test_schema_rejects_incomplete_object_ref) ... ok\ntest_source_rejects_edited_native_evidence (test_contracts.ScopedTraceTests.test_source_rejects_edited_native_evidence) ... ok\ntest_wrong_direction_rejected (test_contracts.ScopedTraceTests.test_wrong_direction_rejected) ... ok\ntest_fetch_and_stylesheet_use_their_respective_browser_bases (test_library_dependencies.LibraryDependencyTests.test_fetch_and_stylesheet_use_their_respective_browser_bases) ... ok\ntest_all_registered_kind_combinations (test_relation_rules.RelationRulesTests.test_all_registered_kind_combinations) ... ok\ntest_context_conflicts (test_relation_rules.RelationRulesTests.test_context_conflicts) ... ok\ntest_distinct_scope_is_not_an_identity_merge (test_relation_rules.RelationRulesTests.test_distinct_scope_is_not_an_identity_merge) ... ok\ntest_example_builder_blocks_invalid_output (test_relation_rules.RelationRulesTests.test_example_builder_blocks_invalid_output) ... ok\ntest_incomparable_clock_and_disjoint_intervals (test_relation_rules.RelationRulesTests.test_incomparable_clock_and_disjoint_intervals) ... ok\ntest_instance_definition_cardinality (test_relation_rules.RelationRulesTests.test_instance_definition_cardinality) ... ok\ntest_invalid_kind_or_direction_is_rejected_even_for_candidate (test_relation_rules.RelationRulesTests.test_invalid_kind_or_direction_is_rejected_even_for_candidate) ... ok\ntest_machine_report_fails_for_unregistered_relation (test_relation_rules.RelationRulesTests.test_machine_report_fails_for_unregistered_relation) ... ok\ntest_missing_context_or_unrelated_evidence (test_relation_rules.RelationRulesTests.test_missing_context_or_unrelated_evidence) ... ok\ntest_rmsnorm_output_preserves_uncertainty (test_relation_rules.RelationRulesTests.test_rmsnorm_output_preserves_uncertainty) ... ok\ntest_source_scope_and_build_conflicts (test_relation_rules.RelationRulesTests.test_source_scope_and_build_conflicts) ... ok\n\n----------------------------------------------------------------------\nRan 30 tests in 2.168s\n\nOK"
+      }
+    ],
+    "passed": 4,
+    "failed": 0,
+    "upstream_pypto_data_scan": "not_run_inventory_use_scan_pypto_data",
+    "scoped_graph_tests": "synthetic records; raw capture validation is a separate command",
+    "browser_visual_validation": "not_run",
+    "device_runtime_validation": "not_run"
+  }
+}

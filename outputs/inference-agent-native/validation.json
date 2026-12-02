@@ -1,0 +1,78 @@
+{
+  "static": {
+    "status": "pass",
+    "checks": [
+      "Application and data pass node --check",
+      "Both reported fractions fall between old and merged thresholds"
+    ]
+  },
+  "browser": {
+    "status": "interaction smoke passed",
+    "attempts": [
+      "Loopback debugging denied by sandbox with EPERM",
+      "Pipe debugging did not return assertions",
+      "Headless dump-dom terminated with signal 6",
+      "In-app browser timed out opening local HTML"
+    ],
+    "engine": "Chrome headless",
+    "viewport": [
+      1440,
+      900
+    ],
+    "checks": [
+      "Initial button opens investigation and focuses an output",
+      "Delayed result remains in its initiating revision",
+      "Return restores output selection and its result",
+      "Threshold recalculation presents missing device evidence"
+    ],
+    "method": "File URL smoke harness loads the original application scripts and asserts browser DOM states",
+    "visual_inspection": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "observed": "Result readout readable; inspection found tick labels offset from chart coordinates and keyboard outline conflicted with project selection language",
+      "corrections": "Aligned axis ticks to data scale, distinguished focus with underline, wrapped revision text"
+    },
+    "narrow_smoke": {
+      "requested_window": [
+        390,
+        900
+      ],
+      "status": "pass",
+      "checks": [
+        "Original application scripts completed the interaction path",
+        "Document scrollWidth did not exceed innerWidth"
+      ],
+      "gap": "Headless engine actual innerWidth not captured"
+    }
+  },
+  "device": "unverified",
+  "agentRuntime": "case replay",
+  "pending": [
+    "Pattern integration",
+    "Full community pagination",
+    "Final desktop visual comparison and keyboard traversal"
+  ],
+  "graph": {
+    "status": "pass",
+    "schema": "1.0",
+    "objects": 9,
+    "edges": 8,
+    "validator": "Skill validate_graph.py with locally cached jsonschema dependencies"
+  },
+  "cache_replay": {
+    "status": "interaction smoke passed",
+    "engine": "Chrome headless",
+    "width": 1440,
+    "checks": [
+      "Per-topology response counts and DDR LOAD status",
+      "Selection and pending result scope isolation",
+      "Restore revision and completed result when returning"
+    ],
+    "pending": [
+      "Visual review",
+      "Device and runtime qualification"
+    ]
+  }
+}

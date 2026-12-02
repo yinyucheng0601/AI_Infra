@@ -5,7 +5,12 @@ required=["AGENTS.md","README.md","VERSION","config/repository-lock.json","confi
 required += [f"skills/{x}/SKILL.md" for x in ["ai-infra-investigation","llm-compute-diagrams","ai-infra-glyphs","observability-design-style","design-spatial-systems-ui","operator-mapping-investigation"]]
 required += [f"tests/fixtures/{x}.json" for x in ["tensor-cross-layer","pytorch-pypto-operator","rank-sharding-collective","glyph-pattern-routing"]]
 required += ["requirements.txt", "schemas/scoped-execution-graph.schema.json",
-             "adapters/deepseek_capture.py", "scripts/build_trace_example.py"]
+             "adapters/deepseek_capture.py", "scripts/build_trace_example.py",
+             "schemas/relation-graph.schema.json", "specs/relation-rules.json",
+              "tests/fixtures/rmsnorm-relation-graph.json", "tests/test_relation_rules.py",
+             "adapters/unpack_source.py", "scripts/adapt_unpack.py", "examples/unpack-configs.json"]
+required += ["adapters/library_dependencies.py", "scripts/register_design_assets.py",
+             "tests/design_assets_browser.cjs", "tests/test_library_dependencies.py"]
 missing = [path for path in required if not (ROOT / path).is_file()]
 manifest = json.loads((ROOT / "manifest.json").read_text())
 if manifest["version"] != (ROOT / "VERSION").read_text().strip():

@@ -13,19 +13,19 @@ function facts(n,data){
  const seen=new Set();for(const e of links){const key=[e.source===id?'输出':'输入',e.tensor?.shape,e.tensor?.dtype].join(' · ');if(seen.has(key))continue;seen.add(key);if(e.tensor?.shape)add('shape',`${e.source===id?'输出':'输入'} ${e.tensor.name}: ${e.tensor.shape}`,'derived',e.provenance||[],e.id);if(e.tensor?.dtype)add('precision',`${e.source===id?'输出':'输入'} ${e.tensor.name}: ${e.tensor.dtype}`,'source',e.provenance||[],e.id);}
  if(a.dtype)add('precision',`配置 dtype: ${a.dtype}`);
  if(/(?:^|\/)norm$/.test(id)&&id.startsWith('v41/layer/'))add('precision','RMSNorm: FP32 归约，输出回到输入 dtype','source',[ref(287,294,'RMSNorm.forward')]);
- if(/\/(attention|ffn)\/pre$/.test(id))add('precision','HC Pre: FP32 加权求和，输出回到输入 dtype','source',[ref(959,962,'Block.hc_pre')]);
- if(/\/(attention|ffn)\/mixes$/.test(id))add('precision','HC Mixes: flatten 后转 FP32','source',[ref(950,957,'Block.hc_mixes')]);
- if(/\/moe\/reduce$/.test(id))add('precision','路由专家输出使用 FP32 累加','source',[ref(891,906,'MoE.forward')]);
- if(/\/attn\/index\/q$/.test(id))add('precision','Q 执行 FP4 act quant；此标记不表示缓存物理打包位宽','source',[ref(551,553,'Indexer.forward')]);
+ if(id.startsWith('v41/')&&/\/(attention|ffn)\/pre$/.test(id))add('precision','HC Pre: FP32 加权求和，输出回到输入 dtype','source',[ref(959,962,'Block.hc_pre')]);
+ if(id.startsWith('v41/')&&/\/(attention|ffn)\/mixes$/.test(id))add('precision','HC Mixes: flatten 后转 FP32','source',[ref(950,957,'Block.hc_mixes')]);
+ if(id.startsWith('v41/')&&/\/moe\/reduce$/.test(id))add('precision','路由专家输出使用 FP32 累加','source',[ref(891,906,'MoE.forward')]);
+ if(id.startsWith('v41/')&&/\/attn\/index\/q$/.test(id))add('precision','Q 执行 FP4 act quant；此标记不表示缓存物理打包位宽','source',[ref(551,553,'Indexer.forward')]);
  if(n.stateType)add('storage',`源码角色: ${n.stateType}${a.persistent!==undefined?' · persistent='+a.persistent:''}`);
- if(/\/attn\/window(?:\/cache)?$/.test(id)){
+ if(id.startsWith('v41/')&&/\/attn\/window(?:\/cache)?$/.test(id)){
   add('storage','window_kv_cache: 128 token 环形缓存','source',[ref(701,721,'Attention._window_kv')]);
   add('control','Prefill 使用当前块 KV 并填充窗口；Decode 写 start_pos % 128 槽位','source',[ref(701,721,'Attention._window_kv')]);
  }
  if(a.source_layer!==undefined)add('control',`复用 L${a.source_layer} 状态`);
  for(const key of ['compress_ratio','kv_source_layer','index_source_layer','coefficient_source','pre_mix_for','iterations'])if(a[key]!==undefined)add('control',`${key}: ${a[key]}`);
- if(/\/attn\/compress(?:\/|$)/.test(id))add('control','ratio > 1 时，未完成的压缩组跨 Decode step 保存在 kv_state / score_state','source',[ref(458,489,'Compressor.forward')]);
- if(/\/moe\/experts(?:\/|$)/.test(id))add('count','每个 token 选择 6 / 384；每个 rank 仅调用 counts[i] > 0 的本地专家。实际调用数取决于路由','source',[ref(891,906,'MoE.forward')],'当前主干层、当前 forward');
+ if(id.startsWith('v41/')&&/\/attn\/compress(?:\/|$)/.test(id))add('control','ratio > 1 时，未完成的压缩组跨 Decode step 保存在 kv_state / score_state','source',[ref(458,489,'Compressor.forward')]);
+ if(id.startsWith('v41/')&&/\/moe\/experts(?:\/|$)/.test(id))add('count','每个 token 选择 6 / 384；每个 rank 仅调用 counts[i] > 0 的本地专家。实际调用数取决于路由','source',[ref(891,906,'MoE.forward')],'当前主干层、当前 forward');
  if(a.iterations)add('count',`配置迭代次数: ${a.iterations}`,'source',refs,'当前节点配置；不等于 kernel/task 数');
  if(/^v41\/layer\/\d+$/.test(id))add('count','此具体主干层在一次 Transformer.forward 中调用一次','derived',[ref(1264,1270,'Transformer.forward')],'单次主干 forward；不含独立 forward_spec');
  if(/^v41\/layer\/\d+\/attn\/index\/weight$/.test(id))add('sync','world_size > 1: dist.all_reduce(index_score)','source',[ref(556,560,'Indexer.forward')]);
@@ -56,19 +56,22 @@ function decorate(host,graph,data,active){
  const ns='http://www.w3.org/2000/svg';
  const make=(tag,attrs={})=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el;};
  for(const n of graph.nodes){
-  if(n.role==='residual-annotation'||/HC Post.*Residual Merge/.test(n.label||''))continue;
+  if(n.role==='residual-annotation'||n.residualVariant)continue;
   const el=host.querySelector(`[data-node-id="${CSS.escape(n.id)}"]`);if(!el)continue;
+  const formalGlyph=el.querySelector('.v41-formal-glyph');
+  const tensorSurface=formalGlyph?.querySelector('.ai-role-outline');
   const all=facts(n,data),rows=[];
-  if(enabled.has('shape')){const shapes=[...new Set(all.shape.flatMap(r=>r.value.match(/\[[^\]]+\]/g)||[]))];if(shapes.length)rows.push({key:'shape',value:shapes.slice(0,2).join(' → ')});}
+  if(enabled.has('shape')){const shapes=[...new Set(all.shape.flatMap(r=>r.value.match(/\[[^\]]+\]/g)||[]))];if(shapes.length&&(shapes.length>1||!tensorSurface||!n.tensorDetail?.includes(shapes[0])))rows.push({key:'shape',value:shapes.slice(0,2).join(' → ')});}
   if(enabled.has('precision')){const dtype=[...new Set(all.precision.flatMap(r=>r.value.match(/(?:bf16|fp32|fp16|fp8|fp4|int32|int64)/gi)||[]).map(v=>v.toUpperCase()))];if(dtype.length)rows.push({key:'precision',value:dtype.join(' / ')});}
   if(rows.length===2&&rows[0].key==='shape'&&rows[1].key==='precision'){rows[0]={key:'shape precision',shape:rows[0].value,precision:rows[1].value,value:rows[0].value+' · '+rows[1].value};rows.pop();}
   if(enabled.has('storage'))for(const key of ['memory_space','execution_unit'])if(n.attrs?.[key])rows.push({key:'storage',value:n.attrs[key]});
-  if(enabled.has('control')&&['cache','buffer'].includes(n.stateType)){el.classList.add('v41-control-object');const rect=el.querySelector('rect');if(rect){rect.style.strokeDasharray='6 4';rect.style.strokeWidth='2';}}
+  if(enabled.has('control')&&['cache','buffer'].includes(n.stateType)){el.classList.add('v41-control-object');const rect=tensorSurface||el.querySelector(':scope > rect');if(rect){rect.style.strokeDasharray='6 4';rect.style.strokeWidth='2';}}
   if(!rows.length)continue;
   const title=make('title');title.textContent=summary(n,data,[...enabled]).filter(p=>p.rows.length).map(p=>p.label+'\n'+p.rows.map(r=>r.value).join('\n')).join('\n\n');el.append(title);
-  // Preserve names and side-input source labels; only replace the property strip.
-  const spans=el.querySelectorAll('tspan');if(n.tensorName&&spans.length){if(spans[1])spans[1].remove();spans[0].setAttribute('y',rows.length>1?'-15':'-9');}else{const label=el.querySelector('.pto-model-graphviz-node-label');if(label)label.setAttribute('y',Number(label.getAttribute('y'))-(rows.length>1?15:9));}
-  rows.slice(0,2).forEach((row,i)=>{const text=make('text',{x:0,y:rows.length>1?6+i*16:18,'text-anchor':'middle',class:'v41-information-label','pointer-events':'none','data-layer':row.key});const budget=Math.max(10,Math.floor((n.width-30)/7));if(row.precision){const shapeBudget=Math.max(6,budget-row.precision.length-3);const shape=row.shape.length>shapeBudget?row.shape.slice(0,shapeBudget-1)+'…':row.shape;text.textContent=shape+' · '+row.precision;}else text.textContent=row.value.length>budget?row.value.slice(0,budget-1)+'…':row.value;el.append(text);});
+  // The renderer owns text inside formal glyphs. Place overlay rows below them.
+  const label=el.querySelector('.pto-model-graphviz-node-label');
+  if(label)label.setAttribute('y',Number(label.getAttribute('y'))-(rows.length>1?15:9));
+  rows.slice(0,2).forEach((row,i)=>{const y=formalGlyph?n.height/2+14+i*14:rows.length>1?6+i*16:18;const text=make('text',{x:0,y,'text-anchor':'middle',class:'v41-information-label','pointer-events':'none','data-layer':row.key});const budget=Math.max(10,Math.floor((n.width-30)/7));if(row.precision){const shapeBudget=Math.max(6,budget-row.precision.length-3);const shape=row.shape.length>shapeBudget?row.shape.slice(0,shapeBudget-1)+'…':row.shape;text.textContent=shape+' · '+row.precision;}else text.textContent=row.value.length>budget?row.value.slice(0,budget-1)+'…':row.value;el.append(text);});
  }
  for(const edge of graph.edges){
   const paths=host.querySelectorAll(`[data-source="${CSS.escape(edge.source)}"][data-target="${CSS.escape(edge.target)}"]`);

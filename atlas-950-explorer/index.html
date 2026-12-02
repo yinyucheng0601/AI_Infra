@@ -649,7 +649,7 @@ async function build(){
   frameOutline=new THREE.BoxHelper(shell,0xffffff);frameOutline.material.transparent=true;frameOutline.material.opacity=.8;rack.add(frameOutline);
   loaded=true;$('loading').classList.add('done');
   window.__atlas={ready:true,view:'rack',models:Object.keys(cache).length,sourceBrandRemoved:true};
-  selectView('rack',true);
+  selectView(Atlas950PartBinding.targetFor(location.search,'explorer')??'rack',true);
 }
 
 function tuneNetworkDetail(root){
@@ -749,6 +749,22 @@ function setDetailLighting(detail){
   });
 }
 
+/* START ATLAS 950 PART BINDING */
+const Atlas950PartBinding = (() => {
+  const parts = new Map([
+    ['compute-cabinet', { anatomy: 1, explorer: 'rack' }],
+    ['compute-drawer', { anatomy: 2, explorer: 'compute' }],
+    ['950dt-package', { anatomy: 4, explorer: 'npu-package' }]
+  ]);
+
+  return Object.freeze({
+    targetFor(search, surface) {
+      const part = parts.get(new URLSearchParams(search).get('part'));
+      return part && Object.hasOwn(part, surface) ? part[surface] : null;
+    }
+  });
+})();
+/* END ATLAS 950 PART BINDING */
 const views=Object.fromEntries([
  ['rack','计算机柜'],['compute','计算节点'],['inner','Inner'],['npu','NPU 模组'],['npu-package','950DT 封装示意'],['coldplate','液冷冷板'],['blindmate','浮动盲插接口'],['disks','Disks'],['cpu','CPU（示意）'],['ram','DRAM'],['power-connector','Power Connector'],['network-connectors','Network Connectors'],['fans','Fans'],['airflow-shroud','Airflow Shroud'],['network','灵衢互联'],['switch-inner','Inner'],['orthogonal','正交对接示意'],['cooling','液冷系统'],['power','供电系统'],['patch','配线面板']
 ].map(([id,title])=>[id,{title}]));

@@ -44,10 +44,8 @@ infer_css=read('layer_stack/inference-layer-stack.css')
 palette=infer_css.splitlines()[1:3]
 palette='\n'.join(palette).replace(':root','#training-stack').replace('#training-stack[data-theme=light]',':root[data-theme=light] #training-stack')
 with (HERE/'stack-shell-source.css').open('a') as out: out.write('\n'+palette+'\n#training-stack .external-layer-number{fill:var(--muted);stroke:var(--bg);font-size:13px;font-family:monospace}\n#training-stack .external-layer-number.active,#training-stack .external-layer-number.preview{fill:var(--ink);font-size:18px}\n')
-front=read('layer_stack/layer-front.js')
 face=read('layer_stack/layer-stack-face.js')
-matrix=front[front.index('function matrix('):front.index('function tensor(')]
-face=face.replace("const {matrix,colors}=window.LayerFront.glyphs;", "const colors={activation:'#B1EF6B',weight:'#BCA0F3',gradient:'#79D4F2'};\n"+matrix)
+face=face.replace("const {colors}=window.LayerFront.glyphs;", "const colors={activation:'#B1EF6B',weight:'#BCA0F3',gradient:'#79D4F2'};")
 face=face.replace("document.getElementById('scene').prepend(defs)","document.getElementById('scene').prepend(defs)")
 face=face.replace('detailed=false,anomalySamples=[]','detailed=false,anomalySamples=[],dense=0,topk=8,lastLayer=47')
 face=face.replace("query?(active&&Number.isFinite(rms)?rms.toFixed(4):'—'):label", "label")

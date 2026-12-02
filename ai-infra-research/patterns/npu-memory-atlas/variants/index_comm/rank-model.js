@@ -10,7 +10,19 @@
  const dpReplica=c=>c.dp*(c.mode==='ortho'?c.ep:1);
  const lanes=c=>dpReplica(c)*c.cp;
  const world=c=>c.tp*c.pp*lanes(c);
- function rank(id,c){const lane=Math.floor(id/c.tp)%lanes(c),dp=lane%dpReplica(c);return {id,tp:id%c.tp,dp:lane,dpIndex:dp,cp:Math.floor(lane/dpReplica(c)),pp:Math.floor(id/(c.tp*lanes(c))),ep:dp%c.ep,edp:Math.floor(lane/c.ep)};}
+ const rankCoordinates=root.TrainingRankCoordinates || require('../../../training-graph/rank-pattern/coordinate-binding.js');
+ const rankBindings=new Map();
+ function rank(id,c){
+  const replicas=dpReplica(c),key=[c.tp,c.pp,c.cp,c.ep,replicas].join('/');
+  let binding=rankBindings.get(key);
+  if(!binding){
+   binding=rankCoordinates.bind({tp:c.tp,ep:c.ep,edp:replicas/c.ep,cp:c.cp,pp:c.pp},['tp','ep','edp','cp','pp']);
+   if(rankBindings.size>=16)rankBindings.clear();
+   rankBindings.set(key,binding);
+  }
+  const q=binding.decode(Number(id)),dp=q.edp*c.ep+q.ep,lane=q.cp*replicas+dp;
+  return {id,tp:q.tp,dp:lane,dpIndex:dp,cp:q.cp,pp:q.pp,ep:q.ep,edp:Math.floor(lane/c.ep)};
+ }
  function bounds(id,c){const r=rank(id,c);return [r.pp*c.layers/c.pp,(r.pp+1)*c.layers/c.pp];}
  function groups(id,c,layer=null){
   const r=rank(id,c),[lo,hi]=bounds(id,c),whole=layer===null,owned=whole||layer>=lo&&layer<hi;

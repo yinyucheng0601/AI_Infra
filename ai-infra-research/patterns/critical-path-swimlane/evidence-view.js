@@ -74,15 +74,19 @@ function mount(root,data,options={}){
   root.dispatchEvent(new CustomEvent('trace-evidence-selection',{bubbles:true,detail:{eventId:r.id,objectRef:{scope:E.scope,id:r.id},start:r.start,end:r.end,observedWorkerId:r.track==='runtime'?r.args.worker_id??null:null,runId:r.args.run_id??null,dispatchId:r.args.dispatch_id??null,evidence:'observed-host-runtime',physicalMappingVerified:false,networkPath:null,moeCommunication:null,layerProgress:null}}));
  }
  function recordTip(r){return r.name+'\n'+ms(r.start)+' → '+ms(r.end)+' · '+ms(r.end-r.start)+'\nPID '+r.pid+' · TID '+r.tid+'\n'+Object.entries(r.args).filter(([k])=>['run_id','dispatch_id','worker_id','step_id','inv','batch_size','actual_batch','new_tokens'].includes(k)).map(([k,v])=>k+'='+v).join(' · ');}
- function mark(r,y,h,X,parent=svg,value){
+ function mark(r,y,h,X,parent=svg,value,focusFill,segment){
   if(r.end<range[0]||r.start>range[1])return;
-  const state=related.get(r.id),fill=r.id===selected?'#e5df91':state==='temporal-candidate'?'#c09257':state?'#d4ce87':'#858585';
+  const state=related.get(r.id),fill=r.id===selected?'#e5df91':state==='temporal-candidate'?'#c09257':state?'#d4ce87':focusFill||'#858585';
   const x=X(Math.max(r.start,range[0])),w=Math.max(.7,X(Math.min(r.end,range[1]))-x);
-  const task=['scheduler','executor','orchestration','runtime','bind','runner'].includes(r.track);
+  const task=!segment&&['scheduler','executor','orchestration','runtime','bind','runner'].includes(r.track);
   if(task){const thin=1.4*740/Math.max(1,$('.stage').clientHeight,options.minCanvasHeight||0);y+=(h-thin)/2;h=thin;}
   const group=node(parent,'g',{'data-event':r.id,tabindex:0,role:'button','aria-label':r.name+' '+ms(r.end-r.start)});
   node(group,'rect',{x,y:y-3,width:Math.max(3,w),height:h+6,fill:'transparent'});
-  node(group,'rect',{x,y,width:w,height:h,rx:0,fill,opacity:selected&&!state?'.4':'1','pointer-events':'none'});
+  node(group,'rect',{x,y,width:segment?Math.max(.7,w-2):w,height:h,rx:0,fill,opacity:selected&&!state?'.4':'1','pointer-events':'none'});
+  if(segment&&w>=42){
+   const count=Math.floor((w-14)/7),label=segment.length>count?segment.slice(0,count-1)+'…':segment;
+   text(group,x+6,y+h*.68,label,'path-segment-label').setAttribute('pointer-events','none');
+  }
   control(group,()=>value||recordTip(r),onTransient);
   onTransient(group,'click',e=>{e.stopPropagation();chooseEvent(r);});
   onTransient(group,'keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();chooseEvent(r);}});
@@ -115,13 +119,55 @@ function mount(root,data,options={}){
  }
  function render(){
   hideTip();svg.replaceChildren();const width=$('.stage').clientWidth,height=Math.max($('.stage').clientHeight,options.minCanvasHeight||0);svg.style.height=height+'px';
-  const W=width,H=740;canvasScaleY=height/H;svg.setAttribute('viewBox','0 0 '+W+' '+height);svg.setAttribute('preserveAspectRatio','xMinYMin meet');
+  const W=width,H=740,pathHeight=65;canvasScaleY=Math.max(1,height-pathHeight)/H;svg.setAttribute('viewBox','0 0 '+W+' '+height);svg.setAttribute('preserveAspectRatio','xMinYMin meet');
   const left=W<800?142:172,right=W-18,X=t=>left+(t-range[0])/(range[1]-range[0])*(right-left);
   const defs=node(svg,'defs'),clip=node(defs,'clipPath',{id:clipId});node(clip,'rect',{x:left,y:0,width:right-left,height:H});
-  const plot=node(svg,'g',{'clip-path':'url(#'+clipId+')'});
-  const label=(name,y,fullName=name)=>{const el=text(svg,20,y+7,name,'sublabel');el.setAttribute('tabindex','0');el.setAttribute('role','img');el.setAttribute('aria-label',fullName);el.classList.add('lane-label');control(el,fullName,onTransient);return el;};
+  const pathTrack=node(svg,'g',{'data-track':'critical-path'});
+  const pathPlot=node(pathTrack,'g',{'clip-path':'url(#'+clipId+')'});
+  const steps=mode==='detail'?[data.steps[stepIndex]]:data.steps;
+  const focusColor='#e5a352',focusEvents=new Set(),pairs=[];
+  for(const step of steps){
+   const events=step.rawEventIds.map(id=>byId.get(id));
+   const runner=events.filter(event=>event?.track==='runner')
+    .reduce((latest,event)=>!latest||event.start>=latest.start?event:latest,null);
+   if(!runner)continue;
+   const bind=events.filter(event=>event?.track==='bind'&&event.pid===runner.pid&&event.end<=runner.start)
+    .reduce((latest,event)=>!latest||event.end>latest.end?event:latest,null);
+   if(bind){
+    focusEvents.add(bind.id);
+    pairs.push({bind,runner});
+    mark(bind,24/canvasScaleY,21/canvasScaleY,X,pathPlot,step.label+' · 同 lane 的 Host bind\n'+recordTip(bind),'#555','bind');
+   }
+   focusEvents.add(runner.id);
+   mark(runner,24/canvasScaleY,21/canvasScaleY,X,pathPlot,step.label+' · 最晚进入 runner_run 的 lane\n'+recordTip(runner),'#555','runner_run');
+  }
+  const lanes=node(svg,'g',{transform:'translate(0 '+pathHeight+')'});
+  const plot=node(lanes,'g',{'clip-path':'url(#'+clipId+')'});
+  const label=(name,y,fullName=name)=>{const el=text(lanes,46,y+7,name,'sublabel');el.setAttribute('tabindex','0');el.setAttribute('role','img');el.setAttribute('aria-label',fullName);el.classList.add('lane-label');control(el,fullName,onTransient);return el;};
   const row=(name,y,fullName=name)=>{label(name,y,fullName);node(plot,'line',{x1:left,x2:right,y1:y+11,y2:y+11,stroke:'#222'});};
-  text(svg,20,20,'Serving','layer');
+  const pathIcon=node(pathTrack,'g',{transform:'translate(20 5)'});
+  node(pathIcon,'circle',{cx:10,cy:10,r:10,fill:'#282828'});
+  const icon=node(pathIcon,'g',{transform:'translate(4 4)',fill:'none',stroke:'#aaa','stroke-width':1.15});
+  node(icon,'path',{d:'M2 2v4a4 4 0 0 0 4 4h4M2 2h8'});
+  for(const [x,y] of [[2,2],[10,2],[10,10]])node(icon,'circle',{cx:x,cy:y,r:1.4,fill:'#282828'});
+  const pathLabel=text(pathTrack,46,19/canvasScaleY,'关键路径','path-heading');
+  const axisOrigin=mode==='detail'?data.steps[stepIndex].absoluteStart:0;
+  for(const t of [range[0],(range[0]+range[1])/2])text(pathTrack,X(t),61/canvasScaleY,ms(t-axisOrigin),'path-tick');
+  const candidateLabel=node(pathLabel,'tspan',{dx:9,class:'path-status'},'候选');
+  candidateLabel.setAttribute('aria-hidden','true');
+  const pathHint='关键路径关注线索 · 每组最晚进入 runner_run 的 lane，从同 lane 的 bind 连到 runner_run 调用窗。虚线表示两段间隔。';
+  pathLabel.classList.add('lane-label');
+  pathLabel.setAttribute('tabindex','0');
+  pathLabel.setAttribute('aria-label',pathHint);
+  control(pathLabel,pathHint,onTransient);
+  function layerHeading(name,y,iconPath){
+   const heading=node(lanes,'g',{'data-lane-heading':name});
+   const badge=node(heading,'g',{transform:'translate(20 '+(y*canvasScaleY-12)+')','aria-hidden':'true'});
+   node(badge,'circle',{cx:9,cy:9,r:9,fill:'#282828',class:'lane-heading-badge'});
+   node(badge,'path',{d:iconPath,fill:'none',stroke:'#aaa','stroke-width':1, 'stroke-linecap':'round','stroke-linejoin':'round',class:'lane-heading-icon'});
+   text(heading,46,y+1,name,'layer');
+  }
+  layerHeading('Serving',20,'M4 5h10v3H4zM4 10h10v3H4zM6 6.5h1m-1 5h1');
   row('Requests',34,'Request Lifecycle · '+E.requests.length+' requests · start / queued / stream finished');
   E.requests.forEach((q,i)=>{
    const r=byId.get(q.eventIds.find(id=>byId.get(id).name==='http.stream_completion')||q.eventIds[0]);
@@ -132,7 +178,7 @@ function mount(root,data,options={}){
   for(const b of E.batchSamples){const r=byId.get(b.eventId);mark(r,96-b.value/peak*14,Math.max(2,b.value/peak*14),X,plot,b.kind+' · actual batch '+b.value+'\n'+recordTip(r));if(r.start>=range[0]&&r.start<=range[1]&&X(r.start)-lastBatchLabel>35){text(plot,X(r.start)+3,79,String(b.value));lastBatchLabel=X(r.start);}}
   row('Token Output',110,'Token Output · '+E.tokenSamples.reduce((n,t)=>n+(t.value||0),0)+' new_tokens · 服务端输出处理');
   for(const t of E.tokenSamples){const r=byId.get(t.eventId);mark(r,117-Math.min(12,t.value??0),Math.max(2,Math.min(12,t.value??0)),X,plot,'Server output · '+t.value+' new_tokens\n'+recordTip(r));}
-  text(svg,20,146,'Host','layer');
+  layerHeading('Host',146,'M4 5h10v6H4zM7 14h4m-2-3v3');
   for(const [track,y,name]of [['scheduler',161,'Scheduler'],['executor',183,'Executor']]){
    row(name,y,track==='scheduler'?'Global Scheduler · API process · scheduler.*':'Executor · shared serving worker process · PyptoExecutor.*');for(const r of records.filter(r=>r.track===track&&(track!=='executor'||r.name.startsWith('PyptoExecutor.'))))mark(r,y,8,X,plot);
   }
@@ -140,16 +186,21 @@ function mount(root,data,options={}){
    row(name,y,'WorkerProcess · '+phase+' · shared serving worker process');for(const r of records.filter(r=>r.track==='orchestration'&&(phase==='dispatch'?/dispatch_decode|batch_prefill|batch_decode/.test(r.name):r.name.includes(phase+'_decode'))))mark(r,y,6,X,plot);
   }
   label('Runtime',246,'Per-worker Runtime · node.submit / node.dispatch / node.frame_submit / node.complete · worker_id 0–15');
-  for(let dev=0;dev<16;dev++){const y=259+dev*8;text(svg,left-26,y+6,String(dev),'row-number');for(const r of records.filter(r=>r.track==='runtime'&&r.args.worker_id===dev))mark(r,y+(['node.submit','node.dispatch','node.frame_submit','node.complete'].indexOf(r.name))*1.4,1.2,X,plot);}
+  for(let dev=0;dev<16;dev++){const y=259+dev*8;text(lanes,left-26,y+6,String(dev),'row-number');for(const r of records.filter(r=>r.track==='runtime'&&r.args.worker_id===dev))mark(r,y+(['node.submit','node.dispatch','node.frame_submit','node.complete'].indexOf(r.name))*1.4,1.2,X,plot);}
   label('Bind',392,'Host bind · chip.run.bind · chip child PID ordinal，非物理设备编号');
   const pids=[...new Set(records.filter(r=>r.track==='bind').map(r=>r.pid))].sort((a,b)=>a-b);
-  pids.forEach((pid,i)=>{const y=408+i*7;text(svg,left-26,y+5,String(i),'row-number');for(const r of records.filter(r=>r.track==='bind'&&r.pid===pid))mark(r,y,4,X,plot);});
-  text(svg,20,546,'Device','layer');label('Runner',556,'Device Runner Execution · chip.run.runner_run · Host-side 调用窗，非芯片算子有效计算时间');
-  pids.forEach((pid,i)=>{const y=574+i*8;text(svg,left-26,y+6,String(i),'row-number');for(const r of records.filter(r=>r.track==='runner'&&r.pid===pid))mark(r,y,5,X,plot);});
+  pids.forEach((pid,i)=>{const y=408+i*7;text(lanes,left-26,y+5,String(i),'row-number');for(const r of records.filter(r=>r.track==='bind'&&r.pid===pid))mark(r,y,4,X,plot,undefined,focusEvents.has(r.id)?focusColor:undefined);});
+  layerHeading('Device',546,'M5 5h8v8H5zM8 8h2v2H8zM7 3v2m4-2v2m-4 8v2m4-2v2M3 7h2m-2 4h2m8-4h2m-2 4h2');label('Runner',556,'Device Runner Execution · chip.run.runner_run · Host-side 调用窗，非芯片算子有效计算时间');
+  pids.forEach((pid,i)=>{const y=574+i*8;text(lanes,left-26,y+6,String(i),'row-number');for(const r of records.filter(r=>r.track==='runner'&&r.pid===pid))mark(r,y,5,X,plot,undefined,focusEvents.has(r.id)?focusColor:undefined);});
+  for(const {bind,runner} of pairs){
+   const lane=pids.indexOf(runner.pid);
+   if(lane<0||bind.end===runner.start||runner.start<range[0]||bind.end>range[1])continue;
+   node(plot,'line',{x1:X(bind.end),x2:X(runner.start),y1:410+lane*7,y2:576.5+lane*8,stroke:focusColor,'stroke-dasharray':'3 4',opacity:.7,'pointer-events':'none'});
+  }
   const s=data.steps[stepIndex],d=diagnostic(s);
-  text(svg,left,732,s.id+' · Entry Skew '+ms(d.entry)+'   Completion Skew '+ms(d.completion),'sublabel').setAttribute('style','fill:#e5a352');
+  text(lanes,left,732,s.id+' · Entry Skew '+ms(d.entry)+'   Completion Skew '+ms(d.completion),'sublabel').setAttribute('style','fill:#e5a352');
   const span=range[1]-range[0],unit=Math.pow(10,Math.floor(Math.log10(span/6))),tick=Math.max(.001,Math.ceil(span/6/unit)*unit);
-  for(let t=Math.ceil(range[0]/tick)*tick;t<=range[1];t+=tick){const x=X(t);node(svg,'line',{x1:x,x2:x,y1:697,y2:702,stroke:'#777'});text(svg,x,713,mode==='detail'?(t-s.absoluteStart).toFixed(2)+' ms':t>=1000?(t/1000).toFixed(2)+' s':t.toFixed(tick<1?2:0)+' ms');}
+  for(let t=Math.ceil(range[0]/tick)*tick;t<=range[1];t+=tick){const x=X(t);node(svg,'line',{x1:x,x2:x,y1:697,y2:702,stroke:'#777'});text(lanes,x,713,mode==='detail'?(t-s.absoluteStart).toFixed(2)+' ms':t>=1000?(t/1000).toFixed(2)+' s':t.toFixed(tick<1?2:0)+' ms');}
   navigation.update({index:stepIndex,range});
   root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   picker.value=s.id;stepSelector.sync();$('.view-note').textContent=(mode==='overview'?'完整采集':'相对调用起点')+' · '+ms(span);

@@ -3948,12 +3948,12 @@
       "aligned": 4112,
       "tile": 4096,
       "whole": false,
-      "start": 0,
+      "start": 19,
       "end": 1,
       "shown": [
         0
       ],
-      "ticks": 25,
+      "ticks": 29,
       "events": [
         {
           "id": "4x4097/aiv48/core0/event/0",
@@ -4094,7 +4094,7 @@
           "chunk": 0,
           "line": 236,
           "parents": [
-            "4x4097/aiv48/core0/event/8"
+            "4x4097/aiv48/core0/event/10"
           ]
         },
         {
@@ -4106,11 +4106,27 @@
           "row": 0,
           "chunk": 0,
           "line": 240,
-          "parents": []
+          "parents": [
+            "4x4097/aiv48/core0/event/6"
+          ]
         },
         {
           "id": "4x4097/aiv48/core0/event/13",
           "index": 13,
+          "lane": 1,
+          "label": "c0 × RMS 倒数",
+          "kind": "norm",
+          "row": 0,
+          "chunk": 0,
+          "line": 254,
+          "parents": [
+            "4x4097/aiv48/core0/event/8",
+            "4x4097/aiv48/core0/event/12"
+          ]
+        },
+        {
+          "id": "4x4097/aiv48/core0/event/14",
+          "index": 14,
           "lane": 0,
           "label": "c0 γ → UB",
           "kind": "weight",
@@ -4120,22 +4136,35 @@
           "parents": []
         },
         {
-          "id": "4x4097/aiv48/core0/event/14",
-          "index": 14,
+          "id": "4x4097/aiv48/core0/event/15",
+          "index": 15,
           "lane": 1,
-          "label": "c0 × γ → Y",
+          "label": "c0 × γ",
           "kind": "norm",
           "row": 0,
           "chunk": 0,
           "line": 257,
           "parents": [
             "4x4097/aiv48/core0/event/13",
-            "4x4097/aiv48/core0/event/12"
+            "4x4097/aiv48/core0/event/14"
           ]
         },
         {
-          "id": "4x4097/aiv48/core0/event/15",
-          "index": 15,
+          "id": "4x4097/aiv48/core0/event/16",
+          "index": 16,
+          "lane": 1,
+          "label": "c0 Cast → Y",
+          "kind": "cast",
+          "row": 0,
+          "chunk": 0,
+          "line": 260,
+          "parents": [
+            "4x4097/aiv48/core0/event/15"
+          ]
+        },
+        {
+          "id": "4x4097/aiv48/core0/event/17",
+          "index": 17,
           "lane": 2,
           "label": "c0 Y → GM",
           "kind": "write",
@@ -4143,12 +4172,12 @@
           "chunk": 0,
           "line": 264,
           "parents": [
-            "4x4097/aiv48/core0/event/14"
+            "4x4097/aiv48/core0/event/16"
           ]
         },
         {
-          "id": "4x4097/aiv48/core0/event/16",
-          "index": 16,
+          "id": "4x4097/aiv48/core0/event/18",
+          "index": 18,
           "lane": 0,
           "label": "c1 X + R 再读",
           "kind": "reread",
@@ -4158,8 +4187,8 @@
           "parents": []
         },
         {
-          "id": "4x4097/aiv48/core0/event/17",
-          "index": 17,
+          "id": "4x4097/aiv48/core0/event/19",
+          "index": 19,
           "lane": 1,
           "label": "c1 Add FP32",
           "kind": "add",
@@ -4167,12 +4196,12 @@
           "chunk": 1,
           "line": 227,
           "parents": [
-            "4x4097/aiv48/core0/event/16"
+            "4x4097/aiv48/core0/event/18"
           ]
         },
         {
-          "id": "4x4097/aiv48/core0/event/18",
-          "index": 18,
+          "id": "4x4097/aiv48/core0/event/20",
+          "index": 20,
           "lane": 3,
           "label": "c1 Free X / R",
           "kind": "free",
@@ -4182,8 +4211,8 @@
           "parents": []
         },
         {
-          "id": "4x4097/aiv48/core0/event/19",
-          "index": 19,
+          "id": "4x4097/aiv48/core0/event/21",
+          "index": 21,
           "lane": 1,
           "label": "c1 Cast → R_out",
           "kind": "cast",
@@ -4191,12 +4220,12 @@
           "chunk": 1,
           "line": 232,
           "parents": [
-            "4x4097/aiv48/core0/event/17"
+            "4x4097/aiv48/core0/event/19"
           ]
         },
         {
-          "id": "4x4097/aiv48/core0/event/20",
-          "index": 20,
+          "id": "4x4097/aiv48/core0/event/22",
+          "index": 22,
           "lane": 2,
           "label": "c1 R_out → GM",
           "kind": "write",
@@ -4204,23 +4233,39 @@
           "chunk": 1,
           "line": 236,
           "parents": [
-            "4x4097/aiv48/core0/event/17"
+            "4x4097/aiv48/core0/event/21"
           ]
         },
         {
-          "id": "4x4097/aiv48/core0/event/21",
-          "index": 21,
+          "id": "4x4097/aiv48/core0/event/23",
+          "index": 23,
           "lane": 1,
           "label": "c1 Rsqrt / NR",
           "kind": "reduce",
           "row": 0,
           "chunk": 1,
           "line": 240,
-          "parents": []
+          "parents": [
+            "4x4097/aiv48/core0/event/6"
+          ]
         },
         {
-          "id": "4x4097/aiv48/core0/event/22",
-          "index": 22,
+          "id": "4x4097/aiv48/core0/event/24",
+          "index": 24,
+          "lane": 1,
+          "label": "c1 × RMS 倒数",
+          "kind": "norm",
+          "row": 0,
+          "chunk": 1,
+          "line": 254,
+          "parents": [
+            "4x4097/aiv48/core0/event/19",
+            "4x4097/aiv48/core0/event/23"
+          ]
+        },
+        {
+          "id": "4x4097/aiv48/core0/event/25",
+          "index": 25,
           "lane": 0,
           "label": "c1 γ → UB",
           "kind": "weight",
@@ -4230,22 +4275,35 @@
           "parents": []
         },
         {
-          "id": "4x4097/aiv48/core0/event/23",
-          "index": 23,
+          "id": "4x4097/aiv48/core0/event/26",
+          "index": 26,
           "lane": 1,
-          "label": "c1 × γ → Y",
+          "label": "c1 × γ",
           "kind": "norm",
           "row": 0,
           "chunk": 1,
           "line": 257,
           "parents": [
-            "4x4097/aiv48/core0/event/22",
-            "4x4097/aiv48/core0/event/21"
+            "4x4097/aiv48/core0/event/24",
+            "4x4097/aiv48/core0/event/25"
           ]
         },
         {
-          "id": "4x4097/aiv48/core0/event/24",
-          "index": 24,
+          "id": "4x4097/aiv48/core0/event/27",
+          "index": 27,
+          "lane": 1,
+          "label": "c1 Cast → Y",
+          "kind": "cast",
+          "row": 0,
+          "chunk": 1,
+          "line": 260,
+          "parents": [
+            "4x4097/aiv48/core0/event/26"
+          ]
+        },
+        {
+          "id": "4x4097/aiv48/core0/event/28",
+          "index": 28,
           "lane": 2,
           "label": "c1 Y → GM",
           "kind": "write",
@@ -4253,7 +4311,7 @@
           "chunk": 1,
           "line": 264,
           "parents": [
-            "4x4097/aiv48/core0/event/23"
+            "4x4097/aiv48/core0/event/27"
           ]
         }
       ],
@@ -4452,14 +4510,14 @@
           "buffer": "outQueY",
           "name": "Y[c0]",
           "size": 8192,
-          "start": 14,
-          "end": 16,
+          "start": 16,
+          "end": 18,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 0,
-          "eventId": "4x4097/aiv48/core0/event/14",
-          "line": 257,
+          "eventId": "4x4097/aiv48/core0/event/16",
+          "line": 260,
           "semantics": "allocation",
           "endLine": 264,
           "endpointKind": "last-modeled-use",
@@ -4479,13 +4537,13 @@
           "buffer": "weightFp32Buf",
           "name": "γ[c0] FP32",
           "size": 16384,
-          "start": 13,
-          "end": 15,
+          "start": 14,
+          "end": 16,
           "role": "weight",
           "slot": null,
           "row": 0,
           "chunk": 0,
-          "eventId": "4x4097/aiv48/core0/event/13",
+          "eventId": "4x4097/aiv48/core0/event/14",
           "line": 256,
           "semantics": "content use",
           "endLine": 257,
@@ -4506,13 +4564,13 @@
           "buffer": "inQueX",
           "name": "X[c1] · 第二遍",
           "size": 32,
-          "start": 16,
-          "end": 19,
+          "start": 18,
+          "end": 21,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 1,
-          "eventId": "4x4097/aiv48/core0/event/16",
+          "eventId": "4x4097/aiv48/core0/event/18",
           "line": 218,
           "semantics": "allocation",
           "endLine": 229,
@@ -4533,13 +4591,13 @@
           "buffer": "inQueRes",
           "name": "R[c1] · 第二遍",
           "size": 32,
-          "start": 16,
-          "end": 19,
+          "start": 18,
+          "end": 21,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 1,
-          "eventId": "4x4097/aiv48/core0/event/16",
+          "eventId": "4x4097/aiv48/core0/event/18",
           "line": 218,
           "semantics": "allocation",
           "endLine": 229,
@@ -4560,13 +4618,13 @@
           "buffer": "outQueResOut",
           "name": "R_out[c1]",
           "size": 32,
-          "start": 19,
-          "end": 21,
+          "start": 21,
+          "end": 23,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 1,
-          "eventId": "4x4097/aiv48/core0/event/19",
+          "eventId": "4x4097/aiv48/core0/event/21",
           "line": 232,
           "semantics": "allocation",
           "endLine": 236,
@@ -4587,14 +4645,14 @@
           "buffer": "outQueY",
           "name": "Y[c1]",
           "size": 32,
-          "start": 23,
-          "end": 25,
+          "start": 27,
+          "end": 29,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 1,
-          "eventId": "4x4097/aiv48/core0/event/23",
-          "line": 257,
+          "eventId": "4x4097/aiv48/core0/event/27",
+          "line": 260,
           "semantics": "allocation",
           "endLine": 264,
           "endpointKind": "last-modeled-use",
@@ -4614,16 +4672,216 @@
           "buffer": "weightFp32Buf",
           "name": "γ[c1] FP32",
           "size": 64,
-          "start": 22,
-          "end": 24,
+          "start": 25,
+          "end": 27,
           "role": "weight",
           "slot": null,
           "row": 0,
           "chunk": 1,
-          "eventId": "4x4097/aiv48/core0/event/22",
+          "eventId": "4x4097/aiv48/core0/event/25",
           "line": 256,
           "semantics": "content use",
           "endLine": 257,
+          "endpointKind": "last-modeled-use",
+          "queueReturnLine": null,
+          "freeLine": null,
+          "contentValidity": {
+            "start": null,
+            "end": null,
+            "status": "not established by source-order display interval"
+          },
+          "physicalAddress": null,
+          "displayOffset": 0,
+          "displayBand": 0
+        },
+        {
+          "id": "4x4097/aiv48/core0/life/14",
+          "buffer": "resoFp32Buf",
+          "name": "X + R[c0] · 第一遍",
+          "size": 16384,
+          "start": 1,
+          "end": 2,
+          "role": "activation",
+          "slot": null,
+          "row": 0,
+          "chunk": 0,
+          "eventId": "4x4097/aiv48/core0/event/1",
+          "line": 203,
+          "semantics": "同一 FP32 工作缓冲由每个 chunk 覆写",
+          "passNumber": 1,
+          "sourceUses": [
+            {
+              "line": 196,
+              "label": "将 X 转成 FP32，覆写工作缓冲"
+            },
+            {
+              "line": 199,
+              "label": "原地计算 X + R"
+            },
+            {
+              "line": 201,
+              "label": "读取 X + R，生成平方值到 sq"
+            },
+            {
+              "line": 206,
+              "label": "将归约结果累加到行级 sumSq"
+            }
+          ],
+          "endLine": 201,
+          "endpointKind": "last-modeled-use",
+          "queueReturnLine": null,
+          "freeLine": null,
+          "contentValidity": {
+            "start": null,
+            "end": null,
+            "status": "not established by source-order display interval"
+          },
+          "physicalAddress": null,
+          "displayOffset": 0,
+          "displayBand": 0
+        },
+        {
+          "id": "4x4097/aiv48/core0/life/15",
+          "buffer": "resoFp32Buf",
+          "name": "X + R[c1] · 第一遍",
+          "size": 64,
+          "start": 4,
+          "end": 5,
+          "role": "activation",
+          "slot": null,
+          "row": 0,
+          "chunk": 1,
+          "eventId": "4x4097/aiv48/core0/event/4",
+          "line": 203,
+          "semantics": "同一 FP32 工作缓冲由每个 chunk 覆写",
+          "passNumber": 1,
+          "sourceUses": [
+            {
+              "line": 196,
+              "label": "将 X 转成 FP32，覆写工作缓冲"
+            },
+            {
+              "line": 199,
+              "label": "原地计算 X + R"
+            },
+            {
+              "line": 201,
+              "label": "读取 X + R，生成平方值到 sq"
+            },
+            {
+              "line": 206,
+              "label": "将归约结果累加到行级 sumSq"
+            }
+          ],
+          "endLine": 201,
+          "endpointKind": "last-modeled-use",
+          "queueReturnLine": null,
+          "freeLine": null,
+          "contentValidity": {
+            "start": null,
+            "end": null,
+            "status": "not established by source-order display interval"
+          },
+          "physicalAddress": null,
+          "displayOffset": 0,
+          "displayBand": 0
+        },
+        {
+          "id": "4x4097/aiv48/core0/life/16",
+          "buffer": "resoFp32Buf",
+          "name": "X + R[c0] · 第二遍",
+          "size": 16384,
+          "start": 8,
+          "end": 17,
+          "role": "activation",
+          "slot": null,
+          "row": 0,
+          "chunk": 0,
+          "eventId": "4x4097/aiv48/core0/event/8",
+          "line": 227,
+          "semantics": "同一 FP32 工作缓冲由每个 chunk 覆写",
+          "passNumber": 2,
+          "sourceUses": [
+            {
+              "line": 224,
+              "label": "将重读的 X 转成 FP32，覆写工作缓冲"
+            },
+            {
+              "line": 227,
+              "label": "原地重算 X + R"
+            },
+            {
+              "line": 232,
+              "label": "读取 X + R，转换到独立的 R_out 队列"
+            },
+            {
+              "line": 254,
+              "label": "原地乘以 RMS 倒数"
+            },
+            {
+              "line": 257,
+              "label": "原地乘以 γ"
+            },
+            {
+              "line": 260,
+              "label": "读取归一化结果，转换到 Y 队列"
+            }
+          ],
+          "endLine": 260,
+          "endpointKind": "last-modeled-use",
+          "queueReturnLine": null,
+          "freeLine": null,
+          "contentValidity": {
+            "start": null,
+            "end": null,
+            "status": "not established by source-order display interval"
+          },
+          "physicalAddress": null,
+          "displayOffset": 0,
+          "displayBand": 0
+        },
+        {
+          "id": "4x4097/aiv48/core0/life/17",
+          "buffer": "resoFp32Buf",
+          "name": "X + R[c1] · 第二遍",
+          "size": 64,
+          "start": 19,
+          "end": 28,
+          "role": "activation",
+          "slot": null,
+          "row": 0,
+          "chunk": 1,
+          "eventId": "4x4097/aiv48/core0/event/19",
+          "line": 227,
+          "semantics": "同一 FP32 工作缓冲由每个 chunk 覆写",
+          "passNumber": 2,
+          "sourceUses": [
+            {
+              "line": 224,
+              "label": "将重读的 X 转成 FP32，覆写工作缓冲"
+            },
+            {
+              "line": 227,
+              "label": "原地重算 X + R"
+            },
+            {
+              "line": 232,
+              "label": "读取 X + R，转换到独立的 R_out 队列"
+            },
+            {
+              "line": 254,
+              "label": "原地乘以 RMS 倒数"
+            },
+            {
+              "line": 257,
+              "label": "原地乘以 γ"
+            },
+            {
+              "line": 260,
+              "label": "读取归一化结果，转换到 Y 队列"
+            }
+          ],
+          "endLine": 260,
           "endpointKind": "last-modeled-use",
           "queueReturnLine": null,
           "freeLine": null,
@@ -4875,12 +5133,12 @@
       "aligned": 8208,
       "tile": 4096,
       "whole": false,
-      "start": 0,
+      "start": 33,
       "end": 1,
       "shown": [
         0
       ],
-      "ticks": 37,
+      "ticks": 43,
       "events": [
         {
           "id": "4x8193/aiv48/core0/event/0",
@@ -5056,7 +5314,7 @@
           "chunk": 0,
           "line": 236,
           "parents": [
-            "4x8193/aiv48/core0/event/11"
+            "4x8193/aiv48/core0/event/13"
           ]
         },
         {
@@ -5068,11 +5326,27 @@
           "row": 0,
           "chunk": 0,
           "line": 240,
-          "parents": []
+          "parents": [
+            "4x8193/aiv48/core0/event/9"
+          ]
         },
         {
           "id": "4x8193/aiv48/core0/event/16",
           "index": 16,
+          "lane": 1,
+          "label": "c0 × RMS 倒数",
+          "kind": "norm",
+          "row": 0,
+          "chunk": 0,
+          "line": 254,
+          "parents": [
+            "4x8193/aiv48/core0/event/11",
+            "4x8193/aiv48/core0/event/15"
+          ]
+        },
+        {
+          "id": "4x8193/aiv48/core0/event/17",
+          "index": 17,
           "lane": 0,
           "label": "c0 γ → UB",
           "kind": "weight",
@@ -5082,22 +5356,35 @@
           "parents": []
         },
         {
-          "id": "4x8193/aiv48/core0/event/17",
-          "index": 17,
+          "id": "4x8193/aiv48/core0/event/18",
+          "index": 18,
           "lane": 1,
-          "label": "c0 × γ → Y",
+          "label": "c0 × γ",
           "kind": "norm",
           "row": 0,
           "chunk": 0,
           "line": 257,
           "parents": [
             "4x8193/aiv48/core0/event/16",
-            "4x8193/aiv48/core0/event/15"
+            "4x8193/aiv48/core0/event/17"
           ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/18",
-          "index": 18,
+          "id": "4x8193/aiv48/core0/event/19",
+          "index": 19,
+          "lane": 1,
+          "label": "c0 Cast → Y",
+          "kind": "cast",
+          "row": 0,
+          "chunk": 0,
+          "line": 260,
+          "parents": [
+            "4x8193/aiv48/core0/event/18"
+          ]
+        },
+        {
+          "id": "4x8193/aiv48/core0/event/20",
+          "index": 20,
           "lane": 2,
           "label": "c0 Y → GM",
           "kind": "write",
@@ -5105,12 +5392,12 @@
           "chunk": 0,
           "line": 264,
           "parents": [
-            "4x8193/aiv48/core0/event/17"
+            "4x8193/aiv48/core0/event/19"
           ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/19",
-          "index": 19,
+          "id": "4x8193/aiv48/core0/event/21",
+          "index": 21,
           "lane": 0,
           "label": "c1 X + R 再读",
           "kind": "reread",
@@ -5120,8 +5407,8 @@
           "parents": []
         },
         {
-          "id": "4x8193/aiv48/core0/event/20",
-          "index": 20,
+          "id": "4x8193/aiv48/core0/event/22",
+          "index": 22,
           "lane": 1,
           "label": "c1 Add FP32",
           "kind": "add",
@@ -5129,12 +5416,12 @@
           "chunk": 1,
           "line": 227,
           "parents": [
-            "4x8193/aiv48/core0/event/19"
+            "4x8193/aiv48/core0/event/21"
           ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/21",
-          "index": 21,
+          "id": "4x8193/aiv48/core0/event/23",
+          "index": 23,
           "lane": 3,
           "label": "c1 Free X / R",
           "kind": "free",
@@ -5144,8 +5431,8 @@
           "parents": []
         },
         {
-          "id": "4x8193/aiv48/core0/event/22",
-          "index": 22,
+          "id": "4x8193/aiv48/core0/event/24",
+          "index": 24,
           "lane": 1,
           "label": "c1 Cast → R_out",
           "kind": "cast",
@@ -5153,12 +5440,12 @@
           "chunk": 1,
           "line": 232,
           "parents": [
-            "4x8193/aiv48/core0/event/20"
+            "4x8193/aiv48/core0/event/22"
           ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/23",
-          "index": 23,
+          "id": "4x8193/aiv48/core0/event/25",
+          "index": 25,
           "lane": 2,
           "label": "c1 R_out → GM",
           "kind": "write",
@@ -5166,23 +5453,39 @@
           "chunk": 1,
           "line": 236,
           "parents": [
-            "4x8193/aiv48/core0/event/20"
+            "4x8193/aiv48/core0/event/24"
           ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/24",
-          "index": 24,
+          "id": "4x8193/aiv48/core0/event/26",
+          "index": 26,
           "lane": 1,
           "label": "c1 Rsqrt / NR",
           "kind": "reduce",
           "row": 0,
           "chunk": 1,
           "line": 240,
-          "parents": []
+          "parents": [
+            "4x8193/aiv48/core0/event/9"
+          ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/25",
-          "index": 25,
+          "id": "4x8193/aiv48/core0/event/27",
+          "index": 27,
+          "lane": 1,
+          "label": "c1 × RMS 倒数",
+          "kind": "norm",
+          "row": 0,
+          "chunk": 1,
+          "line": 254,
+          "parents": [
+            "4x8193/aiv48/core0/event/22",
+            "4x8193/aiv48/core0/event/26"
+          ]
+        },
+        {
+          "id": "4x8193/aiv48/core0/event/28",
+          "index": 28,
           "lane": 0,
           "label": "c1 γ → UB",
           "kind": "weight",
@@ -5192,22 +5495,35 @@
           "parents": []
         },
         {
-          "id": "4x8193/aiv48/core0/event/26",
-          "index": 26,
+          "id": "4x8193/aiv48/core0/event/29",
+          "index": 29,
           "lane": 1,
-          "label": "c1 × γ → Y",
+          "label": "c1 × γ",
           "kind": "norm",
           "row": 0,
           "chunk": 1,
           "line": 257,
           "parents": [
-            "4x8193/aiv48/core0/event/25",
-            "4x8193/aiv48/core0/event/24"
+            "4x8193/aiv48/core0/event/27",
+            "4x8193/aiv48/core0/event/28"
           ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/27",
-          "index": 27,
+          "id": "4x8193/aiv48/core0/event/30",
+          "index": 30,
+          "lane": 1,
+          "label": "c1 Cast → Y",
+          "kind": "cast",
+          "row": 0,
+          "chunk": 1,
+          "line": 260,
+          "parents": [
+            "4x8193/aiv48/core0/event/29"
+          ]
+        },
+        {
+          "id": "4x8193/aiv48/core0/event/31",
+          "index": 31,
           "lane": 2,
           "label": "c1 Y → GM",
           "kind": "write",
@@ -5215,12 +5531,12 @@
           "chunk": 1,
           "line": 264,
           "parents": [
-            "4x8193/aiv48/core0/event/26"
+            "4x8193/aiv48/core0/event/30"
           ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/28",
-          "index": 28,
+          "id": "4x8193/aiv48/core0/event/32",
+          "index": 32,
           "lane": 0,
           "label": "c2 X + R 再读",
           "kind": "reread",
@@ -5230,8 +5546,8 @@
           "parents": []
         },
         {
-          "id": "4x8193/aiv48/core0/event/29",
-          "index": 29,
+          "id": "4x8193/aiv48/core0/event/33",
+          "index": 33,
           "lane": 1,
           "label": "c2 Add FP32",
           "kind": "add",
@@ -5239,12 +5555,12 @@
           "chunk": 2,
           "line": 227,
           "parents": [
-            "4x8193/aiv48/core0/event/28"
+            "4x8193/aiv48/core0/event/32"
           ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/30",
-          "index": 30,
+          "id": "4x8193/aiv48/core0/event/34",
+          "index": 34,
           "lane": 3,
           "label": "c2 Free X / R",
           "kind": "free",
@@ -5254,8 +5570,8 @@
           "parents": []
         },
         {
-          "id": "4x8193/aiv48/core0/event/31",
-          "index": 31,
+          "id": "4x8193/aiv48/core0/event/35",
+          "index": 35,
           "lane": 1,
           "label": "c2 Cast → R_out",
           "kind": "cast",
@@ -5263,12 +5579,12 @@
           "chunk": 2,
           "line": 232,
           "parents": [
-            "4x8193/aiv48/core0/event/29"
+            "4x8193/aiv48/core0/event/33"
           ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/32",
-          "index": 32,
+          "id": "4x8193/aiv48/core0/event/36",
+          "index": 36,
           "lane": 2,
           "label": "c2 R_out → GM",
           "kind": "write",
@@ -5276,23 +5592,39 @@
           "chunk": 2,
           "line": 236,
           "parents": [
-            "4x8193/aiv48/core0/event/29"
+            "4x8193/aiv48/core0/event/35"
           ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/33",
-          "index": 33,
+          "id": "4x8193/aiv48/core0/event/37",
+          "index": 37,
           "lane": 1,
           "label": "c2 Rsqrt / NR",
           "kind": "reduce",
           "row": 0,
           "chunk": 2,
           "line": 240,
-          "parents": []
+          "parents": [
+            "4x8193/aiv48/core0/event/9"
+          ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/34",
-          "index": 34,
+          "id": "4x8193/aiv48/core0/event/38",
+          "index": 38,
+          "lane": 1,
+          "label": "c2 × RMS 倒数",
+          "kind": "norm",
+          "row": 0,
+          "chunk": 2,
+          "line": 254,
+          "parents": [
+            "4x8193/aiv48/core0/event/33",
+            "4x8193/aiv48/core0/event/37"
+          ]
+        },
+        {
+          "id": "4x8193/aiv48/core0/event/39",
+          "index": 39,
           "lane": 0,
           "label": "c2 γ → UB",
           "kind": "weight",
@@ -5302,22 +5634,35 @@
           "parents": []
         },
         {
-          "id": "4x8193/aiv48/core0/event/35",
-          "index": 35,
+          "id": "4x8193/aiv48/core0/event/40",
+          "index": 40,
           "lane": 1,
-          "label": "c2 × γ → Y",
+          "label": "c2 × γ",
           "kind": "norm",
           "row": 0,
           "chunk": 2,
           "line": 257,
           "parents": [
-            "4x8193/aiv48/core0/event/34",
-            "4x8193/aiv48/core0/event/33"
+            "4x8193/aiv48/core0/event/38",
+            "4x8193/aiv48/core0/event/39"
           ]
         },
         {
-          "id": "4x8193/aiv48/core0/event/36",
-          "index": 36,
+          "id": "4x8193/aiv48/core0/event/41",
+          "index": 41,
+          "lane": 1,
+          "label": "c2 Cast → Y",
+          "kind": "cast",
+          "row": 0,
+          "chunk": 2,
+          "line": 260,
+          "parents": [
+            "4x8193/aiv48/core0/event/40"
+          ]
+        },
+        {
+          "id": "4x8193/aiv48/core0/event/42",
+          "index": 42,
           "lane": 2,
           "label": "c2 Y → GM",
           "kind": "write",
@@ -5325,7 +5670,7 @@
           "chunk": 2,
           "line": 264,
           "parents": [
-            "4x8193/aiv48/core0/event/35"
+            "4x8193/aiv48/core0/event/41"
           ]
         }
       ],
@@ -5578,14 +5923,14 @@
           "buffer": "outQueY",
           "name": "Y[c0]",
           "size": 8192,
-          "start": 17,
-          "end": 19,
+          "start": 19,
+          "end": 21,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 0,
-          "eventId": "4x8193/aiv48/core0/event/17",
-          "line": 257,
+          "eventId": "4x8193/aiv48/core0/event/19",
+          "line": 260,
           "semantics": "allocation",
           "endLine": 264,
           "endpointKind": "last-modeled-use",
@@ -5605,13 +5950,13 @@
           "buffer": "weightFp32Buf",
           "name": "γ[c0] FP32",
           "size": 16384,
-          "start": 16,
-          "end": 18,
+          "start": 17,
+          "end": 19,
           "role": "weight",
           "slot": null,
           "row": 0,
           "chunk": 0,
-          "eventId": "4x8193/aiv48/core0/event/16",
+          "eventId": "4x8193/aiv48/core0/event/17",
           "line": 256,
           "semantics": "content use",
           "endLine": 257,
@@ -5632,13 +5977,13 @@
           "buffer": "inQueX",
           "name": "X[c1] · 第二遍",
           "size": 8192,
-          "start": 19,
-          "end": 22,
+          "start": 21,
+          "end": 24,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 1,
-          "eventId": "4x8193/aiv48/core0/event/19",
+          "eventId": "4x8193/aiv48/core0/event/21",
           "line": 218,
           "semantics": "allocation",
           "endLine": 229,
@@ -5659,13 +6004,13 @@
           "buffer": "inQueRes",
           "name": "R[c1] · 第二遍",
           "size": 8192,
-          "start": 19,
-          "end": 22,
+          "start": 21,
+          "end": 24,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 1,
-          "eventId": "4x8193/aiv48/core0/event/19",
+          "eventId": "4x8193/aiv48/core0/event/21",
           "line": 218,
           "semantics": "allocation",
           "endLine": 229,
@@ -5686,13 +6031,13 @@
           "buffer": "outQueResOut",
           "name": "R_out[c1]",
           "size": 8192,
-          "start": 22,
-          "end": 24,
+          "start": 24,
+          "end": 26,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 1,
-          "eventId": "4x8193/aiv48/core0/event/22",
+          "eventId": "4x8193/aiv48/core0/event/24",
           "line": 232,
           "semantics": "allocation",
           "endLine": 236,
@@ -5713,14 +6058,14 @@
           "buffer": "outQueY",
           "name": "Y[c1]",
           "size": 8192,
-          "start": 26,
-          "end": 28,
+          "start": 30,
+          "end": 32,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 1,
-          "eventId": "4x8193/aiv48/core0/event/26",
-          "line": 257,
+          "eventId": "4x8193/aiv48/core0/event/30",
+          "line": 260,
           "semantics": "allocation",
           "endLine": 264,
           "endpointKind": "last-modeled-use",
@@ -5740,13 +6085,13 @@
           "buffer": "weightFp32Buf",
           "name": "γ[c1] FP32",
           "size": 16384,
-          "start": 25,
-          "end": 27,
+          "start": 28,
+          "end": 30,
           "role": "weight",
           "slot": null,
           "row": 0,
           "chunk": 1,
-          "eventId": "4x8193/aiv48/core0/event/25",
+          "eventId": "4x8193/aiv48/core0/event/28",
           "line": 256,
           "semantics": "content use",
           "endLine": 257,
@@ -5767,13 +6112,13 @@
           "buffer": "inQueX",
           "name": "X[c2] · 第二遍",
           "size": 32,
-          "start": 28,
-          "end": 31,
+          "start": 32,
+          "end": 35,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 2,
-          "eventId": "4x8193/aiv48/core0/event/28",
+          "eventId": "4x8193/aiv48/core0/event/32",
           "line": 218,
           "semantics": "allocation",
           "endLine": 229,
@@ -5794,13 +6139,13 @@
           "buffer": "inQueRes",
           "name": "R[c2] · 第二遍",
           "size": 32,
-          "start": 28,
-          "end": 31,
+          "start": 32,
+          "end": 35,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 2,
-          "eventId": "4x8193/aiv48/core0/event/28",
+          "eventId": "4x8193/aiv48/core0/event/32",
           "line": 218,
           "semantics": "allocation",
           "endLine": 229,
@@ -5821,13 +6166,13 @@
           "buffer": "outQueResOut",
           "name": "R_out[c2]",
           "size": 32,
-          "start": 31,
-          "end": 33,
+          "start": 35,
+          "end": 37,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 2,
-          "eventId": "4x8193/aiv48/core0/event/31",
+          "eventId": "4x8193/aiv48/core0/event/35",
           "line": 232,
           "semantics": "allocation",
           "endLine": 236,
@@ -5848,14 +6193,14 @@
           "buffer": "outQueY",
           "name": "Y[c2]",
           "size": 32,
-          "start": 35,
-          "end": 37,
+          "start": 41,
+          "end": 43,
           "role": "activation",
           "slot": null,
           "row": 0,
           "chunk": 2,
-          "eventId": "4x8193/aiv48/core0/event/35",
-          "line": 257,
+          "eventId": "4x8193/aiv48/core0/event/41",
+          "line": 260,
           "semantics": "allocation",
           "endLine": 264,
           "endpointKind": "last-modeled-use",
@@ -5875,16 +6220,316 @@
           "buffer": "weightFp32Buf",
           "name": "γ[c2] FP32",
           "size": 64,
-          "start": 34,
-          "end": 36,
+          "start": 39,
+          "end": 41,
           "role": "weight",
           "slot": null,
           "row": 0,
           "chunk": 2,
-          "eventId": "4x8193/aiv48/core0/event/34",
+          "eventId": "4x8193/aiv48/core0/event/39",
           "line": 256,
           "semantics": "content use",
           "endLine": 257,
+          "endpointKind": "last-modeled-use",
+          "queueReturnLine": null,
+          "freeLine": null,
+          "contentValidity": {
+            "start": null,
+            "end": null,
+            "status": "not established by source-order display interval"
+          },
+          "physicalAddress": null,
+          "displayOffset": 0,
+          "displayBand": 0
+        },
+        {
+          "id": "4x8193/aiv48/core0/life/21",
+          "buffer": "resoFp32Buf",
+          "name": "X + R[c0] · 第一遍",
+          "size": 16384,
+          "start": 1,
+          "end": 2,
+          "role": "activation",
+          "slot": null,
+          "row": 0,
+          "chunk": 0,
+          "eventId": "4x8193/aiv48/core0/event/1",
+          "line": 203,
+          "semantics": "同一 FP32 工作缓冲由每个 chunk 覆写",
+          "passNumber": 1,
+          "sourceUses": [
+            {
+              "line": 196,
+              "label": "将 X 转成 FP32，覆写工作缓冲"
+            },
+            {
+              "line": 199,
+              "label": "原地计算 X + R"
+            },
+            {
+              "line": 201,
+              "label": "读取 X + R，生成平方值到 sq"
+            },
+            {
+              "line": 206,
+              "label": "将归约结果累加到行级 sumSq"
+            }
+          ],
+          "endLine": 201,
+          "endpointKind": "last-modeled-use",
+          "queueReturnLine": null,
+          "freeLine": null,
+          "contentValidity": {
+            "start": null,
+            "end": null,
+            "status": "not established by source-order display interval"
+          },
+          "physicalAddress": null,
+          "displayOffset": 0,
+          "displayBand": 0
+        },
+        {
+          "id": "4x8193/aiv48/core0/life/22",
+          "buffer": "resoFp32Buf",
+          "name": "X + R[c1] · 第一遍",
+          "size": 16384,
+          "start": 4,
+          "end": 5,
+          "role": "activation",
+          "slot": null,
+          "row": 0,
+          "chunk": 1,
+          "eventId": "4x8193/aiv48/core0/event/4",
+          "line": 203,
+          "semantics": "同一 FP32 工作缓冲由每个 chunk 覆写",
+          "passNumber": 1,
+          "sourceUses": [
+            {
+              "line": 196,
+              "label": "将 X 转成 FP32，覆写工作缓冲"
+            },
+            {
+              "line": 199,
+              "label": "原地计算 X + R"
+            },
+            {
+              "line": 201,
+              "label": "读取 X + R，生成平方值到 sq"
+            },
+            {
+              "line": 206,
+              "label": "将归约结果累加到行级 sumSq"
+            }
+          ],
+          "endLine": 201,
+          "endpointKind": "last-modeled-use",
+          "queueReturnLine": null,
+          "freeLine": null,
+          "contentValidity": {
+            "start": null,
+            "end": null,
+            "status": "not established by source-order display interval"
+          },
+          "physicalAddress": null,
+          "displayOffset": 0,
+          "displayBand": 0
+        },
+        {
+          "id": "4x8193/aiv48/core0/life/23",
+          "buffer": "resoFp32Buf",
+          "name": "X + R[c2] · 第一遍",
+          "size": 64,
+          "start": 7,
+          "end": 8,
+          "role": "activation",
+          "slot": null,
+          "row": 0,
+          "chunk": 2,
+          "eventId": "4x8193/aiv48/core0/event/7",
+          "line": 203,
+          "semantics": "同一 FP32 工作缓冲由每个 chunk 覆写",
+          "passNumber": 1,
+          "sourceUses": [
+            {
+              "line": 196,
+              "label": "将 X 转成 FP32，覆写工作缓冲"
+            },
+            {
+              "line": 199,
+              "label": "原地计算 X + R"
+            },
+            {
+              "line": 201,
+              "label": "读取 X + R，生成平方值到 sq"
+            },
+            {
+              "line": 206,
+              "label": "将归约结果累加到行级 sumSq"
+            }
+          ],
+          "endLine": 201,
+          "endpointKind": "last-modeled-use",
+          "queueReturnLine": null,
+          "freeLine": null,
+          "contentValidity": {
+            "start": null,
+            "end": null,
+            "status": "not established by source-order display interval"
+          },
+          "physicalAddress": null,
+          "displayOffset": 0,
+          "displayBand": 0
+        },
+        {
+          "id": "4x8193/aiv48/core0/life/24",
+          "buffer": "resoFp32Buf",
+          "name": "X + R[c0] · 第二遍",
+          "size": 16384,
+          "start": 11,
+          "end": 20,
+          "role": "activation",
+          "slot": null,
+          "row": 0,
+          "chunk": 0,
+          "eventId": "4x8193/aiv48/core0/event/11",
+          "line": 227,
+          "semantics": "同一 FP32 工作缓冲由每个 chunk 覆写",
+          "passNumber": 2,
+          "sourceUses": [
+            {
+              "line": 224,
+              "label": "将重读的 X 转成 FP32，覆写工作缓冲"
+            },
+            {
+              "line": 227,
+              "label": "原地重算 X + R"
+            },
+            {
+              "line": 232,
+              "label": "读取 X + R，转换到独立的 R_out 队列"
+            },
+            {
+              "line": 254,
+              "label": "原地乘以 RMS 倒数"
+            },
+            {
+              "line": 257,
+              "label": "原地乘以 γ"
+            },
+            {
+              "line": 260,
+              "label": "读取归一化结果，转换到 Y 队列"
+            }
+          ],
+          "endLine": 260,
+          "endpointKind": "last-modeled-use",
+          "queueReturnLine": null,
+          "freeLine": null,
+          "contentValidity": {
+            "start": null,
+            "end": null,
+            "status": "not established by source-order display interval"
+          },
+          "physicalAddress": null,
+          "displayOffset": 0,
+          "displayBand": 0
+        },
+        {
+          "id": "4x8193/aiv48/core0/life/25",
+          "buffer": "resoFp32Buf",
+          "name": "X + R[c1] · 第二遍",
+          "size": 16384,
+          "start": 22,
+          "end": 31,
+          "role": "activation",
+          "slot": null,
+          "row": 0,
+          "chunk": 1,
+          "eventId": "4x8193/aiv48/core0/event/22",
+          "line": 227,
+          "semantics": "同一 FP32 工作缓冲由每个 chunk 覆写",
+          "passNumber": 2,
+          "sourceUses": [
+            {
+              "line": 224,
+              "label": "将重读的 X 转成 FP32，覆写工作缓冲"
+            },
+            {
+              "line": 227,
+              "label": "原地重算 X + R"
+            },
+            {
+              "line": 232,
+              "label": "读取 X + R，转换到独立的 R_out 队列"
+            },
+            {
+              "line": 254,
+              "label": "原地乘以 RMS 倒数"
+            },
+            {
+              "line": 257,
+              "label": "原地乘以 γ"
+            },
+            {
+              "line": 260,
+              "label": "读取归一化结果，转换到 Y 队列"
+            }
+          ],
+          "endLine": 260,
+          "endpointKind": "last-modeled-use",
+          "queueReturnLine": null,
+          "freeLine": null,
+          "contentValidity": {
+            "start": null,
+            "end": null,
+            "status": "not established by source-order display interval"
+          },
+          "physicalAddress": null,
+          "displayOffset": 0,
+          "displayBand": 0
+        },
+        {
+          "id": "4x8193/aiv48/core0/life/26",
+          "buffer": "resoFp32Buf",
+          "name": "X + R[c2] · 第二遍",
+          "size": 64,
+          "start": 33,
+          "end": 42,
+          "role": "activation",
+          "slot": null,
+          "row": 0,
+          "chunk": 2,
+          "eventId": "4x8193/aiv48/core0/event/33",
+          "line": 227,
+          "semantics": "同一 FP32 工作缓冲由每个 chunk 覆写",
+          "passNumber": 2,
+          "sourceUses": [
+            {
+              "line": 224,
+              "label": "将重读的 X 转成 FP32，覆写工作缓冲"
+            },
+            {
+              "line": 227,
+              "label": "原地重算 X + R"
+            },
+            {
+              "line": 232,
+              "label": "读取 X + R，转换到独立的 R_out 队列"
+            },
+            {
+              "line": 254,
+              "label": "原地乘以 RMS 倒数"
+            },
+            {
+              "line": 257,
+              "label": "原地乘以 γ"
+            },
+            {
+              "line": 260,
+              "label": "读取归一化结果，转换到 Y 队列"
+            }
+          ],
+          "endLine": 260,
           "endpointKind": "last-modeled-use",
           "queueReturnLine": null,
           "freeLine": null,

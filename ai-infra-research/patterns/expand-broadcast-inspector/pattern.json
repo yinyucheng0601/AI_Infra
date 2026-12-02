@@ -1,0 +1,20 @@
+{
+  "id": "expand-broadcast-inspector",
+  "entry": "index.html",
+  "usageContract": "template.md",
+  "template": {
+    "id": "operator-broadcast-mapping",
+    "input": "Aligned input and output shapes, element byte width, and an operator-specific evidence adapter",
+    "binding": "../../prototypes/_shared/broadcast-mapping.js",
+    "instances": [
+      {
+        "entry": "index.html",
+        "data": "../../prototypes/compute-investigation-trial/model.js"
+      },
+      {
+        "entry": "../scale-broadcast-inspector/index.html",
+        "data": "../../prototypes/scale-investigation-trial/model.js"
+      }
+    ]
+  }
+}

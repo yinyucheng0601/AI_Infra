@@ -16,14 +16,7 @@
     return Array.from({ length: Math.ceil((constants.batch * constants.kvHeads - block) / constants.blocks) }, (_, i) => block + i * constants.blocks);
   }
   function partition(seqLen) {
-    const pageCount = Math.ceil(seqLen / constants.pageTokens);
-    const stackCount = Math.ceil(pageCount / constants.pagesPerStack);
-    return { seqLen, pageCount, stackCount, stacks: Array.from({ length: stackCount }, (_, id) => ({ id,
-      pages: Array.from({ length: Math.min(constants.pagesPerStack, pageCount - id * constants.pagesPerStack) }, (_, i) => {
-        const pageId = id * constants.pagesPerStack + i;
-        return { id: pageId, validTokens: Math.min(constants.pageTokens, seqLen - pageId * constants.pageTokens) };
-      }),
-    })) };
+    return {seqLen,...global.PagedAttentionBinding.partition(seqLen,constants)};
   }
   function pipelineFor(seqLen) {
     const tiling = partition(seqLen);

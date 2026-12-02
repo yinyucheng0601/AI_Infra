@@ -86,7 +86,7 @@
  }
  function updateQueryLink(){
   if(slides[active]?.id!=='layers'||step<3)return;
-  const selected=document.querySelector('.selected-plane [data-node="query-activation"] .tensor-outline'),canvas=document.querySelector('#layer-sample'),svg=document.querySelector('.query-link');
+  const selected=document.querySelector('.selected-plane [data-node="query-activation"] .ai-role-outline'),canvas=document.querySelector('#layer-sample'),svg=document.querySelector('.query-link');
   if(!selected)return;const a=selected.getBoundingClientRect(),b=canvas.getBoundingClientRect(),ctm=svg.getScreenCTM();if(!ctm)return;
   const inverse=ctm.inverse(),from=new DOMPoint(a.right,a.top+a.height/2).matrixTransform(inverse),to=new DOMPoint(b.left,b.top+b.height*.22).matrixTransform(inverse);
   const sx=from.x,sy=from.y,tx=to.x,ty=to.y,m=(sx+tx)/2;

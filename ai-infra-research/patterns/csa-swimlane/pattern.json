@@ -1,0 +1,16 @@
+{
+  "id": "csa-swimlane",
+  "entry": "index.html",
+  "usageContract": "template.md",
+  "template": {
+    "id": "worker-core-trace-swimlane",
+    "input": "One Chrome Trace per rank, with AIC/AIV thread metadata, timestamp and duration in microseconds, and optional flow bind IDs",
+    "binding": "trace-binding.js",
+    "instances": [
+      {
+        "entry": "index.html",
+        "data": "data.js"
+      }
+    ]
+  }
+}

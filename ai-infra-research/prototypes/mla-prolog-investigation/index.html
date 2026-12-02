@@ -1,0 +1,3235 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>MLA Prolog · Cache 写回调查</title>
+  <style>/* Liquid glass v2; host owns layout, radius, positioning and interaction. */
+[data-liquid-glass]{--glass-ink:#eee;--glass-fill:rgb(255 255 255 / 5%);color:var(--glass-ink);border:0}
+[data-theme=light] [data-liquid-glass]{--glass-ink:#252525;--glass-fill:transparent}
+[data-liquid-glass=control],[data-liquid-glass=icon]{background:var(--glass-fill);box-shadow:0 7px 20px rgb(0 0 0 / 8%);isolation:isolate}
+.liquid-b-shine{position:absolute!important;inset:0;display:block;pointer-events:none;border-radius:inherit;z-index:-1}
+[data-liquid-glass=control] :is(button:not([aria-pressed=true]),select,[data-liquid-readout]){color:var(--glass-ink);text-shadow:none}
+[data-liquid-glass=panel]{background:rgb(44 44 44 / 86%);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 16px 48px rgb(0 0 0 / 18%),0 3px 10px rgb(0 0 0 / 8%)}
+[data-theme=light] [data-liquid-glass=panel]{background:rgb(255 255 255 / 74%);box-shadow:0 16px 48px rgb(0 0 0 / 10%),0 3px 10px rgb(0 0 0 / 5%)}
+[data-liquid-glass=panel] :is(p,legend,[data-liquid-muted]){color:var(--glass-ink);opacity:.7}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ [data-liquid-glass]{background:#242424}
+ [data-theme=light] [data-liquid-glass]{background:#f3f3f3}
+}
+</style>
+  <style>.gl-svg text { font-family: Inter,"PingFang SC",system-ui,sans-serif; }
+
+/* 文字层级：沿用 path.css 的 sv-title / sv-strong / sv-label 三档 */
+.gl-title { fill: #cecece; font-size: 10px; letter-spacing: .12em; font-weight: 600; }
+.gl-strong { fill: #e8e8e8; font-size: 11px; font-weight: 600; }
+.gl-name { fill: #e8e8e8; font-size: 11px; font-weight: 500; font-family: ui-monospace,monospace; }
+.gl-label { fill: #bcbcbc; font-size: 10.5px; }
+.gl-small { fill: #bcbcbc; font-size: 10px; font-family: ui-monospace,monospace; }
+.gl-dim { fill: #aaa; font-size: 9.5px; font-family: ui-monospace,monospace; }
+.gl-node-text { fill: #ddd; font-size: 11px; font-weight: 500; }
+.gl-chip { fill: #9a9a9a; font-size: 9px; letter-spacing: .14em; font-weight: 600; font-family: ui-monospace,monospace; }
+.gl-icon { fill: none; stroke: #ddd; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 1 函数边界：名称栏 + 参数方向针脚 */
+.gl-fn { fill: rgba(255, 255, 255, .025); stroke: #BCA0F3; stroke-width: 1; }
+.gl-fn-rule { stroke: #BCA0F3; stroke-width: 1; fill: none; opacity: .55; }
+.gl-pin { stroke: none; }
+.gl-pin-in { fill: #79D4F2; }
+.gl-pin-out { fill: #F2C45F; }
+.gl-pin-inout { fill: #BCA0F3; }
+
+/* 2 数据对象：实心角色色 + 同形网格纹理 */
+.gl-data { stroke: none; }
+.gl-data-panel { fill: #000; fill-opacity: .3; stroke: none; }
+.gl-data-cell { stroke: none; }
+.gl-role-gm { fill: #B1EF6B; }
+.gl-role-vec { fill: #79D4F2; }
+.gl-role-mat { fill: #BCA0F3; }
+.gl-role-acc { fill: #F2C45F; }
+.gl-role-scalar { fill: #8e8e8e; }
+.gl-invalid { fill: #0b0b0b; fill-opacity: .74; stroke: none; }
+.gl-valid-edge { fill: none; stroke: #0a0a0a; stroke-width: 1.2; stroke-dasharray: 2 2; }
+.gl-onrole { fill: #0c0c0c; font-size: 9px; font-weight: 600; font-family: ui-monospace,monospace; }
+.gl-onrole-strong { fill: #080808; font-size: 10.5px; font-weight: 700; }
+.gl-scalar { fill: #262626; stroke: #3d3d3d; stroke-width: 1; }
+.gl-arr-cell { fill: #242424; stroke: #3d3d3d; stroke-width: 1; }
+
+/* 3 计算：圆端胶囊 */
+.gl-op { fill: #303030; stroke: #565656; stroke-width: 1; }
+.gl-op-badge { fill: #111; stroke: none; }
+
+/* 4 搬运 / 视图：方角，和圆端计算节点区分 */
+.gl-move { fill: #232323; stroke: #4a4a4a; stroke-width: 1; }
+.gl-move-arrow { fill: none; stroke: #79D4F2; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gl-view { fill: none; stroke: #4a4a4a; stroke-width: 1; stroke-dasharray: 4 3; }
+.gl-view-bracket { fill: none; stroke: #8f8f8f; stroke-width: 1.3; stroke-linecap: round; }
+
+/* 5 控制结构：虚线框 + 左侧粗条 */
+.gl-loop { fill: rgba(255, 255, 255, .018); stroke: #4e4e4e; stroke-width: 1; stroke-dasharray: 5 4; }
+.gl-loop-bar { stroke: #BCA0F3; stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.gl-ghost { fill: #141414; stroke: #2c4a54; stroke-width: 1; stroke-dasharray: 3 3; }
+
+/* 6 执行作用域：四角实线角标 */
+.gl-scope-fill { fill: rgba(255, 255, 255, .03); stroke: none; }
+.gl-scope-corner { fill: none; stroke: #e8e8e8; stroke-width: 1.4; opacity: .62; }
+
+/* 7 任务与同步 */
+.gl-task { fill: #1d1d1d; stroke: #BCA0F3; stroke-width: 1; }
+.gl-port { fill: #111; stroke: #BCA0F3; stroke-width: 1.5; }
+.gl-barrier { fill: #BCA0F3; stroke: none; opacity: .55; }
+.gl-dep-edge { stroke: #BCA0F3; stroke-width: 1.3; fill: none; marker-end: url(#gl-tick); }
+.gl-core-split { stroke: #4a4a4a; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.gl-slot { fill: #202c33; stroke: #2c4a54; stroke-width: 1; }
+.gl-pipe-arrow { fill: none; stroke: #79D4F2; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 8 编译期辅助：不生成 IR，整体压暗 */
+.gl-static { fill: none; stroke: #3a3a3a; stroke-width: 1; stroke-dasharray: 3 3; }
+.gl-static-mark { fill: none; stroke: #aaa; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 存储放置：空心网格 = 存储面，和数据的实心网格填充相反 */
+.gl-mem { fill: #202020; stroke: #3b3b3b; stroke-width: 1; }
+.gl-mem-cell { fill: none; stroke: #4c4c4c; stroke-width: .8; }
+.gl-addr { fill: #191919; stroke: #383838; stroke-width: 1; }
+.gl-addr-block { fill: #79D4F2; stroke: none; opacity: .72; }
+
+/* 9 种关系 */
+.gl-marker { fill: none; stroke: #9a9a9a; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.gl-marker-fill { fill: #202020; stroke: #9a9a9a; stroke-width: 1.1; }
+.gl-rel-contain { fill: none; stroke: #4e4e4e; stroke-width: 1; stroke-dasharray: 5 4; }
+.gl-rel-data { fill: none; stroke: #8a8a8a; stroke-width: 1.3; }
+.gl-rel-carry { fill: none; stroke: #BCA0F3; stroke-width: 1.3; }
+.gl-rel-alias { fill: none; stroke: #8a8a8a; stroke-width: 1.2; stroke-dasharray: 1 3; }
+.gl-rel-index { fill: none; stroke: #777; stroke-width: 1; stroke-dasharray: 2 3; }
+.gl-rel-place { fill: none; stroke: #777; stroke-width: 1; stroke-dasharray: 2 5; }
+.gl-rel-call { fill: none; stroke: #8a8a8a; stroke-width: 1.2; stroke-dasharray: 8 5; }
+.gl-rel-dep { fill: none; stroke: #BCA0F3; stroke-width: 1.4; }
+.gl-rel-xcore { fill: none; stroke: #79D4F2; stroke-width: 1.4; }
+
+/* Library normalization: roles do not encode memory spaces. */
+.gl-role-gm{fill:#B1EF6B}.gl-role-vec{fill:#79D4F2}.gl-role-mat{fill:#BCA0F3}.gl-role-acc{fill:#F2C45F}.gl-loop-bar,.gl-rel-carry,.gl-rel-dep,.gl-dep-edge,.gl-pipe-arrow,.gl-rel-xcore{stroke:#aaa}.gl-barrier{fill:#aaa;opacity:1}.gl-slot{fill:#292929;stroke:#777}.gl-title,.gl-strong,.gl-name,.gl-label,.gl-small,.gl-node-text{font-size:14px;letter-spacing:0}.gl-dim,.gl-chip{font-size:12px;letter-spacing:0}.gl-op{fill:#505050;stroke:#858585}.gl-op-badge{fill:#111}.gl-static{stroke:#777}
+
+/* Preserve source geometry; use a common 1.4x SVG coordinate scale. */
+.gl-title,.gl-small{font-size:10px}.gl-strong,.gl-name,.gl-node-text{font-size:11px}.gl-label{font-size:10.5px}.gl-dim{font-size:9.5px}.gl-chip{font-size:9px}
+</style>
+  <style>:root {
+  color-scheme: dark;
+  --bg: #111;
+  --text: #e8e8e8;
+  --muted: #a8a8a8;
+  --quiet: #777;
+  --selection: #fff;
+  --related: #dedede;
+  --selection-ink: #111;
+  --sync: #e3ac74;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --gutter: 26px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--bg); color: var(--text); font: 13px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif; }
+button, textarea { color: inherit; font: inherit; }
+button { border: 0; min-height: 36px; border-radius: 999px; background: transparent; padding: 0 12px; cursor: pointer; }
+button:hover { background: #ffffff12; }
+button[aria-pressed="true"], button[aria-current="true"] { color: var(--selection-ink); background: var(--selection); }
+:is(button, a, textarea, summary, pre):focus-visible { outline: 0; text-decoration: underline; text-underline-offset: 3px; background-color: #424242; }
+button[aria-pressed="true"]:focus-visible, button[aria-current="true"]:focus-visible { color: var(--selection-ink); background: var(--selection); }
+a { color: inherit; text-underline-offset: 3px; }
+code, pre, output, .mono { font-family: var(--mono); }
+.identity { position: fixed; top: 23px; left: var(--gutter); z-index: 2; pointer-events: none; }
+.identity h1 { margin: 0; font-size: 26px; letter-spacing: -.045em; line-height: 1.1; font-weight: 470; }
+.identity p { margin: 7px 0 0; color: #c2c2c2; font-size: 12px; }
+.identity span { color: var(--muted); font: 10px var(--mono); margin-left: 8px; }
+#canvas { position: absolute; inset: 0; touch-action: none; cursor: grab; background-image: radial-gradient(#ffffff13 .65px, transparent .85px); background-size: 22px 22px; }
+#canvas.dragging { cursor: grabbing; }
+#stage { display: block; width: 100%; height: 100%; }
+.scene .object { cursor: pointer; outline: none; }
+.scene .object text, .scene .static { pointer-events: none; }
+.scene .object.quiet { opacity: .74; }
+.scene .object:hover, .scene .object:focus-visible { opacity: 1; }
+.scene .object:focus-visible text { text-decoration: underline; }
+.scene .object:hover :is(.gl-op, .gl-mem, .slot-bg), .scene .object:focus-visible :is(.gl-op, .gl-mem, .slot-bg) { fill: #444; }
+.scene .object.related :is(.gl-op, .gl-mem, .gl-data, .gl-move, .sync-bg, .slot-bg) { fill: var(--related); stroke: none; }
+.scene .object.related :is(text, .gl-op-badge) { fill: var(--selection-ink); }
+.scene .object.related .gl-icon { stroke: var(--related); }
+.scene .object.related .sync-bg { fill: var(--related); }
+.scene .object.selected :is(.gl-op, .gl-mem, .gl-data, .gl-move, .sync-bg, .slot-bg) { fill: var(--selection); stroke: none; }
+.scene .object.selected :is(text, .gl-op-badge) { fill: var(--selection-ink); }
+.scene .object.selected .gl-icon { stroke: var(--selection); }
+.scene .object.selected .gl-mem-cell { opacity: .28; }
+.scene .object .gl-node-text { font-size: 12px; }
+.scene .caption { font: 11px var(--mono); fill: #a8a8a8; }
+.scene .label { font: 13px var(--mono); fill: #b4b4b4; }
+.scene .section-title { font-size: 18px; fill: #e2e2e2; font-weight: 440; }
+.scene .hero { font: 38px var(--mono); fill: #efefef; letter-spacing: -.045em; }
+.scene .rule { stroke: #343434; }
+.scene .wire { fill: none; stroke: #666; stroke-width: 1; marker-end: url(#arrow); }
+.scene .wire.related { stroke: #fff; stroke-width: 1.35; }
+.scene .wire.control { stroke: var(--sync); stroke-dasharray: 4 4; }
+.scene .wire.control.related { stroke: #edc495; stroke-width: 1.5; }
+.scene .wire.mapping { stroke-dasharray: 2 4; }
+.scene .wire.parameter { stroke-dasharray: 3 3; }
+.scene .sync-bg { fill: #352b23; }
+.scene .sync-label { fill: #edc495; }
+.scene .parameter-box .sync-bg { fill: #282828; }
+.scene .parameter-box .sync-label { fill: #ddd; }
+.scene .parameter-box.selected .sync-bg { fill: var(--selection); }
+.scene .parameter-box.selected .sync-label { fill: var(--selection-ink); }
+.scene .slot-bg { fill: #272727; }
+.scene .slot-text { fill: #ddd; font: 13px var(--mono); }
+.scene .physical-cell { fill: #343434; }
+.scene .footprint-hit { fill: transparent; }
+.scene .physical-cell.on { fill: var(--selection); }
+.scene .object:focus-visible .physical-cell:not(.on),
+.scene .object:hover .physical-cell:not(.on) { fill: #474747; }
+.scene .physical-readout { fill: #ddd; font: 11px var(--mono); }
+.scene .physical-readout.on { fill: var(--selection-ink); }
+.scene .row-indicator { fill: var(--selection); font: 10px var(--mono); text-anchor: end; }
+.legend { position: fixed; z-index: 2; bottom: 32px; left: var(--gutter); display: flex; gap: 14px; flex-wrap: wrap; pointer-events: none; color: var(--muted); font-size: 11px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; border-top: 1px solid #888; }
+.legend i.sync { border-color: var(--sync); border-top-style: dashed; }
+.legend i.mapping { border-top-style: dotted; }
+.legend i.selected { height: 8px; width: 8px; border: 0; border-radius: 2px; background: var(--selection); }
+.dock { position: fixed; z-index: 3; border-radius: 999px; height: 44px; padding: 4px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.dock button { min-height: 36px; position: relative; }
+.dock-label { font-size: 11px; color: var(--muted); padding-left: 10px; }
+.dock-divider { width: 1px; height: 16px; background: #ffffff25; margin: 0 3px; }
+.views, .config { left: 50%; transform: translateX(-50%); }
+.views { top: 22px; }
+.config, .zoom { bottom: 24px; }
+.config button, .zoom output { font: 11px var(--mono); }
+.config #tokenTrigger { min-width: 91px; }
+.zoom { right: var(--gutter); }
+.zoom button { padding: 0 9px; display: grid; place-items: center; min-width: 36px; }
+.zoom svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.7; fill: none; }
+.zoom output { text-align: center; min-width: 39px; color: var(--muted); }
+.token-menu { position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 4; border-radius: 14px; padding: 5px; min-width: 184px; }
+.token-menu button { display: flex; justify-content: space-between; gap: 16px; width: 100%; text-align: left; }
+.panel { position: fixed; z-index: 12; top: 86px; right: var(--gutter); width: min(356px, calc(100vw - 32px)); max-height: calc(100dvh - 178px); overflow: auto; border-radius: 16px; }
+.panel.source { width: min(680px, calc(100vw - 32px)); }
+.panel-head { display: flex; align-items: center; gap: 8px; }
+.panel > .panel-head { cursor: move; touch-action: none; padding: 12px 14px 1px 17px; }
+.panel-head h2 { font-weight: 500; font-size: 15px; margin: 0 auto 0 0; }
+.panel-head button { min-width: 34px; min-height: 34px; padding: 0; font-size: 20px; }
+.panel-content { padding: 9px 17px 17px; }
+.panel-content h3 { font: 17px var(--mono); margin: 0 0 7px; }
+#info .panel-content h3 { font: 500 13px/1.5 system-ui; }
+#info section + section { border-top: 1px solid #ffffff20; padding-top: 10px; }
+.panel-content p { margin: 0 0 12px; color: #d4d4d4; }
+.panel-content dl { display: grid; grid-template-columns: minmax(67px, auto) 1fr; gap: 8px 12px; margin: 12px 0; }
+.panel-content dt { color: #bbb; }
+.panel-content dd { margin: 0; overflow-wrap: anywhere; }
+.panel-content details { margin-top: 12px; }
+.panel-content summary { cursor: pointer; padding: 7px 0; }
+.panel-content textarea { width: 100%; padding: 7px; margin: 5px 0; border: 0; border-radius: 5px; background: #171717; }
+.inline-actions, .source-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+.inline-actions button, #usageOpen, .source-tabs button { background: #ffffff13; min-height: 32px; }
+.inline-actions button:hover, #usageOpen:hover, .source-tabs button:hover { background: #ffffff27; }
+.source-tabs button[aria-pressed="true"] { background: var(--selection); }
+.source-tabs { margin: 0 0 11px; }
+#sourceLink { overflow-wrap: anywhere; font: 11px var(--mono); }
+.panel pre { background: #181818; padding: 10px; border-radius: 7px; overflow: auto; font: 11px/1.7 var(--mono); max-height: min(45vh, 440px); }
+#contextPreview { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+  .views { top: 78px; }
+  .panel { top: 133px; max-height: calc(100dvh - 252px); }
+  .legend { bottom: 78px; }
+  .config { transform: none; left: var(--gutter); }
+}
+@media (max-width: 600px) {
+  :root { --gutter: 16px; }
+  .identity { top: 20px; }
+  .identity h1 { font-size: 22px; }
+  .identity span { display: none; }
+  .config { left: 50%; transform: translateX(-50%); bottom: 76px; }
+  .legend { bottom: 31px; max-width: calc(100vw - 131px); gap: 4px 9px; }
+  .zoom { bottom: 17px; }
+  .zoom output { display: none; }
+  .panel { max-height: calc(100dvh - 270px); }
+}
+</style>
+  <style>/* Shared prototype control contract. Loaded after page-specific styles. */
+.demo-top-actions{position:fixed!important;top:24px!important;right:26px!important;left:auto!important;display:flex!important;gap:8px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;z-index:10!important;height:38px!important}
+.demo-top-actions .demo-icon{display:grid!important;place-items:center!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border-radius:50%!important;position:relative;font-size:13px!important}
+.demo-top-actions .demo-icon svg,.prompt-copy svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#tooltip,.tooltip{display:none!important}#demoHoverTip{position:fixed;z-index:10000;pointer-events:none;max-width:min(320px,calc(100vw - 16px));padding:8px 11px;border:1px solid #555;border-radius:7px;background:#252525;color:#eee;font:12px/1.5 system-ui;white-space:normal}#demoHoverTip[hidden]{display:none}
+.demo-info{position:fixed;right:26px;top:86px;width:min(340px,calc(100vw - 32px));height:auto;max-height:calc(100dvh - 110px);overflow:auto;border-radius:16px;padding:18px;z-index:12;background:#202020;color:#ddd;font:13px/1.7 system-ui}.demo-panel-head{display:flex;align-items:center;justify-content:space-between}.demo-panel-head h2{font-size:15px}
+.demo-tutorial{position:fixed;inset:0;margin:auto;width:min(820px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 48px);padding:22px;border:1px solid #444;border-radius:18px;background:#191919;color:#ddd;overflow:auto;font:13px/1.75 system-ui;z-index:20}.demo-tutorial::backdrop{background:#0009}.demo-tutorial .panel-head{display:flex;align-items:center;gap:12px;justify-content:space-between}.demo-tutorial h2{font-size:18px;margin:0}.demo-tutorial h3{font-size:16px;margin:24px 0 10px}.demo-tutorial h4{font-size:13px}.demo-tutorial .usage-body{padding:0;overflow:visible;max-height:none}.demo-tutorial .prompt-block{position:relative;margin:12px 0;background:#111;border-radius:9px}.demo-tutorial pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:42px 16px 16px;margin:0;font:12px/1.7 ui-monospace,monospace}.demo-tutorial .prompt-copy{position:absolute;right:8px;top:8px;width:30px;height:30px;min-height:30px;display:grid;place-items:center;padding:5px;background:#292929;border-radius:6px;color:#ddd;border:0;cursor:pointer}.demo-tutorial table{width:100%;border-collapse:collapse;font-size:12px}.demo-tutorial td,.demo-tutorial th{text-align:left;padding:8px;border-bottom:1px solid #383838}.demo-icon:focus-visible,.prompt-copy:focus-visible{outline:0!important;background:#ddd!important;color:#111!important;text-decoration:underline}
+@media(max-width:600px){.demo-top-actions{top:20px!important;right:16px!important;gap:4px!important}.demo-tutorial{max-height:calc(100dvh - 24px);padding:16px}.demo-tutorial h2{font-size:16px}}
+</style>
+</head>
+<body data-demo="mla-prolog">
+  <header class="identity"><h1>MLA Prolog</h1><p>Cache 写回调查 <span>V1 · BF16</span></p></header>
+  <nav id="viewTabs" class="dock views" data-liquid-glass="control" aria-label="调查视图">
+    <button data-view="flow" data-tip="查看 Query 与 KV 的数据依赖" aria-pressed="true">数据流</button>
+    <button data-view="cache" data-tip="查看槽位、页内行与物理写入区间" aria-pressed="false">Cache 布局</button>
+    <button data-view="handoff" data-tip="查看 Cube 与 Vector 的依赖和同步" aria-pressed="false">核间交接</button>
+  </nav>
+  <div class="top-actions">
+    <button id="auditToggle" aria-controls="auditPanel" aria-expanded="false">地址核查</button>
+    <button id="evidenceToggle" aria-controls="inspector" aria-expanded="false">当前选择</button>
+    <button id="sourceToggle" aria-controls="sourceWindow" aria-expanded="false">源码</button>
+    <button id="infoToggle" aria-controls="info" aria-expanded="false">来源与前提</button>
+  </div>
+  <main id="canvas" aria-label="调查画布。可拖动、滚轮缩放和点选对象">
+    <svg id="stage" aria-label="MLA Prolog 调查图"><defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="context-stroke"/></marker>
+    </defs><g id="world" class="scene gl-svg"></g></svg>
+  </main>
+  <div id="legend" class="legend" aria-hidden="true"></div>
+  <div class="dock config" data-liquid-glass="control">
+    <span class="dock-label">布局</span>
+    <button data-layout="PA_BSND" data-tip="按 slot × stride 写入连续行" aria-pressed="true">PA_BSND</button>
+    <button data-layout="PA_NZ" data-tip="按列块与页内行写入分段区间" aria-pressed="false">PA_NZ</button>
+    <span class="dock-divider"></span>
+    <button id="tokenTrigger" aria-label="选择 token" aria-expanded="false" aria-controls="tokenMenu" data-tip="选择 token，核对 cacheIndex">Token 2 <span aria-hidden="true">⌄</span></button>
+    <div id="tokenMenu" class="token-menu" hidden data-liquid-glass="panel" aria-label="Token 选择"></div>
+  </div>
+  <div class="dock zoom" data-liquid-glass="control" role="group" aria-label="画布缩放">
+    <button id="minus" aria-label="缩小" data-tip="缩小画布"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <output id="zoomReadout" aria-label="缩放比例"></output>
+    <button id="plus" aria-label="放大" data-tip="放大画布"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button id="fit" data-tip="适配整图">Fit</button>
+  </div>
+  <aside id="auditPanel" class="panel" data-liquid-glass="panel" aria-labelledby="auditTitle" hidden>
+    <div class="panel-head"><h2 id="auditTitle">地址核查</h2><button data-close aria-label="关闭地址核查">×</button></div>
+    <div id="auditBody" class="panel-content"></div>
+  </aside>
+  <aside id="inspector" class="panel" data-liquid-glass="panel" aria-labelledby="selectionTitle" hidden>
+    <div class="panel-head"><h2 id="selectionTitle">当前选择</h2><button data-close aria-label="关闭当前选择">×</button></div>
+    <div class="panel-content"><div id="selectedBody"></div>
+      <div id="selectedLinks" class="inline-actions"></div>
+      <details><summary data-tip="打开当前选择的调查交接">继续调查</summary>
+        <label for="question">调查问题</label>
+        <textarea id="question" data-tip="编辑要交接的调查问题" rows="3">请核对当前 token 的 Cache 写回、上游切片与源码条件。</textarea>
+        <div class="inline-actions"><button id="copyContext" data-tip="复制当前对象、配置和源码链接">复制上下文</button><button id="exportContext" data-tip="下载相同的调查上下文 JSON">下载 JSON</button></div>
+        <output id="copyStatus" aria-live="polite"></output>
+        <details><summary data-tip="查看复制与导出的内容">上下文</summary><pre id="contextPreview"></pre></details>
+      </details>
+    </div>
+  </aside>
+  <aside id="sourceWindow" class="panel source" data-liquid-glass="panel" aria-labelledby="sourceTitle" hidden>
+    <div class="panel-head"><h2 id="sourceTitle">源码</h2><button data-close aria-label="返回画布">×</button></div>
+    <div class="panel-content">
+      <div id="sourceTabs" class="source-tabs" role="group" aria-label="源码证据"></div>
+      <a id="sourceLink" target="_blank" rel="noopener" data-tip="在 GitHub 打开固定提交与行号"></a>
+      <pre id="sourceCode" tabindex="0" data-tip="离线源码摘录，可滚动查看行号"></pre>
+    </div>
+  </aside>
+  <aside id="info" class="panel" data-liquid-glass="panel" aria-labelledby="infoTitle" hidden>
+    <div class="panel-head"><h2 id="infoTitle">来源与前提</h2><button data-close aria-label="关闭来源与前提">×</button></div>
+    <div class="panel-content">
+      <section aria-labelledby="infoValue"><h3 id="infoValue">价值</h3><p>从一个 Cache 槽位追到 Cube 生产、GM 切片、Vector 消费和写回。</p></section>
+      <section aria-labelledby="infoUsage"><h3 id="infoUsage">使用</h3><p>点选 token，对照 PA_BSND 与 PA_NZ 的写入区间，再用源码和核间交接反查上游。</p></section>
+      <section aria-labelledby="infoEvidence"><h3 id="infoEvidence">来源与前提</h3>
+        <dl><dt>源码</dt><dd><a id="repoLink" target="_blank" rel="noopener">MlaProlog V1 · f5ae984</a></dd><dt>配置</dt><dd>BF16 非量化 · 32 槽／页 · KV 512 · KR 64</dd></dl>
+        <p>地址来自固定输入与源码推导。运行时核号、时长和执行重叠需设备采集。</p>
+      </section>
+      <button id="usageOpen">教程</button>
+    </div>
+  </aside>
+  <dialog id="usageWindow" aria-labelledby="usageTitle">
+    <div class="panel-head"><h2 id="usageTitle">教程 · 从 Cache 槽位反查 MLA Prolog</h2><button id="usageClose" aria-label="关闭教程">×</button></div>
+    <div class="usage-body">
+      <h3>价值</h3><p>同一 token 的内容分量和旋转分量共享逻辑槽位，分别写入 KV 与 KR。切换存储布局可对照一次连续写入与多段写入。</p>
+      <h3>使用</h3><p>在 Cache 布局中选一个 token，再点写入范围。打开源码核对地址计算，然后进入核间交接追到 workspace。选中 token 4 可检查负槽位早退。当前选择面板可复制带源码行号的调查上下文。</p>
+      <pre>使用 ai-infra-investigation 核对所选 token 的 Cache 写回。沿 cacheIndex、ScatterCache、RoPE 或 RMSNorm、GM workspace 和 Cube / Vector 同步回溯，逐项列出适用配置与源码行号。</pre>
+      <output id="usageCopyStatus" aria-live="polite"></output>
+      <h3>扩展</h3><p>补充设备执行配置与带时间单位的采集后，可用 TilingKey、核号和事件对应关系核对实际交接和重叠。增加量化或合并存储时，应重新核对 dtype、stride 与目标缓冲区。</p>
+    </div>
+  </dialog>
+  <p id="announcement" class="sr-only" aria-live="polite"></p>
+  <script>/*
+MIT License
+
+Copyright (c) 2026 Riz Roze
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+/* Liquid Glass Controls v2.0.0 — classic script, no build step. */
+(() => {
+"use strict";
+if (window.LiquidGlassControls) return;
+/*
+MIT License
+
+Copyright (c) 2026 Riz Roze
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/**
+ * Liquid Glass — Real optical refraction for the web.
+ *
+ * Uses Canvas 2D to generate displacement maps fed into SVG feDisplacementMap
+ * filters. Three separate passes (one per RGB channel) with slightly different
+ * scale values create chromatic aberration at the edges.
+ *
+ * Chromium only. Safari/Firefox fall back to regular backdrop-filter: blur().
+ *
+ * @see https://github.com/rizzytoday/liquid-glass
+ * @license MIT
+ */
+
+// Screen-space slab approximation. Separate transmitted face and compressed
+// sidewall rays; both sample the live DOM backdrop. No WebGL or fixed tint.
+function renderB(el,v,id,r){
+ const w=Math.round(el.clientWidth),h=Math.round(el.clientHeight),ss=3;
+ const W=w*ss,H=h*ss,scale=Math.max(128,h*1.5),c=document.createElement('canvas');c.width=W;c.height=H;
+ const ctx=c.getContext('2d'),face=ctx.createImageData(W,H),rim=ctx.createImageData(W,H),mask=ctx.createImageData(W,H),light=ctx.createImageData(W,H);
+ const bezel=Math.min(h*.44,v.bezel*h/74),rimWidth=v.rimWidth*Math.sqrt(h/74),depth=v.depth*h/74;
+ const faceGain=.23+1.15*Math.min(1,Math.pow(74/h,4));
+ // Focus changes both the radial highlight width and its angular concentration.
+ // Keep the approved default (28) as the width reference.
+ const focus=Math.max(0,Math.min(100,v.power));
+ const spread=Math.exp((28-focus)/45);
+ const angularPower=.45+8*Math.pow(focus/100,1.5);
+ // Do not encode a small face displacement against the much larger rim range:
+ // the previous shared 285px range quantized face offsets to >1 CSS pixel.
+ const faceScale=Math.max(8,Math.ceil(depth*(v.strength/60)*faceGain*2.5));
+ for(let py=0;py<H;py++)for(let px=0;px<W;px++){
+  const x=(px+.5)/ss,y=(py+.5)/ss,i=(py*W+px)*4,d=-sdf(x,y,w,h,r),e=.15;
+  let gx=sdf(x+e,y,w,h,r)-sdf(x-e,y,w,h,r),gy=sdf(x,y+e,w,h,r)-sdf(x,y-e,w,h,r),n=Math.hypot(gx,gy)||1;gx/=n;gy/=n;
+  let dx=0,dy=0,nx=0,ny=0,nz=1;
+  if(d>0&&d<bezel){
+   const t=d/bezel,q=1-t,slope=Math.pow(q,3)/Math.pow(Math.max(.0001,1-q**4),.75);
+   nz=1/Math.sqrt(1+slope*slope);nx=gx*slope*nz;ny=gy*slope*nz;
+   const eta=1/v.ior,f=eta*nz-Math.sqrt(1-eta*eta*(1-nz*nz)),tz=-eta+f*nz;
+   const height=depth*(.28+.72*Math.pow(1-q**4,.25));
+   const travel=height/Math.max(.1,-tz)*(v.strength/60)*faceGain;
+   // feDisplacementMap is an inverse lookup (output -> source), not a forward
+   // motion vector. Sample outward to contract the transmitted image at bevels.
+   const entry=Math.min(1,d/2),fade=entry*entry*(3-2*entry);
+   dx=-f*nx*travel*fade;dy=-f*ny*travel*fade;
+  }
+  function encode(img,a,b,range=scale){img.data.set([Math.round(127.5+a/range*255),Math.round(127.5+b/range*255),128,255],i)}
+  encode(face,dx,dy,faceScale);
+  const t=Math.max(0,Math.min(1,d/Math.max(1,rimWidth)));
+  // The rim transports an interior strip to the narrow thickness band.
+  const reach=Math.max(0,h*.45-d*.8);
+  encode(rim,-gx*reach,-gy*reach);
+  const aa=Math.min(1,Math.max(0,d*ss+.5));
+  // Reserve the outer ~0.8 CSS px for the air/glass highlight. The coloured
+  // thickness starts underneath it, rather than painting over the silhouette.
+  const colourD=d-.85,colourGate=Math.max(0,Math.min(1,colourD*2));
+  const band=(Math.exp(-Math.pow((colourD-rimWidth*.43)/(rimWidth*.36),2))+.16*Math.exp(-Math.pow((colourD-rimWidth*1.15)/(rimWidth*.30),2)))*aa*colourGate;
+  mask.data.set([255,255,255,Math.round(255*Math.min(1,band)*v.rim/100)],i);
+  const facing=-gx*.56-gy*.83;
+  // A nearby upper-left area light also varies with position. Normal-only
+  // lighting makes every pixel along a straight top edge equally bright.
+  // Broad softbox rather than a very close point light: keep a readable top
+  // highlight across long toolbars, with a gentle 1 -> 0.33 horizontal falloff.
+  const lightFalloff=Math.exp(-1.1*Math.pow(x/w,.9)-.35*y/h);
+  const edge=Math.exp(-Math.pow((d-.48)/(.44*Math.sqrt(spread)),2));
+  const bevel=Math.exp(-Math.pow((d-rimWidth*.88)/(rimWidth*.65*spread),2));
+  const soft=Math.exp(-Math.pow((d-rimWidth*1.4)/(rimWidth*1.6*spread),2));
+  const directional=Math.pow(Math.max(0,facing),angularPower);
+  const returnLight=Math.pow(Math.max(0,gx*.62+gy*.78),angularPower);
+  const innerReflection=Math.exp(-Math.pow((d-rimWidth*1.7)/(rimWidth*1.2*spread),2));
+  // No constant rim term: the highlight must disappear away from the light,
+  // otherwise the entire silhouette becomes a white UI border in dark mode.
+  const outerWhite=edge*1.2*Math.pow(Math.max(0,facing),Math.max(2,angularPower))*v.shine*lightFalloff;
+  const primaryReflection=(bevel*.24*directional+soft*.07*directional)*lightFalloff;
+  // Lower-right environment reflection has its own footprint; it must not be
+  // attenuated a second time by the upper-left key light's distance field.
+  const returnFalloff=Math.exp(-Math.pow((x/w-.91)/.30,2));
+  const returnCore=Math.exp(-Math.pow((d-rimWidth*.90)/(rimWidth*.32*spread),2));
+  const returnHalo=Math.exp(-Math.pow((d-rimWidth*1.25)/(rimWidth*.50*spread),2));
+  const secondaryReflection=(returnCore*.45+returnHalo*.12)*returnLight*returnFalloff;
+  const innerWhite=(primaryReflection+secondaryReflection)*v.shine*(h<100?.65:1);
+  const white=outerWhite+innerWhite;
+  const innerShade=Math.exp(-Math.pow((d-h*.085)/(h*.045),2))*.025*Math.max(0,facing);
+  const dark=Math.exp(-Math.pow((d-rimWidth*.8)/.75,2))*(.012+.04*Math.max(0,-facing))+innerShade;
+  const a=Math.max(white,dark)*aa;
+  const tone=white>=dark?255:35;
+  light.data.set([tone,tone,tone,Math.round(Math.min(1,a)*255)],i);
+ }
+ function url(img){ctx.putImageData(img,0,0);return c.toDataURL()}
+ const fURL=url(face),rURL=url(rim),mURL=url(mask),lURL=url(light);
+ el.querySelector('.liquid-b-shine').style.backgroundImage=`url(${lURL})`;
+ el.querySelector('.liquid-b-shine').style.backgroundSize='100% 100%';
+ let svg=document.getElementById(id+'-svg');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id=id+'-svg';svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none';document.body.append(svg)}
+ const img=(u,result)=>`<feImage href="${u}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="${result}"/>`;
+ svg.innerHTML=`<filter id="${id}" color-interpolation-filters="sRGB" x="-30%" y="-100%" width="160%" height="300%">${img(fURL,'rawFaceMap')}<feGaussianBlur in="rawFaceMap" stdDeviation=".35" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="${v.strength===0?0:faceScale}" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="${0.22}" result="face"/><feMorphology in="SourceGraphic" operator="erode" radius="2" result="rimChroma"/><feGaussianBlur in="rimChroma" stdDeviation="1" result="rimBackdrop"/>${img(rURL,'rimMap')}<feDisplacementMap in="rimBackdrop" in2="rimMap" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="sideSample"/><feColorMatrix in="sideSample" type="saturate" values="1.3" result="rimColor"/>${img(mURL,'mask')}<feComposite in="rimColor" in2="mask" operator="in" result="side"/><feComposite in="side" in2="face" operator="over"/></filter>`;
+ const filter=/Chrome/.test(navigator.userAgent)?`url(#${id}) blur(${v.blur}px)`:`blur(${v.blur}px)`;el.style.backdropFilter=filter;el.style.webkitBackdropFilter=filter;
+}
+
+
+function sdf(x,y,w,h,r){let qx=Math.abs(x-w/2)-(w/2-r),qy=Math.abs(y-h/2)-(h/2-r);return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r}
+let slabId=0;
+function createLiquidGlass(element,options){
+ if(element.dataset.liquidGlass==='panel')return {destroy(){}};
+ const id='liquid-slab-'+(++slabId),shine=document.createElement('span');
+ shine.className='liquid-b-shine';shine.setAttribute('aria-hidden','true');element.append(shine);
+ let raf=0;
+ const render=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>renderB(element,activeSettings(),id,options.borderRadius));};
+ const resize=new ResizeObserver(render);resize.observe(element);render();
+ return {destroy(){resize.disconnect();cancelAnimationFrame(raf);shine.remove();document.getElementById(id+'-svg')?.remove();}};
+}
+
+const presets=Object.freeze({
+ control:Object.freeze({}),
+ panel:Object.freeze({}),
+ icon:Object.freeze({})
+});
+const selector='[data-liquid-glass]:not(.ub-warning)';
+const instances=new Map();
+const defaults={strength:100,bezel:36,shine:2.2,power:28,depth:37,blur:1,rim:95,rimWidth:2.75,ior:1.5};
+const limits={strength:[0,100],bezel:[2,36],shine:[0,6],power:[0,100],depth:[0,48],blur:[0,20],rim:[0,100],rimWidth:[1,6],ior:[1,1.8]};
+let tuning={...defaults};
+let darkShine=.8;
+try{const saved=JSON.parse(localStorage.getItem('liquid-glass-controls-dark-shine'));if(Number.isFinite(saved))darkShine=Math.max(0,Math.min(6,saved));}catch{}
+function activeSettings(){return {...tuning,...(document.documentElement.dataset.theme!=='light'?{shine:darkShine}:{})};}
+function normalize(values){for(const key of Object.keys(defaults))if(Number.isFinite(values?.[key]))tuning[key]=Math.max(limits[key][0],Math.min(limits[key][1],values[key]));}
+try{normalize(JSON.parse(localStorage.getItem('liquid-glass-controls-v2')));}catch{}
+const properties=['backdrop-filter','-webkit-backdrop-filter','background'];
+let observer=null,frame=0,started=false;
+function restore(element,record){
+ record.glass.destroy();
+ for(const [name,value,priority] of record.styles){
+  if(value)element.style.setProperty(name,value,priority);else element.style.removeProperty(name);
+ }
+}
+function remove(element){const record=instances.get(element);if(record){instances.delete(element);restore(element,record);}}
+function refresh(){
+ if(!started)return;
+ const candidates=new Set(document.querySelectorAll(selector));
+ for(const element of instances.keys())if(!candidates.has(element))remove(element);
+ for(const element of candidates){
+  const preset=element.getAttribute('data-liquid-glass');
+  const rect=element.getBoundingClientRect(),css=getComputedStyle(element);
+  const visible=rect.width>0&&rect.height>0&&css.visibility!=='hidden';
+  const radius=Math.min(parseFloat(css.borderTopLeftRadius)||0,rect.width/2,rect.height/2);
+  const record=instances.get(element);
+  if(record&&(!visible||record.preset!==preset||record.radius!==radius))remove(element);
+  if(!visible||!presets[preset]||instances.has(element))continue;
+  const styles=properties.map(name=>[name,element.style.getPropertyValue(name),element.style.getPropertyPriority(name)]);
+  const glass=createLiquidGlass(element,{...presets[preset],borderRadius:radius});
+  instances.set(element,{glass,styles,preset,radius});
+ }
+}
+function schedule(){if(!started||frame)return;frame=requestAnimationFrame(()=>{frame=0;refresh();});}
+function start(){
+ if(started)return;started=true;
+ observer=new MutationObserver(records=>{if(records.some(r=>r.attributeName==='data-theme')){for(const element of [...instances.keys()])remove(element);window.dispatchEvent(new Event('glass-theme-change'));}schedule();});
+ observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-theme','data-liquid-glass','hidden','class','style']});
+ window.addEventListener('resize',schedule);
+ refresh();
+}
+function disconnect(){
+ started=false;if(observer)observer.disconnect();observer=null;
+ cancelAnimationFrame(frame);frame=0;window.removeEventListener('resize',schedule);
+ for(const element of instances.keys())remove(element);
+}
+window.LiquidGlassControls=Object.freeze({
+ version:'2.0.0',
+ init(element,preset='control'){
+  if(!presets[preset])throw new Error('Unknown liquid glass preset: '+preset);
+  element.setAttribute('data-liquid-glass',preset);start();refresh();return element;
+ },
+ destroy(element){element.removeAttribute('data-liquid-glass');remove(element);},
+ getSettings(){return activeSettings();},
+ configure(values){const next={...values};if(document.documentElement.dataset.theme!=='light'){if(Number.isFinite(next.shine))darkShine=Math.max(0,Math.min(6,next.shine));delete next.shine;}normalize(next);try{localStorage.setItem('liquid-glass-controls-dark-shine',JSON.stringify(darkShine));localStorage.setItem("liquid-glass-controls-v2",JSON.stringify(tuning));}catch{}for(const element of [...instances.keys()])remove(element);schedule();},
+ refresh,start,disconnect
+});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+window.addEventListener('pagehide',disconnect);
+window.addEventListener('pageshow',start);
+})();
+</script>
+  <script>window.PtoOpIcons = [
+  {
+    "id": "add",
+    "name": "Residual Add",
+    "description": "残差相加",
+    "path": "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M7 12h10 M12 7v10"
+  },
+  {
+    "id": "matmul",
+    "name": "MatMul",
+    "description": "矩阵乘法",
+    "path": "M3 4h4M3 4v16h4M21 4h-4M21 4v16h-4M8 7h3v3H8zM14 7h3v3h-3zM8 14h3v3H8zM14 14h3v3h-3z"
+  },
+  {
+    "id": "linear",
+    "name": "Linear Projection",
+    "description": "线性投影",
+    "path": "M4 6v12M20 4v16M7 8l10-2M7 12h10M7 16l10 2"
+  },
+  {
+    "id": "norm",
+    "name": "RMSNorm",
+    "description": "归一化",
+    "path": "M4 6h16M7 12h10M9 18h6"
+  },
+  {
+    "id": "embedding",
+    "name": "Embedding",
+    "description": "嵌入查表",
+    "path": "M4 4h9v16H4zM4 9h9M4 15h9M16 12h5M19 10l2 2-2 2"
+  },
+  {
+    "id": "attention",
+    "name": "Attention",
+    "description": "注意力计算",
+    "path": "M4 5h5v5H4zM15 5h5v5h-5zM9 16h6v5H9zM6 10l6 6M18 10l-6 6"
+  },
+  {
+    "id": "rope",
+    "name": "RoPE",
+    "description": "旋转位置编码",
+    "path": "M5 8a8 8 0 0 1 14 0M19 4v4h-4M19 16a8 8 0 0 1-14 0M5 20v-4h4"
+  },
+  {
+    "id": "compress",
+    "name": "Compress",
+    "description": "压缩聚合",
+    "path": "M4 4l7 7M4 20l7-7M20 4l-7 7M20 20l-7-7M4 8V4h4M16 4h4v4M4 16v4h4M16 20h4v-4"
+  },
+  {
+    "id": "expand",
+    "name": "Expand",
+    "description": "展开广播",
+    "path": "M10 10L4 4M14 10l6-6M10 14l-6 6M14 14l6 6M4 8V4h4M16 4h4v4M4 16v4h4M16 20h4v-4"
+  },
+  {
+    "id": "mix",
+    "name": "HC Mix",
+    "description": "流间混合",
+    "path": "M4 6h3l10 12h3M4 18h3L17 6h3M4 12h16"
+  },
+  {
+    "id": "gate",
+    "name": "Gate / Multiply",
+    "description": "门控乘法",
+    "path": "M3 7h6M3 17h6M9 5v14h4a7 7 0 0 0 0-14H9M20 12h3"
+  },
+  {
+    "id": "activation",
+    "name": "SiLU",
+    "description": "激活函数",
+    "path": "M4 19h16M5 19V4M5 16c8 4 7-8 14-12"
+  },
+  {
+    "id": "softmax",
+    "name": "Softmax",
+    "description": "归一化概率",
+    "path": "M5 20v-5M12 20V5M19 20v-9M3 3h18"
+  },
+  {
+    "id": "topk",
+    "name": "Top-K",
+    "description": "候选选择",
+    "path": "M4 5h16M4 10h12M4 15h8M15 17l3 3 4-6"
+  },
+  {
+    "id": "router",
+    "name": "Router / MoE",
+    "description": "专家路由",
+    "path": "M4 12h7M11 12l5-7h4M11 12h9M11 12l5 7h4"
+  },
+  {
+    "id": "concat",
+    "name": "Concat",
+    "description": "拼接",
+    "path": "M3 5h6v5H3zM15 5h6v5h-6zM6 10v4h12v-4M12 14v6M8 20h8"
+  },
+  {
+    "id": "split",
+    "name": "Split",
+    "description": "分支拆分",
+    "path": "M12 3v7M5 20v-5l7-5 7 5v5M3 18l2 2 2-2M17 18l2 2 2-2"
+  },
+  {
+    "id": "reshape",
+    "name": "Reshape",
+    "description": "形状变换",
+    "path": "M4 4h10v7H4zM10 15h10v5H10zM18 5h3v7M3 14v6h4"
+  },
+  {
+    "id": "transpose",
+    "name": "Transpose",
+    "description": "维度交换",
+    "path": "M4 7h15M16 4l3 3-3 3M7 20V5M4 8l3-3 3 3"
+  },
+  {
+    "id": "reduce",
+    "name": "Reduce / Pool",
+    "description": "规约汇聚",
+    "path": "M4 4l8 8 8-8M4 10l8 8 8-8M12 18v3"
+  },
+  {
+    "id": "cache",
+    "name": "KV Read / Write",
+    "description": "状态读写",
+    "path": "M5 4h14v16H5zM5 8h14M9 12h6M9 16h6"
+  },
+  {
+    "id": "conv",
+    "name": "Conv / Patch",
+    "description": "卷积与分块",
+    "path": "M4 4h16v16H4zM4 10h16M10 4v16M14 14h6M14 14v6"
+  },
+  {
+    "id": "exchange",
+    "name": "All-to-All",
+    "description": "通信交换",
+    "path": "M3 8h17M16 4l4 4-4 4M21 16H4M8 12l-4 4 4 4"
+  },
+  {
+    "id": "sample",
+    "name": "Sampling",
+    "description": "采样选择",
+    "path": "M5 5h2M11 5h2M17 5h2M5 11h2M17 11h2M5 17h2M11 17h2M17 17h2M10 10l6 3-3 1-1 3z"
+  }
+];
+
+window.PtoOpIconFor = function(label){
+ const rules=[['add',/residual.*(add|merge)|add shared/i],['embedding',/embedding|lookup|engram|hash/i],['attention',/attention|sdpa/i],['topk',/top.?k|candidate|filter|sort/i],['router',/router|routed|expert|moe/i],['compress',/compress/i],['expand',/expand/i],['mix',/hc pre|mix|sinkhorn/i],['norm',/norm/i],['rope',/rope/i],['concat',/concat|merge/i],['softmax',/softmax/i],['gate',/gate|weight/i],['activation',/silu|swiglu|gelu|relu|softplus|clamp/i],['reduce',/reduce|mean|pool|sum/i],['conv',/patch|conv/i],['reshape',/unfold|pad|resize/i],['sample',/sample|sampling|draft input/i],['cache',/kv|cache|mask/i],['linear',/projection|linear|head|aligner/i]];
+ const id=rules.find(([,r])=>r.test(label))?.[0]||'linear';return window.PtoOpIcons.find(i=>i.id===id);
+};
+
+/* ──────────────────────────────────────────────────────────────────────────────
+ * PyPTO 算子逻辑图元库
+ *
+ * 覆盖一个算子的 8 类逻辑表达 + 存储放置 + 9 种关系。分类依据 PyPTO 文档：
+ *   repo/pto/docs/en/user/01-language_guide.md、02-operation_reference.md
+ *   repo/pto/docs/en/dev/language/00-python_syntax.md
+ *   repo/pto/docs/en/dev/ir/01-hierarchy.md、02-types.md
+ *
+ * 复用：PtoOpIcons 的 matmul / reduce / expand / activation 四个图标路径；
+ *       path.css 的色板与 lg-* / sv-* 的视觉约定（虚线=作用域、实框=计算段）。
+ * 迭代：算子节点的图标按 DSL 操作族归类，不再借用模型层语义；
+ *       循环与作用域拆成两套框；视图类操作不再画成计算节点。
+ * 新增：搬运、视图/有效区、任务与依赖、跨核管道、编译期辅助、MemRef 地址条。
+ *
+ * 颜色分工（单一告警红不在本库内使用）：
+ *   数据实心角色色 —— GM/DDR lime · Vec sky · Mat/Left/Right lav · Acc amber · 标量灰
+ *   结构描边 —— 函数/作用域/循环/任务统一用淡紫灰描边，不与数据争色
+ * 所有填色走 glyphs.css 的 class，便于整页改主题。
+ * ────────────────────────────────────────────────────────────────────────────── */
+(function (root) {
+  'use strict';
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const T = (x, y, s, cls, anchor) => `<text x="${x}" y="${y}" class="${cls || 'gl-label'}"${anchor ? ` text-anchor="${anchor}"` : ''}>${esc(s)}</text>`;
+  const R = (x, y, w, h, cls, rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx == null ? 4 : rx}" class="${cls}"/>`;
+  const P = (d, cls) => `<path d="${d}" class="${cls}"/>`;
+
+  // ── 操作族 → 图标；四个来自 PtoOpIcons，三个本库新增 ──
+  const FAMILIES = {
+    elementwise: { label: '逐元素', path: 'M4 6h4v4H4z M10 6h4v4h-4z M16 6h4v4h-4z M4 14h4v4H4z M10 14h4v4h-4z M16 14h4v4h-4z' },
+    unary: { label: '一元 / 激活', reuse: 'activation' },
+    reduce: { label: '归约', reuse: 'reduce' },
+    broadcast: { label: '广播', reuse: 'expand' },
+    matmul: { label: '矩阵', reuse: 'matmul' },
+    cast: { label: '类型转换', path: 'M4 6h11 M4 6v5 M4 11h11 M7 15h6 M7 15v4 M7 19h6 M17 9l4 4-4 4' },
+    compare: { label: '比较 / 选择', path: 'M4 8h6 M4 16h6 M10 8l6 4-6 4 M16 12h4' }
+  };
+  function famIcon(family) {
+    const d = FAMILIES[family];
+    if (!d) return null;
+    if (d.path) return d.path;
+    const icon = (root.PtoOpIcons || []).filter((i) => i.id === d.reuse)[0];
+    return icon ? icon.path : null;
+  }
+  function icon(d, x, y, size, cls) {
+    if (!d) return '';
+    return `<path d="${d}" class="${cls || 'gl-icon'}" transform="translate(${x} ${y}) scale(${size / 24})"/>`;
+  }
+
+  // ── 网格纹理：只表达"这是一片数据/一块存储"，格子数不编码数量 ──
+  function cells(x, y, w, h, cls, rows, pad, gap) {
+    pad = pad == null ? 4 : pad; gap = gap == null ? 1.6 : gap; rows = rows || 4;
+    const cell = (h - pad * 2 - gap * (rows - 1)) / rows;
+    const cols = Math.max(1, Math.floor((w - pad * 2 + gap) / (cell + gap)));
+    const gx = cols > 1 ? (w - pad * 2 - cols * cell) / (cols - 1) : 0;
+    let s = '';
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        s += `<rect x="${(x + pad + c * (cell + gx)).toFixed(1)}" y="${(y + pad + r * (cell + gap)).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" class="${cls}"/>`;
+      }
+    }
+    return s;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // 1 程序 / 函数边界
+  // ════════════════════════════════════════════════════════════════════════════
+  // 名称栏 + 函数种类 chip + 参数方向针脚。种类取 IR 的 FunctionType。
+  function fnBox(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 210, h = o.h || 84;
+    let s = R(x, y, w, h, 'gl-fn', 6) + P(`M${x} ${y + 26}h${w}`, 'gl-fn-rule');
+    s += T(x + 10, y + 17, o.kind || 'INCORE', 'gl-chip');
+    s += T(x + w - 10, y + 17, o.name || 'fa_fused', 'gl-name', 'end');
+    (o.params || []).forEach((p, i) => {
+      const py = y + 44 + i * 17;
+      s += `<circle cx="${x + 14}" cy="${py - 4}" r="3.5" class="gl-pin gl-pin-${p.dir.toLowerCase()}"/>`;
+      s += T(x + 25, py, p.name, 'gl-small') + T(x + w - 10, py, p.dir, 'gl-dim', 'end');
+    });
+    return `<g data-glyph="fn" data-kind="${esc(o.kind || '')}">${s}</g>`;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // 2 数据对象
+  // ════════════════════════════════════════════════════════════════════════════
+  // 实心角色色 + 网格纹理。space 决定角色色；valid 给出有效区占比（shape vs valid_shape）。
+  // 纹理画法同 PathGridGlyphs.tensor：底色 → 压暗的内面板 → 满色格子，
+  // 格子才有对比度。只在底色上叠半透明同色格子是看不见的。
+  function dataObject(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 150, h = o.h || 56;
+    const role = 'gl-role-' + (o.space || 'gm');
+    const gx = x + 2, gy = y + 18, gw = w - 4, gh = h - 20;
+    let s = R(x, y, w, h, role + ' gl-data', 5);
+    s += R(gx, gy, gw, gh, 'gl-data-panel', 3);
+    s += cells(gx, gy, gw, gh, role + ' gl-data-cell');
+    if (o.valid) {
+      // 压暗的是「无效区」，亮的那块才是有效区；虚线框住有效区的边界
+      const vw = Math.max(12, gw * o.valid[0]), vh = Math.max(8, gh * o.valid[1]);
+      s += R(gx + vw, gy, gw - vw, gh, 'gl-invalid', 0);
+      if (vh < gh) s += R(gx, gy + vh, vw, gh - vh, 'gl-invalid', 0);
+      s += R(gx, gy, vw, vh, 'gl-valid-edge', 2);
+      s += T(x + w - 7, y + h - 6, '有效区', 'gl-dim', 'end');
+    }
+    s += T(x + 7, y + 13, o.label || 'scores', 'gl-onrole-strong');
+    s += T(x + w - 7, y + 13, (o.shape || '[16, 128]') + (o.dtype ? ' · ' + o.dtype : ''), 'gl-onrole', 'end');
+    return `<g data-glyph="data" data-space="${esc(o.space || 'gm')}">${s}</g>`;
+  }
+  // 标量：索引、长度、TaskId 都是标量，用小胶囊，和一片数据区分开
+  function scalar(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 108, h = 24;
+    return `<g data-glyph="scalar">${R(x, y, w, h, 'gl-scalar', 12)}${T(x + 11, y + 15, o.label || 'valid_len', 'gl-small')}${T(x + w - 11, y + 15, o.dtype || 'INDEX', 'gl-dim', 'end')}</g>`;
+  }
+  // 片上定长数组：落在标量寄存器/C 栈，不是 Tile，用一行独立格子
+  function array(o) {
+    const x = o.x || 0, y = o.y || 0, n = o.n || 6, cw = 16, h = 24;
+    let s = T(x, y - 5, (o.label || 'tids') + ' · Array[' + n + ', ' + (o.dtype || 'TASK_ID') + ']', 'gl-small');
+    for (let i = 0; i < n; i++) s += R(x + i * (cw + 3), y, cw, h, 'gl-arr-cell', 2);
+    return `<g data-glyph="array">${s}</g>`;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // 3 计算
+  // ════════════════════════════════════════════════════════════════════════════
+  // 圆端胶囊 + 操作族图标。算子名写全，形状交给数据对象，不在节点里重复。
+  function op(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 168, h = o.h || 34;
+    const d = famIcon(o.family), sz = h * 0.56, ix = x + h * 0.2, iy = y + (h - sz) / 2;
+    let s = R(x, y, w, h, 'gl-op', h / 2);
+    if (d) s += `<circle cx="${ix + sz / 2}" cy="${y + h / 2}" r="${sz / 2 + 2}" class="gl-op-badge"/>` + icon(d, ix, iy, sz);
+    s += T(x + (d ? h * 0.92 : w / 2), y + h / 2 + 4, o.label || 'row_max', 'gl-node-text', d ? null : 'middle');
+    return `<g data-glyph="op" data-family="${esc(o.family || '')}">${s}</g>`;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // 4 搬运 / 形状 / 视图
+  // ════════════════════════════════════════════════════════════════════════════
+  // 搬运：方角胶囊 + 源/目的存储空间，和圆端的计算节点一眼区分。
+  function move(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 168, h = o.h || 34;
+    let s = R(x, y, w, h, 'gl-move', 3);
+    s += P(`M${x + 12} ${y + h / 2}h10 M${x + 18} ${y + h / 2 - 4}l4 4-4 4`, 'gl-move-arrow');
+    s += T(x + 30, y + h / 2 - 1, o.label || 'load', 'gl-node-text');
+    s += T(x + w - 10, y + h / 2 - 1, (o.from || 'DDR') + ' → ' + (o.to || 'Vec'), 'gl-dim', 'end');
+    return `<g data-glyph="move">${s}</g>`;
+  }
+  // 视图 / 有效区：只改元数据、不搬数据。空心方括号，内部不填色。
+  function viewOp(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 168, h = o.h || 34;
+    let s = R(x, y, w, h, 'gl-view', 3);
+    s += P(`M${x + 9} ${y + 8}h-4v${h - 16}h4 M${x + w - 9} ${y + 8}h4v${h - 16}h-4`, 'gl-view-bracket');
+    s += T(x + 20, y + h / 2 - 1, o.label || 'set_validshape', 'gl-node-text');
+    // note 传空字符串 = 不要注脚（窄容器里用）；不传则给默认值
+    const note = o.note === undefined ? '仅元数据' : o.note;
+    if (note) s += T(x + w - 14, y + h / 2 - 1, note, 'gl-dim', 'end');
+    return `<g data-glyph="view">${s}</g>`;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // 5 控制结构
+  // ════════════════════════════════════════════════════════════════════════════
+  // 虚线框 + 左侧粗条。粗条的条数/形态区分 ForKind：顺序 1 条、并行 3 条、
+  // 展开为分段、流水为左条 + 叠影层（叠影层数 = stage）。
+  function loop(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 230, h = o.h || 86, kind = o.kind || 'sequential';
+    const stage = o.stage || 0;
+    let s = '';
+    if (kind === 'pipeline') {
+      for (let i = Math.max(0, stage - 1); i >= 1; i--) s += R(x + i * 5, y + i * 5, w - 10, h - 10, 'gl-ghost', 4);
+    }
+    s += R(x, y, w, h, 'gl-loop', 4);
+    const bars = kind === 'parallel' ? [0, 5, 10] : [0];
+    bars.forEach((d) => { s += P(`M${x + 2 + d} ${y + 3}v${h - 6}`, 'gl-loop-bar'); });
+    if (kind === 'unroll') s += P(`M${x + 2} ${y + 3}v${(h - 6) / 3} M${x + 2} ${y + 3 + (h - 6) / 3 * 1.2}v${(h - 6) / 3 * 0.6} M${x + 2} ${y + h - 3 - (h - 6) / 3}v${(h - 6) / 3}`, 'gl-loop-bar');
+    s += T(x + 18, y + 17, o.label || 'FOR gp', 'gl-title');
+    s += T(x + w - 10, y + 17, o.meta || { sequential: 'pl.range · 顺序', parallel: 'pl.parallel · 可并行', unroll: 'pl.unroll · 编译期展开', pipeline: 'pl.pipeline · stage=' + stage }[kind], 'gl-dim', 'end');
+    if (o.carry) s += backEdge(x + w - 26, y + h - 26, x + 22, y + h - 26, '循环携带');
+    return `<g data-glyph="loop" data-kind="${esc(kind)}">${s}</g>`;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // 6 执行作用域 / 并行映射
+  // ════════════════════════════════════════════════════════════════════════════
+  // 四角实线角标 + 层级 chip。实线角标是作用域，虚线整框是循环，两者不混用。
+  function scope(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 250, h = o.h || 96, c = 16;
+    let s = R(x, y, w, h, 'gl-scope-fill', 5);
+    s += P(`M${x} ${y + c}V${y}h${c} M${x + w - c} ${y}h${c}v${c} M${x + w} ${y + h - c}v${c}h-${c} M${x + c} ${y + h}h-${c}v-${c}`, 'gl-scope-corner');
+    s += T(x + 12, y + 19, o.level || 'PL.SPMD × 24', 'gl-title');
+    s += T(x + w - 12, y + 19, o.meta || '每个 block 跑一份', 'gl-dim', 'end');
+    // 角标占住四角各 16px，split chip 要让开左下角
+    if (o.split) s += T(x + c + 14, y + h - 11, o.split, 'gl-chip');
+    return `<g data-glyph="scope" data-level="${esc(o.level || '')}">${s}</g>`;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // 7 任务依赖与同步
+  // ════════════════════════════════════════════════════════════════════════════
+  // 任务：圆角卡片 + 右侧 TaskId 端口。端口是 deps= 能接的唯一位置。
+  function task(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 176, h = o.h || 40;
+    let s = R(x, y, w, h, 'gl-task', 8);
+    s += T(x + 12, y + 16, o.kind || 'SUBMIT', 'gl-chip');
+    s += T(x + 12, y + 32, o.label || 'fa_fused', 'gl-node-text');
+    s += `<circle cx="${x + w}" cy="${y + h / 2}" r="5" class="gl-port"/>`;
+    s += T(x + w - 12, y + h - 8, o.tid || 'tid', 'gl-dim', 'end');
+    return `<g data-glyph="task">${s}</g>`;
+  }
+  // 依赖汇合：task_dummy / phase fence。多入一出的扇入点，自己不跑 kernel。
+  function barrier(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 176, fan = o.fan || 3;
+    let s = R(x, y + 10, w, 12, 'gl-barrier', 6);
+    for (let i = 0; i < fan; i++) {
+      const bx = x + 20 + i * ((w - 40) / Math.max(1, fan - 1));
+      s += P(`M${bx} ${y}v10`, 'gl-dep-edge');
+    }
+    s += P(`M${x + w / 2} ${y + 22}v10`, 'gl-dep-edge');
+    s += T(x, y + 44, o.label || 'task_dummy · 不提交 kernel', 'gl-small');
+    return `<g data-glyph="barrier">${s}</g>`;
+  }
+  // 跨核管道：AIC / AIV 之间的 tpush / tpop / tfree，槽位是预算，从 Vec 里扣。
+  function pipeChannel(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 210, h = o.h || 58, slots = o.slots || 4;
+    let s = T(x, y + 10, o.left || 'AIV', 'gl-small') + T(x + w, y + 10, o.right || 'AIC', 'gl-small', 'end');
+    s += P(`M${x + w / 2} ${y}v${h}`, 'gl-core-split');
+    const sw = (w - 24) / slots;
+    for (let i = 0; i < slots; i++) s += R(x + 12 + i * sw, y + 20, sw - 4, 14, 'gl-slot', 2);
+    s += P(`M${x + 12} ${y + 46}h${w - 24} M${x + w - 24} ${y + 42}l4 4-4 4`, 'gl-pipe-arrow');
+    s += T(x, y + h, (o.label || 'tpush_to_aic → tpop_from_aiv') + ' · ' + slots + ' 槽', 'gl-dim');
+    return `<g data-glyph="pipe">${s}</g>`;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // 8 编译期辅助（不生成 IR）
+  // ════════════════════════════════════════════════════════════════════════════
+  function staticTag(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 190, h = 26;
+    let s = R(x, y, w, h, 'gl-static', 13);
+    s += P(`M${x + 12} ${y + 8}l5 5-5 5`, 'gl-static-mark');
+    s += T(x + 24, y + 17, o.label || 'static_assert', 'gl-dim');
+    s += T(x + w - 11, y + 17, '不生成 IR', 'gl-dim', 'end');
+    return `<g data-glyph="static">${s}</g>`;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // 存储放置（由编译器决定，不是用户写的）
+  // ════════════════════════════════════════════════════════════════════════════
+  // 空心网格 = 存储面；实心网格 = 数据。两者纹理同形、填充相反。
+  function memory(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 190, h = o.h || 58;
+    let s = R(x, y, w, h, 'gl-mem', 6) + cells(x, y + 20, w, h - 20, 'gl-mem-cell', 3);
+    s += T(x + 9, y + 14, o.label || 'Vec (UB)', 'gl-strong');
+    s += T(x + w - 9, y + 14, o.detail || '192 KB 名义', 'gl-dim', 'end');
+    return `<g data-glyph="memory">${s}</g>`;
+  }
+  // MemRef：地址区间。一条地址条 + 占位块，地址是编译器分配的结果。
+  function memref(o) {
+    const x = o.x || 0, y = o.y || 0, w = o.w || 210, h = 30;
+    const seg = o.span || [0.18, 0.46];
+    let s = R(x, y + 8, w, h - 8, 'gl-addr', 2);
+    s += R(x + w * seg[0], y + 9, w * (seg[1] - seg[0]), h - 10, 'gl-addr-block', 1);
+    s += T(x, y + 4, o.label || 'MemRef · scores', 'gl-small');
+    s += T(x + w * seg[0], y + h + 11, o.lo || '0x1000', 'gl-dim', 'middle');
+    s += T(x + w * seg[1], y + h + 11, o.hi || '+8 KB', 'gl-dim', 'middle');
+    return `<g data-glyph="memref">${s}</g>`;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // 9 种关系
+  // ════════════════════════════════════════════════════════════════════════════
+  const relStyle = {
+    contain: { cls: 'gl-rel-contain', marker: null },
+    data: { cls: 'gl-rel-data', marker: 'arrow' },
+    carry: { cls: 'gl-rel-carry', marker: 'arrow' },
+    alias: { cls: 'gl-rel-alias', marker: 'dot' },
+    index: { cls: 'gl-rel-index', marker: 'arrow' },
+    place: { cls: 'gl-rel-place', marker: 'diamond' },
+    call: { cls: 'gl-rel-call', marker: 'arrow' },
+    dep: { cls: 'gl-rel-dep', marker: 'tick' },
+    xcore: { cls: 'gl-rel-xcore', marker: 'arrow' }
+  };
+  function relation(kind, x1, y1, x2, y2, label) {
+    const st = relStyle[kind] || relStyle.data;
+    const mid = (x1 + x2) / 2;
+    const leg = (dy) => (y1 === y2 ? `M${x1} ${y1 + dy}H${x2}` : `M${x1} ${y1 + dy}H${mid}V${y2 + dy}H${x2}`);
+    let s;
+    if (kind === 'dep') {
+      // 任务依赖画成双线：和数据流的单线在线型上就不同，不靠颜色区分
+      s = `<path d="${leg(-1.9)}" class="${st.cls}"/><path d="${leg(1.9)}" class="${st.cls}" marker-end="url(#gl-${st.marker})"/>`;
+    } else {
+      s = `<path d="${leg(0)}" class="${st.cls}"${st.marker ? ` marker-end="url(#gl-${st.marker})"` : ''}/>`;
+    }
+    if (label) s += T(mid, Math.min(y1, y2) - 7, label, 'gl-dim', 'middle');
+    return `<g data-relation="${esc(kind)}">${s}</g>`;
+  }
+  // 循环携带是唯一的回边：绕到下方再回头，和前向数据流形状不同。
+  function backEdge(x1, y1, x2, y2, label) {
+    const dy = 14;
+    let s = `<path d="M${x1} ${y1}v${dy}H${x2}V${y2}" class="gl-rel-carry" marker-end="url(#gl-arrow)"/>`;
+    if (label) s += T((x1 + x2) / 2, y1 + dy + 12, label, 'gl-dim', 'middle');
+    return `<g data-relation="carry">${s}</g>`;
+  }
+
+  const DEFS = '<defs>'
+    + '<marker id="gl-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L7 4 L1 7" class="gl-marker"/></marker>'
+    + '<marker id="gl-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3" class="gl-marker-fill"/></marker>'
+    + '<marker id="gl-diamond" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 5L5 1L9 5L5 9Z" class="gl-marker"/></marker>'
+    + '<marker id="gl-tick" viewBox="0 0 8 10" refX="7" refY="5" markerWidth="6" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L7 5 L1 9 M4 1v8" class="gl-marker"/></marker>'
+    + '</defs>';
+
+  function wrap(body, w, h, label) {
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(label || '图元')}" class="gl-svg">${DEFS}${body}</svg>`;
+  }
+
+  root.LogicGlyphs = {
+    FAMILIES, famIcon, wrap, cells,
+    fnBox, dataObject, scalar, array,
+    op, move, viewOp,
+    loop, scope,
+    task, barrier, pipeChannel,
+    staticTag,
+    memory, memref,
+    relation, backEdge,
+    text: T, rect: R, path: P
+  };
+})(window);
+</script>
+  <script>(function (global) {
+  'use strict';
+  const box = n => ({left:n.x-n.width/2,right:n.x+n.width/2,top:n.y-n.height/2,bottom:n.y+n.height/2});
+  // Orthogonal visibility-grid router. Each edge owns its ports and segments;
+  // obstacles are actual node bounds plus clearance, not container rectangles.
+  function route(graph, alignedPorts = true, attempt = 0) {
+    const nodes=new Map(graph.nodes.map(n=>[n.id,n]));
+    const edges=graph.edges.filter(e=>e.id.startsWith('official/')&&nodes.has(e.source)&&nodes.has(e.target));
+    const all=graph.nodes.filter(n=>n.role!=='residual-annotation');
+    const groups=new Map(), requests=[];
+    for(const e of edges) {
+      const a=nodes.get(e.source),b=nodes.get(e.target);
+      const horizontal=e.sideInput || Math.abs(a.x-b.x)>100 && (Math.abs(a.y-b.y)<1 || e.semanticEdgeType==='parameter');
+      const sa=e.sourceSide||(horizontal?(b.x>a.x?'right':'left'):'bottom');
+      const ta=e.targetSide||(horizontal?(b.x>a.x?'left':'right'):'top');
+      const r={e,a,b,sa,ta};requests.push(r);
+      for(const [n,side,key] of [[a,sa,'start'],[b,ta,'end']]) {
+        const id=n.id+':'+side;
+        if(!groups.has(id))groups.set(id,[]);
+        groups.get(id).push({r,n,side,key,other:key==='start'?b:a});
+      }
+    }
+    const normal={left:[-1,0],right:[1,0],top:[0,-1],bottom:[0,1]};
+    for(const entries of groups.values()) {
+      entries.forEach(v=>{
+        const horizontal=v.side==='left'||v.side==='right';
+        const offset=0;
+        const d=normal[v.side];
+        const p={x:v.n.x+d[0]*v.n.width/2+(horizontal?0:offset),y:v.n.y+d[1]*v.n.height/2+(horizontal?offset:0)};
+        v.r[v.key]=p;v.r[v.key+'Outer']={x:p.x+d[0]*12,y:p.y+d[1]*12};
+      });
+    }
+    let xs=[],ys=[];
+    for(const n of all) {const b=box(n);xs.push(b.left-8,b.left-12,b.left-32,b.left-48,b.left-16,b.left-24,b.left-40,b.right+8,b.right+12,b.right+32,b.right+48,b.right+16,b.right+24,b.right+40);ys.push(b.top-8,b.top-12,b.top-32,b.top-48,b.top-16,b.top-24,b.top-40,b.bottom+8,b.bottom+12,b.bottom+32,b.bottom+48,b.bottom+16,b.bottom+24,b.bottom+40);}
+    for(const r of requests) for(const p of [r.startOuter,r.endOuter]){xs.push(p.x);ys.push(p.y);}
+    xs.push(Math.min(...xs)-64,Math.max(...xs)+64);ys.push(Math.min(...ys)-64,Math.max(...ys)+64);
+    xs=[...new Set(xs)].sort((a,b)=>a-b);ys=[...new Set(ys)].sort((a,b)=>a-b);
+    const nx=xs.length,ny=ys.length,blocked=new Uint8Array(nx*ny),used=new Map();
+    const obstacles=all.map(n=>box(n));
+    for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)if(obstacles.some(b=>xs[x]>b.left-10&&xs[x]<b.right+10&&ys[y]>b.top-10&&ys[y]<b.bottom+10))blocked[y*nx+x]=1;
+    const segment=(a,b)=>a<b?a+':'+b:b+':'+a;
+    function search(start,end,request) {
+      const startId=ys.indexOf(start.y)*nx+xs.indexOf(start.x),endId=ys.indexOf(end.y)*nx+xs.indexOf(end.x);
+      const heap=[],dist=new Map(),prev=new Map();
+      const push=v=>{heap.push(v);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p].f<=v.f)break;heap[i]=heap[p];i=p;}heap[i]=v;};
+      const pop=()=>{const first=heap[0],last=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let c=i*2+1;if(c+1<heap.length&&heap[c+1].f<heap[c].f)c++;if(heap[c].f>=last.f)break;heap[i]=heap[c];i=c;}heap[i]=last;}return first;};
+      const heuristic=id=>Math.abs(xs[id%nx]-end.x)+Math.abs(ys[Math.floor(id/nx)]-end.y);
+      push({id:startId,dir:0,g:0,f:heuristic(startId)});dist.set(startId*3,0);
+      while(heap.length) {
+        const cur=pop(),key=cur.id*3+cur.dir;if(cur.g!==dist.get(key))continue;
+        if(cur.id===endId){const ids=[];let k=key;while(k!==undefined){ids.push(Math.floor(k/3));k=prev.get(k);}return ids.reverse();}
+        const x=cur.id%nx,y=Math.floor(cur.id/nx);
+        for(const [xx,yy,dir] of [[x-1,y,1],[x+1,y,1],[x,y-1,2],[x,y+1,2]]) {
+          if(xx<0||xx>=nx||yy<0||yy>=ny)continue;
+          const id=yy*nx+xx;if(blocked[id]||(used.get(segment(cur.id,id))||[]).some(owner=>owner.e.source!==request.e.source&&owner.e.target!==request.e.target))continue;
+          // Grid coordinates include every inflated obstacle boundary.
+          const mx=(xs[x]+xs[xx])/2,my=(ys[y]+ys[yy])/2;
+          if(obstacles.some(b=>mx>b.left-10&&mx<b.right+10&&my>b.top-10&&my<b.bottom+10))continue;
+          const g=cur.g+Math.abs(xs[x]-xs[xx])+Math.abs(ys[y]-ys[yy])+(cur.dir&&cur.dir!==dir?56:0);
+          const k=id*3+dir;if(g>=(dist.get(k)??Infinity))continue;
+          dist.set(k,g);prev.set(k,key);push({id,dir,g,f:g+heuristic(id)});
+        }
+      }
+      return null;
+    }
+    // Short local dependencies first; long external dependencies use free lanes.
+    requests.sort((a,b)=>(a.a.parent===a.b.parent?0:1)-(b.a.parent===b.b.parent?0:1)||
+      (Math.abs(a.a.x-a.b.x)+Math.abs(a.a.y-a.b.y))-(Math.abs(b.a.x-b.b.x)+Math.abs(b.a.y-b.b.y)));
+    if(attempt) requests.sort((a,b)=> ((Number(a.e.id.replace(/\D/g,''))* (attempt*7919+104729))%100003)-((Number(b.e.id.replace(/\D/g,''))*(attempt*7919+104729))%100003));
+    const failures=[];
+    for(const r of requests) {
+      const a=r.start,b=r.end;
+      const straight=(a.x===b.x||a.y===b.y)&&!all.some(n=>{
+        if(n.id===r.a.id||n.id===r.b.id)return false;const q=box(n);
+        return a.x===b.x?a.x>q.left-10&&a.x<q.right+10&&Math.min(a.y,b.y)<q.bottom+10&&Math.max(a.y,b.y)>q.top-10:a.y>q.top-10&&a.y<q.bottom+10&&Math.min(a.x,b.x)<q.right+10&&Math.max(a.x,b.x)>q.left-10;
+      });
+      if(straight){Object.assign(r.e,{sourcePoint:a,targetPoint:b,waypoints:[]});continue;}
+      const path=search(r.startOuter,r.endOuter,r);
+      if(!path){failures.push(r.e.id);continue;}
+      path.slice(1).forEach((id,i)=>used.set(segment(path[i],id),[...(used.get(segment(path[i],id))||[]),r]));
+      const pts=[r.start,...path.map(id=>({x:xs[id%nx],y:ys[Math.floor(id/nx)]})),r.end];
+      const clean=pts.filter((p,i)=>!i||p.x!==pts[i-1].x||p.y!==pts[i-1].y);
+      const turns=clean.filter((p,i)=>i===0||i===clean.length-1||!((clean[i-1].x===p.x&&p.x===clean[i+1].x)||(clean[i-1].y===p.y&&p.y===clean[i+1].y)));
+      Object.assign(r.e,{sourcePoint:r.start,targetPoint:r.end,waypoints:turns.slice(1,-1)});
+    }
+    if (failures.length && alignedPorts) return route(graph,false,attempt);
+    if (failures.length && attempt < 8) return route(graph,false,attempt+1);
+    graph.metadata={...graph.metadata,routingFailures:failures};
+  }
+  global.PtoArchitectureRouting={route};
+})(typeof window!=='undefined'?window:globalThis);
+
+
+(function(root){
+root.PtoPreviewArchitectureRoute=function(nodes,edges){
+ const visible=nodes.filter(n=>!n.expandedGroup),by=new Map(visible.map(n=>[n.id,n]));
+ const graph={nodes:visible.map(n=>({...n,x:n.x+n.w/2,y:n.y+n.h/2,width:n.w,height:n.h})),edges:edges.map((e,i)=>({id:"official/"+i,source:e.s,target:e.t,sourceSide:e.type==="feedback"?"right":undefined,targetSide:e.type==="feedback"?"right":undefined,sideInput:Math.abs((by.get(e.s)?.x||0)-(by.get(e.t)?.x||0))>180 && ["data","state"].includes(by.get(e.s)?.kind)})),metadata:{}};
+ root.PtoArchitectureRouting.route(graph);
+ const clean=points=>points.filter((p,i,a)=>!i||i===a.length-1||!((a[i-1].x===p.x&&p.x===a[i+1].x)||(a[i-1].y===p.y&&p.y===a[i+1].y)));
+ return graph.edges.map(e=>{
+  if(!e.sourcePoint||!e.targetPoint)throw Error("Unrouted edge "+e.id);
+  const pts=clean([e.sourcePoint,...e.waypoints,e.targetPoint]);
+  return {path:pts.map((p,i)=>(i?"L ":"M ")+p.x+" "+p.y).join(" "),points:pts,labelX:e.targetPoint.x+12,labelY:e.targetPoint.y-12,labelAnchor:"start",maxX:Math.max(...pts.map(p=>p.x))};
+ });
+};
+})(typeof window==="undefined"?globalThis:window);
+</script>
+  <script>(function (root) {
+  'use strict';
+  const fixture = Object.freeze({
+    blockSize: 32, blockCount: 2, dtype: 'BF16', elementBytes: 2, alignmentBytes: 32,
+    cacheIndex: Object.freeze([11, 31, 32, 45, -1]),
+    widths: Object.freeze({ kv: 512, kr: 64 })
+  });
+  const layouts = Object.freeze(['PA_BSND', 'PA_NZ']);
+
+  function access(token, cache, layout) {
+    if (!Number.isInteger(token) || token < 0 || token >= fixture.cacheIndex.length ||
+        !Object.hasOwn(fixture.widths, cache) || !layouts.includes(layout)) {
+      throw new RangeError('Unsupported token, cache or layout');
+    }
+    const slot = fixture.cacheIndex[token];
+    const width = fixture.widths[cache];
+    if (slot < 0) return { token, cache, layout, slot, width, segments: [] };
+    const { blockSize, elementBytes, alignmentBytes } = fixture;
+    const page = Math.floor(slot / blockSize);
+    const row = slot % blockSize;
+    const col0 = alignmentBytes / elementBytes;
+    const tiled = layout === 'PA_NZ';
+    const count = tiled ? width / col0 : 1;
+    const length = tiled ? col0 : width;
+    const first = tiled ? page * blockSize * width + row * col0 : slot * width;
+    const stride = tiled ? blockSize * col0 : width;
+    const segments = Array.from({ length: count }, (_, index) => {
+      const start = first + index * stride;
+      return { start, end: start + length, byteStart: start * elementBytes,
+        byteEnd: (start + length) * elementBytes, column: index * length };
+    });
+    return { token, cache, layout, slot, width, page, row, col0, stride, segments };
+  }
+
+  const api = { fixture, layouts, access };
+  if (typeof module !== 'undefined') module.exports = api;
+  else root.MlaModel = api;
+})(globalThis);
+</script>
+  <script id="domain" type="application/json">{
+  "revision": "f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+  "repository": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases",
+  "directory": "17-deepseek-mla-prolog",
+  "case": "mla-prolog-v1-bf16-cache",
+  "evidence": {
+    "formula": {
+      "file": "docs/MlaProlog算子设计介绍.md",
+      "start": 151,
+      "end": 166,
+      "label": "V1 计算公式",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/docs/MlaProlog%E7%AE%97%E5%AD%90%E8%AE%BE%E8%AE%A1%E4%BB%8B%E7%BB%8D.md#L151-L166",
+      "sourceSha256": "dfcbbbd1b535cc23aa2219b3f29b62187f00507d958727a11f24cbb8d0151faa",
+      "lines": [
+        "结合前序章节的流程图，整个MlaProlog的完整计算公式如下：",
+        "",
+        "$$",
+        "q^N = RmsNorm(x \\cdot W^{DQ}) \\cdot W^{UQ} \\cdot W^{UK} \\tag{a}",
+        "$$",
+        "",
+        "$$",
+        "q^R = ROPE(RmsNorm(x \\cdot W^{DQ}) \\cdot W^{QR}) \\tag{b}",
+        "$$",
+        "",
+        "$$",
+        "k^R = ROPE(x \\cdot W^{KR}) \\tag{c}",
+        "$$",
+        "",
+        "$$",
+        "c^{KV} = RmsNorm(x \\cdot W^{DKV}) \\tag{d}"
+      ]
+    },
+    "query-weight": {
+      "file": "docs/MlaProlog算子设计介绍.md",
+      "start": 252,
+      "end": 273,
+      "label": "Query 拼接投影",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/docs/MlaProlog%E7%AE%97%E5%AD%90%E8%AE%BE%E8%AE%A1%E4%BB%8B%E7%BB%8D.md#L252-L273",
+      "sourceSha256": "dfcbbbd1b535cc23aa2219b3f29b62187f00507d958727a11f24cbb8d0151faa",
+      "lines": [
+        "",
+        "  - 静态量化：当前仅支持Perchannel量化，该量化是指按列量化，对输入tensor的每一列用一个scale进行量化。",
+        "",
+        "### MatmulQcQr",
+        "",
+        "对归一化的$C^q$矩阵乘上Query上采样矩阵$W^{UQ}$得到$q^C$矩阵。",
+        "",
+        "$$",
+        "q^C = c_{norm}^Q \\cdot W^{UQ} \\tag{9}",
+        "$$",
+        "",
+        "对归一化的$C^q$矩阵乘以$W^{QR}$矩阵得到用于位置编码计算的$q^R$矩阵。",
+        "",
+        "$$",
+        "q^R = c_{norm}^Q \\cdot W^{QR} \\tag{10}",
+        "$$",
+        "",
+        "同样利用矩阵乘法的性质，$W^{UQ}$和$W^{QR}$矩阵可以横向拼接成一个矩阵$[W^{UQ}|W^{QR}]$来计算，该拼接矩阵对应接口文档的$weightDkvKr$参数。",
+        "",
+        "$$",
+        "q^Cq^R = c_{norm}^Q \\cdot [W^{UQ}|W^{QR}] = [c_{norm}^Q \\cdot W^{UQ}|c_{norm}^Q \\cdot W^{QR}] \\tag{11}",
+        "$$"
+      ]
+    },
+    "entry": {
+      "file": "code/mla_prolog/op_kernel/mla_prolog.cpp",
+      "start": 55,
+      "end": 77,
+      "label": "BF16 非量化入口",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/mla_prolog.cpp#L55-L77",
+      "sourceSha256": "2309ef39ee78bc47cb1bdbc7d082cfe965e99143cbd50eb2a37f2943aa8c1bc3",
+      "lines": [
+        "        return;",
+        "    }    ",
+        "    constexpr auto cacheMode = static_cast<CACHE_MODE>(CacheMode);",
+        "    constexpr auto actualSeqLenMode = static_cast<ACTUAL_SEQ_MODE>(ActualSeqLenMode);",
+        "    constexpr auto splitMMode = static_cast<SPLIT_M_MODE>(SplitMMode);",
+        "    constexpr uint32_t cvRatio = CvMode == ASCENDC_TPL_MIX_AIC_1_1 ? 1 : 2;",
+        "",
+        "",
+        "    GET_TILING_DATA_WITH_STRUCT(optiling::MlaPrologTilingData, tilingDataIn, tiling);",
+        "    const optiling::MlaPrologTilingData *__restrict tilingData = nullptr;",
+        "    const optiling::MlaPrologBaseParams *__restrict tilingDataBaseParams = &tilingDataIn.baseParams;",
+        "",
+        "        TPipe pipe;",
+        "    ",
+        "    if constexpr (static_cast<SCENARIO>(Scenario) == SCENARIO::NO_QUANT) {",
+        "        MlaPrologVecS1CubS2<MLAPType<bfloat16_t, bfloat16_t, bfloat16_t, cacheMode,",
+        "            EnableDequantOpt, EnableGroupComputeOpt, ",
+        "            emptyMode, actualSeqLenMode, false, cvRatio>> op(&pipe, tilingData, tilingDataBaseParams);",
+        "        op.Init(tokenX, weightDq, weightUqQr, weightUk, weightDkvKr, rmsnormGammaCq, rmsnormGammaCkv, ropeSin,",
+        "                ropeCos, cacheIndex, kvCacheOut, krCacheOut, dequantScaleX, dequantScaleWDq, dequantScaleWUqQr,",
+        "                dequantScaleWDkvKr, quantScaleCkv, quantScaleCkr, smoothScalesCq, nullptr, nullptr,",
+        "                queryOut, queryRopeOut, nullptr, nullptr, nullptr, workspace);",
+        "        op.Process();"
+      ]
+    },
+    "host": {
+      "file": "code/mla_prolog/op_host/mla_prolog_tiling.cpp",
+      "start": 317,
+      "end": 405,
+      "label": "四组 Matmul 分核",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_host/mla_prolog_tiling.cpp#L317-L405",
+      "sourceSha256": "e9f1bd9f6f99166f02d3946bcb7cfc0277a35cb1a0e8e6abec9347ed8dd0b191",
+      "lines": [
+        "ge::graphStatus MlaPrologTiling::FillMatmul1Tiling()",
+        "{",
+        "    auto dataType = context_->weightDq.desc->GetDataType();",
+        "    singlecoreHeadSizeCq_ =",
+        "        CalcSingleCoreN(baseShapeInfo_.hcqSize, aicNum_, BLOCK_SIZE / DTYPE_TO_SIZE.at(dataType));",
+        "    singlecoreHeadSizeCq_ = std::max(singlecoreHeadSizeCq_, 64U); // 64：最大使用24核",
+        "    mm1BlockNum_ = CeilDiv(baseShapeInfo_.hcqSize, singlecoreHeadSizeCq_);",
+        "    return ge::GRAPH_SUCCESS;",
+        "}",
+        "",
+        "// singlecoreHeadSizeCkvKr =  HeadSizeCkvDr / mm2CoreNum // 576 / 9 == 64",
+        "// mm2.m = stepBatchSize",
+        "// mm2.n = singlecoreHeadSizeCkvKr",
+        "// mm2.k = headSizeX // size of He",
+        "// mm2.baseN = n",
+        "// mm2.baseK = 256",
+        "ge::graphStatus MlaPrologTiling::FillMatmul2Tiling()",
+        "{",
+        "    if (scenarioInfo_.emptyTensorMode_ == EMPTY_TENSOR_MODE::EMPTY_CACHE) {",
+        "        return ge::GRAPH_SUCCESS;",
+        "    }",
+        "    if (scenarioInfo_.splitMFlag_ == 1U) {",
+        "        singlecoreHeadSizeCkvKr_ = baseShapeInfo_.hckvSize + baseShapeInfo_.drSize;",
+        "        mm2BlockNum_ = aicNum_;",
+        "    } else if (aicNum_ >= 9U) { // 9是经验值",
+        "        uint32_t baseN = 64U;",
+        "        mm2BlockNum_ = (baseShapeInfo_.hckvSize + baseShapeInfo_.drSize) / baseN;",
+        "        singlecoreHeadSizeCkvKr_ = baseN;",
+        "    } else {",
+        "        auto dataType = context_->weightDkvKr.desc->GetDataType();",
+        "        singlecoreHeadSizeCkvKr_ = CalcSingleCoreN(baseShapeInfo_.hckvSize + baseShapeInfo_.drSize, aicNum_,",
+        "                                                   BLOCK_SIZE / DTYPE_TO_SIZE.at(dataType));",
+        "        mm2BlockNum_ = CeilDiv(baseShapeInfo_.hckvSize + baseShapeInfo_.drSize, singlecoreHeadSizeCkvKr_);",
+        "    }",
+        "    return ge::GRAPH_SUCCESS;",
+        "}",
+        "",
+        "// singlecoreHeadSizeQcQr = headNum * (dimHeadSizeQc + dimHeadRope) / mm3CoreNum  = 32 * (128 + 64) / 24",
+        "// mm3.m = stepBatchSize",
+        "// mm3.n = singlecoreHeadSizeQcQr   // 256",
+        "// mm3.k = headSizeCq // size of Hcq   1536",
+        "// mm3.baseN = 64  //",
+        "// mm3.baseK = 256 //",
+        "ge::graphStatus MlaPrologTiling::FillMatmul3Tiling()",
+        "{",
+        "    auto dataType = context_->weightUqQr.desc->GetDataType();",
+        "    auto oriM = baseShapeInfo_.nSize * (baseShapeInfo_.dSize + baseShapeInfo_.drSize);",
+        "    if (enableGroupComputeOpt_) {",
+        "        // 算力分组场景下G=8，dimHeadSizeQc跨8核切，dimHeadSizeQr跨4核切；matmulQc和matmulQr的singleN都取128",
+        "        singlecoreHeadSizeQcQr_ =",
+        "            CalcSingleCoreN(baseShapeInfo_.nSize * baseShapeInfo_.dSize,",
+        "                GROUP_COMPUTE_CUBE_NUM_PER_GROUP, baseShapeInfo_.dSize);",
+        "    } else if (enableDequantOpt_) {",
+        "        // dequant流水掩盖场景，dimHeadSizeQc + dimHeadRope不跨核",
+        "        singlecoreHeadSizeQcQr_ = CalcSingleCoreN(oriM, aicNum_, baseShapeInfo_.dSize + baseShapeInfo_.drSize);",
+        "    } else {",
+        "        // headnum * (dimHeadSizeQc + dimHeadRope) 合轴切",
+        "        singlecoreHeadSizeQcQr_ = CalcSingleCoreN(oriM, aicNum_, BLOCK_SIZE / DTYPE_TO_SIZE.at(dataType));",
+        "    }",
+        "    mm3BlockNum_ = CeilDiv(oriM, singlecoreHeadSizeQcQr_);",
+        "",
+        "    if (scenarioInfo_.splitMFlag_ == 1U) {",
+        "        singlecoreHeadSizeQcQr_ = oriM;",
+        "        mm3BlockNum_ = aicNum_;",
+        "    }",
+        "",
+        "    return ge::GRAPH_SUCCESS;",
+        "}",
+        "",
+        "// mm4.m = stepBatchSize",
+        "// mm4.n = headSizeCkv  // 512",
+        "// mm4.k = dimHeadSizeQc // size of Qc  128",
+        "// mm4.baseN = 128  //",
+        "// mm4.baseK = 128 //",
+        "// mm4.Kstride = dimHeadSizeQc + dimHeadRope",
+        "ge::graphStatus MlaPrologTiling::FillMatmul4Tiling()",
+        "{",
+        "    if (scenarioInfo_.splitMFlag_ == 1U) {",
+        "        singlecoreNumHeadSize_ = baseShapeInfo_.nSize;",
+        "        mm4BlockNum_ = aicNum_;",
+        "    } else {",
+        "        singlecoreNumHeadSize_ = CeilDiv(baseShapeInfo_.nSize, aicNum_);",
+        "        mm4BlockNum_ = CeilDiv(baseShapeInfo_.nSize, singlecoreNumHeadSize_);",
+        "    }",
+        "",
+        "    return ge::GRAPH_SUCCESS;",
+        "}",
+        "",
+        "ge::graphStatus MlaPrologTiling::ProcessBaseInputs()"
+      ]
+    },
+    "host-layout": {
+      "file": "code/mla_prolog/op_host/mla_prolog_tiling.cpp",
+      "start": 201,
+      "end": 219,
+      "label": "Cache shape 与页大小",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_host/mla_prolog_tiling.cpp#L201-L219",
+      "sourceSha256": "e9f1bd9f6f99166f02d3946bcb7cfc0277a35cb1a0e8e6abec9347ed8dd0b191",
+      "lines": [
+        "    baseShapeInfo_.headSizeQc = baseShapeInfo_.dSize * baseShapeInfo_.nSize;",
+        "    baseShapeInfo_.headSizeQr = baseShapeInfo_.drSize * baseShapeInfo_.nSize;",
+        "    baseShapeInfo_.headSizeUqQr = baseShapeInfo_.headSizeQc + baseShapeInfo_.headSizeQr;",
+        "    if (context_->kvCache.shape->GetStorageShape().GetDimNum() == MLA_PROLOG_DIM_NUM_3) {",
+        "        baseShapeInfo_.blockNum = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_0);",
+        "        baseShapeInfo_.nkvSize = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_1);",
+        "        baseShapeInfo_.dtileSize = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_2);",
+        "    } else {",
+        "        baseShapeInfo_.blockNum = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_0);",
+        "        baseShapeInfo_.blockSize = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_1);",
+        "        baseShapeInfo_.nkvSize = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_2);",
+        "        baseShapeInfo_.dtileSize = context_->kvCache.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_3);",
+        "    }",
+        "    if (context_->weightDkvKr.shape->GetStorageShape().GetDimNum() == MLA_PROLOG_DIM_NUM_4) {",
+        "        baseShapeInfo_.hckvSize =",
+        "            context_->weightDkvKr.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_0) * ",
+        "                context_->weightDkvKr.shape->GetStorageShape().GetDim(MLA_PROLOG_DIM_INDEX_3) - ",
+        "                baseShapeInfo_.drSize; ",
+        "    } else {"
+      ]
+    },
+    "host-fields": {
+      "file": "code/mla_prolog/op_host/mla_prolog_tiling.cpp",
+      "start": 450,
+      "end": 476,
+      "label": "Host → Kernel 字段",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_host/mla_prolog_tiling.cpp#L450-L476",
+      "sourceSha256": "e9f1bd9f6f99166f02d3946bcb7cfc0277a35cb1a0e8e6abec9347ed8dd0b191",
+      "lines": [
+        "    baseParams_->mSubCoreNum = mSubCoreNum_;",
+        "    baseParams_->tokenSize = baseShapeInfo_.tSize;",
+        "    baseParams_->seq1Size = baseShapeInfo_.s1Size;",
+        "    baseParams_->seq2Size = baseShapeInfo_.s2Size;",
+        "    baseParams_->headSizeX = baseShapeInfo_.heSize;",
+        "    baseParams_->headSizeCq = baseShapeInfo_.hcqSize;",
+        "    baseParams_->headSizeCkv = baseShapeInfo_.hckvSize;",
+        "    baseParams_->dtileSize = baseShapeInfo_.dtileSize;",
+        "    baseParams_->headSizeQc = baseShapeInfo_.headSizeQc;",
+        "    baseParams_->headSizeQr = baseShapeInfo_.headSizeQr;",
+        "    baseParams_->headSizeKr = baseShapeInfo_.drSize;",
+        "    baseParams_->numHeadSize = baseShapeInfo_.nSize;",
+        "    baseParams_->numHeadKvSize = baseShapeInfo_.nkvSize;",
+        "    baseParams_->dimHeadSizeQc = baseShapeInfo_.dSize;",
+        "    baseParams_->dimHeadRope = baseShapeInfo_.drSize;",
+        "    baseParams_->blockNum = baseShapeInfo_.blockNum;",
+        "    baseParams_->blockSize = baseShapeInfo_.blockSize;",
+        "    baseParams_->mm1BlockNum = mm1BlockNum_;",
+        "    baseParams_->mm2BlockNum = mm2BlockNum_;",
+        "    baseParams_->mm3BlockNum = mm3BlockNum_;",
+        "    baseParams_->mm4BlockNum = mm4BlockNum_;",
+        "    baseParams_->mm1SingleCoreN = singlecoreHeadSizeCq_;",
+        "    baseParams_->mm2SingleCoreN = singlecoreHeadSizeCkvKr_;",
+        "    baseParams_->mm3SingleCoreN = singlecoreHeadSizeQcQr_;",
+        "    baseParams_->mm4SingleCoreBatch = singlecoreNumHeadSize_;",
+        "    baseParams_->vectorBlockNum = vectorBlockNum_;",
+        "    baseParams_->reciprocalCq = reciprocalCq_;"
+      ]
+    },
+    "host-key": {
+      "file": "code/mla_prolog/op_host/mla_prolog_tiling.cpp",
+      "start": 552,
+      "end": 580,
+      "label": "TilingKey 与 CV 比例",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_host/mla_prolog_tiling.cpp#L552-L580",
+      "sourceSha256": "e9f1bd9f6f99166f02d3946bcb7cfc0277a35cb1a0e8e6abec9347ed8dd0b191",
+      "lines": [
+        "ge::graphStatus MlaPrologTiling::GenTilingKey() const",
+        "{",
+        "    uint8_t typeValue = 0;",
+        "    uint8_t quantType = 0;",
+        "    if (scenarioInfo_.quantMode_ == QUANT_MODE::NO_QUANT) {",
+        "        typeValue = 1U;",
+        "    } else {",
+        "        typeValue = 2U;",
+        "        // kvCache量化场景，对应tiling key为1(半量化:0 + kv量化:1)或3(全量化:2 + kv量化:1)",
+        "        // 全量化场景，对应tiling key为2+0(全量化:2)或2+1（全量化:2+ kv量化:1）",
+        "        // 非量化和半量化场景，对应tiling key为0",
+        "        quantType = static_cast<uint8_t>(scenarioInfo_.quantMode_);",
+        "    }",
+        "",
+        "    uint8_t cvMode = ASCENDC_TPL_MIX_AIC_1_2; // 默认cv 1:2模式",
+        "    if (aivNum_ == aicNum_) {",
+        "        cvMode = ASCENDC_TPL_MIX_AIC_1_1; // cv 1:1模式",
+        "    }",
+        "",
+        "    if (cvMode == ASCENDC_TPL_MIX_AIC_1_1 &&",
+        "            (scenarioInfo_.quantMode_ != QUANT_MODE::NO_QUANT ||",
+        "            (scenarioInfo_.cacheMode_ != CACHE_MODE::PA_BSND && scenarioInfo_.cacheMode_ != CACHE_MODE::PA_NZ))) {",
+        "        OP_LOGE(context_->opName,",
+        "            \"CV1:1 mode only support quantMode is in {NO_QUANT} and cacheMode is in {PA_BSND,PA_NZ}, quantMode is %d, cacheMode is %u.\",",
+        "            scenarioInfo_.quantMode_, scenarioInfo_.cacheMode_);",
+        "        return ge::GRAPH_FAILED;",
+        "    }",
+        "",
+        "    if (scenarioInfo_.emptyTensorMode_ == EMPTY_TENSOR_MODE::EMPTY_QUERY) {"
+      ]
+    },
+    "host-limit": {
+      "file": "code/mla_prolog/op_host/mla_prolog_tiling_check.cpp",
+      "start": 193,
+      "end": 221,
+      "label": "维度与页大小约束",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_host/mla_prolog_tiling_check.cpp#L193-L221",
+      "sourceSha256": "5c65fbd09bd72eb78909ab9ff05243750d3a0150733c2d5d16e4c7b84e591192",
+      "lines": [
+        "            HCQ_SIZE, baseShapeInfo_.hcqSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    const std::set<uint32_t> supportedNSize {1, 2, 4, 8, 16, 32, 64, 128};",
+        "    OP_CHECK_IF((supportedNSize.find(baseShapeInfo_.nSize) == supportedNSize.end()),",
+        "        OP_LOGE(context_.opName, \"N allows only %s, but got %u.\",",
+        "            ConvertContainerToString(supportedNSize).c_str(), baseShapeInfo_.nSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    OP_CHECK_IF(baseShapeInfo_.hckvSize != HCKV_SIZE,",
+        "        OP_LOGE(context_.opName, \"Hckv allows only %u, got %u.\",",
+        "            HCKV_SIZE, baseShapeInfo_.hckvSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    OP_CHECK_IF(baseShapeInfo_.dSize != D_SIZE,",
+        "        OP_LOGE(context_.opName, \"D allows only %u, got %u.\",",
+        "            D_SIZE, baseShapeInfo_.dSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    OP_CHECK_IF(baseShapeInfo_.drSize != DR_SIZE,",
+        "        OP_LOGE(context_.opName, \"Dr allows only %u, got %u.\",",
+        "            DR_SIZE, baseShapeInfo_.drSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    OP_CHECK_IF(baseShapeInfo_.nkvSize != NKV_SIZE,",
+        "        OP_LOGE(context_.opName, \"Nkv allows only %u, got %u.\",",
+        "            NKV_SIZE, baseShapeInfo_.nkvSize),",
+        "        return ge::GRAPH_FAILED);",
+        "    if (scenarioInfo_.cacheMode_ != CACHE_MODE::BSND && scenarioInfo_.cacheMode_ != CACHE_MODE::TND) {",
+        "        OP_CHECK_IF(baseShapeInfo_.blockSize < MIN_BLOCK_SIZE || baseShapeInfo_.blockSize > MAX_BLOCK_SIZE || baseShapeInfo_.blockSize % ALIGN_BLOCK_SIZE != 0,",
+        "            OP_LOGE(context_.opName, \"BlockSize must be within [%u, %u] and a multiple of %u, got %u.\",",
+        "                MIN_BLOCK_SIZE, MAX_BLOCK_SIZE, ALIGN_BLOCK_SIZE, baseShapeInfo_.blockSize),",
+        "            return ge::GRAPH_FAILED);",
+        "    }"
+      ]
+    },
+    "workspace": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 636,
+      "end": 675,
+      "label": "GM workspace 分配",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L636-L675",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        " * workspace管理",
+        " * 1. 常驻：dequantTool_.deQuantScaleCqGm_ stepBs * 32 Byte",
+        " * 2. 中间结果：",
+        " *      tokenXGm_──────>mmCkvKrResGm_",
+        " *          |           [stepBS, HCkv + Dr]",
+        " *          |           (bf16 | int32)",
+        " *          └─────────>mmCqResGm_──────>rmsNormCqResGm_──────>mmQcQrResGm_──────>mmQcQrResDequantGm_──────>mmQnResGm_",
+        " *                     [stepBS, HCq]    [stepBS, HCq]     [stepBS, N1, D + Dr]   [stepBS, N1, D]           [stepBS, N1, HCkv]",
+        " *                     (bf16 | int32)   (bf16 | int8)     (bf16 | int32)         (bf16)                    (bf16)",
+        " */",
+        "template<typename MLAPT>",
+        "__aicore__ inline void MlaPrologVecS1CubS2<MLAPT>::WorkspaceInit(__gm__ uint8_t *workspace) {",
+        "    int64_t workspaceOffset = 0;",
+        "    if constexpr (std::is_same<rmsNormCqOutputType, FP8E4M3>::value) {",
+        "        dequantScaleCqSize_ = baseParams_->headSizeCq / FP8_E4M3_BLOCK_SIZE;",
+        "    }",
+        "    dequantScaleCqSize_ = Align(dequantScaleCqSize_, BYTE_BLOCK);",
+        "    if constexpr (MLAPT::enableGroupComputeOpt || MLAPT::enableDequantOpt) {",
+        "        dequantTool_.deQuantScaleCqGm_.SetGlobalBuffer((__gm__ dequantScaleType *)(workspace + workspaceOffset));",
+        "        workspaceOffset += baseParams_->stepBatchSize * dequantScaleCqSize_;",
+        "    }",
+        "",
+        "    mmCkvKrResGm_.SetGlobalBuffer((__gm__ mmCkvKrOutputType *)(workspace + workspaceOffset));",
+        "    workspaceOffset += static_cast<int64_t>(baseParams_->stepBatchSize) *",
+        "                       static_cast<int64_t>(baseParams_->headSizeCkv + baseParams_->dimHeadRope) *",
+        "                       static_cast<int64_t>(sizeof(mmCkvKrOutputType));",
+        "",
+        "    mmCqResGm_.SetGlobalBuffer((__gm__ mmCqOutputType *)(workspace + workspaceOffset));",
+        "",
+        "    if (baseParams_->queryNormFlag == 0U) {",
+        "        // 全量化场景下`mmCqResGm_`与`rmsNormCqResGm_`的dtype不同，无法共用workspace，此处需要偏移`mmCqResGm_`占用的大小；",
+        "        if constexpr (!std::is_same<rmsNormCqOutputType, mmCqOutputType>::value) {",
+        "            workspaceOffset += static_cast<int64_t>(baseParams_->stepBatchSize) *",
+        "                               static_cast<int64_t>(baseParams_->headSizeCq) *",
+        "                               static_cast<int64_t>(sizeof(mmCqOutputType));",
+        "        }",
+        "        // 不返回queryNorm时，rmsNormCq结果放在workspace",
+        "        rmsNormCqResGm_.SetGlobalBuffer((__gm__ rmsNormCqOutputType *)(workspace + workspaceOffset));",
+        "        workspaceOffset += static_cast<int64_t>(baseParams_->stepBatchSize) *",
+        "                           static_cast<int64_t>(baseParams_->headSizeCq) * sizeof(rmsNormCqOutputType);"
+      ]
+    },
+    "cube": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 809,
+      "end": 845,
+      "label": "AIC 生产与 Set",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L809-L845",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        "    int64_t dequantScaleXOffset = batchOffset * static_cast<int64_t>(baseParams_->headSizeX) / 32;",
+        "    // MatmulCq ──> RmsNorm(Cq)",
+        "    // [32, 7168] * [7168, 1536] = [32, 1536]",
+        "    if constexpr (std::is_same<mmInputType, FP8E4M3>::value) {",
+        "        MatmulSplitN<mmInputType, mmCqOutputType, dequantScaleType>(mmCqResGm_[aicOffset.cqResOffset], tokenXGm_[tokenXOffset], weightDqGm_[aicOffset.weightDqOffset],",
+        "            mmCqParam_, UsedBlockParams{0, baseParams_->mm1BlockNum}, dequantScaleXGm_[dequantScaleXOffset], dequantScaleWDqGm_[aicOffset.dequantScaleWDqOffset]);",
+        "    } else {",
+        "        MatmulSplitN<mmInputType, mmCqOutputType, dequantScaleType>(mmCqResGm_[aicOffset.cqResOffset], tokenXGm_[tokenXOffset], weightDqGm_[aicOffset.weightDqOffset],",
+        "            mmCqParam_, UsedBlockParams{0, baseParams_->mm1BlockNum});",
+        "    }",
+        "    CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_FIX>(FINISH_MM_CQ);",
+        "    // MatmulCkvKr ──> RmsNorm(Ckv)",
+        "    //            └──> Rope(Kr)",
+        "    // [32, 7168] * [7168, 512+64] = [32, 576]",
+        "    CrossCoreWaitFlag(FINISH_VEC_CKVKR);",
+        "    if constexpr (std::is_same<mmInputType, FP8E4M3>::value) {",
+        "        MatmulSplitN<mmInputType, mmCkvKrOutputType, dequantScaleType, true>(mmCkvKrResGm_[aicOffset.ckvKrResOffset],",
+        "            tokenXGm_[tokenXOffset], weightDkvKrGm_[aicOffset.weightDkvKrOffset], mmCkvKrParam_,",
+        "            UsedBlockParams{0, baseParams_->mm2BlockNum}, dequantScaleXGm_[dequantScaleXOffset],",
+        "            dequantScaleWDkvkrGm_[aicOffset.dequantScaleWDkvKrOffset]);",
+        "    } else {",
+        "        MatmulSplitN<mmInputType, mmCkvKrOutputType, dequantScaleType, true>(mmCkvKrResGm_[aicOffset.ckvKrResOffset],",
+        "            tokenXGm_[tokenXOffset], weightDkvKrGm_[aicOffset.weightDkvKrOffset], mmCkvKrParam_,",
+        "            UsedBlockParams{0, baseParams_->mm2BlockNum});",
+        "    }",
+        "    CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_FIX>(FINISH_MM_CKVKR);",
+        "    CrossCoreWaitFlag(FINISH_VEC_RMSNORM_CQ);",
+        "",
+        "    if constexpr (std::is_same<mmInputType, FP8E4M3>::value) {",
+        "        MatmulQcQr(aicOffset);",
+        "    } else {",
+        "        MatmulAndSyncQcQr(aicOffset);",
+        "    }",
+        "    if constexpr (std::is_same<mmQcQrInputType, FP8E4M3>::value) {",
+        "        WaitFlag<HardEvent::MTE1_MTE2>(SCALE_EVENT); // FP8场景下Scale不做db，需要等scale用完才能做mmQn",
+        "    }",
+        "    PreloadQnAndSync(aicOffset, mmQnLoops);"
+      ]
+    },
+    "vector": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 863,
+      "end": 921,
+      "label": "AIV 等待与消费",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L863-L921",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        "    int64_t tokenIndex = batchOffset + aivOffset.curBlockTokenOffset;",
+        "    int64_t rmsNormCqResOffset;",
+        "    if (baseParams_->queryNormFlag == 1U) {",
+        "        rmsNormCqResOffset = tokenIndex * baseParams_->headSizeCq;",
+        "    } else {",
+        "        rmsNormCqResOffset = aivOffset.rmsNormCqOffset;",
+        "    }",
+        "    if (batchOffset == 0) {",
+        "        // 只需要搬运一次",
+        "        CopyGlobalParams();",
+        "    }",
+        "    CopyInSinCos(tokenIndex, aivOffset.curVecToken, batchOffset, curStepBatchSize);",
+        "    CrossCoreWaitFlag(FINISH_MM_CQ);",
+        "    WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "    RmsNormCq(tokenIndex, aivOffset.rmsNormCqOffset, rmsNormCqResOffset,",
+        "        aivOffset.curVecToken, aivOffset.curBlockTokenOffset);",
+        "    // 由于RmsNormCq和MatmulQcQr的分核策略不一样，需要等所有vector上的RmsNormCq执行完成后才能启动MatmulQcQr",
+        "    // 需要所有vector核上的RmsNormCq执行完成后，才发起MatmulQcQr的执行",
+        "    WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "",
+        "    // 聚合全部scale结果",
+        "    if constexpr ((MLAPT::enableDequantOpt || MLAPT::enableGroupComputeOpt) && (std::is_same<rmsNormCqOutputType, int8_t>::value)) {",
+        "        DataCopy(dequantTool_.deQuantScaleCqLocal_, dequantTool_.deQuantScaleCqGm_, ALIGN_BLOCK_SIZE / sizeof(float) * baseParams_->stepBatchSize);",
+        "    }",
+        "    CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_MTE3>(FINISH_VEC_RMSNORM_CQ);",
+        "    CrossCoreWaitFlag(FINISH_MM_CKVKR);",
+        "    WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "    RmsNormRopeScatterCkvKr(tokenIndex, aivOffset.rmsNormCkvOffset, aivOffset.ropeKrOffset, aivOffset.curVecToken);",
+        "    CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_MTE3>(FINISH_VEC_CKVKR);",
+        "",
+        "    // 根据不同分支条件处理",
+        "    if constexpr (MLAPT::enableGroupComputeOpt) {",
+        "        CrossCoreWaitFlag(FINISH_MM_QC);",
+        "        DequantQcSplitNGroupCase(aivOffset.mmQnPreDequantOffset, aivOffset.mmQnPreDequantResOffset, aivOffset.qcScaleOffsetSplitN);",
+        "        CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_MTE3>(FINISH_VEC_DEQUANT_QC);",
+        "        CrossCoreWaitFlag(FINISH_MM_QR);",
+        "        RopeQrSplitNGroupCase(aivOffset.ropeQrSplitNOffset, aivOffset.ropeQrResSplitNOffset);",
+        "    } else {",
+        "        if constexpr (MLAPT::enableDequantOpt) {",
+        "            DequantAndRopeSplitNSyncMMQcQr(aivOffset.mmQnPreDequantOffset, aivOffset.mmQnPreDequantResOffset,",
+        "                aivOffset.ropeQrOffset, aivOffset.ropeQrResOffset);",
+        "        } else if constexpr (std::is_same<mmQcQrInputType, int8_t>::value) {",
+        "            CrossCoreWaitFlag(FINISH_MM_QCQR);",
+        "            WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "            DequantQc(aivOffset.mmQnPreDequantOffset, aivOffset.mmQnPreDequantResOffset, aivOffset.curVecToken, aivOffset.curBlockTokenOffset);",
+        "            WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "            CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_MTE3>(FINISH_VEC_DEQUANT_QC);",
+        "            RopeQr(aivOffset.ropeQrOffset, aivOffset.ropeQrResOffset, aivOffset.curVecToken, aivOffset.curBlockTokenOffset);",
+        "        } else if constexpr (std::is_same<mmQcQrInputType, FP8E4M3>::value) {",
+        "            CrossCoreWaitFlag(FINISH_MM_QCQR);",
+        "            WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "            CastQc(aivOffset.mmQnPreDequantOffset, aivOffset.mmQnPreDequantResOffset, aivOffset.curVecToken);",
+        "            WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "            CrossCoreSetFlag<SYNC_MODE_CUBE_VEC, PIPE_MTE3>(FINISH_VEC_DEQUANT_QC);",
+        "            RopeQr(aivOffset.ropeQrOffset, aivOffset.ropeQrResOffset, aivOffset.curVecToken, aivOffset.curBlockTokenOffset);",
+        "        } else {",
+        "            CrossCoreWaitFlag(FINISH_MM_QCQR);",
+        "            WaitAllCore<SYNC_MODE_ALL_VEC, PIPE_MTE3>(FINISH_VEC_ALL);",
+        "            RopeQr(aivOffset.ropeQrOffset, aivOffset.ropeQrResOffset, aivOffset.curVecToken, aivOffset.curBlockTokenOffset);"
+      ]
+    },
+    "split": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 974,
+      "end": 989,
+      "label": "Vector 分 token 与切片偏移",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L974-L989",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        "    curStepVecFrontListNum_ = curVectorBlockNum_ % static_cast<uint32_t>(vectorCoreNum_);",
+        "    curStepVecFrontToken_ = curStepVecFrontListNum_ == 0 ? curStepVecBackToken_ : curStepVecBackToken_ + 1;",
+        "",
+        "    aivOffset.curVecToken = blockIdx_ < curStepVecFrontListNum_ ? curStepVecFrontToken_ : curStepVecBackToken_;",
+        "    aivOffset.curBlockTokenOffset = blockIdx_ < curStepVecFrontListNum_ ? blockIdx_ * aivOffset.curVecToken : blockIdx_ * aivOffset.curVecToken + curStepVecFrontListNum_;",
+        "    aivOffset.rmsNormCqOffset = baseParams_->headSizeCq * aivOffset.curBlockTokenOffset;  //  1536 * idx",
+        "    aivOffset.rmsNormCkvOffset = (baseParams_->headSizeCkv + baseParams_->dimHeadRope) * aivOffset.curBlockTokenOffset;  // (512 + 64) * idx",
+        "    aivOffset.ropeKrOffset = baseParams_->headSizeCkv + aivOffset.rmsNormCkvOffset;  // 512 + (512 + 64) * idx",
+        "    if constexpr (!MLAPT::enableDequantOpt) {",
+        "        aivOffset.mmQnPreDequantOffset = (baseParams_->headSizeQc + baseParams_->headSizeQr) * aivOffset.curBlockTokenOffset;",
+        "        aivOffset.mmQnPreDequantResOffset = baseParams_->headSizeQc * aivOffset.curBlockTokenOffset;",
+        "        aivOffset.ropeQrOffset = static_cast<int64_t>(baseParams_->dimHeadSizeQc) + static_cast<int64_t>(baseParams_->numHeadSize) *",
+        "                        static_cast<int64_t>(baseParams_->dimHeadSizeQc + baseParams_->dimHeadRope) * aivOffset.curBlockTokenOffset; // 128 + 32 * (128 + 64) * idx",
+        "        aivOffset.ropeQrResOffset = static_cast<int64_t>(baseParams_->headSizeQr) * (aivOffset.curBlockTokenOffset + batchOffset); //32 * 64 * idx;    // 按BS合轴切分step",
+        "    }",
+        ""
+      ]
+    },
+    "kv-write": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 1547,
+      "end": 1566,
+      "label": "Ckv 写回",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L1547-L1566",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        "        RmsNormNormal<mmCkvKrOutputType, rmsNormGammaType, rmsNormComputType, rmsNormCkvOutputType>(",
+        "            outputLocal, mmCkvKrResGm_[rmsNormAndScatterCkvParams.offset], rmsnormGammaCkvLocal_, dequantScaleWDkvKrLocal_,",
+        "            dequantScaleXLocal, rmsNormShareTmpUb, rmsNormParams);",
+        "    }",
+        "",
+        "    SetFlag<HardEvent::V_MTE3>(EVENT_ID0);",
+        "    WaitFlag<HardEvent::V_MTE3>(EVENT_ID0);",
+        "    // Scatter(Ckv)",
+        "    // RmsNorm(Ckv) ──> Scatter(Ckv) ──> kv_cache_out",
+        "    if constexpr ((MLAPT::cacheMode == CACHE_MODE::PA_NZ) ||",
+        "        (MLAPT::cacheMode == CACHE_MODE::PA_BSND) || (MLAPT::cacheMode == CACHE_MODE::ND)) {",
+        "        int64_t paTokenIndex;",
+        "        if constexpr (MLAPT::cacheMode == CACHE_MODE::ND) {",
+        "            paTokenIndex = rmsNormAndScatterCkvParams.tokenIndex;",
+        "        } else {",
+        "            paTokenIndex = cacheIndexGm_(rmsNormAndScatterCkvParams.tokenIndex);",
+        "        }",
+        "        ScatterCache<kvCacheType, (MLAPT::cacheMode == CACHE_MODE::PA_NZ)>(kvCacheGm_, outputLocal,",
+        "            ScatterCacheParams{baseParams_->blockSize, paTokenIndex, vectorRow_,",
+        "                baseParams_->headSizeCkv, baseParams_->dtileSize});"
+      ]
+    },
+    "kr-write": {
+      "file": "code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h",
+      "start": 1636,
+      "end": 1670,
+      "label": "Kr 写回",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/kernel_mla_prolog_split_n.h#L1636-L1670",
+      "sourceSha256": "cc9e9ccfa531f1fd123939b1cb44649a9d5251c1e7adf8fb6fc60d60d8201150",
+      "lines": [
+        "        RopePostQuantPerChannel(outputKrLocal, inputLocal, quantScaleCkrLocal_, sharedBuf, vectorRow_ * baseParams_->dimHeadRope);",
+        "    } else {",
+        "        RotaryPosEmbPerTensor<mmCkvKrOutputType, ropeComputType, krCacheType>(outputKrLocal, mmCkvKrResGm_[ropeAndScatterKrParams.offset],",
+        "            cosLocal, sinLocal, ropeShareTmpUb, ropeParams);",
+        "    }",
+        "    SetFlag<HardEvent::V_MTE3>(EVENT_ID0);",
+        "    WaitFlag<HardEvent::V_MTE3>(EVENT_ID0);",
+        "    // scatter(Kr)",
+        "    // Rope(Kr) ──> Scatter(Kr) ──> kr_cache_out",
+        "    int64_t paTokenIndex;",
+        "    if constexpr ((MLAPT::cacheMode == CACHE_MODE::PA_NZ) ||",
+        "        (MLAPT::cacheMode == CACHE_MODE::PA_BSND) || (MLAPT::cacheMode == CACHE_MODE::ND)) {",
+        "        if constexpr (MLAPT::cacheMode == CACHE_MODE::ND) {",
+        "            paTokenIndex = ropeAndScatterKrParams.tokenIndex;",
+        "        } else {",
+        "            paTokenIndex = cacheIndexGm_(ropeAndScatterKrParams.tokenIndex);",
+        "        }",
+        "        if (isPertile && baseParams_->ckvkrRepoMode == 1U) {",
+        "            int64_t startOffset;",
+        "            if constexpr ((MLAPT::cacheMode == CACHE_MODE::PA_NZ)) {",
+        "                constexpr uint8_t col0 = ALIGN_BLOCK_SIZE / sizeof(kvCacheType);",
+        "                startOffset = CeilDiv(baseParams_->headSizeCkv, col0) * col0 * baseParams_->blockSize; // 列方向的偏移",
+        "            } else {",
+        "                startOffset = baseParams_->headSizeCkv;",
+        "            }",
+        "            LocalTensor<kvCacheType> outputKrInt8Tensor = outputKrLocal.template ReinterpretCast<kvCacheType>();",
+        "            ScatterCache<kvCacheType, (MLAPT::cacheMode == CACHE_MODE::PA_NZ)>(kvCacheGm_[startOffset],",
+        "                outputKrInt8Tensor,",
+        "                ScatterCacheParams{baseParams_->blockSize, paTokenIndex, vectorRow_,",
+        "                    static_cast<int64_t>(baseParams_->dimHeadRope * sizeof(krCacheType)), baseParams_->dtileSize});",
+        "        } else {",
+        "            ScatterCache<krCacheType, (MLAPT::cacheMode == CACHE_MODE::PA_NZ)>(krCacheGm_, outputKrLocal,",
+        "                ScatterCacheParams{baseParams_->blockSize, paTokenIndex,",
+        "                    vectorRow_, baseParams_->dimHeadRope, baseParams_->dimHeadRope});",
+        "        }"
+      ]
+    },
+    "scatter": {
+      "file": "code/mla_prolog/op_kernel/service_scatter_cache.h",
+      "start": 44,
+      "end": 72,
+      "label": "Scatter 地址、步长与跳过条件",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/service_scatter_cache.h#L44-L72",
+      "sourceSha256": "3e4385b4de756919b49146cb050d6948e47a511a81c9b9d518d4dbc95ace14be",
+      "lines": [
+        "struct ScatterCacheParams {",
+        "    int64_t blockSize;",
+        "    int64_t paTokenIndex;",
+        "    int64_t row;",
+        "    int64_t col;",
+        "    int64_t stride;",
+        "    int64_t seqLength;",
+        "    int64_t tokenIndex;",
+        "};",
+        "",
+        "template <typename T, bool isNz>",
+        "__aicore__ inline void ScatterCache(const GlobalTensor<T>& cacheGm, const LocalTensor<T>& inputLocal,",
+        "                                    const ScatterCacheParams& scatterCacheParams) {",
+        "    if (scatterCacheParams.paTokenIndex < 0) {",
+        "        return;",
+        "    }",
+        "    if constexpr (!isNz) {",
+        "        DataCopy(cacheGm[scatterCacheParams.paTokenIndex * scatterCacheParams.stride],",
+        "                inputLocal, scatterCacheParams.col);",
+        "    } else {",
+        "        constexpr uint8_t col0 = ALIGN_BLOCK_SIZE / sizeof(T);",
+        "        int64_t cacheOffset = scatterCacheParams.paTokenIndex / scatterCacheParams.blockSize *",
+        "                            scatterCacheParams.blockSize * scatterCacheParams.stride +",
+        "                            scatterCacheParams.paTokenIndex % scatterCacheParams.blockSize * col0;",
+        "        DataCopyParams copyParams {static_cast<uint16_t>(scatterCacheParams.col / col0),",
+        "                                1, 0, static_cast<uint16_t>(scatterCacheParams.blockSize - 1)};",
+        "        DataCopy(cacheGm[cacheOffset], inputLocal, copyParams);",
+        "    }",
+        "}"
+      ]
+    },
+    "rope": {
+      "file": "code/mla_prolog/op_kernel/service_rotary_position_embedding.h",
+      "start": 41,
+      "end": 109,
+      "label": "RoPE 搬运与旋转",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/service_rotary_position_embedding.h#L41-L109",
+      "sourceSha256": "18f32d12c378066efdeabc50b5813b3fa68fa2a4ac115bd1a829cc198b7aa7ec",
+      "lines": [
+        "__aicore__ inline void RotaryPosEmbPerTensor(LocalTensor<O>& outputLocal, const GlobalTensor<T>& inputGm, const LocalTensor<C>& cosLocal,",
+        "                                    const LocalTensor<C>& sinLocal, LocalTensor<uint8_t>& shareTmpUb,",
+        "                                    Rectangle ropeParams,",
+        "                                    LocalTensor<float> channelDeqScaleLocal = LocalTensor<float>(), LocalTensor<float> scale = LocalTensor<float>()) {",
+        "",
+        "    int64_t cnt = ropeParams.row * ropeParams.col;",
+        "    LocalTensor<T> kLocal = shareTmpUb.ReinterpretCast<T>();",
+        "    int64_t baseOffset;",
+        "    if constexpr (std::is_same<T, int32_t>::value){",
+        "        baseOffset = cnt;",
+        "    } else {",
+        "        // C是ropeComputType始终是float类型，如果T是bf16类型其偏移只用float一半即可",
+        "        baseOffset = cnt >> 1;",
+        "    }",
+        "    LocalTensor<C> kFp32Local = shareTmpUb.ReinterpretCast<C>()[baseOffset];",
+        "",
+        "    DataCopyExtParams copyParams{",
+        "        static_cast<uint16_t>(ropeParams.row),",
+        "        static_cast<uint32_t>(ropeParams.col * sizeof(T)),",
+        "        static_cast<uint32_t>((ropeParams.stride - ropeParams.col) * sizeof(T)),",
+        "        0, 0};",
+        "    DataCopyPadExtParams<T> padParams{false, 0, 0, 0};",
+        "    if constexpr (std::is_same<T, float>::value) {",
+        "        DataCopyPad(kFp32Local, inputGm, copyParams, padParams);",
+        "    } else {",
+        "        DataCopyPad(kLocal, inputGm, copyParams, padParams);",
+        "    }",
+        "    SetFlag<HardEvent::MTE2_V>(EVENT_ID0);",
+        "    WaitFlag<HardEvent::MTE2_V>(EVENT_ID0);",
+        "    LocalTensor<C> ropeShareUB = shareTmpUb.ReinterpretCast<C>()[baseOffset + cnt];",
+        "    // RotaryPosEmb内部需要 2*cnt",
+        "    LocalTensor<C> kFp32OutputLocal = shareTmpUb.ReinterpretCast<C>()[baseOffset + cnt * 3];",
+        "    uint64_t rsvdCnt = 0;",
+        "",
+        "    if constexpr (std::is_same<T, int32_t>::value) { // 反量化",
+        "        Rectangle rectangleParams {",
+        "            (uint32_t)1,   // row",
+        "            (uint32_t)cnt, // col",
+        "            (uint32_t)cnt  // columnStride",
+        "        };",
+        "        Dequant(kFp32Local, kLocal, channelDeqScaleLocal, scale, rectangleParams);",
+        "        AscendC::PipeBarrier<PIPE_V>();",
+        "    } else if constexpr (std::is_same<T, bfloat16_t>::value) {",
+        "        Cast(kFp32Local, kLocal, RoundMode::CAST_NONE, cnt);",
+        "        AscendC::PipeBarrier<PIPE_V>();",
+        "    }",
+        "    if constexpr (std::is_same<O,C>::value) {",
+        "        RotaryPosEmb(outputLocal, kFp32Local, cosLocal, sinLocal, ropeShareUB.template ReinterpretCast<uint8_t>(), ropeParams.row, ropeParams.col, 0);",
+        "        AscendC::PipeBarrier<PIPE_V>();",
+        "    } else {",
+        "        RotaryPosEmb(kFp32OutputLocal, kFp32Local, cosLocal, sinLocal, ropeShareUB.template ReinterpretCast<uint8_t>(), ropeParams.row, ropeParams.col, 0);",
+        "        AscendC::PipeBarrier<PIPE_V>();",
+        "        Cast(outputLocal, kFp32OutputLocal, RoundMode::CAST_RINT, cnt);",
+        "        AscendC::PipeBarrier<PIPE_V>();",
+        "    }",
+        "}",
+        "",
+        "/**",
+        " * @brief RotaryPosEmbPerHead 进行row行col列的RotaryPosEmb",
+        "          每行的量化系数，sin/cos均不同",
+        "          C：ropeComputType，float",
+        " * @param outputLocal 输出tensor",
+        " * @param inputGm 输入tensor",
+        " * @param cosLocal cos系数",
+        " * @param sinLocal sin系数",
+        " * @param shareTmpUb 临时buffer",
+        " * @param ropeParams 描述待处理数据的排布，包括",
+        "          row 行数",
+        "          col 列数"
+      ]
+    },
+    "rope-pairs": {
+      "file": "code/mla_prolog/op_kernel/service_rope.h",
+      "start": 24,
+      "end": 72,
+      "label": "RoPE 奇偶提取与合成",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/code/mla_prolog/op_kernel/service_rope.h#L24-L72",
+      "sourceSha256": "5436b1abb8d55d470017dc10443ae561cede803911c425b223259844eff57b42",
+      "lines": [
+        " * @param cosLocal cos系数tensor [(row - 1) * sinCosRepStride + col]",
+        " * @param sinLocal sin系数tensor [(row - 1) * sinCosRepStride + col] - 1 应已在sin中",
+        " * @param shareTmpUb 临时buffer 内部需要的空间为 [2 * row * col * sizeof(C)]",
+        " * @param row 待处理的行数",
+        " * @param col 待处理的列数  col <= 512 / sizeof(C)",
+        " * @param sinCosRepStride 行与行之间sin/cos系数的偏移，单位为元素个数。",
+        " */",
+        "template <typename C>",
+        "__aicore__ inline void RotaryPosEmb(const LocalTensor<C> &outputLocal, const LocalTensor<C> &inputLocal, const LocalTensor<C> &cosLocal,",
+        "                                    const LocalTensor<C> &sinLocal, const LocalTensor<uint8_t> &shareTmpUb, uint64_t row, uint64_t col,",
+        "                                    uint8_t sinCosRepStride) {",
+        "    uint64_t cnt = row * col;",
+        "    uint64_t rsvdCnt = 0;",
+        "    LocalTensor<C> reArrLocal = shareTmpUb.ReinterpretCast<C>();",
+        "    LocalTensor<C> outputLocalSinTmp = shareTmpUb.ReinterpretCast<C>()[cnt];",
+        "    GatherMaskParams gatherMaskParams = {",
+        "        1,   // repeatTimes",
+        "        1,   // src0BlockStride",
+        "        0,   // src0RepeatStride",
+        "        0    // src1RepeatStride",
+        "    };",
+        "    // 取奇数索引元素",
+        "    GatherMask(reArrLocal, inputLocal, 1, true,",
+        "               col * row, gatherMaskParams, rsvdCnt);",
+        "    // 取偶数索引元素",
+        "    GatherMask(reArrLocal[cnt >> 1], inputLocal, 2, true,",
+        "               col * row, gatherMaskParams, rsvdCnt);",
+        "    AscendC::PipeBarrier<PIPE_V>();",
+        "    uint8_t blockNumPerRow = col / (ALIGN_BLOCK_SIZE / sizeof(C));",
+        "    uint8_t blockNumPerRowHalf = blockNumPerRow >> 1;",
+        "    uint8_t blockNumSinCosRepStride = sinCosRepStride / (ALIGN_BLOCK_SIZE / sizeof(C));",
+        "    BinaryRepeatParams mulParams = {",
+        "        1, // dstBlkStrideIn",
+        "        1, // src0BlkStrideIn",
+        "        1, // src1BlkStrideIn",
+        "        blockNumPerRow, // dstRepStrideIn",
+        "        blockNumPerRowHalf, // src0RepStrideIn",
+        "        blockNumSinCosRepStride // src1RepStrideIn",
+        "    };",
+        "    Mul(outputLocal, reArrLocal, cosLocal, col >> 1, row, mulParams);",
+        "    Mul(outputLocal[col >> 1], reArrLocal[cnt >> 1], cosLocal[col >> 1],",
+        "                 col >> 1, row, mulParams);",
+        "    Mul(outputLocalSinTmp, reArrLocal[cnt >> 1], sinLocal,",
+        "                 col >> 1, row, mulParams);",
+        "    Mul(outputLocalSinTmp[col >> 1], reArrLocal, sinLocal[col >> 1],",
+        "                 col >> 1, row, mulParams);",
+        "    AscendC::PipeBarrier<PIPE_V>();",
+        "    Add(outputLocal, outputLocal, outputLocalSinTmp, cnt);",
+        "}"
+      ]
+    },
+    "cache-doc": {
+      "file": "docs/MlaProlog算子设计介绍.md",
+      "start": 435,
+      "end": 454,
+      "label": "逻辑槽位与 ND / NZ 布局",
+      "url": "https://github.com/HyosungSink/CANN-AscendC-optimization-Cases/blob/f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7/17-deepseek-mla-prolog/docs/MlaProlog%E7%AE%97%E5%AD%90%E8%AE%BE%E8%AE%A1%E4%BB%8B%E7%BB%8D.md#L435-L454",
+      "sourceSha256": "dfcbbbd1b535cc23aa2219b3f29b62187f00507d958727a11f24cbb8d0151faa",
+      "lines": [
+        "### KVCache",
+        "",
+        "在计算得到输入$x$对应的Key/Value结果后，将Key/Value的结果更新到KVCache的对应位置。当前引入cacheIndex来标识计算结果在KVCache中的存储位置。cacheIndex是一个2维的Tensor，shape为[B, S]，标识Query中每个Token的目标更新位置。当前KVCache主要支持非PA（Page Attention）场景、PA场景（ND格式存储和NZ格式存储）。",
+        "",
+        "PA场景",
+        "",
+        "- KVCache使用ND格式存储，其更新流程如图3所示。",
+        "  - 假设Query中Token/序列长度为S1，cacheIndex中第二维的某个具体数值代表了本轮计算得到的KVCache要更新到KVCache的第几行；如图中的11代表要更新到第11行的位置，该位置位于Block2。",
+        "  - 图3 KVCacheScatter操作（PA场景-ND格式）",
+        "  ![KVCacheScatter_PA_ND](./fig/KVCacheScatter_PA_ND.jpg)",
+        "- KVCache使用NZ格式存储，其更新流程如图4所示。数据分形格式的介绍可以参考官网指南-[数据排布格式](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/80RC3alpha003/devguide/opdevg/ascendcopdevg/atlas_ascendc_10_0104.html)。",
+        "  - 当前按NZ格式存储KVCache时，是将整个Block存储成NZ格式；小块内是以行为主(Row Major)的排布，形状如Z字型；块与块之间是以列为主的排布，形状如N字形。将完整的H(Hidden States)按32B长度的小块进行分块后，在ND格式下连续存储的小块，在NZ格式下需要跳$32B * BlockSize$存储，即需要设置stride为$32B * BlockSize$。",
+        "  - 图4 KVCacheScatter操作（PA场景-NZ格式）",
+        "  ![PA_NZ](./fig/PA_NZ.jpg)",
+        "",
+        "### KRCache",
+        "",
+        "在计算得到输入$x$对应的KeyRope结果后，将KeyRope结果更新到KRCache的对应位置。当前引入cacheIndex来标识计算结果在KRCache中的存储位置。",
+        "",
+        "KRCache的更新逻辑同KVCache。"
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "x",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "Token X",
+      "subtitle": "BF16 · 7168",
+      "detail": "入口 token 向量",
+      "evidence": [
+        "entry",
+        "cube"
+      ]
+    },
+    {
+      "id": "wdq",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "weight",
+      "label": "WᴰQ",
+      "subtitle": "7168 × 1536",
+      "detail": "Query 降秩权重",
+      "evidence": [
+        "formula",
+        "cube"
+      ]
+    },
+    {
+      "id": "wdkvkr",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "weight",
+      "label": "WᴰKV | WᴷR",
+      "subtitle": "7168 × 576",
+      "detail": "KV latent 与旋转 key 的拼接投影权重",
+      "evidence": [
+        "formula",
+        "cube"
+      ]
+    },
+    {
+      "id": "wuqqr",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "weight",
+      "label": "WᵁQ | WQᴿ",
+      "subtitle": "拼接权重",
+      "detail": "Query content 与 Query RoPE 的拼接投影权重",
+      "evidence": [
+        "query-weight",
+        "entry"
+      ]
+    },
+    {
+      "id": "wuk",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "weight",
+      "label": "WᵁK",
+      "subtitle": "128 × 512 / head",
+      "detail": "乘在 qC 上，结果写入 Query",
+      "evidence": [
+        "formula",
+        "cube"
+      ]
+    },
+    {
+      "id": "gamma-cq",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "γCq",
+      "subtitle": "1536",
+      "detail": "Query RMSNorm 参数",
+      "evidence": [
+        "entry"
+      ]
+    },
+    {
+      "id": "gamma-ckv",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "γCkv",
+      "subtitle": "512",
+      "detail": "KV RMSNorm 参数",
+      "evidence": [
+        "entry",
+        "kv-write"
+      ]
+    },
+    {
+      "id": "sin-cos",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "sin / cos",
+      "subtitle": "64 / token",
+      "detail": "Qr、Kr 的位置编码输入",
+      "evidence": [
+        "entry",
+        "vector",
+        "rope"
+      ]
+    },
+    {
+      "id": "mm1",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "matmul",
+      "label": "MatmulCq",
+      "subtitle": "Cube · WᴰQ",
+      "detail": "沿 Cq 列分核，生产 Query latent",
+      "evidence": [
+        "cube",
+        "host",
+        "host-fields"
+      ]
+    },
+    {
+      "id": "norm-q",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "reduce",
+      "label": "RMSNorm Cq",
+      "subtitle": "Vector · Query latent",
+      "detail": "等待 FINISH_MM_CQ 后归一化，再通知 Cube",
+      "evidence": [
+        "vector",
+        "cube"
+      ]
+    },
+    {
+      "id": "mm3",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "matmul",
+      "label": "MatmulQcQr",
+      "subtitle": "Cube · 拼接投影",
+      "detail": "产生 qC 和 qR 两部分",
+      "evidence": [
+        "query-weight",
+        "cube",
+        "host"
+      ]
+    },
+    {
+      "id": "mm4",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "matmul",
+      "label": "MatmulQn",
+      "subtitle": "Cube · qC × WᵁK",
+      "detail": "WUk 用于 Query 路径，非 Cache 写回的输入",
+      "evidence": [
+        "formula",
+        "cube",
+        "host"
+      ]
+    },
+    {
+      "id": "rope-q",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "elementwise",
+      "label": "RoPE Qr",
+      "subtitle": "Vector · qR",
+      "detail": "由 Query 投影的旋转分量生成 Query Rope",
+      "evidence": [
+        "formula",
+        "vector",
+        "rope"
+      ]
+    },
+    {
+      "id": "query",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "Query",
+      "subtitle": "qN · 512 / head",
+      "detail": "Query content 输出",
+      "evidence": [
+        "formula",
+        "cube"
+      ]
+    },
+    {
+      "id": "query-rope",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "Query Rope",
+      "subtitle": "qR · 64 / head",
+      "detail": "位置编码后的 Query 分量",
+      "evidence": [
+        "formula",
+        "vector"
+      ]
+    },
+    {
+      "id": "mm2",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "matmul",
+      "label": "MatmulCkvKr",
+      "subtitle": "Cube · 拼接投影",
+      "detail": "将 token 投影成 [Ckv | Kr]，写入 GM workspace",
+      "evidence": [
+        "cube",
+        "host",
+        "host-fields"
+      ]
+    },
+    {
+      "id": "workspace",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "memory",
+      "label": "CkvKr workspace",
+      "subtitle": "GM",
+      "detail": "每行前 512 个元素为 Ckv，后 64 个元素为 Kr",
+      "evidence": [
+        "workspace",
+        "split",
+        "vector"
+      ]
+    },
+    {
+      "id": "norm-kv",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "reduce",
+      "label": "RMSNorm Ckv",
+      "subtitle": "Vector · 列 [0, 512)",
+      "detail": "归一化 latent 后写回 KV Cache",
+      "evidence": [
+        "split",
+        "kv-write"
+      ]
+    },
+    {
+      "id": "rope-k",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "elementwise",
+      "label": "RoPE Kr",
+      "subtitle": "Vector · 列 [512, 576)",
+      "detail": "读取同一 workspace 的 Kr 切片，提取奇偶分量并结合 sin / cos 合成",
+      "evidence": [
+        "split",
+        "rope",
+        "rope-pairs",
+        "kr-write"
+      ]
+    },
+    {
+      "id": "kv",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "memory",
+      "label": "KV Cache",
+      "subtitle": "Ckv · 512 元素",
+      "detail": "内容分量写回目标",
+      "evidence": [
+        "kv-write",
+        "scatter",
+        "host-layout",
+        "host-limit"
+      ]
+    },
+    {
+      "id": "kr",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "memory",
+      "label": "KR Cache",
+      "subtitle": "Kr · 64 元素",
+      "detail": "旋转分量写回目标",
+      "evidence": [
+        "kr-write",
+        "scatter",
+        "host-layout",
+        "host-limit"
+      ]
+    },
+    {
+      "id": "cache-index",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "tensor",
+      "label": "cacheIndex",
+      "subtitle": "INT64",
+      "detail": "Paged 布局中每个 token 的逻辑目标槽位",
+      "evidence": [
+        "kv-write",
+        "kr-write",
+        "cache-doc"
+      ]
+    },
+    {
+      "id": "cv-set",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "barrier",
+      "label": "Cube Set",
+      "subtitle": "PIPE_FIX",
+      "detail": "FINISH_MM_CKVKR，拼接结果就绪",
+      "evidence": [
+        "cube",
+        "vector"
+      ]
+    },
+    {
+      "id": "cv-wait",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "barrier",
+      "label": "Vector Wait",
+      "subtitle": "FINISH_MM_CKVKR",
+      "detail": "等待 Cube，随后执行 Vector 全核同步并读取 GM",
+      "evidence": [
+        "vector",
+        "cube"
+      ]
+    },
+    {
+      "id": "vec-done",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "barrier",
+      "label": "Vector Set",
+      "subtitle": "PIPE_MTE3",
+      "detail": "FINISH_VEC_CKVKR，Cube 在下一次写同一 workspace 前等待",
+      "evidence": [
+        "cube",
+        "vector"
+      ]
+    },
+    {
+      "id": "host-tiling",
+      "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+      "kind": "parameter",
+      "label": "Host tiling",
+      "subtitle": "TilingKey · baseParams",
+      "detail": "分核、页大小和向量参数通过 tiling 数据传递；具体核号取决于平台和配置",
+      "evidence": [
+        "host",
+        "host-layout",
+        "host-fields",
+        "host-key"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "x"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm1"
+      },
+      "type": "data",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "wdq"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm1"
+      },
+      "type": "parameter",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm1"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-q"
+      },
+      "type": "data",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "gamma-cq"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-q"
+      },
+      "type": "parameter",
+      "evidence": "entry",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-q"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm3"
+      },
+      "type": "data",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "wuqqr"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm3"
+      },
+      "type": "parameter",
+      "evidence": "entry",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm3"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm4"
+      },
+      "type": "slice",
+      "evidence": "formula",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "wuk"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm4"
+      },
+      "type": "parameter",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm3"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-q"
+      },
+      "type": "slice",
+      "evidence": "query-weight",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "sin-cos"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-q"
+      },
+      "type": "parameter",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm4"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "query"
+      },
+      "type": "data",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-q"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "query-rope"
+      },
+      "type": "data",
+      "evidence": "formula",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "x"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm2"
+      },
+      "type": "data",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "wdkvkr"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm2"
+      },
+      "type": "parameter",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm2"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "workspace"
+      },
+      "type": "data",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "workspace"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-kv"
+      },
+      "type": "slice",
+      "evidence": "split",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "workspace"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-k"
+      },
+      "type": "slice",
+      "evidence": "split",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "sin-cos"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-k"
+      },
+      "type": "parameter",
+      "evidence": "rope",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "gamma-ckv"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-kv"
+      },
+      "type": "parameter",
+      "evidence": "kv-write",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-kv"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kv"
+      },
+      "type": "write",
+      "evidence": "kv-write",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-k"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kr"
+      },
+      "type": "write",
+      "evidence": "kr-write",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cache-index"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kv"
+      },
+      "type": "mapping",
+      "evidence": "scatter",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cache-index"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kr"
+      },
+      "type": "mapping",
+      "evidence": "scatter",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm2"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cv-set"
+      },
+      "type": "control",
+      "evidence": "cube",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cv-set"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cv-wait"
+      },
+      "type": "control",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cv-wait"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "norm-kv"
+      },
+      "type": "control",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "cv-wait"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "rope-k"
+      },
+      "type": "control",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kv"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "vec-done"
+      },
+      "type": "control",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "kr"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "vec-done"
+      },
+      "type": "control",
+      "evidence": "vector",
+      "status": "confirmed-source"
+    },
+    {
+      "from": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "host-tiling"
+      },
+      "to": {
+        "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+        "id": "mm2"
+      },
+      "type": "configuration",
+      "evidence": "host-fields",
+      "status": "confirmed-source"
+    }
+  ],
+  "scope": "mla-prolog-v1-bf16-cache@f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+  "schema": "mla-source-evidence.v1"
+}
+</script>
+  <script>(() => {
+'use strict';
+const icons={audit:'<path d="m3 6 1.5 1.5L7 5M10 6h11M3 12l1.5 1.5L7 11M10 12h11M3 18l1.5 1.5L7 17M10 18h11"/>',selection:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',source:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>'};
+const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[k]+'</svg>';
+const byId=id=>document.getElementById(id),kind=document.body.dataset.demo;
+let group=document.querySelector('.top-actions');
+if(!group){group=document.querySelector('.actions');group.classList.add('top-actions');group.removeAttribute('data-liquid-glass');}
+group.classList.add('demo-top-actions');
+if(kind==='scale'){
+ const info=document.createElement('aside');info.id='demoInfo';info.className='demo-info';info.hidden=true;info.setAttribute('data-liquid-glass','panel');info.innerHTML='<div class="demo-panel-head"><h2>Scale · 来源与前提</h2><button aria-label="关闭来源与前提">×</button></div><p>选择 X、scale 或 bias，核对参数共享与输出关系；修改参数后查看 CPU 参考值。</p><p>依据固定版本的 Python 参考计算；设备 Kernel 访问与性能未在本轮验证。</p><button id="usageOpen">教程</button>';document.body.append(info);info.querySelector('button').onclick=()=>info.hidden=true;
+ const b=document.createElement('button');b.id='demoInfoToggle';group.append(b);b.onclick=()=>{info.hidden=!info.hidden;b.setAttribute('aria-expanded',String(!info.hidden))};
+}
+const entries=kind==='scale'?[['inspect','selection','当前选择'],['source','source','源码与范围'],['demoInfoToggle','info','来源与前提']]:[['auditToggle','audit','自动核查'],['tailDemo','audit','查看尾块差异'],['evidenceToggle','selection','当前选择'],['sourceToggle','source',kind==='rsfa'?'原始数据':'源码'],['infoToggle','info','来源与前提'],['infoButton','info','来源与前提']];
+for(const [id,icon,label]of entries){const b=byId(id);if(!b)continue;const badge=b.querySelector('.audit-count');b.innerHTML=svg(icon);if(badge)b.append(badge);b.classList.add('demo-icon');b.setAttribute('data-liquid-glass','icon');b.setAttribute('aria-label',label);b.setAttribute('data-tip',label);group.append(b);}
+// One tooltip owner, including controls produced after configuration changes.
+const selector='button,a[href],input:not([type="hidden"]),select,textarea,summary,[role="button"],[role="option"],[data-tip]';
+const normalize=root=>{if(root.nodeType!==1&&root!==document)return;const all=[...(root.matches?.('[title]')?[root]:[]),...root.querySelectorAll('[title]')];for(const e of all){if(!e.dataset.tip)e.dataset.tip=e.getAttribute('title');e.removeAttribute('title');}};
+normalize(document);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='attributes')normalize(m.target);else m.addedNodes.forEach(normalize)})).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['title']});
+const tip=document.createElement('div');tip.id='demoHoverTip';tip.role='tooltip';tip.hidden=true;document.body.append(tip);let active;
+function hide(){if(active)active.removeAttribute('aria-describedby');active=null;tip.hidden=true;}
+function show(target,override){if(!target)return hide();const label=override||target.dataset.tip||target.getAttribute('aria-label')||target.getAttribute('placeholder')||target.closest('label')?.textContent.trim()||target.textContent.trim()||target.id;if(!label)return;hide();active=target;const modal=target.closest('dialog[open]');(modal||document.body).append(tip);tip.textContent=label;tip.hidden=false;target.setAttribute('aria-describedby',tip.id);const b=target.getBoundingClientRect(),r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,b.left+b.width/2-r.width/2))+'px';tip.style.top=(b.top>r.height+12?b.top-r.height-8:Math.min(innerHeight-r.height-8,b.bottom+8))+'px';}
+document.addEventListener('pointerover',e=>{const t=e.target.closest(selector);if(t!==active)show(t)});document.addEventListener('pointerout',e=>{if(active&&!active.contains(e.relatedTarget))hide()});document.addEventListener('focusin',e=>show(e.target.closest(selector)));document.addEventListener('focusout',hide);document.addEventListener('pointermove',e=>{const target=e.target.closest('[role="button"]');const old=byId('tooltip');if(target?.closest('svg')&&old&&!old.hidden&&old.textContent)show(target,old.textContent)});document.addEventListener('pointerdown',hide);window.addEventListener('blur',hide);window.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+const dialog=byId('usageWindow');if(dialog){const open=byId('usageOpen');if(open){open.textContent='教程';open.dataset.tip='打开教程：价值、使用、扩展与实现分工';open.onclick=()=>dialog.showModal();}byId('usageClose').onclick=()=>dialog.close();dialog.classList.add('demo-tutorial');dialog.querySelectorAll('pre').forEach((pre,i)=>{let block=pre.closest('.prompt-block');if(!block){block=document.createElement('div');block.className='prompt-block';pre.before(block);block.append(pre);}if(!pre.id)pre.id='demo-code-'+i;let b=block.querySelector('button');if(!b){b=document.createElement('button');block.prepend(b);}b.className='prompt-copy';b.innerHTML=svg('copy');b.setAttribute('aria-label','复制代码');b.dataset.tip='复制代码';b.onclick=async()=>{const status=byId('usageCopyStatus');try{await navigator.clipboard.writeText(pre.textContent);if(status)status.textContent='已复制';b.dataset.tip='已复制';}catch{if(status)status.textContent='复制失败，请选择代码后手动复制';b.dataset.tip='复制失败，请手动复制';}if(active===b)show(b);};});}
+})();
+</script>
+  <script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const graph = JSON.parse($('domain').textContent);
+  const objects = new Map(graph.objects.map(object => [object.id, object]));
+  const { fixture, access } = MlaModel;
+  const state = { view: 'flow', layout: 'PA_BSND', token: 2, cache: 'kr',
+    selection: 'kr', source: null, open: null, panelReturn: null, sourceOrigin: null };
+  const cameras = new Map();
+  const ranges = { flow: [1180, 505], cache: [1060, 485], handoff: [1154, 480] };
+  const esc = value => String(value).replace(/[&<>"']/g, char =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  const attributes = values => Object.entries(values)
+    .map(([key, value]) => ' ' + key + '="' + esc(value) + '"').join('');
+  const svg = (tag, values, content = '') => '<' + tag + attributes(values) + '>' + content + '</' + tag + '>';
+  const label = (text, x, y, style = 'label') => svg('text', { x, y, class: 'static ' + style }, esc(text));
+  const rect = (x, y, width, height, style, rx = 5) => svg('rect', { x, y, width, height, rx, class: style });
+  const line = (x1, y1, x2, y2) => svg('line', { x1, y1, x2, y2, class: 'rule static' });
+  const button = (text, fields = {}) => '<button' + attributes(fields) + '>' + esc(text) + '</button>';
+  const readouts = rows => '<dl>' + rows.map(([key, value]) => '<dt>' + esc(key) + '</dt><dd>' + esc(value) + '</dd>').join('') + '</dl>';
+  const position = (id, x, y, w, h = 42) => ({ id, x, y, w, h });
+
+  function upstream(selected) {
+    const found = new Set([selected]);
+    const types = ['data', 'write', 'slice', 'parameter', 'mapping'];
+    if (state.view === 'handoff') types.push('control');
+    for (const target of found) {
+      for (const edge of graph.edges) {
+        if (edge.to.id === target && types.includes(edge.type)) {
+          found.add(edge.from.id);
+        }
+      }
+    }
+    return found;
+  }
+
+  function interactive(id, content, options = {}) {
+    const object = objects.get(id);
+    const selected = options.selected ?? id === state.selection;
+    const related = options.related ?? upstream(state.selection).has(id);
+    const style = selected ? 'selected' : related ? 'related' : options.quiet ? 'quiet' : '';
+    return svg('g', { class: 'object ' + style + (object.kind === 'parameter' ? ' parameter-box' : ''), tabindex: 0, role: 'button',
+      'data-object': id, 'data-key': options.key || id,
+      'data-tip': options.tip || object.label + ' · ' + object.detail,
+      'aria-label': options.tip || object.label, 'aria-pressed': selected,
+      ...(options.token === undefined ? {} : { 'data-token': options.token }) }, content);
+  }
+
+  function glyph(box, quiet = false) {
+    const { id, x, y, w, h } = box;
+    const { kind, label: name, subtitle } = objects.get(id);
+    let markup;
+    if (kind === 'memory') {
+      markup = LogicGlyphs.memory({ x, y, w, h, label: name, detail: id === 'workspace' ? 'GM' : 'BF16' });
+    } else if (kind === 'tensor' || kind === 'weight') {
+      markup = LogicGlyphs.dataObject({ x, y, w, h, label: name,
+        shape: id === 'cache-index' ? 'INT64' : subtitle.split(' · ').at(-1),
+        space: kind === 'weight' ? 'mat' : id === 'cache-index' ? 'scalar' : 'gm' });
+    } else if (kind === 'barrier' || kind === 'parameter') {
+      markup = rect(x, y, w, h, 'sync-bg', 7) + label(name, x + 14, y + 24, 'sync-label');
+    } else {
+      markup = LogicGlyphs.op({ x, y, w, h, family: kind, label: name });
+    }
+    return interactive(id, markup, { quiet });
+  }
+
+  // Use a direct edge between real ports. Delegate obstructed routes to the Paged Attention router.
+  function route(boxes, from, to) {
+    const dx = to.x + to.w / 2 - from.x - from.w / 2;
+    const dy = to.y + to.h / 2 - from.y - from.h / 2;
+    const vertical = Math.abs(dx) < 30 && Math.abs(dy) > 20;
+    const start = vertical ? [from.x + from.w / 2, from.y + (dy > 0 ? from.h : 0)] :
+      [from.x + (dx >= 0 ? from.w : 0), from.y + from.h / 2];
+    const end = vertical ? [to.x + to.w / 2, to.y + (dy > 0 ? 0 : to.h)] :
+      [to.x + (dx >= 0 ? 0 : to.w), to.y + to.h / 2];
+    const crosses = boxes.some(box => {
+      if (box === from || box === to) return false;
+      const [x, y] = start;
+      const [ex, ey] = end;
+      if (Math.max(x, ex) < box.x || Math.min(x, ex) > box.x + box.w) return false;
+      if (x === ex) return Math.max(y, ey) > box.y && Math.min(y, ey) < box.y + box.h;
+      const yAt = at => y + (ey - y) * (at - x) / (ex - x);
+      const leftY = yAt(Math.max(Math.min(x, ex), box.x));
+      const rightY = yAt(Math.min(Math.max(x, ex), box.x + box.w));
+      return Math.max(leftY, rightY) > box.y && Math.min(leftY, rightY) < box.y + box.h;
+    });
+    if (crosses) return PtoPreviewArchitectureRoute(boxes, [{ s: from.id, t: to.id, type: 'data' }])[0].path;
+    return 'M ' + start.join(' ') + ' L ' + end.join(' ');
+  }
+
+  function wires(boxes, edges) {
+    const byId = new Map(boxes.map(box => [box.id, box]));
+    const related = upstream(state.selection);
+    return edges.filter(([from, to]) => byId.has(from) && byId.has(to)).map(([from, to, type]) =>
+      svg('path', { class: 'wire ' + type + (related.has(from) && related.has(to) ? ' related' : ''),
+        'data-edge': from + '/' + to, d: route(boxes, byId.get(from), byId.get(to)) })).join('');
+  }
+
+  function sourceEdges(types) {
+    return graph.edges.filter(edge => types.includes(edge.type)).map(edge => [edge.from.id, edge.to.id, edge.type]);
+  }
+
+  function flowView() {
+    const boxes = [
+      position('x', 16, 216, 143, 50),
+      position('mm1', 207, 103, 142), position('norm-q', 400, 103, 143),
+      position('mm3', 592, 103, 142), position('mm4', 794, 71, 143),
+      position('rope-q', 794, 152, 143), position('query', 1001, 67, 153, 50),
+      position('query-rope', 1001, 148, 153, 50),
+      position('mm2', 207, 332, 142), position('workspace', 400, 326, 161, 54),
+      position('norm-kv', 637, 280, 143), position('rope-k', 637, 386, 143),
+      position('kv', 1001, 274, 153, 54), position('kr', 1001, 380, 153, 54)
+    ];
+    const selected = objects.get(state.selection);
+    const parameters = graph.edges.filter(edge => edge.to.id === state.selection && edge.type === 'parameter');
+    const selectedBox = boxes.find(box => box.id === state.selection);
+    for (const [index, edge] of parameters.entries()) {
+      if (selectedBox) boxes.push(position(edge.from.id, selectedBox.x + index * 149, 449, 145, 48));
+    }
+    const visibleEdges = sourceEdges(['data', 'slice', 'write', 'parameter']);
+    return label('Query 路径', 208, 39, 'section-title') + line(208, 52, 1154, 52) +
+      label('KV 写回路径', 208, 239, 'section-title') + line(208, 252, 1154, 252) +
+      label('qC × WᵁK', 797, 61, 'caption') + label('qR', 797, 143, 'caption') +
+      label('Ckv · [0, 512)', 638, 272, 'caption') + label('Kr · [512, 576)', 638, 377, 'caption') +
+      label('slot ' + fixture.cacheIndex[state.token], 1001, 449, 'caption') +
+      wires(boxes, visibleEdges) + boxes.map(box => glyph(box, selected.id !== 'x')).join('');
+  }
+
+  function cacheRow(cache, y) {
+    const map = access(state.token, cache, state.layout);
+    const isNz = state.layout === 'PA_NZ';
+    const { blockSize } = fixture;
+    const card = position(cache, 18, y + 25, 155, 55);
+    const row = map.row;
+    const col0 = fixture.alignmentBytes / fixture.elementBytes;
+    const tiledCount = isNz ? map.width / col0 : 1;
+    const width = 605;
+    const pitch = width / tiledCount;
+    let footprint = rect(208, y + 23, width, blockSize * 2.25, 'footprint-hit', 0);
+    for (let column = 0; column < tiledCount; column += 1) {
+      for (let rowIndex = 0; rowIndex < blockSize; rowIndex += 1) {
+        footprint += rect(208 + column * pitch, y + 23 + rowIndex * 2.25, pitch - 2, 1.55,
+          'physical-cell' + (row === rowIndex ? ' on' : ''), 0);
+      }
+    }
+    const first = map.segments[0];
+    const last = map.segments.at(-1);
+    const name = objects.get(cache).label;
+    const tip = first ? name + ' · ' + map.segments.length + ' 段，首段 [' + first.start + ', ' + first.end + ')' : name + ' · 跳过写回';
+    return glyph(card) + label(isNz ? 'C1 列块 · 每块 ' + col0 + ' 元素' : '每行 ' + map.width + ' 元素连续', 208, y + 12, 'caption') +
+      (row === undefined ? '' : label('r' + row, 202, y + 27 + row * 2.25, 'row-indicator')) +
+      interactive(cache, footprint, { key: cache + '-footprint', tip }) +
+      label(first ? '首段 [' + first.start + ', ' + first.end + ')' : '无写回', 833, y + 45, 'caption') +
+      label(last && isNz ? '末段 [' + last.start + ', ' + last.end + ')' : '', 833, y + 65, 'caption') +
+      label(first ? map.segments.length + ' 段 · 元素偏移' : 'slot < 0', 833, y + 85, 'caption');
+  }
+
+  function cacheView() {
+    const map = access(state.token, state.cache, state.layout);
+    const tokenRow = fixture.cacheIndex.map((slot, token) => {
+      const x = 208 + token * 125;
+      return interactive('cache-index', rect(x, 143, 115, 46, 'slot-bg', 8) +
+        label('T' + token + '  →  ' + slot, x + 12, 171, 'slot-text'), {
+        key: 'token-' + token, token, selected: state.token === token,
+        related: false, tip: '选择 token ' + token + '，逻辑槽 ' + slot
+      });
+    }).join('');
+    return label('Cache 写回', 18, 39, 'section-title') +
+      label(map.slot < 0 ? '跳过写回' : 'Slot ' + map.slot, 18, 88, 'hero') +
+      label(map.slot < 0 ? 'cacheIndex[token] < 0' : 'Page ' + map.page + ' · Row ' + map.row + ' · ' + state.layout, 209, 84) +
+      line(18, 115, 1030, 115) + label('cacheIndex[token]', 18, 169) + tokenRow +
+      line(18, 218, 1030, 218) + cacheRow('kv', 241) + line(18, 359, 1030, 359) + cacheRow('kr', 381);
+  }
+
+  function handoffView() {
+    const boxes = [
+      position('mm2', 174, 85, 163), position('cv-set', 408, 85, 141),
+      position('workspace', 408, 176, 173, 55), position('cv-wait', 624, 274, 151),
+      position('norm-kv', 818, 278, 138), position('rope-k', 818, 350, 138),
+      position('kv', 1005, 274, 124, 50), position('kr', 1005, 346, 124, 50),
+      position('vec-done', 818, 420, 138), position('host-tiling', 174, 15, 163)
+    ];
+    const edges = [
+      ['host-tiling', 'mm2', 'parameter'], ['mm2', 'cv-set', 'control'], ['mm2', 'workspace', 'data'],
+      ['cv-set', 'cv-wait', 'control'], ['workspace', 'norm-kv', 'slice'],
+      ['workspace', 'rope-k', 'slice'], ['cv-wait', 'norm-kv', 'control'],
+      ['cv-wait', 'rope-k', 'control'], ['norm-kv', 'kv', 'write'],
+      ['rope-k', 'kr', 'write'], ['kv', 'vec-done', 'control'], ['kr', 'vec-done', 'control']
+    ];
+    return label('Host', 18, 43, 'section-title') + label('Cube / AIC', 18, 111, 'section-title') +
+      line(18, 153, 1129, 153) + label('GM workspace', 18, 202, 'section-title') +
+      line(18, 249, 1129, 249) + label('Vector / AIV', 18, 301, 'section-title') +
+      label('FINISH_MM_CKVKR', 565, 112, 'caption') +
+      label('FINISH_VEC_CKVKR', 632, 445, 'caption') +
+      label('源码依赖顺序', 18, 457, 'caption') + wires(boxes, edges) +
+      boxes.map(box => glyph(box)).join('');
+  }
+
+  function camera() {
+    if (!cameras.has(state.view)) cameras.set(state.view, fitted());
+    return cameras.get(state.view);
+  }
+  function fitted() {
+    const [width, height] = ranges[state.view];
+    const narrow = innerWidth <= 760;
+    const top = narrow ? 127 : 96;
+    const bottom = narrow ? 135 : 83;
+    const scale = Math.min(1.2, (innerWidth - (narrow ? 30 : 96)) / width,
+      (innerHeight - top - bottom) / height);
+    const s = Math.max(.2, scale);
+    return { s, x: narrow ? Math.max(16, (innerWidth - width * s) / 2) : (innerWidth - width * s) / 2,
+      y: top + Math.max(6, (innerHeight - top - bottom - height * s) / 2), fitted: true };
+  }
+  function applyCamera() {
+    const { x, y, s } = camera();
+    $('world').setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + s + ')');
+    $('zoomReadout').value = Math.round(s * 100) + '%';
+  }
+  function zoom(factor, x = innerWidth / 2, y = innerHeight / 2) {
+    const current = camera();
+    const s = Math.max(.22, Math.min(3.2, current.s * factor));
+    const ratio = s / current.s;
+    Object.assign(current, { s, x: x - (x - current.x) * ratio, y: y - (y - current.y) * ratio, fitted: false });
+    applyCamera();
+  }
+
+  function renderCanvas(focusKey) {
+    const legend = { flow: [['', '数据依赖'], ['selected', '当前选择']],
+      cache: [['selected', '写入行']], handoff: [['', '数据依赖'], ['sync', '同步'], ['selected', '当前选择']] };
+    $('world').innerHTML = ({ flow: flowView, cache: cacheView, handoff: handoffView })[state.view]();
+    $('legend').innerHTML = legend[state.view].map(([kind, text]) =>
+      '<span><i class="' + kind + '"></i>' + text + '</span>').join('');
+    applyCamera();
+    if (focusKey) $('world').querySelector('[data-key="' + focusKey + '"]')?.focus({ preventScroll: true });
+  }
+
+  function currentAccess() {
+    return access(state.token, state.cache, state.layout);
+  }
+  function context() {
+    const object = objects.get(state.selection);
+    return { case: graph.case, revision: graph.revision, object: { scope: graph.scope, id: object.id },
+      question: $('question').value, layout: state.layout, fixture, access: currentAccess(),
+      evidence: object.evidence.map(id => ({ id, url: graph.evidence[id].url })) };
+  }
+  function updateContext() {
+    $('contextPreview').textContent = JSON.stringify(context(), null, 2);
+  }
+  function mapRows(map) {
+    const first = map.segments[0];
+    return [['token / slot', map.token + ' / ' + map.slot], ['布局', map.layout],
+      ...(first ? [['Page / Row', map.page + ' / ' + map.row],
+        ['首段 · 元素', '[' + first.start + ', ' + first.end + ')'],
+        ['首段 · 字节', '[' + first.byteStart + ', ' + first.byteEnd + ')'],
+        ['段数 / 步长', map.segments.length + ' / ' + map.stride + ' 元素']] : [['结果', 'slot < 0 · 跳过写回']])];
+  }
+  function renderPanel() {
+    const object = objects.get(state.selection);
+    const map = currentAccess();
+    const jump = (text, fields) => button(text, { ...fields, 'data-tip': text });
+    $('selectedBody').innerHTML = '<h3>' + esc(object.label) + '</h3><p>' + esc(object.detail) + '</p>' +
+      (['kv', 'kr', 'cache-index'].includes(object.id) ? readouts(mapRows(map)) : readouts([['属性', object.subtitle]]));
+    $('selectedLinks').innerHTML = jump('查源码', { 'data-source': object.evidence[0] }) +
+      (['kv', 'kr', 'cache-index'].includes(object.id) ? jump('查看 Cache 布局', { 'data-view': 'cache' }) : '') +
+      (['kv', 'kr', 'rope-k', 'norm-kv', 'mm2', 'workspace'].includes(object.id) ?
+        jump('查看核间交接', { 'data-view': 'handoff' }) : '');
+    $('auditBody').innerHTML = '<p>两种布局按同一 token 与逻辑槽计算。当前缓冲区为 ' + esc(objects.get(state.cache).label) + '。</p>' +
+      MlaModel.layouts.map(layout => '<h3>' + layout + '</h3>' + readouts(mapRows(access(state.token, state.cache, layout)))).join('') +
+      '<div class="inline-actions">' + jump('Scatter 地址表达式', { 'data-source': 'scatter' }) + '</div>';
+    updateContext();
+    if (state.open === 'sourceWindow') renderSource();
+  }
+
+  function sourceIds() {
+    const object = objects.get(state.selection);
+    const cacheEvidence = ['kv', 'kr', 'cache-index'].includes(object.id) ? ['scatter', 'split', 'cube', 'vector', 'host-fields'] : [];
+    return [...new Set([...object.evidence, ...cacheEvidence, ...(state.source ? [state.source] : [])])];
+  }
+  function renderSource() {
+    const evidence = graph.evidence[state.source];
+    $('sourceTabs').innerHTML = sourceIds().map(id => button(graph.evidence[id].label, {
+      'data-source-tab': id, 'aria-pressed': id === state.source, 'data-tip': '查看 ' + graph.evidence[id].label
+    })).join('');
+    $('sourceLink').href = evidence.url;
+    $('sourceLink').textContent = evidence.file.split('/').at(-1) + ':' + evidence.start + '–' + evidence.end + ' ↗';
+    $('sourceCode').textContent = evidence.lines.map((line, index) => String(evidence.start + index).padStart(4) + '  ' + line).join('\n');
+    $('sourceCode').scrollTop = 0;
+  }
+
+  const panels = { auditPanel: 'auditToggle', inspector: 'evidenceToggle', sourceWindow: 'sourceToggle', info: 'infoToggle' };
+  function setPanel(panel, focus = true) {
+    state.open = panel;
+    for (const [id, trigger] of Object.entries(panels)) {
+      $(id).hidden = id !== panel;
+      $(trigger).setAttribute('aria-expanded', String(id === panel));
+    }
+    renderPanel();
+    if (panel && focus) $(panel).querySelector('[data-close]').focus({ preventScroll: true });
+  }
+  function openSource(id, previous, origin) {
+    state.source = id;
+    state.panelReturn = previous;
+    state.sourceOrigin = origin;
+    setPanel('sourceWindow');
+  }
+  function closePanel() {
+    const previous = state.open;
+    const restore = previous === 'sourceWindow' ? state.panelReturn : null;
+    const origin = restore && state.sourceOrigin &&
+      '#' + restore + ' [data-source="' + state.sourceOrigin + '"]';
+    state.panelReturn = null;
+    state.sourceOrigin = null;
+    setPanel(restore);
+    if (origin) document.querySelector(origin)?.focus({ preventScroll: true });
+    if (!restore && previous) $(panels[previous]).focus({ preventScroll: true });
+  }
+
+  function syncControls() {
+    document.querySelectorAll('#viewTabs [data-view]').forEach(el => el.setAttribute('aria-pressed', el.dataset.view === state.view));
+    document.querySelectorAll('[data-layout]').forEach(el => el.setAttribute('aria-pressed', el.dataset.layout === state.layout));
+    $('tokenTrigger').innerHTML = 'Token ' + state.token + ' <span aria-hidden="true">⌄</span>';
+    $('tokenMenu').innerHTML = fixture.cacheIndex.map((slot, token) => button('Token ' + token + '   →   ' + slot, {
+      'data-menu-token': token, 'aria-current': token === state.token, 'data-tip': '选择 token ' + token + '，逻辑槽 ' + slot
+    })).join('');
+  }
+  function render(focusKey) {
+    syncControls();
+    renderCanvas(focusKey);
+    renderPanel();
+  }
+  function select(element, keyboard) {
+    if (element.dataset.token !== undefined) {
+      state.token = Number(element.dataset.token);
+      state.selection = state.cache;
+    } else {
+      state.selection = element.dataset.object;
+      if (['kv', 'kr'].includes(state.selection)) state.cache = state.selection;
+    }
+    if (state.open === 'sourceWindow') state.source = objects.get(state.selection).evidence[0];
+    render(keyboard ? element.dataset.key : undefined);
+    $('announcement').textContent = '选中 ' + objects.get(state.selection).label + '，Token ' + state.token;
+  }
+  function setTokenMenu(open, focus = false) {
+    $('tokenMenu').hidden = !open;
+    $('tokenTrigger').setAttribute('aria-expanded', String(open));
+    if (open && focus) $('tokenMenu').querySelector('[aria-current="true"]').focus();
+    if (!open && focus) $('tokenTrigger').focus();
+  }
+
+  document.addEventListener('click', event => {
+    const target = event.target;
+    const object = target.closest('[data-object]');
+    const view = target.closest('[data-view]');
+    const layout = target.closest('[data-layout]');
+    const source = target.closest('[data-source]');
+    const sourceTab = target.closest('[data-source-tab]');
+    const token = target.closest('[data-menu-token]');
+    if (object) select(object, event.detail === 0);
+    if (view) {
+      state.view = view.dataset.view;
+      if (!view.closest('#viewTabs')) setPanel(null, false);
+      render();
+      if (!view.isConnected || view.closest('[hidden]')) document.querySelector('#viewTabs [data-view="' + state.view + '"]').focus();
+    }
+    if (layout) { state.layout = layout.dataset.layout; render(); }
+    if (source) openSource(source.dataset.source, state.open, source.dataset.source);
+    if (sourceTab) {
+      state.source = sourceTab.dataset.sourceTab;
+      renderSource();
+      $('sourceTabs').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    }
+    if (token) { state.token = Number(token.dataset.menuToken); setTokenMenu(false, true); render(); }
+    if (target.closest('[data-close]')) closePanel();
+    if (!$('tokenMenu').hidden && !target.closest('#tokenMenu, #tokenTrigger')) setTokenMenu(false);
+  });
+  $('tokenTrigger').onclick = () => setTokenMenu($('tokenMenu').hidden, true);
+  $('tokenMenu').addEventListener('keydown', event => {
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const buttons = [...$('tokenMenu').querySelectorAll('button')];
+    const index = buttons.indexOf(document.activeElement);
+    const next = ({ Home: 0, End: buttons.length - 1, ArrowUp: (index + buttons.length - 1) % buttons.length,
+      ArrowDown: (index + 1) % buttons.length })[event.key];
+    buttons[next].focus();
+  });
+  $('viewTabs').addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const buttons = [...$('viewTabs').querySelectorAll('button')];
+    const index = buttons.indexOf(document.activeElement);
+    const next = ({ Home: 0, End: buttons.length - 1, ArrowLeft: (index + 2) % 3, ArrowRight: (index + 1) % 3 })[event.key];
+    buttons[next].focus();
+    buttons[next].click();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !$('usageWindow').open) {
+      if (!$('tokenMenu').hidden) setTokenMenu(false, true);
+      else if (state.open) closePanel();
+    }
+    const object = event.target.closest('[data-object]');
+    if (object && ['Enter', ' '].includes(event.key)) { event.preventDefault(); select(object, true); }
+  });
+  Object.entries(panels).forEach(([panel, trigger]) => {
+    $(trigger).onclick = () => {
+      if (state.open === panel) closePanel();
+      else if (panel === 'sourceWindow') openSource(objects.get(state.selection).evidence[0], state.open);
+      else setPanel(panel);
+    };
+  });
+  $('question').addEventListener('input', updateContext);
+  $('copyContext').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('contextPreview').textContent);
+      $('copyStatus').value = '已复制';
+    } catch { $('copyStatus').value = '复制失败，可下载 JSON'; }
+  };
+  $('exportContext').onclick = () => {
+    const url = URL.createObjectURL(new Blob([$('contextPreview').textContent], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'mla-' + state.selection + '-token-' + state.token + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  $('repoLink').href = graph.repository + '/tree/' + graph.revision + '/' + graph.directory;
+  $('auditToggle').setAttribute('aria-label', '地址核查');
+  $('auditToggle').dataset.tip = '对照两种布局的 Cache 写入地址';
+  $('minus').onclick = () => zoom(1 / 1.22);
+  $('plus').onclick = () => zoom(1.22);
+  $('fit').onclick = () => { cameras.set(state.view, fitted()); applyCamera(); };
+  $('canvas').addEventListener('wheel', event => {
+    event.preventDefault();
+    zoom(Math.exp(-event.deltaY * .0014), event.clientX, event.clientY);
+  }, { passive: false });
+  window.addEventListener('resize', () => {
+    for (const [view, value] of cameras) if (value.fitted) cameras.delete(view);
+    applyCamera();
+  });
+
+  function drag(element, start, move, end) {
+    let gesture;
+    element.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || event.target.closest('button, a, [data-object]')) return;
+      gesture = start(event);
+      element.setPointerCapture(event.pointerId);
+    });
+    element.addEventListener('pointermove', event => { if (gesture) move(event, gesture); });
+    element.addEventListener('lostpointercapture', () => { if (gesture) end?.(); gesture = null; });
+  }
+  drag($('canvas'), event => {
+    $('canvas').classList.add('dragging');
+    return { startX: event.clientX, startY: event.clientY, ...camera() };
+  }, (event, initial) => {
+    Object.assign(camera(), { x: initial.x + event.clientX - initial.startX, y: initial.y + event.clientY - initial.startY, fitted: false });
+    applyCamera();
+  }, () => $('canvas').classList.remove('dragging'));
+  Object.keys(panels).forEach(id => {
+    const panel = $(id);
+    drag(panel.querySelector('.panel-head'), event => ({ x: event.clientX, y: event.clientY, bounds: panel.getBoundingClientRect() }),
+      (event, initial) => {
+        panel.style.right = 'auto';
+        panel.style.left = Math.max(8, Math.min(innerWidth - initial.bounds.width - 8,
+          initial.bounds.left + event.clientX - initial.x)) + 'px';
+        panel.style.top = Math.max(8, Math.min(innerHeight - initial.bounds.height - 8,
+          initial.bounds.top + event.clientY - initial.y)) + 'px';
+      });
+  });
+  render();
+})();
+</script>
+</body>
+</html>

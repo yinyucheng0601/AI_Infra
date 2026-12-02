@@ -1,10 +1,15 @@
 (function(){
 const model=window.PTO_PYPA_SEMANTIC_GRAPH,scene=document.querySelector('#scene'),viewport=document.querySelector('#viewport');
 const layers={shape:true,precision:true,memory:true,control:true,execution:true,sync:true};
+const initial=window.PagedAttentionBinding.scenario(location.search,model);
+if(initial){
+ document.querySelector('#task').value=String(initial.task);
+ document.querySelector('#seq').value=String(initial.seqLen);
+}
 const expanded=new Set();let graph,scale=1,x=0,y=0,selected=null;
 const transform=()=>{scene.style.transform=`translate(${x}px,${y}px) scale(${scale})`;document.querySelector("#zoom-status").textContent=Math.round(scale*100)+"%";};
-function readable(){scale=1;const n=graph.nodes.find(n=>n.id==="qk");x=viewport.clientWidth/2-(n.x+n.w/2);y=48-n.y;transform();}
-function fit(){scale=Math.min((viewport.clientWidth-80)/graph.width,(viewport.clientHeight-60)/graph.height,1);x=(viewport.clientWidth-graph.width*scale)/2;y=24;transform();}
+function readable(){scale=1;const n=graph.nodes.find(n=>n.id==="qk");x=viewport.clientWidth/2-(n.x+n.w/2);y=113-n.y;transform();}
+function fit(){const top=72,bottom=80;scale=Math.min(Math.max(1,viewport.clientWidth-48)/graph.width,Math.max(1,viewport.clientHeight-top-bottom)/graph.height,1);x=(viewport.clientWidth-graph.width*scale)/2;y=top+(viewport.clientHeight-top-bottom-graph.height*scale)/2;transform();}
 function render(refit=false){
  graph=window.PTO_COMPUTATION_LAYOUT.layout(model,expanded,{overviewLayout:true,architectureLayout:true});
  scene.classList.remove('legend-skin');

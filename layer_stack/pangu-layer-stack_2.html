@@ -135,6 +135,8 @@ html,body{height:100%;overflow:hidden}main{height:100dvh;padding:0;display:block
 </style>
 <link rel="stylesheet" href="layer-front.css">
 <link rel="stylesheet" href="layer-stack-face.css">
+<link rel="stylesheet" href="inference-controls/liquid-glass.css">
+<link rel="stylesheet" href="canvas-layout.css">
 </head>
 <body>
 <main>
@@ -149,12 +151,11 @@ html,body{height:100%;overflow:hidden}main{height:100dvh;padding:0;display:block
 </svg></button><span class="dial-name" id="view-name" aria-live="polite">2.5D</span></div>
 <div id="data-state" class="data-state" data-state="loading" role="status" aria-live="polite">正在加载采样数据…</div>
 <div class="atlas-toolbar">
-<div class="matrix-tabs" role="group" aria-label="训练阶段与观测张量"><button type="button" data-mode="activation" aria-pressed="true" title="前向计算的投影输出，单样本 Microbatch 03">前向 · 激活</button><button type="button" data-mode="gradient" aria-pressed="false" title="累积、归约并解除 loss scaling 后，裁剪前的参数梯度">反向 · 参数梯度</button><button type="button" data-mode="weight" aria-pressed="false" title="优化器更新后的权重快照；权重也参与前向与反向计算">优化器 · 权重</button></div>
+<div class="matrix-tabs" data-liquid-glass="control" role="group" aria-label="训练阶段与观测张量"><button type="button" data-mode="activation" aria-pressed="true" title="前向计算的投影输出，单样本 Microbatch 03">前向 · 激活</button><button type="button" data-mode="gradient" aria-pressed="false" title="累积、归约并解除 loss scaling 后，裁剪前的参数梯度">反向 · 参数梯度</button><button type="button" data-mode="weight" aria-pressed="false" title="优化器更新后的权重快照；权重也参与前向与反向计算">优化器 · 权重</button></div>
 <div class="legend"><span>低</span><span class="ramp"></span><span>高</span><button type="button" class="help" id="matrix-help" aria-label="幅度与异常图例说明">ⓘ<span class="tip" role="tooltip" id="matrix-tip"></span></button><span id="legend-metric" class="sr"></span></div>
-<button id="jump-alert" class="alert-jump" title="定位异常层；橙红表示采样值超出规则阈值"><span id="alert-summary" aria-live="polite"></span><span aria-hidden="true"> ↗</span></button>
 
 </div>
-<section class="identity" aria-label="当前观察对象"><h2 id="identity-layer">L18</h2><h3 id="identity-name">Query / 输出激活</h3><p id="identity-shape">32768 × 1024</p><p id="identity-context">STEP 1280 · MICROBATCH 03</p><button id="open-inspector" class="text-action" aria-expanded="false" aria-controls="tensor-inspector">查看矩阵 ↗</button><button id="open-layer-front" class="text-action">查看层内图 ↗</button></section><div class="sampling-note">MLA · Dense / MoE</div><div id="hover-preview" class="hover-preview" hidden></div><div class="workspace-split"><section class="atlas-pane" aria-label="全部模型层总览"><div class="view"><details class="path-demo" id="path-demo"><summary>路径演示</summary><div class="propagation-controls" id="propagation-controls"><button id="prop-play" type="button">播放路径</button><button id="prop-reset" type="button">重置</button><label for="prop-step">查看层</label><input id="prop-step" type="range" min="18" max="48" value="18" aria-label="传播路径中查看的层"><span id="prop-progress"></span><button type="button" class="help" aria-label="传播模拟说明">ⓘ<span class="tip" role="tooltip">前向教学模拟：L18 注入局部扰动，后层扰动由前层扰动递推，并在特征方向混合；先放大再衰减。所有层始终显示同一份完整传播结果，播放仅逐层定位，不改变数据。权重与参数梯度保留各自独立的单层异常示例，未声称与这次激活扰动存在因果关系。不是盘古整网的真实前向计算。</span></button></div></details><svg id="scene" viewBox="-352 -210 2220 1260" role="group" aria-label="盘古 LLM 全部 49 层的 2.5D 堆叠图；通过下方层编号可选择任意层"><g id="guides" aria-hidden="true"></g><g id="planes"></g><g id="annotation"></g><g id="side-rms" aria-hidden="true" pointer-events="none"></g><g id="flow-ports"></g></svg></div>
+<section class="identity" aria-label="当前观察对象"><h2 id="identity-layer">L18</h2><h3 id="identity-name">Query / 输出激活</h3><p id="identity-shape">32768 × 1024</p><p id="identity-context">STEP 1280 · MICROBATCH 03</p><div class="identity-actions"><button id="open-inspector" class="text-action" aria-expanded="false" aria-controls="tensor-inspector">查看矩阵 ↗</button><button id="jump-alert" class="alert-jump" title="定位异常层；橙红表示采样值超出规则阈值"><span id="alert-summary" aria-live="polite"></span><span aria-hidden="true"> ↗</span></button></div></section><div class="sampling-note">MLA · Dense / MoE</div><div id="hover-preview" class="hover-preview" hidden></div><div class="workspace-split"><section class="atlas-pane" aria-label="全部模型层总览"><div class="view"><details class="path-demo" id="path-demo"><summary>路径演示</summary><div class="propagation-controls" id="propagation-controls"><button id="prop-play" type="button">播放路径</button><button id="prop-reset" type="button">重置</button><label for="prop-step">查看层</label><input id="prop-step" type="range" min="18" max="48" value="18" aria-label="传播路径中查看的层"><span id="prop-progress"></span><button type="button" class="help" aria-label="传播模拟说明">ⓘ<span class="tip" role="tooltip">前向教学模拟：L18 注入局部扰动，后层扰动由前层扰动递推，并在特征方向混合；先放大再衰减。所有层始终显示同一份完整传播结果，播放仅逐层定位，不改变数据。权重与参数梯度保留各自独立的单层异常示例，未声称与这次激活扰动存在因果关系。不是盘古整网的真实前向计算。</span></button></div></details><svg id="scene" viewBox="-352 -210 2220 1260" role="group" aria-label="盘古 LLM 全部 49 层的 2.5D 堆叠图；通过下方层编号可选择任意层"><g id="guides" aria-hidden="true"></g><g id="planes"></g><g id="annotation"></g><g id="side-rms" aria-hidden="true" pointer-events="none"></g><g id="flow-ports"></g></svg></div>
 <div class="bottom"><div class="mb-process" id="mb-process"><span id="mb-progress" class="sr"></span><button class="text-action playback-icon" id="mb-next" aria-label="暂停" title="暂停"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playback-symbol" d="M8 5v14M16 5v14"/></svg></button><button class="text-action playback-icon" id="mb-reset" aria-label="重置视图并重新播放" title="重置视图并重新播放"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a8 8 0 1 1 0 7M5 3v6h6"/></svg></button></div><div id="selected-summary" class="sr" aria-live="polite"></div><div class="bar-heading"><span><span id="bar-metric">权重幅度 RMS</span> <button type="button" class="help" id="bar-help" aria-label="柱状图说明">ⓘ<span class="tip" role="tooltip" id="bar-tip"></span></button></span><span id="rms-range"></span></div><div class="layer-scroll"><nav id="layer-list" class="layer-list" aria-label="层导航 L0 至 L48，点击或拖动选择模型层"></nav></div>
 
 
@@ -162,12 +163,19 @@ html,body{height:100%;overflow:hidden}main{height:100dvh;padding:0;display:block
 </div>
 </section><section class="tensor-detail" id="tensor-inspector" aria-label="选中层张量详情" hidden><div class="panel-actions"><button id="expand-inspector" class="text-action">放大查看 ↗</button><button id="close-inspector" class="text-action">关闭 ×</button></div><label class="matrix-zoom">矩阵缩放 <input id="matrix-zoom" type="range" min="1" max="6" step="0.25" value="1"><output id="zoom-value">1×</output></label>
 
-<div id="mb-inspection" class="mb-inspection" hidden></div><div class="detail-top"><div><div class="detail-title-row"><h2 id="detail-title"></h2><button type="button" class="help tensor-info" aria-label="张量形状、坐标和采样说明">ⓘ<span class="tip" role="tooltip"><span class="info-line"><span id="info-location">Query 降维投影 · 全局逻辑形状</span></span><span class="info-line" id="detail-shape"></span><span class="info-line" id="detail-axis"></span><span class="info-line">采样矩阵 · 64 × 64</span><span class="info-line">4096 个模拟采样值覆盖张量范围，不是全量张量元素。</span></span></button></div><p id="detail-purpose"></p><p id="prop-layer-state" class="prop-layer-state" hidden></p></div></div>
+<div id="mb-inspection" class="mb-inspection" hidden></div><div class="detail-top"><div><div class="detail-title-row"><h2 id="detail-title"></h2><button type="button" class="help tensor-info" aria-label="张量形状、坐标和采样说明">ⓘ<span class="tip" role="tooltip"><span class="info-line"><span id="info-location">Query 降维投影 · 全局逻辑形状</span></span><span class="info-line" id="detail-shape"></span><span class="info-line" id="detail-axis"></span><span class="info-line">采样矩阵 · 64 × 64</span><span class="info-line">4096 个模拟采样值覆盖张量范围，不是全量张量元素。</span></span></button></div><p id="detail-purpose"></p><a id="layer-structure-reference" target="_blank" rel="noopener" title="打开同层的 OpenPanGu 源码结构参考" hidden></a><p id="prop-layer-state" class="prop-layer-state" hidden></p></div></div>
 <div class="observation-tabs" role="group" aria-label="选中层观测位置"><button data-observation="query" aria-pressed="true">Query 投影</button><button data-observation="in" aria-pressed="false">层输入 · hᵢ</button><button data-observation="out" aria-pressed="false">层输出 · hᵢ₊₁</button></div><section id="hidden-observation" class="hidden-observation" hidden aria-live="polite"></section>
 <div class="detail-layout"><div><div class="whole-scroll"><svg id="whole-matrix" viewBox="0 0 2110 2110" role="img" aria-label="选中层的全部4096个模拟采样值，放大查看数字"></svg></div><div class="detail-readout" id="sample-readout" aria-live="polite">悬停或点击格子查看精确数值</div></div><aside class="inspect"><section class="diagnosis" id="diagnosis" aria-live="polite"></section><h3>采样统计</h3><dl id="whole-stats" aria-live="polite"></dl></aside></div>
 <details class="detail-foot"><summary>数据与模型说明</summary><div>异常数据与参考快照均为模拟，阈值仅用于交互演示，不是通用训练标准。“前向传播示例”使用扰动递推演示影响扩大与衰减；“单层异常示例”不模拟传播。所有计算均为教学近似，不是盘古整网实测。只检查展示的采样点，不能排除未采样位置异常。<br>尺寸由 hidden_size=2560、q_lora_rank=1024 推导；激活设定单样本 T=32768。右图一次呈现覆盖整个张量范围的 4096 个模拟采样值，不是数百万元素的全量实测。统计值来自同一组采样值。<a href="https://huggingface.co/openpangu/openPangu-2.0-Flash/blob/main/config.json" target="_blank" rel="noopener">公开配置参考</a> · 49 层沿用训练文档设定，未将公开模型视为相同版本。</div></details>
 </section></div></main>
+<script src="layer-neighbor-dock.js"></script>
 <script src="layer-data.js"></script>
+<script src="../ai-infra-research/patterns/pangu-layer-atlas/reference-data.js"></script>
+<script src="../ai-infra-research/patterns/pangu-layer-atlas/selection-binding.js"></script>
+<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/visual-system.js"></script>
+<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/op-icons.js"></script>
+<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/tensor-role-glyph.js"></script>
+<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/op-glyph.js"></script>
 <script src="layer-front.js"></script>
 <script src="layer-stack-face.js"></script>
 <script>
@@ -185,6 +193,7 @@ const modelBounds={left:170,right:170+layerSpan+planeWidth*projectionX,top:365-4
 const modelCenter={x:(modelBounds.left+modelBounds.right)/2,y:(modelBounds.top+modelBounds.bottom)/2};
 document.getElementById('scene').setAttribute('viewBox',`${modelCenter.x-1590} ${modelCenter.y-830} 3180 1660`);
 const planes=document.getElementById('planes'),annotation=document.getElementById('annotation'),nav=document.getElementById('layer-list');
+const atlasInitial=LayerAtlasSelection.initial(location.search,49);
 let observation='query';
 let mbCompleted=0,weightUpdated=false,mbRow=0;
 let mbPlaying=false,mbFrame=0,mbElapsed=0,mbStarted=0,mbCursor=-1;
@@ -207,8 +216,8 @@ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const displayedPositions=[],sideRmsLabels=[];
 const sideRmsGroup=document.getElementById('side-rms');
 function position(l,focus=focusPosition){
- // Keep horizontal coordinates invariant; selection only raises its layer.
- return {x:170+l*layerStepX,y:365-l*layerStepY-(l===selected?210:0)};
+ const x=170+l*layerStepX,y=365-l*layerStepY;
+ return selected<0?{x,y}:window.layerNeighborDock(x,y,l-focus);
 }
 // Test the label footprint / top-left corner against foreground parallelograms.
 // Painter order is L48 ... L0, so only lower-index planes can occlude this layer.
@@ -261,7 +270,7 @@ function requestGeometry(){
  if(reducedMotion.matches){if(animationFrame)cancelAnimationFrame(animationFrame);animationFrame=0;lastFrameTime=0;focusPosition=hovered??selected;for(const l of layers)displayedPositions[l]=position(l,focusPosition);paintGeometry();return;}
  if(!animationFrame)animationFrame=requestAnimationFrame(animateGeometry);
 }
-function previewLayer(l){if(hovered===l)return;hovered=l;paintGeometry();if(l===null)document.getElementById('hover-preview').hidden=true}
+function previewLayer(l){if(hovered===l)return;hovered=l;requestGeometry();if(l===null)document.getElementById('hover-preview').hidden=true}
 // Only physical pointer movement selects a new hover target, so geometry moving
 // underneath a stationary cursor cannot trigger a pointerenter feedback loop.
 function bindDockSurface(surface){
@@ -277,13 +286,19 @@ function bindDockSurface(surface){
 }
 
 for(let l=0;l<49;l++){
- const g=el('g',{'class':'plane','data-layer':l});g.append(el('title',{},`Layer ${l} · MLA + ${l<2?'Dense FFN':'MoE'} · 双击查看层内图`));g.append(el('rect',{x:0,y:0,width:planeWidth,height:planeHeight,fill:'#131313',stroke:'#393939','class':'outline'}));
+ const g=el('g',{'class':'plane','data-layer':l,role:'button',tabindex:0,'aria-label':`查看 L${l} 层内图`});g.append(el('title',{},`Layer ${l} · MLA + ${l<2?'Dense FFN':'MoE'} · 点击查看层内图`));g.append(el('rect',{x:0,y:0,width:planeWidth,height:planeHeight,fill:'#131313',stroke:'#393939','class':'outline'}));
  const rmsLabel=el('text',{'font-family':'monospace','font-size':30,fill:'#ddd','dominant-baseline':'middle','class':'side-rms-value'});sideRmsLabels.push(rmsLabel);sideRmsGroup.append(rmsLabel);
  const label=el('text',{fill:'#a0a0a0','font-size':13,'font-family':'monospace','text-anchor':'end','class':'external-layer-number'},String(l));label.dataset.layer=String(l);label.style.cursor='pointer';label.addEventListener('click',()=>choose(l));labels.push(label);
  const matrix=el('g',{'data-matrix':l,transform:'translate(0 60)'});cells[l]=[];
  const texture=el('image',{x:40,y:92,width:260,height:260,'preserveAspectRatio':'none','pointer-events':'none'});textures.push(texture);
  g.append(el('text',{x:24,y:25,fill:'#aaa','font-size':12,'font-family':'monospace','pointer-events':'none','class':'layer-rms-label'},'RMS'),el('text',{x:24,y:42,fill:'#eee','font-size':26,'font-family':'monospace','class':'layer-rms-value','pointer-events':'none'},'—'));
- g.append(matrix);g.addEventListener('click',()=>choose(l));g.addEventListener('dblclick',()=>applyView(1));groups.push(g);layers.push(l);
+ g.append(matrix);
+ const enter=()=>{if(!enteringLayer){choose(l);openLayerFront(g)}};
+ g.addEventListener('click',enter);
+ g.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'&&event.key!==' ')return;
+  event.preventDefault();enter();
+ });groups.push(g);layers.push(l);
  const b=document.createElement('button');b.type='button';b.dataset.layer=String(l);b.className='layer-button';const track=document.createElement('span');track.className='bar-track';track.setAttribute('aria-hidden','true');const bar=document.createElement('span');bar.className='layer-bar';const numberLabel=document.createElement('span');numberLabel.className='bar-value';bar.append(numberLabel);track.append(bar);bars.push(bar);const number=document.createElement('span');number.className='layer-number';number.textContent="L"+l;b.append(track,number);b.setAttribute('aria-label',`Layer ${l}`);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>choose(l));nav.append(b);buttons.push(b);
 }
 // Fixed painter order preserves the layer sequence while the dock wave moves.
@@ -679,6 +694,7 @@ function updateBoundaryArrows(){
  }
 }
 function renderObservation(){
+ LayerAtlasSelection.updateReference(document.getElementById('layer-structure-reference'),atlasInitial,selected,observation);
  hideMagnifier();
  updateBoundaryArrows();
  drawWeightRail();
@@ -693,7 +709,7 @@ function renderObservation(){
  document.getElementById('info-location').textContent='反向层边界 · 激活梯度';document.getElementById('detail-shape').textContent='尚未采集';document.getElementById('detail-axis').textContent='不等同于参数梯度';
  body.innerHTML='<h3>激活梯度 · 反向边界</h3><div class="hidden-empty">尚未采集此边界的激活梯度。</div><p>当前参数梯度矩阵是 dLoss/dW，不能替代层间传递的 dLoss/dh；前向 hidden mock 的异常也不用于反向箭头判定。</p>';return;
  }
- const root=observation.startsWith('root'),input=observation==='in'||observation==='root-in',boundary=root?(input?0:49):(selected+(input?0:1));
+ const root=observation.startsWith('root'),input=observation==='in'||observation==='root-in',boundary=LayerAtlasSelection.boundary(selected,observation,49);
  document.getElementById('detail-title').textContent=root?`主干${input?'输入':'输出'} / Hidden states`:`Layer ${selected} / ${input?'输入':'输出'} Hidden states`;
  document.getElementById('detail-purpose').textContent='前向层边界 · h'+boundary+' · 模拟采样';
  document.getElementById('info-location').textContent='Hidden states · h'+boundary+' · 独立模拟';
@@ -704,7 +720,7 @@ function renderObservation(){
 }
 document.querySelectorAll('[data-observation]').forEach(b=>b.addEventListener('click',()=>{observation=b.dataset.observation;drawDetail();renderObservation()}));
 
-function choose(l){if(mbPlaying)pauseMB();selected=Math.max(0,Math.min(48,l));hovered=null;if(observation.startsWith('root'))observation='query';redraw()}
+function choose(l){if(enteringLayer)return;if(mbPlaying)pauseMB();selected=Math.max(0,Math.min(48,l));hovered=null;if(observation.startsWith('root'))observation='query';redraw()}
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',async()=>{pauseMB();stopPropagation();mode=b.dataset.mode;observation='query';document.querySelectorAll('[data-mode]').forEach(other=>other.setAttribute('aria-pressed',String(other===b)));if(await syncScenarioData()){drawMatrices();redraw()}}));
 document.getElementById('jump-alert').addEventListener('click',()=>{const next=layers.find(l=>l>selected&&alertCount(l)>0)??layers.find(l=>alertCount(l)>0);if(next!==undefined)choose(next)});
 nav.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();choose(selected+(e.key==='ArrowRight'?1:-1));buttons[selected].focus()}});
@@ -724,13 +740,41 @@ bindMagnifier(whole);
 const inspector=document.getElementById('tensor-inspector'),openInspector=document.getElementById('open-inspector');
 function syncIdentity(){
  document.getElementById('identity-layer').textContent='L'+selected;
+ frontLayer.textContent='L'+selected;
  document.getElementById('identity-context').textContent=mode==='weight'?`OPTIMIZER STEP 1280 · ${weightUpdated?'更新后':'累积 '+mbCompleted+'/4 · 更新前'}`:stepDemo?`STEP 1280 · MICROBATCH ${String(observedMB()+1).padStart(2,'0')}`:'STEP 1280 · MICROBATCH 03';
  document.getElementById('identity-name').textContent=observation==='query'?'Query / '+(mode==='activation'?'输出激活':modes[mode].name):document.getElementById('detail-title').textContent;
  document.getElementById('identity-shape').textContent=document.getElementById('detail-shape').textContent;
  window.LayerFront.update(layerFaceState(selected));
 }
 window.addEventListener('layer-front:inspect-query',()=>{if(mbPlaying)pauseMB();observation='query';redraw();inspector.hidden=false;openInspector.setAttribute('aria-expanded','true');});
-document.getElementById('open-layer-front').addEventListener('click',()=>applyView(1));
+const frontBack=document.createElement('button');
+frontBack.type='button';
+frontBack.textContent='返回模型总览';
+const frontHost=document.getElementById('layer-front');
+frontHost.classList.add('atlas-front-layout');
+const frontTools=frontHost.querySelector('.front-tools');
+const frontInfo=frontHost.querySelector('#front-info-button');
+const breadcrumb=document.createElement('nav');
+breadcrumb.setAttribute('aria-label','层内图导航');
+const frontLayer=document.createElement('span');
+breadcrumb.append(frontBack,document.createTextNode(' › '),frontLayer);
+frontHost.querySelector('.front-heading').prepend(breadcrumb);
+frontTools.dataset.liquidGlass='control';
+frontInfo.dataset.liquidGlass='icon';
+frontInfo.setAttribute('aria-label','图例与计算结构');
+frontInfo.textContent='ⓘ';
+frontHost.querySelector('.front-heading').append(frontInfo);
+frontHost.querySelector('#front-evidence').dataset.liquidGlass='panel';
+frontBack.addEventListener('click',()=>closeLayerFront());
+frontHost.addEventListener('click',event=>{
+ if(event.target.closest('#layer-frame-close'))closeLayerFront();
+});
+frontHost.addEventListener('keydown',event=>{
+ if((event.key==='Enter'||event.key===' ')&&event.target.closest('#layer-frame-close')){
+  event.preventDefault();
+  closeLayerFront();
+ }
+});
 openInspector.addEventListener('click',()=>{if(mbPlaying){pauseMB();redraw()}inspector.hidden=false;openInspector.setAttribute('aria-expanded','true');document.getElementById('close-inspector').focus()});
 function closeInspector(){hideMagnifier();if(inspector.classList.contains('expanded')){inspector.classList.remove('expanded');document.getElementById('expand-inspector').textContent='放大查看 ↗';return}inspector.hidden=true;openInspector.setAttribute('aria-expanded','false');openInspector.focus()}
 document.getElementById('close-inspector').addEventListener('click',closeInspector);
@@ -758,7 +802,60 @@ const viewPresets=[
  {name:'Side',px:.035,py:0,stepY:0,angle:90,cube:['M49 49H99V99H49Z','M49 49H99V99H49Z','M49 49H99V99H49Z']}
 ];
 let viewIndex=0;
-document.getElementById('cycle-view').addEventListener('click',()=>applyView((viewIndex+1)%viewPresets.length));
+let overview=null;
+let enteringLayer=false;
+async function openLayerFront(trigger){
+ if(viewIndex===1||enteringLayer)return;
+ enteringLayer=true;
+ if(mbPlaying){pauseMB();redraw()}
+ overview={index:viewIndex,box:zoomScene.getAttribute('viewBox'),zoom:sceneZoom,trigger};
+ previewLayer(null);
+ document.getElementById('hover-preview').hidden=true;
+ if(!reducedMotion.matches){
+  const layer=selected;
+  const from=overview.box.trim().split(/\s+/).map(Number);
+  const aspect=from[2]/from[3];
+  const height=Math.min(from[3],Math.max(planeHeight*1.5,planeWidth*1.3/aspect));
+  const width=height*aspect;
+  await new Promise(resolve=>{
+   const start=performance.now();
+   function frame(now){
+    const progress=reducedMotion.matches?1:Math.min(1,(now-start)/500);
+    const eased=1-(1-progress)**3;
+    const point=displayedPositions[layer]??position(layer);
+    const target=[point.x+(planeWidth*(1+projectionX)-width)/2,
+     point.y+(planeHeight+planeWidth*projectionY-height)/2,width,height];
+    zoomScene.setAttribute('viewBox',from.map((value,i)=>value+(target[i]-value)*eased).join(' '));
+    if(progress<1)requestAnimationFrame(frame);
+    else resolve();
+   }
+   requestAnimationFrame(frame);
+  });
+ }
+ applyView(1);
+ enteringLayer=false;
+ frontHost.querySelector('#layer-frame-close')?.focus();
+}
+function closeLayerFront(nextView=overview?.index){
+ if(viewIndex!==1||!overview)return;
+ const saved=overview;
+ overview=null;
+ applyView(nextView);
+ if(nextView===saved.index){
+  zoomScene.setAttribute('viewBox',saved.box);
+  sceneZoom=saved.zoom;
+ }
+ saved.trigger.focus();
+}
+document.getElementById('cycle-view').addEventListener('click',()=>{
+ if(enteringLayer)return;
+ if(viewIndex===1)closeLayerFront(2);
+ else if(viewIndex===0)openLayerFront(document.getElementById('cycle-view'));
+ else applyView(0);
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&viewIndex===1&&inspector.hidden&&document.getElementById('front-node-info').hidden)closeLayerFront();
+},true);
 function applyView(index){
  viewIndex=index;const v=viewPresets[viewIndex];
  document.body.classList.toggle('front-view',v.name==='Front');
@@ -792,6 +889,7 @@ function resetSceneView(){
 }
 zoomScene.addEventListener('wheel',event=>{
  event.preventDefault();
+ if(enteringLayer)return;
  const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
  const next=Math.max(.5,Math.min(4,sceneZoom*Math.exp(-Math.max(-160,Math.min(160,delta))*.0015)));
  if(next===sceneZoom)return;
@@ -806,9 +904,19 @@ zoomScene.addEventListener('wheel',event=>{
 async function boot(){
  const hiddenResults=await Promise.all(Array.from({length:50},(_,boundary)=>dataSource.queryHidden(queryContext(),boundary)));
  hiddenResults.forEach((result,boundary)=>{if(result.status!=='missing')hiddenSnapshots.set(boundary,result)});
- if(await syncScenarioData()){startMB(true);paintGeometry()}
+ if(await syncScenarioData()){
+  startMB(true);
+  if(atlasInitial.layer!==null || atlasInitial.reference){
+   observation=atlasInitial.observation;
+   choose(atlasInitial.layer??selected);
+   inspector.hidden=false;
+   openInspector.setAttribute('aria-expanded','true');
+  }
+  paintGeometry();
+ }
 }
 boot();
 })();
 </script>
+<script src="inference-controls/liquid-glass.js"></script>
 </body></html>

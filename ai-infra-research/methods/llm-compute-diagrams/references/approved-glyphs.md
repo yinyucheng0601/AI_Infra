@@ -1,6 +1,6 @@
 # 当前图元基线 · 2026-10-12
 
-当前复用入口为 `assets/approved-legend-library.html` 与 `assets/approved-glyphs/manifest.json`。SVG 保留正式库当前结果，不包含审核页候选。旧参考 HTML 和 compiler-primitives.js 仅供理解既有实现；与本文件冲突时，以当前基线为准，不自动重写历史定稿报告。
+既有报告与离线兼容入口为 `assets/approved-legend-library.html` 与 `assets/approved-glyphs/manifest.json`。这些 SVG 对应随包快照。新任务使用 [ai-infra-glyphs](../../ai-infra-glyphs/SKILL.md) 的正式入口。历史定稿报告沿用其记录的实现与版本。
 
 ## 使用
 
@@ -8,6 +8,10 @@
 2. 示例名称、shape、数值与数据来源可按任务替换；保留语义。放大缩小时统一缩放，不用拉伸改变矩阵比例。完整 montage 是展示组合，实际布局优先复用其中单个对象。
 3. 新样式只在用户请求时迭代。需要评审时保留 Before，未经批准不覆盖当前图元。静态生命周期、数据依赖的两轮改稿未获批准，当前文件是保留原版，不代表新方案已验收。
 4. SVG 与来源说明可内嵌到独立 HTML；核心图形不依赖外部文件。检索、详情与 SVG 导出沿用库内实现。
+
+## 实色 Tensor 与 KV Cache
+
+新增抽象 Tensor 时调用随包的 `assets/tensor-role-glyph.js`，并打开 `assets/filled-tensor-preview.html` 核对输出。普通对象显式传入 `variant: 'tensor'`，缓存对象传入 `variant: 'kv-cache'`。底板使用角色色与 75% 不透明度，方格或圆点使用相同角色色及 100% 不透明度，标签为黑色。形状、dtype 或来源信息放在 `metadata`。逐元素矩阵、有效区和分片图继续保留数据语义与自身几何。
 
 ## 已确认视觉与语义
 

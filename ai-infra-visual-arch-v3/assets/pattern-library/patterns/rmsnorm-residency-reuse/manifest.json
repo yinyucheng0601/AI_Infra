@@ -1,11 +1,12 @@
 {
   "authoritativeSource": "prototypes/rmsnorm-performance-investigation/index.html",
-  "sourceSha256": "e825157f8deaf32135e694ddf39db7dba41a35937fa3c5a5ae2f1a3a346fd40b",
+  "sourceSha256": "6ad44ead277d0741660f59825f95a605625f3ab06c75312cd02f6c55205cdf0a",
   "files": {
-    "index.html": "e825157f8deaf32135e694ddf39db7dba41a35937fa3c5a5ae2f1a3a346fd40b",
-    "provenance.json": "edd661466e19692ac80ffa23bbf4022c08954f7e0ec4f6e1457dcd34d4bf82e9",
-    "fused-add.html": "23756ca27044067fde1a6fa43ceda6f250cbb9c0f98a5b7cfe76a2dd1c09c869",
-    "fused-add-provenance.json": "e46e9d382f8c64468bac9dca73c8fb185d7314554cc47cbf0f741dedc7e4c4f4"
+    "index.html": "6ad44ead277d0741660f59825f95a605625f3ab06c75312cd02f6c55205cdf0a",
+    "provenance.json": "6c633692cb0aa840823c2a64f45ad4b896a7ffa731a246ced2a66296d7f9a19e",
+    "fused-add.html": "5a04d91045237ee6d57c7c58893056e1abc00bdf43a5761a7b4c55f729067f06",
+    "fused-add-provenance.json": "1ff26da7605adc2276d59b4e06c8f6c5df03d9b2dc8d8523f29904d6e5115e0a",
+    "layer-norm-v4.html": "0b72c6d4a37e94f96252812b02053cd98028340bbbececdd95f99bb91872109f"
   },
   "groupEntries": [
     {
@@ -15,6 +16,10 @@
     {
       "path": "fused-add.html",
       "source": "prototypes/fused-add-rmsnorm-independent"
+    },
+    {
+      "path": "layer-norm-v4.html",
+      "source": "prototypes/layernorm-v4-950"
     }
   ],
   "cover": "web/media/rmsnorm-residency-reuse-cover.png",

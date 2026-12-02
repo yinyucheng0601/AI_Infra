@@ -1,0 +1,151 @@
+[
+  {
+    "sha": "9461787bafa74c601d62acfd468f2d2defe44db1",
+    "node_id": "C_kwDOQxn9ltoAKDk0NjE3ODdiYWZhNzRjNjAxZDYyYWNmZDQ2OGYyZDJkZWZlNDRkYjE",
+    "commit": {
+      "author": {
+        "name": "wangqin1723-max",
+        "email": "wangqin1723@gmail.com",
+        "date": "2026-11-28T07:01:41Z"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-11-28T07:01:41Z"
+      },
+      "message": "feat(a5): support UINT8 and UINT16 register comparisons (#3616)\n\n## Summary\n\nEnable `UINT8` and `UINT16` for A5 `pl.reg.compare` and\n`pl.reg.compares`. This lets Indexer TopK compare key bytes for\nhistogram filtering and compare halfword keys for candidate selection at\ntheir native register widths. Both operators share the dtype check.\n\n## Validation\n\n- `tests/ut/codegen/test_reg_codegen.py` with PTOAS 0.79 and\n`--require-ptoas`. All 327 tests passed.\n- Regression coverage includes all six vector and scalar predicates for\n`UINT8` and `UINT16` and a DSL kernel that feeds `UINT16` comparison\nmasks into `pl.reg.squeeze_store_step`.\n- GitHub lint and documentation build passed.\n\n---------\n\nCo-authored-by: wangqin1723-max <258359116+wangqin1723-max@users.noreply.github.com>",
+      "tree": {
+        "sha": "33eef69abd442cbebc228dd575eede1a0aa3f2fe",
+        "url": "https://api.github.com/repos/hw-native-sys/pypto/git/trees/33eef69abd442cbebc228dd575eede1a0aa3f2fe"
+      },
+      "url": "https://api.github.com/repos/hw-native-sys/pypto/git/commits/9461787bafa74c601d62acfd468f2d2defe44db1",
+      "comment_count": 0,
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrCnxVCRC1aQ7uu5UhlAAAcBgQAAiCeoIMCZITQeKNri6m2fe2\nAHXPez2JwpzPm3GfMnMyDgtZhXPR63xy12OnDvpRgF1qcDk397NpD0WEYx8zvxlB\n1byauCssi02m03dF1bjw6b54eHvTSr1QH6uUjQmxeSogB6AvIoXEBZrTtdMQ7vVv\nEqbbeNJ0T9VEwJQ8OU7g1tBM9bQgV9cgiiTid81Sb6rIXgHZZDYXv2ixI/3LtqMf\nO+wU4MeSVfSL+w4nQMUJbpO5ALRjhRQbnWMfi6zBDwIbFXzFaTiS1R1ksIvt2W1n\nOIhBXEx/mzac7IMCXaOxcOV+bX4OsvD27LBNHpB6q/ztVjphNvgo2OaKckitpd3B\nu4qZ6+GKJ25OTIKbnprcbTfk6iRRZ/zIf11cFTmr6PySeahveiLaO2CSH+Cwy1ee\n6Rqvht3tO9fIX3+R3SbkTGA5HcA4Nc3JwO/ZKfMdArueIx+VGKag+8eN3C8mtrvU\ny5Ahe7L/rjJkZ6mDiWwiDjp4sEzDWyWzZ2QzCPiWJqNIFWt23dkQV770QhjXewOM\nwm0RcOIG333alNTxD5NMNEdmy8gCm+Ey88aVe1y7xPgAQqlgDwMOfDHNdnRznQR+\n02jAOMgOD/P2cMk9RVbVLakblQ2BdwqLE2ze4JM1HB2OvijMr5qn0JTtq8g+IuDF\neb8BUKmGwLWLJm2vOXGU\n=RfQI\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree 33eef69abd442cbebc228dd575eede1a0aa3f2fe\nparent 2a6a14ec3ccd0df6c2afd92971879dc006226b26\nauthor wangqin1723-max <wangqin1723@gmail.com> 1795849301 +0800\ncommitter GitHub <noreply@github.com> 1795849301 +0800\n\nfeat(a5): support UINT8 and UINT16 register comparisons (#3616)\n\n## Summary\n\nEnable `UINT8` and `UINT16` for A5 `pl.reg.compare` and\n`pl.reg.compares`. This lets Indexer TopK compare key bytes for\nhistogram filtering and compare halfword keys for candidate selection at\ntheir native register widths. Both operators share the dtype check.\n\n## Validation\n\n- `tests/ut/codegen/test_reg_codegen.py` with PTOAS 0.79 and\n`--require-ptoas`. All 327 tests passed.\n- Regression coverage includes all six vector and scalar predicates for\n`UINT8` and `UINT16` and a DSL kernel that feeds `UINT16` comparison\nmasks into `pl.reg.squeeze_store_step`.\n- GitHub lint and documentation build passed.\n\n---------\n\nCo-authored-by: wangqin1723-max <258359116+wangqin1723-max@users.noreply.github.com>",
+        "verified_at": "2026-11-28T07:01:42Z"
+      }
+    },
+    "url": "https://api.github.com/repos/hw-native-sys/pypto/commits/9461787bafa74c601d62acfd468f2d2defe44db1",
+    "html_url": "https://github.com/hw-native-sys/pypto/commit/9461787bafa74c601d62acfd468f2d2defe44db1",
+    "comments_url": "https://api.github.com/repos/hw-native-sys/pypto/commits/9461787bafa74c601d62acfd468f2d2defe44db1/comments",
+    "author": {
+      "login": "wangqin1723-max",
+      "id": 258359116,
+      "node_id": "U_kgDOD2Y_TA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/258359116?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/wangqin1723-max",
+      "html_url": "https://github.com/wangqin1723-max",
+      "followers_url": "https://api.github.com/users/wangqin1723-max/followers",
+      "following_url": "https://api.github.com/users/wangqin1723-max/following{/other_user}",
+      "gists_url": "https://api.github.com/users/wangqin1723-max/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/wangqin1723-max/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/wangqin1723-max/subscriptions",
+      "organizations_url": "https://api.github.com/users/wangqin1723-max/orgs",
+      "repos_url": "https://api.github.com/users/wangqin1723-max/repos",
+      "events_url": "https://api.github.com/users/wangqin1723-max/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/wangqin1723-max/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "2a6a14ec3ccd0df6c2afd92971879dc006226b26",
+        "url": "https://api.github.com/repos/hw-native-sys/pypto/commits/2a6a14ec3ccd0df6c2afd92971879dc006226b26",
+        "html_url": "https://github.com/hw-native-sys/pypto/commit/2a6a14ec3ccd0df6c2afd92971879dc006226b26"
+      }
+    ],
+    "stats": {
+      "total": 92,
+      "additions": 68,
+      "deletions": 24
+    },
+    "files": [
+      {
+        "sha": "d6747007295b85227b51dce8012c640f1fe658f2",
+        "filename": "docs/en/dev/language/06-register-operations.md",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "blob_url": "https://github.com/hw-native-sys/pypto/blob/9461787bafa74c601d62acfd468f2d2defe44db1/docs%2Fen%2Fdev%2Flanguage%2F06-register-operations.md",
+        "raw_url": "https://github.com/hw-native-sys/pypto/raw/9461787bafa74c601d62acfd468f2d2defe44db1/docs%2Fen%2Fdev%2Flanguage%2F06-register-operations.md",
+        "contents_url": "https://api.github.com/repos/hw-native-sys/pypto/contents/docs%2Fen%2Fdev%2Flanguage%2F06-register-operations.md?ref=9461787bafa74c601d62acfd468f2d2defe44db1",
+        "patch": "@@ -122,7 +122,7 @@ The tables use the following exact dtype sets:\n | `S` | INT8, INT16, INT32 |\n | `I16_32` | INT16, UINT16, INT32, UINT32 |\n | `T` | FP16, BF16, FP32, INT8, UINT8, INT16, UINT16, INT32, UINT32 |\n-| `C` | FP16, FP32, INT32, UINT32 |\n+| `C` | FP16, FP32, INT32, UINT8, UINT16, UINT32 |\n \n `+` denotes set union. BOOL is used only for masks; INDEX is used for offsets\n and active-lane counts. No table entry implies support for other dtypes."
+      },
+      {
+        "sha": "8c337445cf7792f1cb1bf87feeaa77b3b9966e6a",
+        "filename": "docs/zh/dev/language/06-register-operations.md",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "changes": 2,
+        "blob_url": "https://github.com/hw-native-sys/pypto/blob/9461787bafa74c601d62acfd468f2d2defe44db1/docs%2Fzh%2Fdev%2Flanguage%2F06-register-operations.md",
+        "raw_url": "https://github.com/hw-native-sys/pypto/raw/9461787bafa74c601d62acfd468f2d2defe44db1/docs%2Fzh%2Fdev%2Flanguage%2F06-register-operations.md",
+        "contents_url": "https://api.github.com/repos/hw-native-sys/pypto/contents/docs%2Fzh%2Fdev%2Flanguage%2F06-register-operations.md?ref=9461787bafa74c601d62acfd468f2d2defe44db1",
+        "patch": "@@ -110,7 +110,7 @@ lane 广播。DSL 数值字面量会归一化为要求的 scalar dtype；整数\n | `S` | INT8、INT16、INT32 |\n | `I16_32` | INT16、UINT16、INT32、UINT32 |\n | `T` | FP16、BF16、FP32、INT8、UINT8、INT16、UINT16、INT32、UINT32 |\n-| `C` | FP16、FP32、INT32、UINT32 |\n+| `C` | FP16、FP32、INT32、UINT8、UINT16、UINT32 |\n \n `+` 表示集合并集。BOOL 仅用于掩码；INDEX 用于 offset 和 active lane 数。\n API 表未列出的 dtype 均不代表已支持。"
+      },
+      {
+        "sha": "2e69ecc4dae6b494ce10512c455f0a12d3de9cf2",
+        "filename": "src/ir/op/reg_ops/reg_ops.cpp",
+        "status": "modified",
+        "additions": 6,
+        "deletions": 5,
+        "changes": 11,
+        "blob_url": "https://github.com/hw-native-sys/pypto/blob/9461787bafa74c601d62acfd468f2d2defe44db1/src%2Fir%2Fop%2Freg_ops%2Freg_ops.cpp",
+        "raw_url": "https://github.com/hw-native-sys/pypto/raw/9461787bafa74c601d62acfd468f2d2defe44db1/src%2Fir%2Fop%2Freg_ops%2Freg_ops.cpp",
+        "contents_url": "https://api.github.com/repos/hw-native-sys/pypto/contents/src%2Fir%2Fop%2Freg_ops%2Freg_ops.cpp?ref=9461787bafa74c601d62acfd468f2d2defe44db1",
+        "patch": "@@ -274,6 +274,10 @@ TypePtr Convert(const Args& a, const Kwargs& k) {\n }\n bool Integer(DataType dtype) { return dtype.IsInt() && dtype.GetBit() <= 32 && dtype.GetBit() >= 8; }\n bool Float(DataType dtype) { return dtype == DataType::FP16 || dtype == DataType::FP32; }\n+bool SupportsCompare(DataType dtype) {\n+  return Float(dtype) || dtype == DataType::INT32 || dtype == DataType::UINT32 || dtype == DataType::UINT8 ||\n+         dtype == DataType::UINT16;\n+}\n \n RegTypePtr Vec(const ExprPtr& expr) {\n   auto type = Register(expr, RegKind::VecReg);\n@@ -333,8 +337,7 @@ TypePtr ScalarOperation(const Args& args, const Kwargs& kwargs, const std::strin\n   auto mask = Mask(args[2], x);\n   Pmode(kwargs);\n   if (name != \"compares\") return x;\n-  CHECK(Float(x->GetDType()) || x->GetDType() == DataType::INT32 || x->GetDType() == DataType::UINT32)\n-      << \"Unsupported compares dtype\";\n+  CHECK(SupportsCompare(x->GetDType())) << \"Unsupported compares dtype\";\n   auto predicate = GetRequiredKwarg<std::string>(kwargs, \"predicate\", \"reg.compares\");\n   CHECK(predicate == \"eq\" || predicate == \"ne\" || predicate == \"lt\" || predicate == \"le\" ||\n         predicate == \"gt\" || predicate == \"ge\")\n@@ -708,9 +711,7 @@ REGISTER_OP(\"reg.compare\")\n       Match(x, Register(a[1], RegKind::VecReg));\n       auto m = Register(a[2], RegKind::MaskReg);\n       CHECK(m->GetShape() == x->GetShape()) << \"Mask lane mismatch\";\n-      CHECK(x->GetDType() == DataType::FP16 || x->GetDType() == DataType::FP32 ||\n-            x->GetDType() == DataType::INT32 || x->GetDType() == DataType::UINT32)\n-          << \"Unsupported compare dtype\";\n+      CHECK(SupportsCompare(x->GetDType())) << \"Unsupported compare dtype\";\n       auto p = GetRequiredKwarg<std::string>(k, \"predicate\", \"reg.compare\");\n       CHECK(p == \"eq\" || p == \"ne\" || p == \"lt\" || p == \"le\" || p == \"gt\" || p == \"ge\")\n           << \"Invalid compare predicate\";"
+      },
+      {
+        "sha": "067e4b27a22891537c4b100d3778cf492978f423",
+        "filename": "tests/ut/codegen/test_reg_codegen.py",
+        "status": "modified",
+        "additions": 48,
+        "deletions": 13,
+        "changes": 61,
+        "blob_url": "https://github.com/hw-native-sys/pypto/blob/9461787bafa74c601d62acfd468f2d2defe44db1/tests%2Fut%2Fcodegen%2Ftest_reg_codegen.py",
+        "raw_url": "https://github.com/hw-native-sys/pypto/raw/9461787bafa74c601d62acfd468f2d2defe44db1/tests%2Fut%2Fcodegen%2Ftest_reg_codegen.py",
+        "contents_url": "https://api.github.com/repos/hw-native-sys/pypto/contents/tests%2Fut%2Fcodegen%2Ftest_reg_codegen.py?ref=9461787bafa74c601d62acfd468f2d2defe44db1",
+        "patch": "@@ -586,33 +586,40 @@ def test_vf_storage_generators_and_masks_compile(dtype, active, tmp_path):\n @pytest.mark.ptoas_compile\n @pytest.mark.parametrize(\"predicate\", [\"eq\", \"ne\", \"lt\", \"le\", \"gt\", \"ge\"])\n @pytest.mark.parametrize(\"scalar\", [False, True])\n-def test_vf_comparison_predicates_compile(predicate, scalar, tmp_path):\n+@pytest.mark.parametrize(\n+    \"dtype, lanes, value\",\n+    [(DataType.FP32, 64, 2.0), (DataType.UINT8, 256, 128), (DataType.UINT16, 128, 32768)],\n+)\n+def test_vf_comparison_predicates_compile(predicate, scalar, dtype, lanes, value, tmp_path):\n     ib = IRBuilder()\n     with ib.function(\"comparison\", span=SPAN, type=ir.FunctionType.AIV) as f:\n-        dst = ib.let(\"dst\", tile.full([128], dtype=DataType.FP32, value=0))\n+        dst = ib.let(\"dst\", tile.full([lanes], dtype=dtype, value=0))\n         with ib.reg_scope(SPAN):\n-            x = ib.emit_reg(\n-                \"x\",\n-                \"reg.broadcast\",\n-                [ir.ConstFloat(1, DataType.FP32, SPAN)],\n-                {\"lanes\": 64, \"dtype\": DataType.FP32},\n-                SPAN,\n+            lhs = (\n+                ir.ConstFloat(float(value), dtype, SPAN)\n+                if dtype.is_float()\n+                else ir.ConstInt(int(value), dtype, SPAN)\n             )\n-            seed = ib.emit_reg(\"seed\", \"reg.full_mask\", [], {\"lanes\": 64}, SPAN)\n-            rhs = ir.ConstFloat(0, DataType.FP32, SPAN) if scalar else x\n+            threshold = ir.ConstFloat(1, dtype, SPAN) if dtype.is_float() else ir.ConstInt(1, dtype, SPAN)\n+            attrs = {\"lanes\": lanes, \"dtype\": dtype}\n+            x = ib.emit_reg(\"x\", \"reg.broadcast\", [lhs], attrs, SPAN)\n+            y = ib.emit_reg(\"y\", \"reg.broadcast\", [threshold], attrs, SPAN)\n+            seed = ib.emit_reg(\"seed\", \"reg.full_mask\", [], {\"lanes\": lanes}, SPAN)\n             condition = ib.emit_reg(\n                 \"condition\",\n                 \"reg.compares\" if scalar else \"reg.compare\",\n-                [x, rhs, seed],\n+                [x, threshold if scalar else y, seed],\n                 {\"predicate\": predicate},\n                 SPAN,\n             )\n-            value = ib.emit_reg(\"value\", \"reg.select\", [condition, x, x], span=SPAN)\n-            ib.emit_reg_store(\"out\", dst, value, span=SPAN)\n+            selected = ib.emit_reg(\"selected\", \"reg.select\", [condition, x, y], span=SPAN)\n+            ib.emit_reg_store(\"out\", dst, selected, span=SPAN)\n     with passes.PassContext([]):\n         program = passes.init_mem_ref()(ir.Program([f.get_result()], \"Comparison\", SPAN))\n     source = generate(program)\n     assert f'cmp = \"{predicate}\"' in source\n+    assert (\"pto.vmi.vcmps \" if scalar else \"pto.vmi.vcmp \") in source\n+    assert f\"!pto.vmi.mask<{lanes}xpred>\" in source\n     assert \"pto.vmi.vsel \" in source\n     compile_review_pto(source, tmp_path)\n \n@@ -1463,6 +1470,34 @@ def test_squeeze_store_micro_compiles_with_ptoas(dtype, lanes, tmp_path):\n     compile_review_pto(generate(squeeze_store_program(dtype, lanes)), tmp_path)\n \n \n+@pytest.mark.ptoas_compile\n+def test_uint16_comparisons_feed_squeeze_store(tmp_path):\n+    function = pl.parse(\"\"\"\n+@pl.function(type=pl.FunctionType.AIV)\n+def select_positions():\n+    src = pl.tile.full([128], pl.UINT16, 32768)\n+    dst = pl.tile.full([128], pl.UINT16, 65535)\n+    with pl.reg_scope():\n+        keys = pl.reg.load(src, lanes=128)\n+        cutoff = pl.reg.broadcast(32767, lanes=128, dtype=pl.UINT16)\n+        seed = pl.reg.full_mask(lanes=128)\n+        above_cutoff = pl.reg.compare(keys, cutoff, seed, predicate=\"gt\")\n+        keep = pl.reg.compares(keys, 127, above_cutoff, predicate=\"gt\")\n+        indices = pl.reg.index_gen(0, lanes=128, dtype=pl.UINT16)\n+        state = pl.reg.squeeze_store_init(dst)\n+        packed = pl.reg.squeeze_store_step(state, dst, indices, keep)\n+        _written = pl.reg.squeeze_store_flush(packed, dst)\n+\"\"\")\n+    assert isinstance(function, ir.Function)\n+    with passes.PassContext([]):\n+        program = passes.init_mem_ref()(ir.Program([function], \"SelectPositions\", SPAN))\n+    source = generate(program)\n+    assert \"pto.vcmp \" in source and \"pto.vcmps \" in source\n+    assert \"pto.vsqz \" in source\n+    assert \"!pto.mask<b16>\" in source\n+    compile_review_pto(source, tmp_path)\n+\n+\n def test_squeeze_store_codegen_recovers_after_failed_generation():\n     emitter = codegen.PTOCodegen()\n     # The partial load fails in micro lowering after init has set the stream state."
+      },
+      {
+        "sha": "46c7268f027ccff50dbae1a45fd5eb31caa3e802",
+        "filename": "tests/ut/ir/operators/test_reg_ops.py",
+        "status": "modified",
+        "additions": 12,
+        "deletions": 4,
+        "changes": 16,
+        "blob_url": "https://github.com/hw-native-sys/pypto/blob/9461787bafa74c601d62acfd468f2d2defe44db1/tests%2Fut%2Fir%2Foperators%2Ftest_reg_ops.py",
+        "raw_url": "https://github.com/hw-native-sys/pypto/raw/9461787bafa74c601d62acfd468f2d2defe44db1/tests%2Fut%2Fir%2Foperators%2Ftest_reg_ops.py",
+        "contents_url": "https://api.github.com/repos/hw-native-sys/pypto/contents/tests%2Fut%2Fir%2Foperators%2Ftest_reg_ops.py?ref=9461787bafa74c601d62acfd468f2d2defe44db1",
+        "patch": "@@ -209,6 +209,16 @@ def test_reject_nonvec_and_noncontiguous_and_uninitialized():\n         call(\"store\", [tile(32), integer(0), vec(), mask()])\n \n \n+_COMPARE_DTYPES = {\n+    DataType.FP16,\n+    DataType.FP32,\n+    DataType.INT32,\n+    DataType.UINT8,\n+    DataType.UINT16,\n+    DataType.UINT32,\n+}\n+\n+\n @pytest.mark.parametrize(\n     \"dtype\",\n     [\n@@ -246,9 +256,7 @@ def test_dtype_matrix(name, dtype):\n         }\n         or (name == \"mul\" and dtype in (DataType.INT8, DataType.UINT8))\n         or (name == \"div\" and dtype not in (DataType.FP16, DataType.FP32))\n-        or (\n-            name == \"compare\" and dtype not in (DataType.FP16, DataType.FP32, DataType.INT32, DataType.UINT32)\n-        )\n+        or (name == \"compare\" and dtype not in _COMPARE_DTYPES)\n         or (name == \"select\" and dtype == DataType.BF16)\n     )\n \n@@ -422,7 +430,7 @@ def test_index_gen_rejects_bf16_during_type_deduction():\n     \"minimums\": _ORDINARY_DTYPES,\n     \"shift_lefts\": _INTEGER_DTYPES,\n     \"shift_rights\": _INTEGER_DTYPES,\n-    \"compares\": _FLOAT_DTYPES | {DataType.INT32, DataType.UINT32},\n+    \"compares\": _COMPARE_DTYPES,\n     \"gather_lanes\": _ORDINARY_DTYPES,\n     \"reduce_sum\": _WIDE_DTYPES,\n     \"reduce_max\": _WIDE_DTYPES,"
+      }
+    ]
+  }
+]

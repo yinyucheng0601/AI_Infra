@@ -1,0 +1,173 @@
+{
+  "status": "passed",
+  "artifact": "index.html",
+  "artifactSha256": "5239ba3fc57a90aa21a6b12d13578f49b9d1113e8608bd53d6cefe93a42ddc66",
+  "revision": "f5ae98458b8989ac79eb8d0ff09e41bfdeb82ee7",
+  "stages": [
+    {
+      "stage": "任务与范围",
+      "status": "passed",
+      "check": "固定 V1 BF16 非量化，用 Cache 写回、数据流和核间交接回应同一调查任务。"
+    },
+    {
+      "stage": "领域模型与证据",
+      "status": "passed",
+      "objects": 26,
+      "relations": 30,
+      "sourceAnchors": 18,
+      "checks": [
+        "对象与作用域引用",
+        "固定版本源文件与源码摘录行号",
+        "独立枚举两种物理布局，覆盖普通槽、页尾、下页首槽、负槽位和两个 Cache"
+      ],
+      "addressReference": {
+        "cases": 20,
+        "comparedElements": 4608,
+        "invalidInputs": 3,
+        "status": "passed"
+      }
+    },
+    {
+      "stage": "呈现契约",
+      "status": "passed",
+      "checks": [
+        "跨视图保持 Cache 对象和 token",
+        "切换布局更新地址而保留逻辑槽",
+        "源码步骤与地址推导对应固定版本",
+        "源码窗口返回保留选择、缩放与触发控件焦点",
+        "预览、复制和 JSON 导出共用上下文"
+      ]
+    },
+    {
+      "stage": "界面与资产",
+      "status": "passed",
+      "checks": [
+        "复用正式 Tensor、OP 和存储图元及交叉路由",
+        "与 Compute Investigation 同视口逐项匹配四个图标、尺寸、坐标、间距和顺序",
+        "44px 工具栏、胶囊高亮填充和黑字、先用单一 tooltip、键盘聚焦",
+        "测量 Liquid Glass v2 的 5% 控件背板、有效折射滤镜、生成高光与 24px 面板磨砂",
+        "在玻璃背板后移动 workspace 并比较开启与关闭滤镜的像素",
+        "核对桌面三视图和展开源码状态的实际截图，确认页内行标和 Set/Wait 高亮"
+      ]
+    },
+    {
+      "stage": "交付验收",
+      "status": "passed",
+      "checks": [
+        "Chromium 从 file:// 打开，零 HTTP 资源请求与页面脚本异常",
+        "滚轮指针缩放、拖动画布、Fit、多视图视角保持",
+        "键盘选槽、负槽位无写入、源码返回并恢复触发控件焦点",
+        "地址核查面板、源码链接、教程开关、两种复制和 JSON 导出",
+        "390×844 窄屏工具栏及源码浮层没有横向溢出"
+      ],
+      "catalog": "Catalog OK: 57 curated assets"
+    }
+  ],
+  "browser": {
+    "status": "passed",
+    "desktopSize": {
+      "width": 1440,
+      "height": 900
+    },
+    "mobileSize": {
+      "width": 390,
+      "height": 844
+    },
+    "chrome": "158.0.8127.37",
+    "glass": "url(\"#liquid-slab-6\") blur(1px)",
+    "controlMatch": [
+      {
+        "width": 38,
+        "height": 38,
+        "gap": "8px",
+        "right": 164,
+        "top": 24,
+        "border": "0px",
+        "icon": "<path d=\"m3 6 1.5 1.5L7 5M10 6h11M3 12l1.5 1.5L7 11M10 12h11M3 18l1.5 1.5L7 17M10 18h11\"></path>"
+      },
+      {
+        "width": 38,
+        "height": 38,
+        "gap": "8px",
+        "right": 118,
+        "top": 24,
+        "border": "0px",
+        "icon": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"></circle><path d=\"m16 16 4 4\"></path>"
+      },
+      {
+        "width": 38,
+        "height": 38,
+        "gap": "8px",
+        "right": 72,
+        "top": 24,
+        "border": "0px",
+        "icon": "<path d=\"m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16\"></path>"
+      },
+      {
+        "width": 38,
+        "height": 38,
+        "gap": "8px",
+        "right": 26,
+        "top": 24,
+        "border": "0px",
+        "icon": "<circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M12 11v6m0-10h.01\"></path>"
+      }
+    ],
+    "glassOverScene": "dragged workspace behind the toolbar and compared filtered and unfiltered pixels",
+    "panel": {
+      "fill": "rgba(44, 44, 44, 0.86)",
+      "blur": "blur(24px)",
+      "border": "0px"
+    },
+    "copy": "已复制",
+    "tutorialCopy": "已复制"
+  },
+  "visualReview": {
+    "reference": "prototypes/compute-investigation-trial/index.html",
+    "reviewed": [
+      "reference",
+      "flow",
+      "cache",
+      "handoff",
+      "source",
+      "mobile"
+    ],
+    "adjustmentsVerified": [
+      "页内行号与实际写入行对齐",
+      "当前 KR 路径贯穿 Cube Set 和 Vector Wait",
+      "源码标签的顺序保持",
+      "窄屏 Fit 保持完整主图范围"
+    ]
+  },
+  "outsideScope": [
+    "Ascend 设备执行、实际核号、实测时长与重叠",
+    "量化、合并 Cache、V3 实现和非 Chromium 光学效果",
+    "真实 Agent 复核结果回绑"
+  ],
+  "uiFollowup": {
+    "selection": {
+      "status": "passed",
+      "expected": "#fff",
+      "checked": [
+        "Cache 槽位填充与深色文字",
+        "当前视图胶囊",
+        "Cache 布局胶囊"
+      ]
+    },
+    "info": {
+      "status": "passed",
+      "order": [
+        "价值",
+        "使用",
+        "来源与前提",
+        "教程入口"
+      ],
+      "checked": [
+        "固定提交链接",
+        "BF16 配置与证据边界",
+        "实际渲染",
+        "教程开启与复制"
+      ]
+    }
+  }
+}

@@ -1,12 +1,12 @@
 # CSA Execution
 
-Open index.html; no build or network dependency. Derived by export.py from the local PyPTO3-main CSA run `_jit_l3_decode_csa_20260903_010617`. Source filenames and SHA-256 hashes are embedded per rank in data.js.
+Open index.html. The bundled data comes from the local PyPTO3-main CSA run `_jit_l3_decode_csa_20260903_010617`. The offline exporter and Open JSON use the same binding. Source filenames and SHA-256 hashes are embedded per rank in data.js. See [the template](template.md) for the input and verification commands.
 
 Only Worker View AIC/AIV execution events are included. Scheduler View duplicates are excluded. Each rank has 72 lanes and 4038 execution records. Flow endpoints are joined using bind_id to the original event id, scoped to Worker View. Duplicate event pairs are collapsed. Each rank has 142 mapped pairs; 172 flow pairs with endpoints outside the included core events are omitted. No inferred block-to-block edges or cross-rank alignment is added. These are execution windows, not a derived critical path.
 
 Interactions: hover previews immediate dependencies; click pins task details; drag pans horizontally; Ctrl/Command-wheel zooms; Shift-wheel pans; ordinary scrolling moves through cores. Bottom navigator controls the visible time window independently of task selection. Rank selection uses independent trace origins.
 
-Validation: node verify.cjs and node --check view.js. Browser smoke test was blocked by the browser file URL policy; visual verification remains pending. This page is not yet registered in the library or published.
+Validation: `rtk node verify.cjs` checks the bundled catalog entry. Pass both original JSON paths to additionally compare file hashes, task array positions, timestamps and raw flow endpoints. Browser verification remains pending.
 
 UI revision: adaptive time ticks, compact all-core fit, Rows expansion, sparse core numbering, zoom-dependent clipped labels, draggable navigator with resize handles. Worker flow inspection found 4038 endpoints whose bind IDs are outside Worker X records; cross-view scheduler flows are not core dependency edges. 142 direct mapped pairs remain, not the full logical dependency graph.
 

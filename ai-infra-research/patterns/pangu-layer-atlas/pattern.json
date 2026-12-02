@@ -1,0 +1,14 @@
+{
+  "id": "pangu-layer-atlas",
+  "entry": "index.html",
+  "usageContract": "TEMPLATE.md",
+  "template": {
+    "id": "layer-atlas-selection",
+    "input": "Atlas layer identity and query/input/output observation, with optional separately scoped OpenPanGu 92B architecture evidence",
+    "binding": "selection-binding.js",
+    "instances": [
+      {"entry": "index.html", "data": "reference-data.js"},
+      {"entry": "atlas-2.html", "data": "reference-data.js"}
+    ]
+  }
+}

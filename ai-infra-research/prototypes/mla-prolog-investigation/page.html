@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>MLA Prolog · Cache 写回调查</title>
+  <style>/*__GLASS_CSS__*/</style>
+  <style>/*__GLYPH_CSS__*/</style>
+  <style>/*__PAGE_CSS__*/</style>
+  <style>/*__SHARED_CSS__*/</style>
+</head>
+<body data-demo="mla-prolog">
+  <header class="identity"><h1>MLA Prolog</h1><p>Cache 写回调查 <span>V1 · BF16</span></p></header>
+  <nav id="viewTabs" class="dock views" data-liquid-glass="control" aria-label="调查视图">
+    <button data-view="flow" data-tip="查看 Query 与 KV 的数据依赖" aria-pressed="true">数据流</button>
+    <button data-view="cache" data-tip="查看槽位、页内行与物理写入区间" aria-pressed="false">Cache 布局</button>
+    <button data-view="handoff" data-tip="查看 Cube 与 Vector 的依赖和同步" aria-pressed="false">核间交接</button>
+  </nav>
+  <div class="top-actions">
+    <button id="auditToggle" aria-controls="auditPanel" aria-expanded="false">地址核查</button>
+    <button id="evidenceToggle" aria-controls="inspector" aria-expanded="false">当前选择</button>
+    <button id="sourceToggle" aria-controls="sourceWindow" aria-expanded="false">源码</button>
+    <button id="infoToggle" aria-controls="info" aria-expanded="false">来源与前提</button>
+  </div>
+  <main id="canvas" aria-label="调查画布。可拖动、滚轮缩放和点选对象">
+    <svg id="stage" aria-label="MLA Prolog 调查图"><defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="context-stroke"/></marker>
+    </defs><g id="world" class="scene gl-svg"></g></svg>
+  </main>
+  <div id="legend" class="legend" aria-hidden="true"></div>
+  <div class="dock config" data-liquid-glass="control">
+    <span class="dock-label">布局</span>
+    <button data-layout="PA_BSND" data-tip="按 slot × stride 写入连续行" aria-pressed="true">PA_BSND</button>
+    <button data-layout="PA_NZ" data-tip="按列块与页内行写入分段区间" aria-pressed="false">PA_NZ</button>
+    <span class="dock-divider"></span>
+    <button id="tokenTrigger" aria-label="选择 token" aria-expanded="false" aria-controls="tokenMenu" data-tip="选择 token，核对 cacheIndex">Token 2 <span aria-hidden="true">⌄</span></button>
+    <div id="tokenMenu" class="token-menu" hidden data-liquid-glass="panel" aria-label="Token 选择"></div>
+  </div>
+  <div class="dock zoom" data-liquid-glass="control" role="group" aria-label="画布缩放">
+    <button id="minus" aria-label="缩小" data-tip="缩小画布"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <output id="zoomReadout" aria-label="缩放比例"></output>
+    <button id="plus" aria-label="放大" data-tip="放大画布"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button id="fit" data-tip="适配整图">Fit</button>
+  </div>
+  <aside id="auditPanel" class="panel" data-liquid-glass="panel" aria-labelledby="auditTitle" hidden>
+    <div class="panel-head"><h2 id="auditTitle">地址核查</h2><button data-close aria-label="关闭地址核查">×</button></div>
+    <div id="auditBody" class="panel-content"></div>
+  </aside>
+  <aside id="inspector" class="panel" data-liquid-glass="panel" aria-labelledby="selectionTitle" hidden>
+    <div class="panel-head"><h2 id="selectionTitle">当前选择</h2><button data-close aria-label="关闭当前选择">×</button></div>
+    <div class="panel-content"><div id="selectedBody"></div>
+      <div id="selectedLinks" class="inline-actions"></div>
+      <details><summary data-tip="打开当前选择的调查交接">继续调查</summary>
+        <label for="question">调查问题</label>
+        <textarea id="question" data-tip="编辑要交接的调查问题" rows="3">请核对当前 token 的 Cache 写回、上游切片与源码条件。</textarea>
+        <div class="inline-actions"><button id="copyContext" data-tip="复制当前对象、配置和源码链接">复制上下文</button><button id="exportContext" data-tip="下载相同的调查上下文 JSON">下载 JSON</button></div>
+        <output id="copyStatus" aria-live="polite"></output>
+        <details><summary data-tip="查看复制与导出的内容">上下文</summary><pre id="contextPreview"></pre></details>
+      </details>
+    </div>
+  </aside>
+  <aside id="sourceWindow" class="panel source" data-liquid-glass="panel" aria-labelledby="sourceTitle" hidden>
+    <div class="panel-head"><h2 id="sourceTitle">源码</h2><button data-close aria-label="返回画布">×</button></div>
+    <div class="panel-content">
+      <div id="sourceTabs" class="source-tabs" role="group" aria-label="源码证据"></div>
+      <a id="sourceLink" target="_blank" rel="noopener" data-tip="在 GitHub 打开固定提交与行号"></a>
+      <pre id="sourceCode" tabindex="0" data-tip="离线源码摘录，可滚动查看行号"></pre>
+    </div>
+  </aside>
+  <aside id="info" class="panel" data-liquid-glass="panel" aria-labelledby="infoTitle" hidden>
+    <div class="panel-head"><h2 id="infoTitle">来源与前提</h2><button data-close aria-label="关闭来源与前提">×</button></div>
+    <div class="panel-content">
+      <section aria-labelledby="infoValue"><h3 id="infoValue">价值</h3><p>从一个 Cache 槽位追到 Cube 生产、GM 切片、Vector 消费和写回。</p></section>
+      <section aria-labelledby="infoUsage"><h3 id="infoUsage">使用</h3><p>点选 token，对照 PA_BSND 与 PA_NZ 的写入区间，再用源码和核间交接反查上游。</p></section>
+      <section aria-labelledby="infoEvidence"><h3 id="infoEvidence">来源与前提</h3>
+        <dl><dt>源码</dt><dd><a id="repoLink" target="_blank" rel="noopener">MlaProlog V1 · f5ae984</a></dd><dt>配置</dt><dd>BF16 非量化 · 32 槽／页 · KV 512 · KR 64</dd></dl>
+        <p>地址来自固定输入与源码推导。运行时核号、时长和执行重叠需设备采集。</p>
+      </section>
+      <button id="usageOpen">教程</button>
+    </div>
+  </aside>
+  <dialog id="usageWindow" aria-labelledby="usageTitle">
+    <div class="panel-head"><h2 id="usageTitle">教程 · 从 Cache 槽位反查 MLA Prolog</h2><button id="usageClose" aria-label="关闭教程">×</button></div>
+    <div class="usage-body">
+      <h3>价值</h3><p>同一 token 的内容分量和旋转分量共享逻辑槽位，分别写入 KV 与 KR。切换存储布局可对照一次连续写入与多段写入。</p>
+      <h3>使用</h3><p>在 Cache 布局中选一个 token，再点写入范围。打开源码核对地址计算，然后进入核间交接追到 workspace。选中 token 4 可检查负槽位早退。当前选择面板可复制带源码行号的调查上下文。</p>
+      <pre>使用 ai-infra-investigation 核对所选 token 的 Cache 写回。沿 cacheIndex、ScatterCache、RoPE 或 RMSNorm、GM workspace 和 Cube / Vector 同步回溯，逐项列出适用配置与源码行号。</pre>
+      <output id="usageCopyStatus" aria-live="polite"></output>
+      <h3>扩展</h3><p>补充设备执行配置与带时间单位的采集后，可用 TilingKey、核号和事件对应关系核对实际交接和重叠。增加量化或合并存储时，应重新核对 dtype、stride 与目标缓冲区。</p>
+    </div>
+  </dialog>
+  <p id="announcement" class="sr-only" aria-live="polite"></p>
+  <script>/*__GLASS_JS__*/</script>
+  <script>/*__GLYPH_JS__*/</script>
+  <script>/*__ROUTING_JS__*/</script>
+  <script>/*__MODEL_JS__*/</script>
+  <script id="domain" type="application/json">/*__DOMAIN__*/</script>
+  <script>/*__SHARED_JS__*/</script>
+  <script>/*__APP_JS__*/</script>
+</body>
+</html>

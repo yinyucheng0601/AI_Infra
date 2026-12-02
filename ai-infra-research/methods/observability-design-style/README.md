@@ -15,7 +15,9 @@
 
 ## 快速开始
 
-[下载 Skill ZIP](../observability-design-style.zip)
+[下载 v1.3.1 六 Skill 组合包](https://github.com/yinyucheng0601/AI_Infra/raw/refs/tags/ai-infra-skills-v1.3.1/ai-infra-research/methods/ai-infra-investigation-workflow.zip)
+
+用 `$observability-design-style` 为讲解、浏览、对照或调查定义呈现契约。把证据定位、缺口和调查交接交给界面实现。
 
 将完整目录按所用 coding agent 的 Skill 机制配置；也可以直接让 agent 读取 checkout 内的 `SKILL.md`。保留 references、assets 和 scripts 等资源，不要只复制入口文件。
 
@@ -53,7 +55,7 @@
 
 ## 相关入口
 
-- [总 workflow](../ai-infra-investigation/README.md)
+- [总 workflow](../ai-infra-visualization/README.md)
 - [完整执行指令](SKILL.md)
 - [仓库与维护关系](../README.md)
 

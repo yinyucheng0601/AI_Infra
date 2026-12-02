@@ -133,7 +133,7 @@ function render(){const g=group(),e=M.element(state.c,state.d,state.a,state.b),l
 /* GLYPHS_INLINE */
 function renderScope(){
  const op=(x,y,w,name,category='reduce')=>`<g class="library-op" data-category="${category}" transform="translate(${x} ${y}) scale(${w/360})">${ScopeGlyphs.op(category,0,0,name)}</g>`;
- const tensor=(x,y,w,name,shape,color='#B1EF6B')=>`<g class="library-tensor">${ScopeGlyphs.tensor(x,y,w,`${name} · ${shape}`,color)}</g>`;
+ const tensor=(x,y,w,name,shape,color='#B1EF6B')=>`<g class="library-tensor">${ScopeGlyphs.tensor(x,y,w,name,`${name} · ${shape}`,color)}</g>`;
  const edge=d=>`<path class="scope-wire" d="${d}"/>`;
  let s=`<defs><marker id="scopeArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L6 3.5L0 7" fill="none" stroke="#999"/></marker></defs>`;
  s+=tensor(340,20,200,'hidden','[N,H]')+op(340,85,200,'LM Head','linear');

@@ -52,3 +52,15 @@
   .ev .playback{left:12px}
   .ev-playback .bottom-controls{left:76px;width:auto}
 }
+
+.ev svg .path-segment-label { fill: #fff; font: 12px ui-monospace, monospace; }
+.ev svg .path-tick { fill: #aaa; font: 11px ui-monospace, monospace; }
+
+/* Section and lane typography follow the Device Perf Lane label hierarchy. */
+.ev .stage svg .path-heading { fill: #ddd; font: 500 16px system-ui; letter-spacing: -.01em; }
+.ev .stage svg .path-status { fill: #999; font: 11px system-ui; }
+.ev .stage svg .layer { fill: #bbb; font: 500 14px system-ui; }
+.ev .stage svg .lane-label.sublabel { fill: #999; font: 11px ui-monospace, monospace; }
+
+:root[data-theme="light"] .ev .lane-heading-badge { fill: #e6e6e6; }
+:root[data-theme="light"] .ev .lane-heading-icon { stroke: #555; }

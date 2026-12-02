@@ -1053,19 +1053,20 @@
         }
       }
       if (rect && (isValue || isParameter)) {
-        rect.setAttribute('rx','6'); rect.setAttribute('ry','6');
-        const grid = make('g', { class: 'v4-report-grid', 'pointer-events': 'none' });
-        const inset = 8, cell = 10, channel = 2, pitch = cell + channel;
+        const x = Number(rect.getAttribute('x')), y = Number(rect.getAttribute('y'));
         const width = Number(rect.getAttribute('width')), height = Number(rect.getAttribute('height'));
-        const cols = Math.max(1, Math.floor((width-inset*2+channel)/pitch));
-        const rows = Math.max(1, Math.floor((height-inset*2+channel)/pitch));
-        const x0 = Number(rect.getAttribute('x'))+(width-(cols*pitch-channel))/2;
-        const y0 = Number(rect.getAttribute('y'))+(height-(rows*pitch-channel))/2;
-        for (let row=0; row<rows; row++) for (let col=0; col<cols; col++) {
-          grid.appendChild(make('rect', { x:x0+col*pitch, y:y0+row*pitch, width:cell, height:cell,
-            fill:isParameter ? 'var(--v4-report-parameter)' : 'var(--v4-report-value)', opacity:'.23', stroke:'none' }));
-        }
-        rect.after(grid);
+        const isKVCache = node.stateType === 'cache' && /(?:^|\/)attn(?:\/|$)/.test(node.id);
+        const glyph = window.PtoTensorRoleGlyph.render({
+          variant: isKVCache ? 'kv-cache' : 'tensor',
+          id: node.id, label: node.label || node.id, metadata: node.attrs?.shape || '',
+          color: isKVCache ? '#AED3F8' : isParameter ? '#BCA0F3' : '#B1EF6B',
+          width, height
+        });
+        const graphic = make('g', {transform:`translate(${x} ${y})`, 'pointer-events':'none'});
+        graphic.innerHTML = glyph;
+        rect.style.opacity = '0';
+        el.querySelectorAll('text').forEach(text => text.remove());
+        el.append(graphic);
       }
     });
     graph.edges.forEach(edge => {

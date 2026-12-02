@@ -1,0 +1,11 @@
+{
+  "patch": {
+    "patch": {
+      "filename": "models/deepseek_v4_1_flash/decode_layer.py",
+      "patch": "@@ -1170,11 +1170,11 @@ def make_decode_layer_golden_inputs(layer_id: int) -> dict:\n             \"pool_block_counts\": exact,\n             # Attention output budget includes FP8 cache rounding boundaries.\n             \"attention_output\": _compare_active_rows_per_rank(\n-                ratio_allclose(atol=1e-2, rtol=1.0 / 128, max_error_ratio=0.02),\n+                ratio_allclose(atol=1e-2, rtol=1.0 / 128, max_error_ratio=0.025),\n                 counts,\n             ),\n             \"attention_hidden\": _compare_active_rows_per_rank(\n-                ratio_allclose(atol=1e-2, rtol=1.0 / 128, max_error_ratio=0.015),\n+                ratio_allclose(atol=1e-2, rtol=1.0 / 128, max_error_ratio=0.02),\n                 counts,\n             ),\n             \"attention_pre_mix\": ratio_allclose(atol=1e-4, rtol=1e-4),"
+    }
+  },
+  "reviews": {
+    "reviews": []
+  }
+}

@@ -19,3 +19,7 @@
 - 不默认运行浏览器自动化或截图；由用户进行视觉验收，除非明确要求自动验证。
 - Shell 命令使用 rtk 前缀。修改后执行目录校验。
 - CSA Pass Field 唯一源码在 `PyPTO3-main/Design/csa-pass-field`；`patterns/csa-pass-field/index.html` 是自动构建产物，禁止直接编辑。运行 `scripts/build.py` 自动收录；来源/输入指纹和产物哈希见同目录 manifest。流程见 `patterns/csa-pass-field/README.md`。
+
+## AI Infra 调查页面交付
+
+- 用 `ai-infra-visualization` 交付或修改调查页面时，按 `methods/ai-infra-visualization/references/ui-delivery.md#界面交付检查点` 在实现前记录资产、正式图元规格和选中 token。最终逐项报告通过、失败和未验证项，未通过或未验证的必选项按阶段结果交付。浏览器验收沿用本仓库的自动化授权约定。

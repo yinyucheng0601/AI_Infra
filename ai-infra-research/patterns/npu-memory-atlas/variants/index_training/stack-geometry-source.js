@@ -5,9 +5,7 @@ let projectionX=.72,projectionY=.3312,layerStepY=12;const layerStepX=40,planeWid
 let layers=[],displayedPositions=[];const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function paintGeometry(){options.paint({projectionX,projectionY,positions:displayedPositions.map((p,l)=>({...p,occluded:labelIsOccluded(l)})),selected,hovered});}
 function position(l,focus=focusPosition){
- const d=l-focus,fraction=(1-Math.tanh(d/.9))/2;
- const lift=180*Math.exp(-.5*Math.pow(d/.55,2));
- return {x:170+l*layerStepX-220*fraction,y:365-l*layerStepY+66*fraction-lift};
+ return window.layerNeighborDock(170+l*layerStepX,365-l*layerStepY,l-focus);
 }
 // Test the label footprint / top-left corner against foreground parallelograms.
 // Painter order is L48 ... L0, so only lower-index planes can occlude this layer.

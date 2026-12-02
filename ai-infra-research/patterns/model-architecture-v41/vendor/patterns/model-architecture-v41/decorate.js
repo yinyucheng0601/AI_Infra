@@ -1,4 +1,31 @@
 (function(global){
+  const opCategories = new Map([
+    ['activation', ['Clamp / SwiGLU', 'SwiGLU MLP']],
+    ['attention', ['Sparse Shared-KV Attention', 'QKV / 2D RoPE / SDPA']],
+    ['concat', ['Merge Image Embeddings', 'Target Hidden Concat']],
+    ['conv', ['Patch Projection']],
+    ['embedding', ['Compressed Token Map', 'Token Embedding', 'N-gram Lookup / Dequantize', 'Shared Embedding / HC Expand']],
+    ['expand', ['Expand HC Streams']],
+    ['gate', ['Normalized Signed-sqrt Gate', 'Route Weight']],
+    ['linear', ['Confidence Projection', 'Down Projection', 'Gate / Up Projection',
+      'Grouped Low-rank Projection', 'Key / Value Projection', 'KV Projection', 'LM Head',
+      'Linear', 'Linear / GELU', 'Linear / SqrtSoftplus', 'Main Projection / RMSNorm',
+      'Output Projection / TP Reduce', 'Q LoRA Projection', 'Q Projection / RoPE',
+      'Shared KV Projection', 'Shared LM Head']],
+    ['matmul', ['Query–Index Score']],
+    ['mix', ['Final HC Pre', 'HC Mixes / Sinkhorn', 'HC Pre', 'Initial Draft Pre Mix', 'Initial Pre Mix']],
+    ['norm', ['Final RMSNorm', 'KV RMSNorm', 'Latent RMSNorm', 'Normalize / Scale', 'Q RMSNorm', 'RMSNorm', 'Vision RMSNorm']],
+    ['reduce', ['Expert Sum / EP Reduce', 'Mean Across HC Streams', 'ReLU / Weight / TP Reduce']],
+    ['reshape', ['Pad / Spatial Unfold', 'Resize / Patchify']],
+    ['rope', ['Compressed RoPE / FP4', 'Index K / Norm / RoPE / FP4', 'Indexer Q / RoPE / FP4',
+      'Inverse RoPE', 'KV RoPE / FP8', 'Main-context KV / RoPE / FP8']],
+    ['sample', ['Markov Bias / Autoregressive Sample', 'Sample Token']],
+    ['softmax', ['Softmax Gated Pool']],
+    ['topk', ['Candidate Block Selection', 'Candidate Filter', 'Top-K / Position Sort', 'Top-K Experts']],
+  ].flatMap(([category, names]) => names.map(name => [name, category])));
+
+  const kvCacheNames = new Set(['Window KV Cache', 'Shared Compressed KV']);
+
   function decorateReportGraph(host, graph) {
     const svg = host.querySelector('svg');
     if (!svg) return;
@@ -27,58 +54,40 @@
         label.textContent = 'Mix B · 4→4';
         el.appendChild(label);
       }
-      const rect = el.querySelector('rect');
-      if (rect && /HC Post.*Residual Merge/.test(node.label || '')) {
-        const x=Number(rect.getAttribute('x')),y=Number(rect.getAttribute('y'));
-        const size=Number(rect.getAttribute('height')),cx=x+size/2,cy=y+size/2;
-        el.querySelectorAll('text').forEach(t=>t.remove());
-        rect.setAttribute('rx',size/2);rect.setAttribute('ry',size/2);
-        rect.style.fill='var(--background)';rect.style.stroke='var(--foreground-secondary)';rect.style.strokeWidth='2';
-        const title=make('title',{});title.textContent='HC Post / Residual Merge';el.append(title);
-        el.append(make('path',{d:`M ${cx-12} ${cy} h 24 M ${cx} ${cy-12} v 24`,fill:'none',stroke:'var(--foreground)','stroke-width':2.5,'stroke-linecap':'round','pointer-events':'none','aria-label':'Residual Add'}));
-      }
-      if(rect && !isValue && !isParameter && node.role!=='residual-annotation' && !/HC Post.*Residual Merge/.test(node.label||'')){
-        const icon=global.PtoOpIconFor?.(node.label||'');
-        if(icon){
-          const x=Number(rect.getAttribute('x')),cy=Number(rect.getAttribute('y'))+Number(rect.getAttribute('height'))/2;
-          const badge=make('g',{'pointer-events':'none','aria-hidden':'true'});
-          badge.append(make('circle',{cx:x+38,cy,r:22,fill:'var(--background)'}));
-          badge.append(make('path',{d:icon.path,transform:`translate(${x+23} ${cy-15}) scale(1.25)`,fill:'none',stroke:'var(--foreground)','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round'}));
-          el.append(badge);
-          const label=el.querySelector('.pto-model-graphviz-node-label');
-          if(label)label.setAttribute('x',Number(label.getAttribute('x'))+18);
-          el.dataset.opIcon=icon.id;
+      const rect = el.querySelector(':scope > rect');
+      if (!rect) return;
+      const [x, y, width, height] = ['x', 'y', 'width', 'height'].map(key => Number(rect.getAttribute(key)));
+      const graphic = make('g', {class:'v41-formal-glyph', transform:`translate(${x} ${y})`, 'pointer-events':'none'});
+      if (node.residualVariant) {
+        graphic.innerHTML = global.PtoOpGlyph.renderResidual({
+          variant: node.residualVariant, cx: width / 2, cy: height / 2, diameter: height,
+        });
+      } else if (isValue || isParameter) {
+        const kv = node.stateType === 'cache' && (node.presentation?.glyph === 'kv-cache' || kvCacheNames.has(node.operationName));
+        graphic.innerHTML = global.PtoTensorRoleGlyph.render({
+          variant: kv ? 'kv-cache' : 'tensor',
+          id: node.id, label: node.tensorName || node.label, metadata: node.tensorDetail || '',
+          color: kv ? '#AED3F8' : isParameter ? '#BCA0F3' : '#B1EF6B', width, height,
+        });
+      } else if (node.kind === 'op') {
+        const category = node.presentation?.opCategory || opCategories.get(node.operationName);
+        if (!category) {
+          el.dataset.glyphResolution = 'unresolved';
+          return;
         }
+        graphic.innerHTML = global.PtoOpGlyph.render({id:node.id, category, label:node.label, width, height});
+      } else {
+        return;
       }
-      if (rect && (isValue || isParameter)) {
-        rect.setAttribute('rx','6'); rect.setAttribute('ry','6');
-        const grid = make('g', { class: 'v4-report-grid', 'pointer-events': 'none' });
-        const inset = 8, cell = 10, channel = 2, pitch = cell + channel;
-        const width = Number(rect.getAttribute('width')), height = Number(rect.getAttribute('height'));
-        const cols = Math.max(1, Math.floor((width-inset*2+channel)/pitch));
-        const rows = Math.max(1, Math.floor((height-inset*2+channel)/pitch));
-        const x0 = Number(rect.getAttribute('x'))+(width-(cols*pitch-channel))/2;
-        const y0 = Number(rect.getAttribute('y'))+(height-(rows*pitch-channel))/2;
-        for (let row=0; row<rows; row++) for (let col=0; col<cols; col++) {
-          grid.appendChild(make('rect', { x:x0+col*pitch, y:y0+row*pitch, width:cell, height:cell,
-            fill:isParameter ? 'var(--v4-report-parameter)' : 'var(--v4-report-value)', opacity:'.23', stroke:'none' }));
-        }
-        rect.after(grid);
-        if(node.tensorName){
-          el.querySelectorAll('text').forEach(text=>text.remove());
-          const cx=Number(rect.getAttribute('x'))+width/2,cy=Number(rect.getAttribute('y'))+height/2;
-          const text=make('text',{'text-anchor':'middle','dominant-baseline':'middle','pointer-events':'none',fill:isParameter?'var(--v4-report-parameter)':'var(--v4-report-value)'});
-          const name=make('tspan',{x:cx,y:node.tensorDetail?cy-10:cy,'font-size':14,'font-weight':500});name.textContent=node.tensorName;text.append(name);
-          if(node.tensorDetail){const detail=make('tspan',{x:cx,y:cy+12,'font-size':12,opacity:'.85'});detail.textContent=node.tensorDetail;text.append(detail);}
-          el.append(text);
-        }
-
-      }
+      rect.style.opacity = '0';
+      el.querySelectorAll(':scope > text').forEach(text => text.remove());
+      rect.after(graphic);
     });
     graph.edges.forEach(edge => {
       const el = host.querySelector(`[data-source="${CSS.escape(edge.source)}"][data-target="${CSS.escape(edge.target)}"]`);
       if (el) {
         el.dataset.reportFlow = edge.semanticEdgeType === 'parameter' ? 'parameter' : 'activation';
+        if (edge.temporalCarry) el.dataset.temporalCarry = edge.temporalCarry;
         const residual = edge.semanticEdgeType === 'residual' ? {id:edge.id} : null;
         el.dataset.reportResidual = String(Boolean(residual));
         if (residual) el.dataset.residualGroup = residual.id;

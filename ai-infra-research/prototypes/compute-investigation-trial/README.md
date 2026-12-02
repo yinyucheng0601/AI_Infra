@@ -44,7 +44,7 @@ Kernel 源码交给 v1.3 Adapter。页面仍由同一个工作台模板生成。
 
 ```sh
 rtk python3 ai-infra-research/prototypes/compute-investigation-trial/build.py \
-  --unpack-configs ai-infra-research/methods/ai-infra-investigation/scripts/engineering/examples/unpack-configs.json \
+  --unpack-configs ai-infra-research/methods/ai-infra-visualization/scripts/engineering/examples/unpack-configs.json \
   --unpack-out outputs/unpack-source-investigation/unpack.html
 rtk node ai-infra-research/prototypes/compute-investigation-trial/verify-sync.cjs \
   outputs/unpack-source-investigation/unpack.html

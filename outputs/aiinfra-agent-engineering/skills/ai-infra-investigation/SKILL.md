@@ -27,3 +27,15 @@ A concise conclusion, evidence graph, visualization plan, provenance, validation
 For scoped execution graphs, follow the [cross-layer contract](../../specs/cross-layer-identity-contract.md)
 and run the package graph validator before presenting confirmed relationships.
 Keep unresolved associations visible as evidence gaps.
+
+For a 1.2 relation graph, run `python3 scripts/validate_graph.py --json <graph>`
+before translating relations to a Pattern or generating a view. Stop on an
+invalid graph. Display only `VALID` results as confirmed relations. Keep
+candidate, ambiguous and insufficient-evidence items visible as unresolved when
+they matter to the task. A scoped object reference or matching kind does not
+supply evidence for a mapping.
+
+For the pinned Compact FP16 Unpack source profile, use `scripts/adapt_unpack.py`
+before presentation. Keep the candidate, case, Task and source step scoped to
+the current configuration. Expose uncovered tail rows as evidence gaps and
+carry their source anchors into the handoff.

@@ -1,0 +1,14 @@
+{
+  "id": "atlas-950-anatomy",
+  "entry": "index.html",
+  "usageContract": "TEMPLATE.md",
+  "template": {
+    "id": "atlas-950-component-selection",
+    "input": "A supported Atlas 950 component ID as the part query parameter and the Anatomy or Explorer surface",
+    "binding": "part-binding.js",
+    "instances": [
+      {"entry": "index.html", "data": "part-binding.js"},
+      {"entry": "explorer.html", "data": "part-binding.js"}
+    ]
+  }
+}

@@ -6,11 +6,13 @@
 <link rel="stylesheet" href="pangu-layer-stack-preview.css">
 <link rel="stylesheet" href="rank-memory.css">
 <link rel="stylesheet" href="layer-front.css">
+<link rel="stylesheet" href="inference-controls/liquid-glass.css">
+<link rel="stylesheet" href="canvas-layout.css">
 </head>
 <body>
 <aside class="global-legend" id="global-legend">
-<button class="global-legend-toggle" id="global-legend-toggle" type="button" aria-label="查看全部图例" aria-expanded="false" aria-controls="global-legend-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="4" height="4"/><rect x="3" y="10" width="4" height="4"/><rect x="3" y="16" width="4" height="4"/><path d="M11 6h10M11 12h10M11 18h10"/></svg></button>
-<section class="global-legend-panel" id="global-legend-panel" aria-label="全部图例" hidden>
+<button class="global-legend-toggle" data-liquid-glass="icon" id="global-legend-toggle" type="button" aria-label="查看全部图例" aria-expanded="false" aria-controls="global-legend-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="4" height="4"/><rect x="3" y="10" width="4" height="4"/><rect x="3" y="16" width="4" height="4"/><path d="M11 6h10M11 12h10M11 18h10"/></svg></button>
+<section class="global-legend-panel" data-liquid-glass="panel" id="global-legend-panel" aria-label="全部图例" hidden>
 <h2>图例</h2><h3>内存分区</h3><div class="global-memory-legend" id="global-memory-legend"></div>
 <h3>张量幅度</h3><div class="legend"><span>低</span><span class="ramp"></span><span>高</span><button type="button" class="help" id="matrix-help" aria-label="幅度与异常图例说明">ⓘ<span class="tip" role="tooltip" id="matrix-tip"></span></button><span id="legend-metric" class="sr"></span></div>
 <div class="global-state-legend"><span><i class="legend-anomaly"></i>超阈值采样</span><span><i class="legend-selection"></i>当前选择</span></div>
@@ -27,7 +29,7 @@
 </svg></button><span class="dial-name" id="view-name" aria-live="polite">2.5D</span></div>
 <div id="data-state" class="data-state" data-state="loading" role="status" aria-live="polite">正在加载采样数据…</div>
 <div class="atlas-toolbar">
-<div class="matrix-tabs" role="group" aria-label="训练阶段与观测张量"><button type="button" data-mode="activation" aria-pressed="true" title="前向计算的投影输出，单样本 Microbatch 03">前向 · 激活</button><button type="button" data-mode="gradient" aria-pressed="false" title="累积、归约并解除 loss scaling 后，裁剪前的参数梯度">反向 · 参数梯度</button><button type="button" data-mode="weight" aria-pressed="false" title="优化器更新后的权重快照；权重也参与前向与反向计算">优化器 · 权重</button></div>
+<div class="matrix-tabs" data-liquid-glass="control" role="group" aria-label="训练阶段与观测张量"><button type="button" data-mode="activation" aria-pressed="true" title="前向计算的投影输出，单样本 Microbatch 03">前向 · 激活</button><button type="button" data-mode="gradient" aria-pressed="false" title="累积、归约并解除 loss scaling 后，裁剪前的参数梯度">反向 · 参数梯度</button><button type="button" data-mode="weight" aria-pressed="false" title="优化器更新后的权重快照；权重也参与前向与反向计算">优化器 · 权重</button></div>
 
 <button id="jump-alert" class="alert-jump" title="定位异常层；橙红表示采样值超出规则阈值"><span id="alert-summary" aria-live="polite"></span><span aria-hidden="true"> ↗</span></button>
 
@@ -40,14 +42,20 @@
 </div>
 </section><section class="tensor-detail" id="tensor-inspector" aria-label="选中层张量详情" hidden><div class="panel-actions"><button id="expand-inspector" class="text-action">放大查看 ↗</button><button id="close-inspector" class="text-action">关闭 ×</button></div><label class="matrix-zoom">矩阵缩放 <input id="matrix-zoom" type="range" min="1" max="6" step="0.25" value="1"><output id="zoom-value">1×</output></label>
 
-<div id="mb-inspection" class="mb-inspection" hidden></div><div class="detail-top"><div><div class="detail-title-row"><h2 id="detail-title"></h2><button type="button" class="help tensor-info" aria-label="张量形状、坐标和采样说明">ⓘ<span class="tip" role="tooltip"><span class="info-line"><span id="info-location">Query 降维投影 · 全局逻辑形状</span></span><span class="info-line" id="detail-shape"></span><span class="info-line" id="detail-axis"></span><span class="info-line">采样矩阵 · 64 × 64</span><span class="info-line">4096 个模拟采样值覆盖张量范围，不是全量张量元素。</span></span></button></div><p id="detail-purpose"></p><p id="prop-layer-state" class="prop-layer-state" hidden></p></div></div>
+<div id="mb-inspection" class="mb-inspection" hidden></div><div class="detail-top"><div><div class="detail-title-row"><h2 id="detail-title"></h2><button type="button" class="help tensor-info" aria-label="张量形状、坐标和采样说明">ⓘ<span class="tip" role="tooltip"><span class="info-line"><span id="info-location">Query 降维投影 · 全局逻辑形状</span></span><span class="info-line" id="detail-shape"></span><span class="info-line" id="detail-axis"></span><span class="info-line">采样矩阵 · 64 × 64</span><span class="info-line">4096 个模拟采样值覆盖张量范围，不是全量张量元素。</span></span></button></div><p id="detail-purpose"></p><a id="layer-structure-reference" target="_blank" rel="noopener" title="打开同层的 OpenPanGu 源码结构参考" hidden></a><p id="prop-layer-state" class="prop-layer-state" hidden></p></div></div>
 <div class="observation-tabs" role="group" aria-label="选中层观测位置"><button data-observation="query" aria-pressed="true">Query 投影</button><button data-observation="in" aria-pressed="false">层输入 · hᵢ</button><button data-observation="out" aria-pressed="false">层输出 · hᵢ₊₁</button></div><section id="hidden-observation" class="hidden-observation" hidden aria-live="polite"></section>
 <div class="detail-layout"><div><div class="whole-scroll"><svg id="whole-matrix" viewBox="0 0 2110 2110" role="img" aria-label="选中层的全部4096个模拟采样值，放大查看数字"></svg></div><div class="detail-readout" id="sample-readout" aria-live="polite">悬停或点击格子查看精确数值</div></div><aside class="inspect"><section class="diagnosis" id="diagnosis" aria-live="polite"></section><h3>采样统计</h3><dl id="whole-stats" aria-live="polite"></dl></aside></div>
 <details class="detail-foot"><summary>数据与模型说明</summary><div>异常数据与参考快照均为模拟，阈值仅用于交互演示，不是通用训练标准。“前向传播示例”使用扰动递推演示影响扩大与衰减；“单层异常示例”不模拟传播。所有计算均为教学近似，不是盘古整网实测。只检查展示的采样点，不能排除未采样位置异常。<br>尺寸由 hidden_size=2560、q_lora_rank=1024 推导；激活设定单样本 T=32768。右图一次呈现覆盖整个张量范围的 4096 个模拟采样值，不是数百万元素的全量实测。统计值来自同一组采样值。<a href="https://huggingface.co/openpangu/openPangu-2.0-Flash/blob/main/config.json" target="_blank" rel="noopener">公开配置参考</a> · 49 层沿用训练文档设定，未将公开模型视为相同版本。</div></details>
 </section></div></main>
 <script src="layer-data.js"></script>
+<script src="../ai-infra-research/patterns/pangu-layer-atlas/reference-data.js"></script>
+<script src="../ai-infra-research/patterns/pangu-layer-atlas/selection-binding.js"></script>
+<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/tensor-role-glyph.js"></script>
+<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/op-icons.js"></script>
+<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/op-glyph.js"></script>
 <script src="layer-front.js"></script>
 <script>window.RankShardInspection=true;</script>
+<script src="layer-neighbor-dock.js"></script>
 <script src="pangu-layer-stack-preview.js"></script>
 <div class="rank-memory">
 <figure id="rank-memory" class="rank-memory-graphic" aria-label="单 rank 联动内存示意"></figure>
@@ -63,4 +71,5 @@
 <script src="rank-shard-inspection.js"></script>
 <script src="global-legend.js"></script>
 <script src="rank-memory-drawer.js"></script>
+<script src="inference-controls/liquid-glass.js"></script>
 </body></html>
