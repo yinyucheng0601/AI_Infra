@@ -44,4 +44,8 @@ Unpack、Expand、Scale 的参考价值是选中一个格子即可读取来源�
 
 ## 安装后的第一次运行
 
+<<<<<<<< HEAD:ai-infra-research/methods/ai-infra-visualization/references/first-task.md
 解压组合包，将六个同级 Skill 目录一起安装到支持 Skill 的客户端。重新加载后可用 `$ai-infra-visualization` 加用户问题发起任务。涉及固定 Unpack 或 DeepSeek、交换证据图与离线回归时，按[工程工具](engineering-tools.md)安装所需 Python 依赖并从总入口的工具位置运行。完全通用的工作台原型、原始采集和设备环境按任务另行提供。
+========
+解压组合包，将六个同级 Skill 目录一起安装到支持 Skill 的客户端。重新加载后可用 `$ai-infra-investigation` 加用户问题发起任务。涉及固定 Unpack 或 DeepSeek、交换证据图与离线回归时，按[工程工具](engineering-tools.md)安装所需 Python 依赖并从总入口的工具位置运行。完全通用的工作台原型、原始采集和设备环境按任务另行提供。
+>>>>>>>> github/main:ai-infra-research/methods/ai-infra-investigation/references/first-task.md
