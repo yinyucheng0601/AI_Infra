@@ -29,13 +29,23 @@
   gradientToggle.id = 'gradient-anomaly-toggle';
   gradientToggle.textContent = '梯度异常';
   gradientToggle.dataset.wbTip = '查看 Layer × Step 梯度范数矩阵与异常分布';
+  const lossToggle = toggle.cloneNode();
+  lossToggle.id = 'loss-spike-toggle';
+  lossToggle.textContent = 'Loss 异常';
+  lossToggle.dataset.wbTip = '查看 Loss 突增的 Step 和同一步的梯度证据';
+  const tailToggle = toggle.cloneNode();
+  tailToggle.id = 'rank-tail-toggle';
+  tailToggle.textContent = 'Rank 拖尾';
+  tailToggle.dataset.wbTip = '对照同一步各 Rank 到达梯度同步的时间';
+  const sceneButtons = {expert: toggle, traffic: flowToggle, memory: memoryToggle,
+    overlap: overlapToggle, gradient: gradientToggle, loss: lossToggle, tail: tailToggle};
 
   const panel = document.createElement('aside');
   panel.id = 'dispatch-inspector';
   panel.hidden = true;
   panel.setAttribute('aria-label', '当前 Dispatch 的 Expert 负载');
   panel.innerHTML = `
-    <header class="dispatch-heading"><strong id="dispatch-title">EP Dispatch · Expert 负载</strong>
+    <header class="dispatch-heading"><strong id="dispatch-title" tabindex="-1">EP Dispatch · Expert 负载</strong>
       <button type="button" data-dispatch-close aria-label="关闭 EP 调查"
         data-wb-tip="关闭调查叠层，保留原画布选择和相机">×</button></header>
     <div id="dispatch-content"></div>
@@ -48,6 +58,7 @@
       <summary data-wb-tip="展开当前视图的计算口径">计数口径与来源</summary>
       <p id="overlap-window-totals" hidden></p>
       <p id="dispatch-method-text"></p>
+      <div id="rank-tail-records" hidden></div>
       <div class="dispatch-links">
         <a href="${training}full-graph-source.js" data-wb-tip="打开原计算图 Dispatch 的 moeRoute 入口">Dispatch 源码 ↗</a>
         <a href="${training}model.js" data-wb-tip="打开训练图使用的 TrainingModel.route">回放记录 ↗</a>
@@ -70,17 +81,20 @@
   sceneOptions.setAttribute('aria-label', '可用场景');
   graphEntry.setAttribute('aria-label', '训练观察场景');
   graphEntry.prepend(sceneSelector, sceneOptions);
-  sceneOptions.append(graphButton, toggle, flowToggle, memoryToggle, overlapToggle, gradientToggle);
+  sceneOptions.append(graphButton, ...Object.values(sceneButtons));
   const caseEntry = document.createElement('button');
   caseEntry.id = 'dispatch-case-entry';
   caseEntry.type = 'button';
-  caseEntry.className = 'ub-warning ub-warning--compact';
+  caseEntry.className = 'ub-warning ub-warning--compact training-alert';
   caseEntry.innerHTML = '<span class="ub-warning-status"><span aria-hidden="true">⚠</span><strong>Dispatch 晚到</strong></span><span class="ub-warning-action">定位</span>';
   caseEntry.dataset.wbTip = '问题 · L19 前向微批 2';
   caseEntry.setAttribute('aria-controls', panel.id);
   caseEntry.hidden = true;
   $('ep-progress').append(caseEntry);
-  document.body.append(panel);
+  const tailAlert = caseEntry.cloneNode();
+  tailAlert.id = 'rank-tail-alert';
+  tailAlert.dataset.wbTip = 'Step 8 · 查看 DP 组的等待区间';
+  document.body.append(panel, tailAlert);
 
   const compactScenes = matchMedia('(max-width: 1220px)');
   const sceneMenuOpen = () => sceneSelector.getAttribute('aria-expanded') === 'true';
@@ -131,20 +145,25 @@
   compactScenes.addEventListener('change', syncSceneMenu);
   syncSceneMenu();
   graphEntry.dataset.scenesReady = 'true';
+  const zoomControls = $('zoom').closest('.zoom-controls');
 
   function syncDock() {
     const bounds = graphEntry.getBoundingClientRect();
     const playbackTop = $('ep-playback').getBoundingClientRect().top;
     const anchorTop = Math.min(bounds.top, playbackTop);
-    panel.style.setProperty('--dispatch-bottom', Math.max(12, innerHeight - anchorTop + 12) + 'px');
+    const panelBottom = Math.max(12, innerHeight - anchorTop + 12) + 'px';
+    panel.style.setProperty('--dispatch-bottom', panelBottom);
+    $('graph-query').style.setProperty('--kernel-drawer-bottom', panelBottom);
     panel.style.setProperty('--dispatch-left', bounds.left + 'px');
     sceneOptions.style.setProperty('--scene-menu-left', bounds.left + 'px');
     sceneOptions.style.setProperty('--scene-menu-bottom', innerHeight - anchorTop + 8 + 'px');
     document.documentElement.style.setProperty('--training-scene-clearance', bounds.right + 12 + 'px');
+    document.documentElement.style.setProperty('--training-zoom-clearance', innerWidth - zoomControls.getBoundingClientRect().left + 12 + 'px');
   }
   const dockObserver = new ResizeObserver(syncDock);
   dockObserver.observe(graphEntry);
   dockObserver.observe($('ep-playback'));
+  dockObserver.observe(zoomControls);
   window.addEventListener('resize', syncDock);
 
   const content = $('dispatch-content');
@@ -526,7 +545,7 @@
       syncOverlap();
       return;
     }
-    if (metric === 'gradient') return;
+    if (metric === 'gradient' || metric === 'loss' || metric === 'tail') return;
     const next = currentDispatch();
     const nextKey = next ? JSON.stringify([atlasConfig, step, next.rank, next.layer, next.process.mb, next.process.phase]) : '';
     if (nextKey !== key || (next && next.event !== context?.event)) {
@@ -808,34 +827,315 @@
     if (mock) drawOverlap(mock, mock.run, true);
   }
 
-  function setMetric(value, restoreFocus = true) {
+  // Synthetic Step 8 tail window for the default DP group at PP 1 / TP 0.
+  const tailCase = {
+    step: 8,
+    syncId: 'dp-grad-s8-pp1-tp0',
+    ranks: Array.from({length:16}, (_, i) => ({
+      rank: 32 + 2 * i,
+      tokens: 2038 + (i * 13) % 32,
+      computeEnd: 8100 + (i * 130) % 900
+    })),
+    localCommUs: 2000,
+    allReduceUs: 1600
+  };
+  Object.assign(tailCase.ranks[1], {computeEnd:7800});
+  Object.assign(tailCase.ranks[3], {computeEnd:12600, tokens:2049});
+  Object.assign(tailCase.ranks[5], {computeEnd:8000, tokens:2052});
+  const readyAt = row => row.computeEnd + tailCase.localCommUs;
+  const byReadyTime = [...tailCase.ranks].sort((a,b) => readyAt(b) - readyAt(a) || a.rank - b.rank);
+  const tailRank = byReadyTime[0];
+  const tailComparison = tailCase.ranks.find(row => row.rank === 42);
+  const syncStart = readyAt(tailRank);
+  const syncEnd = syncStart + tailCase.allReduceUs;
+  const tailMs = micros => `${(micros / 1000).toFixed(1)} ms`;
+  let openedFromTailAlert = false;
+
+  tailAlert.innerHTML = `<span class="ub-warning-status"><span aria-hidden="true">⚠</span><strong>R${tailRank.rank} 拖尾</strong></span><span class="ub-warning-action">看等待</span>`;
+  tailAlert.onclick = () => {
+    openedFromTailAlert = true;
+    setMetric('tail');
+    $('dispatch-title').focus({preventScroll:true});
+  };
+
+  function syncTailAlert() {
+    const rankNode = !metric && !workbench.state.query && TrainingComposition.primary === 'rank' &&
+      workbench.state.layout === 'space' && mode !== 'comm' && scope === 'all' &&
+      viewMode === '2.5D' && caseConfigMatches(atlasConfig) &&
+      stage.querySelector(`[data-rank="${tailRank.rank}"]`);
+    const transform = rankNode && rankNode.getScreenCTM();
+    if (!transform) {
+      tailAlert.hidden = true;
+      return;
+    }
+    const anchor = new DOMPoint(...P(122.5, 77.5, HBM * 6.7)).matrixTransform(transform);
+    tailAlert.hidden = anchor.x < 72 || anchor.x > innerWidth - 72 || anchor.y < 106 || anchor.y > innerHeight - 140;
+    if (tailAlert.hidden) return;
+    tailAlert.style.left = `${Math.round(anchor.x)}px`;
+    tailAlert.style.top = `${Math.round(anchor.y)}px`;
+  }
+  new MutationObserver(syncTailAlert).observe(stage, {attributes:true, attributeFilter:['transform']});
+  window.addEventListener('resize', syncTailAlert);
+
+  function mountTailInspector() {
+    const comparison = tailComparison;
+    const earliest = byReadyTime.at(-1);
+    const wait = row => syncStart - readyAt(row);
+    const axisEnd = 18000;
+    const percent = micros => `${micros / axisEnd * 100}%`;
+    const segment = (kind, start, end, label) => {
+      if (end <= start) return '';
+      const attrs = `class="rank-tail-segment" data-segment="${kind}" style="--start:${percent(start)};--duration:${percent(end - start)}" title="${label} · ${tailMs(start)} – ${tailMs(end)}"`;
+      if (kind === 'slow' && caseConfigMatches(atlasConfig)) {
+        return `<button type="button" ${attrs} data-tail-kernel aria-label="在计算图定位慢算子 ${tailKernel.name}">${tailKernel.name} <span aria-hidden="true">↗</span></button>`;
+      }
+      return `<span ${attrs}>${kind === 'wait' ? tailMs(end - start) : ''}</span>`;
+    };
+    content.innerHTML = `
+      <p class="dispatch-scope">Step ${tailCase.step} · DP 梯度同步 · ${tailCase.ranks.length} Rank</p>
+      <div class="overlap-finding">
+        <strong>R${tailRank.rank} 最晚就绪，R${comparison.rank} 等了 ${tailMs(wait(comparison))}</strong>
+        <p>两者只差 ${Math.abs(tailRank.tokens - comparison.tokens)} 个 Token，就绪时间差出现在本地计算。</p>
+      </div>
+      <div class="rank-tail-chart overlap-chart">
+        <span class="overlap-source">本地 Token</span>
+        <div class="overlap-axis"><span>0 ms</span><span>9 ms</span><span>18 ms</span></div>
+        ${[tailRank, comparison, earliest].map(row => `
+          <div class="rank-tail-label"><strong>R${row.rank}</strong><small>${format(row.tokens)}</small></div>
+          <div class="overlap-lane overlap-track" role="group" aria-label="R${row.rank}，计算 ${tailMs(row.computeEnd)}，同步前通信 ${tailMs(tailCase.localCommUs)}，等待 ${tailMs(wait(row))}">
+            ${segment(row === tailRank ? 'slow' : 'compute', 0, row.computeEnd, '本地计算')}
+            ${segment('local-comm', row.computeEnd, readyAt(row), '同步前通信')}
+            ${segment('wait', readyAt(row), syncStart, '等待其他 Rank 就绪')}
+            ${segment('allreduce', syncStart, syncEnd, 'AllReduce')}
+            <i class="rank-tail-sync" style="--start:${percent(syncStart)}" aria-hidden="true"></i>
+          </div>`).join('')}
+      </div>
+      <div class="rank-tail-legend" aria-label="泳道图例">
+        <span><i data-segment="compute"></i>本地计算</span>
+        <span><i data-segment="local-comm"></i>同步前通信</span>
+        <span><i data-segment="wait"></i>等待</span>
+        <span><i data-segment="allreduce"></i>AllReduce · ${tailMs(syncStart)} 开始</span>
+      </div>
+      ${tailKernelDetails()}`;
+    $('rank-tail-records').innerHTML = `
+      <p>同步记录 <code>${tailCase.syncId}</code></p>
+      <table><thead><tr><th scope="col">Rank</th><th scope="col">Token</th><th scope="col">本地计算</th><th scope="col">就绪</th><th scope="col">等待</th></tr></thead>
+        <tbody>${byReadyTime.map(row => `
+          <tr${row === tailRank ? ' class="rank-tail-last"' : ''}><th scope="row">R${row.rank}</th><td>${format(row.tokens)}</td><td>${tailMs(row.computeEnd)}</td><td>${tailMs(readyAt(row))}</td><td>${tailMs(wait(row))}</td></tr>`).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  const tailKernel = {
+    layer: 19,
+    microbatch: 8,
+    node: 'full-b-dp',
+    name: 'PROJ_DGRAD',
+    shape: '[256 × 4096] × [4096 × 2048]',
+    startUs: 3200,
+    endByRank: {[tailRank.rank]: 8800, [tailComparison.rank]: 5000}
+  };
+  const graphDrawer = $('graph-query');
+  const slowKernelAlert = document.createElement('span');
+  slowKernelAlert.id = 'slow-kernel-alert';
+  slowKernelAlert.className = 'ub-warning ub-warning--compact training-alert';
+  let tailGraphOrigin = null;
+  let slowKernelNode = null;
+  const kernelDuration = rank => tailKernel.endByRank[rank] - tailKernel.startUs;
+  const kernelDelta = kernelDuration(tailRank.rank) - kernelDuration(tailComparison.rank);
+  const tailGap = tailRank.computeEnd - tailComparison.computeEnd;
+  slowKernelAlert.innerHTML = `<span class="ub-warning-status"><span aria-hidden="true">⚠</span><strong>慢算子 · +${tailMs(kernelDelta)}</strong></span>`;
+
+  function tailKernelDetails() {
+    const rankIds = [tailComparison.rank, tailRank.rank];
+    return `
+      <details class="dispatch-card tail-kernel-details">
+        <summary><strong>${tailKernel.name}</strong> · 多耗 ${tailMs(kernelDelta)}</summary>
+        <p>${rankIds.map(rank => `R${rank} <strong>${tailMs(kernelDuration(rank))}</strong>`).join(' · ')}。占拖尾差额 ${tailMs(tailGap)} 的 ${(kernelDelta / tailGap * 100).toFixed(1)}%。</p>
+        <p>L${tailKernel.layer} 反向 · μb ${tailKernel.microbatch} · 同形状 BF16<br>
+          单次处理 256 个 Token 行，输入 ${tailKernel.shape}。</p>
+        <p>合成 Trace · <code>${tailCase.syncId}</code><br>
+          ${rankIds.map(rank => `R${rank} ${tailMs(tailKernel.startUs)}–${tailMs(tailKernel.endByRank[rank])}`).join(' · ')}。计时取本地串行计算区间。</p>
+      </details>`;
+  }
+
+  function openTailKernel() {
+    if (!caseConfigMatches(atlasConfig)) return;
+    const state = workbench.state;
+    tailGraphOrigin = {
+      rank: selectedRank, relationRank, playing, step, simTime, tensor: $('tensor').value,
+      layer: state.layer, op: state.op, expert: state.expert, graphComm: state.graphComm,
+      inspect: state.inspect, queryText: $('query-op').value
+    };
+    setMetric(null, false);
+    playing = false;
+    step = tailCase.step;
+    const layers = atlasConfig.layers;
+    const cursor = tailKernel.microbatch * 2 * layers - 1 - tailKernel.layer;
+    simTime = TrainingClock.time(atlasConfig, cursor);
+    selectedRank = tailRank.rank;
+    $('query-op').value = '';
+    workbench.setLayer(tailKernel.layer);
+    workbench.setGraph(true);
+    workbench.selectGraphNode(tailKernel.node);
+    workbench.focusGraphNode(tailKernel.node, .4);
+    graphDrawer.querySelector('[data-close-query]').focus({preventScroll:true});
+  }
+
+  function restoreTailKernel() {
+    const origin = tailGraphOrigin;
+    if (!origin) return;
+    tailGraphOrigin = null;
+    selectedRank = origin.rank;
+    relationRank = origin.relationRank;
+    playing = origin.playing;
+    step = origin.step;
+    simTime = origin.simTime;
+    lastFrame = null;
+    $('tensor').value = origin.tensor;
+    $('query-op').value = origin.queryText;
+    const {layer, op, expert, graphComm, inspect} = origin;
+    Object.assign(workbench.state, {layer, op, expert, graphComm, inspect});
+    workbench.setGraph(false);
+    setMetric('tail', false);
+    content.querySelector('[data-tail-kernel]')?.focus({preventScroll:true});
+  }
+
+  function syncTailKernel() {
+    const state = workbench.state;
+    if (tailGraphOrigin && !caseConfigMatches(atlasConfig)) tailGraphOrigin = null;
+    const node = tailGraphOrigin && state.query && selectedRank === tailRank.rank &&
+      state.layer === tailKernel.layer && state.graphComm === tailKernel.node
+      ? graphDrawer.querySelector(`[data-cg-node="${tailKernel.node}"]`) : null;
+    graphDrawer.toggleAttribute('data-kernel-focus', !!node);
+    if (node !== slowKernelNode) {
+      slowKernelNode?.removeAttribute('aria-describedby');
+      kernelViewObserver.disconnect();
+      slowKernelAlert.remove();
+      slowKernelNode = node;
+      if (node) {
+        node.closest('.cg-viewport').append(slowKernelAlert);
+        kernelViewObserver.observe(node.ownerSVGElement, {attributes:true, attributeFilter:['viewBox']});
+      }
+    }
+    if (node) {
+      graphDrawer.querySelector('.graph-query-head strong').textContent = `L${tailKernel.layer} · R${tailRank.rank} · 反向计算图`;
+      node.setAttribute('aria-describedby', slowKernelAlert.id);
+      positionSlowKernelAlert();
+    }
+  }
+
+  function positionSlowKernelAlert() {
+    if (!slowKernelNode) return;
+    const viewport = slowKernelAlert.parentElement.getBoundingClientRect();
+    const node = slowKernelNode.getBoundingClientRect();
+    const x = node.right - viewport.left + 6;
+    const y = node.top + node.height / 2 - viewport.top;
+    slowKernelAlert.hidden = !node.width || node.right <= viewport.left ||
+      x + 112 > viewport.width || y < 12 || y > viewport.height - 12;
+    if (slowKernelAlert.hidden) return;
+    slowKernelAlert.style.left = `${x}px`;
+    slowKernelAlert.style.top = `${y}px`;
+  }
+
+  const kernelViewObserver = new MutationObserver(positionSlowKernelAlert);
+  new ResizeObserver(positionSlowKernelAlert).observe(graphDrawer);
+  graphDrawer.addEventListener('click', event => {
+    if (tailGraphOrigin && event.target.closest('[data-close-query]')) {
+      event.stopPropagation();
+      restoreTailKernel();
+    }
+  }, true);
+  window.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.key !== 'Escape' || !tailGraphOrigin || !workbench.state.query) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    restoreTailKernel();
+  }, true);
+
+  // The Loss series and the gradient matrix share the same synthetic run and Step IDs.
+  const lossSamples = [
+    1.31, 1.26, 1.20, 1.17, 1.11, 1.13, 1.06, 1.02,
+    0.98, 0.94, 0.95, 0.90, 0.86, 0.88, 0.82, 1.47,
+    1.12, 0.91, 0.81, 0.76, 0.73, 0.74, 0.69, 0.66
+  ];
+  const lossSpikeStep = 16;
+
+  function mountLossInspector() {
+    const run = window.GradientAnomalyPattern.run;
+    const peak = run.peakAt(lossSpikeStep);
+    const before = lossSamples[lossSpikeStep - 2];
+    const spike = lossSamples[lossSpikeStep - 1];
+    const increase = ((spike - before) / before * 100).toFixed(1);
+    const x = step => (step - 1) / (run.steps - 1) * 100;
+    const ticks = [1.6, 1.0, 0.4];
+    const y = value => (ticks[0] - value) / (ticks[0] - ticks.at(-1)) * 100;
+    const point = (value, step) => `${x(step)},${y(value)}`;
+    const steps = [1, 8, lossSpikeStep, run.steps];
+    content.innerHTML = `
+      <div class="dispatch-card loss-card">
+        <p class="loss-summary"><strong>S${lossSpikeStep - 1} → S${lossSpikeStep} · ${before.toFixed(2)} → ${spike.toFixed(2)} <span>+${increase}%</span></strong><small>训练 Loss · 全局汇总</small></p>
+        <div class="loss-chart">
+          <div class="loss-y-axis" aria-hidden="true">${ticks.map(tick => `<span>${tick.toFixed(1)}</span>`).join('')}</div>
+          <div class="loss-plot" style="--spike-x:${x(lossSpikeStep)}%;--spike-y:${y(spike)}%">
+            <button type="button" class="ub-warning ub-warning--compact training-alert loss-alert" aria-label="Step ${lossSpikeStep} Loss 突增，查看梯度"
+              data-wb-tip="打开同一 Run、同一步的梯度峰值 L${peak.layer}">
+              <span class="ub-warning-status"><span aria-hidden="true">⚠</span><strong>Loss 突增</strong></span><span class="ub-warning-action">看梯度</span>
+            </button>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="24 步 Loss 总体回落，在第 16 步突增后恢复下降">
+              <path class="loss-grid" d="M0 0H100 M0 50H100 M0 100H100"/>
+              <polyline class="loss-curve" points="${lossSamples.map((value, index) => point(value, index + 1)).join(' ')}"/>
+              <polyline class="loss-spike-line" points="${point(before, lossSpikeStep - 1)} ${point(spike, lossSpikeStep)}"/>
+            </svg>
+            <span class="loss-spike-point" aria-hidden="true"></span>
+            <div class="loss-x-axis" aria-hidden="true">
+              ${steps.map(step => `<span${step === lossSpikeStep ? ' class="loss-spike-tick"' : ''} style="left:${x(step)}%">S${step}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+        <p class="loss-context">同一步梯度峰值在 L${peak.layer}，L2 ${peak.norm.toFixed(2)}</p>
+      </div>`;
+    content.querySelector('.loss-alert').onclick = () => {
+      setMetric('gradient', true, peak);
+      $('dispatch-title').focus();
+    };
+  }
+
+  function setMetric(value, restoreFocus = true, gradientSelection) {
     const previous = metric;
     metric = value;
-    toggle.setAttribute('aria-pressed', String(value === 'expert'));
-    flowToggle.setAttribute('aria-pressed', String(value === 'traffic'));
-    memoryToggle.setAttribute('aria-pressed', String(value === 'memory'));
-    overlapToggle.setAttribute('aria-pressed', String(value === 'overlap'));
-    gradientToggle.setAttribute('aria-pressed', String(value === 'gradient'));
-    if (window.GradientAnomalyPattern && value !== 'gradient') window.GradientAnomalyPattern.close();
+    for (const [scene, button] of Object.entries(sceneButtons)) {
+      button.setAttribute('aria-pressed', String(value === scene));
+    }
     panel.hidden = !metric;
+    syncTailAlert();
     $('overlap-window-totals').hidden = true;
+    $('rank-tail-records').hidden = value !== 'tail';
     syncCaseEntry();
     panel.dataset.metric = value || '';
     inspectedExpert = inspectedSource = null;
     panel.scrollTop = 0;
     if (metric) {
       clearMarks();
-      $('dispatch-title').textContent = value === 'overlap' ? '计算与通信重叠' : value === 'memory' ? 'HBM 内存压力' : value === 'traffic' ? 'EP Dispatch · 逻辑流量' : 'EP Dispatch · Expert 负载';
+      $('dispatch-title').textContent = value === 'tail' ? 'Rank 拖尾' : value === 'loss' ? 'Loss 异常' : value === 'gradient' ? '梯度异常 · Layer × Step' : value === 'overlap' ? '计算与通信重叠' : value === 'memory' ? 'HBM 内存压力' : value === 'traffic' ? 'EP Dispatch · 逻辑流量' : 'EP Dispatch · Expert 负载';
       panel.setAttribute('aria-label', $('dispatch-title').textContent);
       panel.querySelector('[data-dispatch-close]').setAttribute('aria-label', '关闭' + $('dispatch-title').textContent);
-      panel.querySelector('.dispatch-method summary').textContent = value === 'overlap' ? '计时口径与来源' : value === 'memory' ? '余量口径与来源' : '计数口径与来源';
-      panel.querySelector('.dispatch-links').hidden = value === 'memory' || value === 'overlap' || value === 'gradient';
+      panel.querySelector('.dispatch-method summary').textContent = value === 'loss' ? '样本与来源' : value === 'overlap' || value === 'tail' ? '计时口径与来源' : value === 'memory' ? '余量口径与来源' : '计数口径与来源';
+      panel.querySelector('.dispatch-links').hidden = value !== 'expert' && value !== 'traffic';
       $('overlap-import').hidden = value !== 'overlap';
       if (value === 'memory') mountMemoryInspector();
       if (value === 'gradient' && window.GradientAnomalyPattern) {
-        window.GradientAnomalyPattern.open(content, $('dispatch-title'), $('dispatch-method-text'), () => setMetric(null));
+        window.GradientAnomalyPattern.open(content, gradientSelection);
       }
-      $('dispatch-method-text').textContent = value === 'overlap'
+      if (value === 'loss') mountLossInspector();
+      if (value === 'tail') mountTailInspector();
+      $('dispatch-method-text').textContent = value === 'tail'
+        ? '合成 Trace · Step 8 末段。各 Rank 共用窗口起点。等待由 AllReduce 开始时间减去本地就绪时间。Token 为该 Step 的本地输入数。'
+        : value === 'loss'
+        ? `合成 Run ${window.GradientAnomalyPattern.run.id} 包含 24 个 Step 的全局 Loss 和逐层梯度样本。两者按 Step 对齐。当前样本支持核查同时出现的异常，根因仍需进一步排查。`
+        : value === 'gradient'
+        ? '矩阵展示 16 层 × 24 步的合成梯度 L2 范数。直方图由选中单元的范数合成。'
+        : value === 'overlap'
         ? '按 Rank、Step、Layer、微批和并行配置对齐设备记录。通信时长取 Dispatch、Combine 区间的并集。重叠时长取该并集与 Expert GEMM 时间的交集。通信覆盖率为重叠时长除以通信时长。斜纹表示有依赖记录的等待。'
         : value === 'memory'
         ? '标签单位为 GB，标出余量最小的 4 张卡和所选 Rank。同值时按 Rank ID 排序。Atlas 回放账本按活动占用与进程预留计算余量，预留中的可复用空间单独列出。'
@@ -848,8 +1148,8 @@
     } else {
       clearMarks();
       if (restoreFocus) {
-        const entry = previous === 'gradient' ? gradientToggle : previous === 'overlap' ? overlapToggle : previous === 'memory' ? memoryToggle : previous === 'traffic' ? flowToggle : toggle;
-        (compactScenes.matches && !sceneMenuOpen() ? sceneSelector : entry).focus({preventScroll:true});
+        const entry = compactScenes.matches && !sceneMenuOpen() ? sceneSelector : sceneButtons[previous];
+        (previous === 'tail' && openedFromTailAlert && !tailAlert.hidden ? tailAlert : entry)?.focus({preventScroll:true});
       }
     }
   }
@@ -875,6 +1175,10 @@
   }
 
   function toggleMetric(value) {
+    if (tailGraphOrigin) {
+      restoreTailKernel();
+      if (value === 'tail') return;
+    }
     if (metric !== value && workbench.state.query) $('graph-mode').click();
     setMetric(metric === value ? null : value);
   }
@@ -883,6 +1187,11 @@
   memoryToggle.onclick = () => toggleMetric('memory');
   overlapToggle.onclick = () => toggleMetric('overlap');
   gradientToggle.onclick = () => toggleMetric('gradient');
+  lossToggle.onclick = () => toggleMetric('loss');
+  tailToggle.onclick = () => {
+    openedFromTailAlert = false;
+    toggleMetric('tail');
+  };
   panel.querySelector('[data-overlap-import]').onclick = () => $('overlap-file').click();
   $('overlap-file').onchange = async ({target}) => {
     const file = target.files[0];
@@ -900,9 +1209,17 @@
     }
   };
   $('graph-mode').addEventListener('click', () => {
+    if (tailGraphOrigin && !workbench.state.query) {
+      restoreTailKernel();
+      return;
+    }
     if (metric) setMetric(null, false);
   });
   panel.addEventListener('click', e => {
+    if (e.target.closest('[data-tail-kernel]')) {
+      openTailKernel();
+      return;
+    }
     const caseButton = e.target.closest('[data-case-mb]');
     if (caseButton) {
       seekCase(Number(caseButton.dataset.caseMb));
@@ -962,9 +1279,12 @@
   render = function () {
     renderHost();
     syncCaseEntry();
+    syncTailAlert();
+    syncTailKernel();
     if (workbench.state.query) syncGraphSearch();
     sync();
   };
   syncDock();
   syncCaseEntry();
+  syncTailAlert();
 })();

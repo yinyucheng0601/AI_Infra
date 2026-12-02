@@ -59,13 +59,7 @@
   const matrix = generateMatrix();
   let selected = { layer: 10, step: 15 };
 
-  function renderIntoInspector(contentEl, titleEl, methodTextEl) {
-    if (titleEl) titleEl.textContent = '梯度异常 · Layer × Step';
-    if (methodTextEl) {
-      methodTextEl.textContent =
-        '当前为确定性演示采样数据（Layer × Step 梯度 L2 Norm），用于验证左下角统一检查器内的梯度热力矩阵与分布下钻 Pattern。';
-    }
-
+  function renderIntoInspector(contentEl) {
     const cellW = 20;
     const cellH = 18;
     const padL = 32;
@@ -135,15 +129,26 @@
     contentEl.querySelectorAll('rect[data-l]').forEach((rect) => {
       rect.addEventListener('click', () => {
         selected = { layer: Number(rect.dataset.l), step: Number(rect.dataset.s) };
-        renderIntoInspector(contentEl, titleEl, methodTextEl);
+        renderIntoInspector(contentEl);
       });
     });
   }
 
   window.GradientAnomalyPattern = {
-    open(contentEl, titleEl, methodTextEl) {
-      renderIntoInspector(contentEl, titleEl, methodTextEl);
-    },
-    close() {}
+    run: Object.freeze({
+      id: 'training-mock-01',
+      steps: STEPS,
+      peakAt(step) {
+        const index = step - 1;
+        if (!Number.isInteger(index) || index < 0 || index >= STEPS) return null;
+        const norms = matrix.map(row => row[index]);
+        const norm = Math.max(...norms);
+        return { step: index, layer: norms.indexOf(norm), norm };
+      }
+    }),
+    open(contentEl, selection) {
+      if (selection) selected = { layer: selection.layer, step: selection.step };
+      renderIntoInspector(contentEl);
+    }
   };
 })();

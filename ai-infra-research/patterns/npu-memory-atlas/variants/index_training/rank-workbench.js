@@ -331,6 +331,20 @@
   const layout=svg.dataset.layoutKey+':'+(innerWidth<600?'narrow':'wide');if(svg.dataset.layoutKey!==undefined&&graphCamera.layout!==layout){graphCamera.layout=layout;graphCamera.zoom=innerWidth<600&&!graphCamera.overview?(Number(svg.dataset.width)>1330?8:3.4):Math.min(1,graphWidth()*box.height/box.width/Number(svg.dataset.height));const focus=Number(svg.dataset.focusX)||358,left=Number(svg.dataset.left)||0;graphCamera.x=innerWidth<600&&!graphCamera.overview?focus-graphWidth()/graphCamera.zoom/2:left+(graphWidth()-graphWidth()/graphCamera.zoom)/2;graphCamera.y=0;}const width=graphWidth()/graphCamera.zoom,height=width*box.height/box.width;
   const searchKey=svg.dataset.searchKey||'';if(searchKey&&graphCamera.searchKey!==searchKey){graphCamera.searchKey=searchKey;graphCamera.zoom=6;graphCamera.x=Number(svg.dataset.focusX)-graphWidth()/graphCamera.zoom/2;graphCamera.y=Number(svg.dataset.focusY)-60;applyGraphCamera();return;}graphCamera.searchKey=searchKey;svg.setAttribute('viewBox',`${graphCamera.x} ${graphCamera.y} ${width} ${height}`);
  }
+ function focusGraphNode(key,horizontalAnchor=.5){
+  const svg=graphSurface(),node=svg?.querySelector(`[data-cg-node="${CSS.escape(key)}"]`);
+  if(!node)return false;
+  const viewport=svg.getBoundingClientRect(),bounds=node.getBoundingClientRect(),matrix=svg.getScreenCTM();
+  if(!viewport.width||!viewport.height||!bounds.width||!bounds.height||!matrix)return false;
+  cancelGraphFocus();
+  const center=new DOMPoint(bounds.x+bounds.width/2,bounds.y+bounds.height/2).matrixTransform(matrix.inverse());
+  const targetWidth=Math.min(viewport.width*.45,160);
+  graphCamera.zoom=Math.max(.3,Math.min(8,graphCamera.zoom*targetWidth/bounds.width));
+  const width=graphWidth()/graphCamera.zoom,height=width*viewport.height/viewport.width;
+  graphCamera.x=center.x-width*horizontalAnchor;graphCamera.y=center.y-height/2;
+  applyGraphCamera();
+  return true;
+ }
  const graphHost=$('operator-path');
  graphHost.addEventListener('focusin',e=>{
   const node=e.target.closest('.cg-hit'),surface=graphSurface();if(!node||!surface)return;
@@ -545,7 +559,7 @@ function focusTrainingMoe(animate=true){
   refreshGraph(){graphContext='';rebuildQuery();render();},
   closeGraph(){toggleGraphDrawer(false);graphButton.focus();},
   setGraph(open){toggleGraphDrawer(open);},
-  selectGraphNode,clearGraphSelection,focusMoe:focusTrainingMoe,setGraphWidth:resizeDrawer,
+  selectGraphNode,focusGraphNode,clearGraphSelection,focusMoe:focusTrainingMoe,setGraphWidth:resizeDrawer,
   hideDetails(){state.inspect=false;shardInfoOpen=false;render();},
   graphFit(){cancelGraphFocus();graphCamera.layout=null;graphCamera.overview=true;graphCamera.zoom=1;graphCamera.x=0;graphCamera.y=0;applyGraphCamera();},resizeGraph(){graphCamera.layout=null;graphCamera.overview=false;applyGraphCamera();}
  };

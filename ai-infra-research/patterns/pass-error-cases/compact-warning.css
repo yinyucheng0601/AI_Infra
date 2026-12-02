@@ -1,0 +1,32 @@
+/* Timeline variant of CP-01's ub-warning in PyPTO3-main/Design/pass-error-cases/src/case.css. */
+.ub-warning.ub-warning--compact {
+  --ub-warning-fill: #f5a348;
+  --ub-warning-ink: #21170c;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ub-warning-fill);
+  color: var(--ub-warning-ink);
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ub-warning--compact[hidden] { display: none; }
+.ub-warning--compact .ub-warning-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 6px 2px;
+}
+.ub-warning--compact .ub-warning-status strong { font-weight: 500; }
+.ub-warning--compact .ub-warning-action {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--ub-warning-ink);
+  color: #fff;
+}
+.ub-warning--compact:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
