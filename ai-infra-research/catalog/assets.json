@@ -55,10 +55,10 @@
     },
     {
       "id": "training-graph",
-      "title": "分布式训练 · 计算与通信",
+      "title": "模型架构图 · 训练与推理的计算过程",
       "type": "pattern",
       "form": "交互 Pattern",
-      "summary": "从一个基础 Transformer Block 逐步展开前向、反向、TP/SP、MoE/EP 与固定 Rank 的多卡训练部署，最后沿同一对象核查灵衢设备与通信路径。",
+      "summary": "沿模型架构图逐步查看分布式训练的前向、反向与多卡通信，以及 DeepSeek V4.1-Flash 和 V4-Pro 推理时的注意力计算、KV 缓存与专家路由。",
       "designValue": "以稳定对象身份、渐进展开、参数轨道和自动聚焦连接模型结构、计算依赖与 Rank 部署。",
       "outline": [
         "模型结构 → 前向 → 输入与参数梯度",
