@@ -1,0 +1,59 @@
+/* A slice keeps its source colour through concatenation. Position labels also encode the order. */
+#graph {
+  --slice-prev:var(--highlight-copy-blue-200);
+  --slice-cur:var(--highlight-l0a-violet-200);
+  --slice-idle:var(--border-strong);
+  --slice-ink:#101010;
+}
+:root[data-theme='light'] #graph {
+  --v4-report-compute:#acb5bf;
+}
+:root[data-theme='light'] .has-deepseek-guide #graph .pto-model-graphviz-cluster[data-report-foldable="false"] > rect:first-child {
+  fill-opacity:.021 !important;
+}
+:root[data-theme='light'] #graph .pto-model-graphviz-edge[data-report-flow]:not(.is-flow-hover) {
+  stroke:#808b96 !important; stroke-opacity:.86;
+}
+.state-layout { color:var(--foreground);font:var(--type-body-sm); }
+.state-layout text {fill:currentColor;pointer-events:none}
+.state-layout .state-name {font-size:var(--font-size-body-md);font-weight:var(--font-weight-medium)}
+.state-layout .state-note {fill:var(--foreground-secondary);font-size:var(--font-size-body-sm)}
+.state-layout .state-shape {fill:var(--foreground-secondary);font:var(--type-mono)}
+.state-layout .prev {fill:var(--slice-prev)}
+.state-layout .cur {fill:var(--slice-cur)}
+.state-layout .idle {fill:var(--slice-idle)}
+.state-layout .cell-label {fill:var(--slice-ink);font:var(--type-micro);font-family:var(--font-mono)}
+.state-layout .wire {fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.state-layout .prev-wire {color:var(--slice-prev)}
+.state-layout .cur-wire {color:var(--slice-cur)}
+:root[data-theme='light'] .state-layout .prev-wire {color:var(--highlight-copy-blue-600)}
+:root[data-theme='light'] .state-layout .cur-wire {color:var(--highlight-l0a-violet-600)}
+.state-layout [data-inspect]{cursor:pointer}
+.state-layout [data-inspect]:is(:hover,:focus-visible) .state-name {text-decoration:underline}
+.state-layout [data-inspect]:focus-visible {outline:none}
+
+.is-compressor-detail .v4-report-residual-label {visibility:hidden}
+.is-compressor-detail .pto-dv4-mhc-bundle-line[data-report-residual="true"]{opacity:.13}
+.state-layout {--op-glyph-fill:var(--v4-report-compute)}
+.state-layout .joint {stroke:var(--v4-report-wire);fill:none;stroke-width:1.5}
+.operation-detail {--op-glyph-ink:var(--foreground);cursor:pointer}
+.operation-detail [data-kind="op"] > text {font-size:var(--font-size-body-md);font-family:var(--font-sans)}
+.operation-detail .joint {stroke-width:1.3}
+.state-layout rect.idle + .cell-label {fill:var(--foreground)}
+.pto-model-graphviz-node:is(.is-model-selected,:focus-visible) .operation-detail [data-kind="op"] text {text-decoration:underline}
+.inspect-operation {display:block;width:100%;max-width:360px;margin:8px auto 12px}
+.state-layout[data-sequence] :is([data-cache-entry],[data-inspect],[data-position],[data-slot]) {
+  transition:opacity 240ms ease-out,fill 240ms ease-out;
+}
+.state-layout .sequence-pending {opacity:.28}
+.state-layout rect.sequence-empty {fill:var(--slice-idle)}
+.state-layout text.sequence-empty {opacity:0}
+.decode-axis [data-token] {transition:opacity 240ms ease-out}
+.decode-axis .axis-token {fill:var(--slice-idle)}
+.decode-axis .axis-token-label {font:var(--type-mono)}
+.decode-axis .axis-current .axis-token,.decode-axis .axis-cursor {fill:var(--slice-cur)}
+.decode-axis .axis-current .axis-token-label {fill:var(--slice-ink)}
+.decode-axis .axis-future {opacity:.35}
+@media (prefers-reduced-motion:reduce) {
+  .state-layout[data-sequence] * {transition:none}
+}

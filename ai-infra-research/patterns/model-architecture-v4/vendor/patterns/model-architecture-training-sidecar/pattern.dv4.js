@@ -1029,7 +1029,7 @@
         item.dataset.source === edge.source && item.dataset.target === edge.target
       ));
       if (rendered) rendered.style.display = 'none';
-      BUNDLE_OFFSETS.forEach(offset => {
+      (graph.metadata?.bundleOffsets ?? BUNDLE_OFFSETS).forEach(offset => {
         group.appendChild(svgElement('path', {
           class: 'pto-dv4-mhc-bundle-line',
           d: bundlePathData(edge.bundlePath, offset)

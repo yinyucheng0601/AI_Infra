@@ -94,12 +94,13 @@
     const entries=a.entries||[];
     const contract=a.type==='pattern'&&a.integrationResources?.usageContract?.[0];
     const contractLink=contract?'<a class="card-entry" href="'+esc((config.mode==='pto'?config.serviceBase:'')+C.encodePath(contract))+'"><span>模板契约</span></a>':'';
-    const entryLinks=entries.map(e=>`<a class="card-entry" href="${esc((config.mode==='pto'?config.serviceBase:'')+C.encodePath(e.content))}" aria-label="${esc(e.description)}"><span>${esc(e.label)}</span><span class="entry-tip" role="tooltip">${esc(e.description)}</span></a>`).join('');
+    const entryPath=e=>C.encodePath(e.content)+(e.params?'?'+new URLSearchParams(e.params):'');
+    const entryLinks=entries.map(e=>`<a class="card-entry" href="${esc((config.mode==='pto'?config.serviceBase:'')+entryPath(e))}" aria-label="${esc(e.description)}"><span>${esc(e.label)}</span><span class="entry-tip" role="tooltip">${esc(e.description)}</span></a>`).join('');
     return `<article class="card-demo report-card${entries.length||contractLink?' has-entries':''}">
       <div class="card-demo-header"><h3 class="card-demo-title"><a href="${esc(href)}">${esc(a.title)}</a>${isSkills&&a.skillRole?`<span class="skill-role">${esc(a.skillRole)}</span>`:''}</h3><span class="card-kind">${esc(a.form)}</span></div>
       <a class="card-visual-link" href="${esc(href)}" tabindex="-1" aria-hidden="true"><div class="card-visual">${coverArt(a)}</div></a>
-      ${entries.length||contractLink?`<nav class="card-entries" aria-label="${esc(a.title)} · 页面入口">${entryLinks}${contractLink}</nav>`:''}
-      <div class="card-demo-footer card-footer"><span class="card-source">${esc(source)}</span></div></article>`;
+      ${entries.length||contractLink?`<nav class="card-entries" aria-label="${esc(a.title)} · 页面入口">${entryLinks}${entries.length?'':contractLink}</nav>`:''}
+      <div class="card-demo-footer card-footer"><span class="card-source">${esc(source)}</span>${entries.length && contract?'<a class="card-contract" href="'+esc((config.mode==='pto'?config.serviceBase:'')+C.encodePath(contract))+'">模板契约</a>':''}</div></article>`;
   }
   function syncUrl(push=false) {
     const url=C.stateQuery(state);

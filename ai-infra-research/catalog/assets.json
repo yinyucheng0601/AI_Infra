@@ -117,7 +117,42 @@
           "patterns/training-graph/demo.js",
           "patterns/training-graph/graph-model.js"
         ]
-      }
+      },
+      "entries": [
+        {
+          "label": "训练",
+          "description": "分布式训练的计算与通信",
+          "content": "patterns/training-graph/index.html"
+        },
+        {
+          "label": "推理 DS V4.1",
+          "description": "DeepSeek V4.1-Flash · 输出与 DSpark",
+          "content": "patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/pattern.html",
+          "params": {
+            "level": "l0",
+            "layer": "39",
+            "theme": "dark",
+            "infoLayers": "",
+            "guide": "architecture",
+            "step": "7",
+            "choice": "0",
+            "phase": "prefill"
+          }
+        },
+        {
+          "label": "推理 DS V4 Pro",
+          "description": "DeepSeek V4-Pro · Decode 的 KV 压缩与状态更新",
+          "content": "patterns/deepseek-v4-walkthrough/index.html",
+          "params": {
+            "step": "4",
+            "choice": "0",
+            "attnLayer": "4",
+            "phase": "decode",
+            "theme": "dark",
+            "part": "state"
+          }
+        }
+      ]
     },
     {
       "id": "ai-infra-visual-framework-v2",

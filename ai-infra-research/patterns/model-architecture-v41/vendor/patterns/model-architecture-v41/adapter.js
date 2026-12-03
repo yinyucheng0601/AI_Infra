@@ -27,7 +27,14 @@ function project(data,state,model=global.PtoArchitectureModels.v41){
   let children=n.children,rows=n.layout?.rows;
   if(n.id===model.backbone){
    children=[map.get(layerId)];
-   if(model.foldLayerRanges){
+   if(state.guideOverview){
+    const split=20;
+    children=[n.children.slice(0,split),n.children.slice(split)].map((layers,i)=>({
+     ...n,id:'view/guide/'+(i?'decoder':'encoder'),kind:'module',children:[],foldedLayers:layers,
+     label:(i?'Decoder':'Causal Encoder')+' · L'+layers[0].attrs.layer_id+'–L'+layers.at(-1).attrs.layer_id,
+     attrs:{first:layers[0].attrs.layer_id,last:layers.at(-1).attrs.layer_id,count:layers.length},
+    }));
+   } else if(model.foldLayerRanges){
     const i=n.children.findIndex(child=>child.id===layerId);
     const range = (layers, suffix) => ({...n,id:'view/layers/'+suffix,repeatCount:layers.length,
      label:'Decoder Layers · L'+layers[0].attrs.index+'–L'+layers.at(-1).attrs.index,
@@ -36,7 +43,7 @@ function project(data,state,model=global.PtoArchitectureModels.v41){
     if(i<n.children.length-1)children.push(range(n.children.slice(i+1),'after'));
    }
    rows=children.map(c=>[c.id]);
-   n={...n,label:model.backboneLabel?.(state.layer)||n.label};
+   n={...n,label:state.guideOverview?'Transformer 主干 · 40 层':model.backboneLabel?.(state.layer)||n.label};
   }
   const built=children.map(c=>[c,build(c,n.id)]);const valid=new Set(children.map(c=>c.id));rows=(rows||children.map(c=>[c.id])).map(row=>row.filter(id=>valid.has(id))).filter(r=>r.length);
   const covered=new Set(rows.flat());children.filter(c=>!covered.has(c.id)).forEach(c=>rows.push([c.id]));

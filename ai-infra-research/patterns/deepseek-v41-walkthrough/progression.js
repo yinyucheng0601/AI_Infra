@@ -1,0 +1,278 @@
+// One model graph. A stage opens more of the hierarchy and chooses a camera target.
+(function (global) {
+  'use strict';
+  const layerId = n => 'v41/layer/' + n;
+  const main = layerId(24);
+  const col = 322, center = 1250, opWidth = 256;
+  function build(data, index, view) {
+    const {map, parents} = index;
+    const stage = view.overview ? 6 : view.step;
+    const nodes = [], bands = [], rows = [], aliases = new Map();
+    let row = -1;
+    function add(id, lane = 0, label, options = {}) {
+      const canonical = options.canonical || id;
+      const n = map.get(canonical);
+      if (!n) throw Error('架构资料缺少节点 ' + canonical);
+      const residual = /Residual (Add|Merge)|Add Shared Expert/.test(n.label);
+      const value = ['state','input','output'].includes(n.kind);
+      const valueVariant=value ? (n.stateType==='cache' ? 'kv-cache' : 'tensor') : undefined;
+      const text = label || n.displayLabel || n.label;
+      const node = {...n, id, label:text, operationName:n.label, canonical, row, lane,
+        height:residual ? 38 : value ? (valueVariant==='tensor' ? 35 : 38) : 46, valueVariant, width:residual ? 38 : opWidth, collapsed:false,
+        hideTypeLabel:true, selectable:true, tensorName:text, tensorDetail:n.attrs?.shape || '',
+        residualVariant:n.label.includes('HC Post') ? 'hc-merge' : residual ? 'add' : undefined, kind:value ? 'tensor' : n.kind,
+        colorKey:value ? 'io:state' : 'sem:linear', ...options};
+      if (node.category) {
+        node.kind='op'; node.presentation={...n.presentation,opCategory:node.category};
+      }
+      aliases.set(canonical, id);
+      nodes.push(node);
+      return node;
+    }
+    function next(id, lane, label, options) {
+      row++; rows.push({kind:'op'}); return add(id, lane, label, options);
+    }
+    function band(id, label, first, last, members) { bands.push({id,label,first,last,members}); }
+    function range(lo, hi) {
+      if (lo > hi) return;
+      const id = lo === hi ? layerId(lo) : 'view/layers/'+lo+'-'+hi;
+      const first=map.get(layerId(lo));
+      next(id, 0, lo === hi ? 'Block · L'+lo : 'Blocks · L'+lo+'–'+hi, {
+        canonical:first.id, attrs:lo===hi ? first.attrs : {first_layer:lo,last_layer:hi,count:hi-lo+1},
+      });
+      for (let i=lo;i<=hi;i++) aliases.set(layerId(i),id);
+    }
+    const compare = new Set();
+    if(stage >= 2 && view.attentionLayer !== 24) compare.add(view.attentionLayer);
+    if(stage >= 3 && view.cacheLayer !== 24) compare.add(view.cacheLayer);
+    if(stage >= 5) { compare.add(1); compare.add(14); }
+    if(view.overview) {
+      next('v41/tokens',0,'Token IDs'); add('v41/images',1,'图像');
+      next('v41/embed',0,'Token Embedding'); add('v41/vision',1,'Vision Encoder',{category:'attention'});
+      next('v41/merge',0,'合入视觉嵌入'); next('v41/expand',0,'展开四路 mHC');
+    } else if(stage >= 5) {
+      next('v41/tokens',0,'Token IDs'); add('v41/images',1,'图像');
+      next('v41/embed',0,'Token Embedding'); add('v41/vision/prep',1,'Resize / Patchify');
+      add('v41/hash',-1,'N-gram Hash',{category:'embedding'});
+      next('v41/vision/patch',1,'Patch Projection');
+      next('v41/vision/blocks',1,'ViT Blocks ×32',{category:'attention'});
+      next('v41/vision/norm',1,'Vision RMSNorm');
+      next('v41/vision/align',1,'Aligner',{category:'linear'});
+      band('v41/vision','Vision Encoder',row-4,row,nodes.filter(n=>n.id.startsWith('v41/vision/')));
+      next('v41/merge',0,'合入视觉嵌入'); next('v41/expand',0,'展开四路 mHC');
+    }
+    function cacheRef(producer, suffix, lane, label) {
+      const canonical = layerId(producer)+'/attn/'+suffix;
+      const display = '来自 L'+producer+' · '+label;
+      // When both layers are expanded the producer is already part of the same graph.
+      if(aliases.has(canonical)) return;
+      add('view/reference/'+canonical,lane,'L'+producer+' · '+label,{canonical,displayLabel:display});
+    }
+    function attention(n, cache) {
+      const a=layerId(n)+'/attn', first=row+1, start=nodes.length;
+      next(a+'/query',0,'Query 投影',{category:'linear'});
+      add(a+'/window/proj',1,'共享 KV 投影');
+      next(a+'/window/norm',1,'KV RMSNorm');
+      next(a+'/window/rope',1,'KV RoPE');
+      next(a+'/window/cache',1,'滑窗 KV Cache');
+      next(a+'/window/values',1,'窗口 KV');
+      if(n===2) {
+        add(a+'/compress',-1,'压缩历史',{category:'compress'});
+        next(a+'/cache',-1,'压缩主 KV'); add(a+'/index',0,'Sparse Indexer',{category:'topk'});
+      }
+      if(cache && (n===3 || n===24)) {
+        const producer=n===3 ? 2 : 20;
+        next(a+'/shared_kv',-1,'L'+n+' 读取 · 主 KV');
+        cacheRef(producer,'cache',-2,'主 KV');
+        if(n===3) {
+          next(a+'/shared_indices',0,'复用 Top-K'); cacheRef(2,'index/positions',-1,'Top-K');
+        } else {
+          next(a+'/index/shared_k',-1,'L24 读取 · Indexer K'); cacheRef(20,'index/cache',-2,'Indexer K');
+          add(a+'/index/q',0,'Indexer Query');
+          next(a+'/index/score',0,'Query × Index K');
+          next(a+'/index/top',0,'本层 Top-K');
+          next(a+'/index/positions',0,'选中位置');
+        }
+      }
+      next(a+'/sparse',0,n===0?'窗口注意力':'稀疏注意力');
+      next(a+'/output',0,'分组输出投影',{category:'linear'});
+      band(a,'L'+n+' · Attention',first,row,nodes.slice(start));
+    }
+    function experts() {
+      const a=main+'/moe', first=row+1, start=nodes.length;
+      const pool=next(a+'/experts',0,'路由专家',{atlasMoe:true,width:DeepSeekAtlasMoe.width,height:DeepSeekAtlasMoe.height});
+      rows[row].kind='moe';
+      aliases.set(a+'/gate',pool.id);
+      aliases.set(a+'/reduce',pool.id);
+      add(a+'/shared',0,'共享专家',{category:'router',sharedBranch:true});
+      next(a+'/join',0,'合入共享专家');
+      band(a,'L24 · MoE',first,row,nodes.slice(start));
+    }
+    function block(n) {
+      const l=layerId(n), detail=n===24 && stage>=1;
+      if(stage>=5 && [1,14].includes(n)) {
+        const first=row+1,start=nodes.length;
+        for(const [key,title] of [['lookup','N-gram 查表'],['kv','Key / Value 投影'],['gate','门控'],['add','Engram 合入']])
+          next(l+'/engram/'+key,0,title);
+        band(l+'/engram','L'+n+' · Engram',first,row,nodes.slice(start));
+        next(l+'/input',0,'X · L'+n+' 输入');
+        next(l,0,'Block · L'+n);
+        return;
+      }
+      next(l+'/input',0,'X · L'+n+' 输入');
+      for(const [sub,operator,label] of [['attention','attn','Attention'],['ffn','moe','FFN']]) {
+        const first=row+1,start=nodes.length;
+        if(detail) next(l+'/'+sub+'/mixes',0,'HC Mixes / Sinkhorn');
+        next(l+'/'+sub+'/pre',0,'HC Pre');
+        next(l+'/'+sub+'/norm',0,'RMSNorm');
+        if(operator==='attn' && stage>=2 && (n===24 || n===view.attentionLayer || n===3 && stage>=3)) attention(n,stage>=3);
+        else if(operator==='moe' && n===24 && stage>=4) experts();
+        else next(l+'/'+operator,0,operator==='attn'?'Attention':'MoE',{category:operator==='attn'?'attention':'router'});
+        next(l+'/'+sub+'/post',0,'HC Post');
+        band(l+'/'+sub,'L'+n+' · '+label+' 子层',first,row,nodes.slice(start));
+        const mid=operator==='attn';
+        next(l+(mid?'/middle':'/output'),0,mid?'Y · 子层间残差':'Z · L'+n+' 输出');
+      }
+    }
+    if(view.overview) {
+      range(0,19); range(20,39);
+      nodes.at(-2).label='Causal Encoder · L0–19'; nodes.at(-1).label='Decoder · L20–39';
+    } else if(compare.size || stage>=5) {
+      let lo=0;
+      for(const n of [...compare].sort((a,b)=>a-b)) {range(lo,n-1);block(n);lo=n+1;}
+      range(lo,23);
+    }
+    if(!view.overview) {
+      block(24);
+      // Only the consumer of the outgoing pre_mix is in scope at this boundary.
+      if(stage>=1) next(layerId(25)+'/attention/pre',0,'L25 Attention · HC Pre',{mixBoundary:true});
+    }
+    if(view.overview) {
+      next('v41/collapse',0,'收拢四路 mHC'); add('v41/main_hidden',1,'拼接 L37–39 特征');
+      next('v41/norm',0,'RMSNorm'); next('v41/head',0,'LM Head');
+      next('v41/logits',0,'Logits');next('v41/sample',0,'采样');next('v41/output',0,'输出 token');
+      next('v41/dspark',1,'DSpark');
+    } else if(stage>=6) {
+      range(25,36); range(37,37); range(38,38); range(39,39);
+      next('v41/collapse',0,'收拢四路 mHC'); add('v41/main_hidden',1,'拼接 L37–39 特征');
+      next('v41/norm',0,'RMSNorm'); add('v41/dspark/project',1,'草稿上下文投影');
+      next('v41/head',0,'LM Head');
+      next('v41/logits',0,'Logits'); next('v41/sample',0,'采样'); next('v41/output',0,'输出 token');
+      const first=row+1,start=nodes.length;
+      next('v41/dspark/input',1,'草稿输入'); next('v41/dspark/embed',1,'草稿嵌入');
+      for(let i=0;i<3;i++) next('v41/dspark/stage/'+i,1,'DSpark Stage '+i);
+      next('v41/dspark/head',1,'草稿预测头'); next('v41/dspark/result',1,'草稿 ID 与置信度');
+      band('v41/dspark','DSpark · forward_spec',first,row,nodes.slice(start));
+    }
+    const localFocus=view.lens && global.FlashCacheScenes?.bind(nodes,rows,view);
+    const h=layoutTrainingRows(rows,{opWidth,startY:38,gap:27,expertLayout:DeepSeekAtlasMoe.layout});
+    for(const n of nodes) { n.x=center+n.lane*col; n.y=rows[n.row].cy; if(n.sharedBranch) n.x+=DeepSeekAtlasMoe.width/2+166; }
+    // Visible groups retain their canonical identity as an operator expands into children.
+    const clusters=bands.map(b=>{
+      const left=Math.min(...b.members.map(n=>n.x-n.width/2));
+      const right=Math.max(...b.members.map(n=>n.x+n.width/2));
+      const outer=b.id.endsWith('/attention') || b.id.endsWith('/ffn');
+      const pad=outer?128:36;
+      const top=rows[b.first].y-(outer?31:25);
+      return {...map.get(b.id),id:b.id,label:b.label,x:left-pad,y:top,
+        width:right-left+2*pad,height:rows[b.last].y+rows[b.last].h+12-top,
+        parent:null,children:[],nodes:b.members.map(n=>n.id),collapsible:false,selectable:true};
+    }).sort((a,b)=>b.height-a.height);
+    const visible=new Map(nodes.map(n=>[n.id,n]));
+    const repMemo=new Map();
+    function rep(id) {
+      if(repMemo.has(id)) return repMemo.get(id);
+      const parent=parents.get(id);
+      const result=aliases.get(id) || (parent && rep(parent));
+      repMemo.set(id,result); return result;
+    }
+    const edges=new Map();
+    function connect(e,a,b,ids) {
+      if(!a || !b || a===b) return;
+      if(visible.get(a)?.mixBoundary || (visible.get(b)?.mixBoundary && e.tensor.name!=='pre_mix')) return;
+      // A folded run represents the residual-stream hand-off between its layers.
+      if((a.startsWith('view/layers/') || b.startsWith('view/layers/')) && e.semanticEdgeType!=='activation') return;
+      const key=a+'>'+b,prior=edges.get(key);
+      if(prior){prior.canonicalIds.push(...ids);return;}
+      const mixOutput=a.endsWith('/mixes') && e.semanticEdgeType==='control' ? e.tensor.name : undefined;
+      edges.set(key,{...e,id:'official/'+e.id,source:a,target:b,canonicalIds:ids,mixOutput});
+    }
+    for(const e of data.edges) connect(e,rep(e.source),rep(e.target),[e.id]);
+    // Compress the intervening index scoring operations into the score → Top-K link.
+    for(const n of nodes.filter(n=>n.id.endsWith('/index/score'))) {
+      const index=n.id.slice(0,-5);
+      const route=['score','weight','mask','filter','top'].map(s=>index+s);
+      const path=route.slice(1).map((id,i)=>data.edges.find(e=>e.source===route[i] && e.target===id));
+      if(path.every(Boolean)) connect(path[0],n.id,route.at(-1),path.map(e=>e.id));
+    }
+    const result={nodes,clusters,edges:[...edges.values()],width:center+col*2,height:h,metadata:{layer:24,bundleOffsets:[-4.2,-1.4,1.4,4.2]}};
+    route(result);
+    if(localFocus)global.FlashCacheScenes.connectHeader(result,localFocus);
+    const ids=prefix=>nodes.filter(n=>n.id.startsWith(prefix)).map(n=>n.id);
+    const L=layerId(view.layer);
+    const focus=[
+      [main+'/attention',main+'/ffn',main+'/input',main+'/output'],
+      [main+'/attention',main+'/ffn',main+'/input',main+'/output',layerId(25)+'/attention/pre'],
+      [L+'/attention/norm',L+'/attn',L+'/attention/post'],
+      [...ids(L+'/attn/shared'),...ids(L+'/attn/index/'),...nodes.filter(n=>n.id.startsWith('view/reference/'+layerId(view.layer===3?2:20))).map(n=>n.id),L+'/attn/sparse'],
+      [main+'/moe/experts',main+'/moe/shared',main+'/moe/join'],
+      view.open?.includes('v41/vision')?['v41/images','v41/tokens','v41/vision','v41/merge','v41/expand']:[L+'/engram',L+'/input'],
+      view.open?.includes('v41/dspark')?['v41/output','v41/dspark']:['v41/layer/39','v41/collapse','v41/head','v41/output','v41/main_hidden'],
+    ];
+    result.metadata.focus=localFocus ? [localFocus] : view.overview ? [...visible.keys()] : focus[view.step];
+    return result;
+  }
+  // Horizontal channels lie in the gaps between training rows. The middle
+  // segment takes a free column so that long dependencies never cross a glyph.
+  function route(graph) {
+    const byId=new Map(graph.nodes.map(n=>[n.id,n]));
+    const rails=[...new Set(graph.nodes.flatMap(n=>[n.x,n.x-n.width/2-16,n.x+n.width/2+16]))];
+    for(const e of graph.edges) {
+      const a=byId.get(e.source), b=byId.get(e.target);
+      const left=n=>({x:n.x-n.width/2,y:n.y}), right=n=>({x:n.x+n.width/2,y:n.y});
+      if(e.semanticEdgeType==='residual' && e.residualScope && graph.clusters.some(c=>c.id===e.residualScope)){
+        const cluster=graph.clusters.find(c=>c.id===e.residualScope);
+        const rail=cluster.x+14;
+        e.sourcePoint=left(a);e.targetPoint=left(b);
+        e.waypoints=[{x:rail,y:a.y},{x:rail,y:b.y}];
+        e.bundlePath=[e.sourcePoint,...e.waypoints,e.targetPoint];
+        e.residualLabel={x:rail-18,y:(a.y+b.y)/2,text:'B · 4×4 流间混合'};continue;
+      }
+      if(e.mixOutput) {
+        const read=e.mixOutput==='pre_mix';
+        const dy=read?-9:9, radius=a.height/2;
+        const sx=right(a).x-radius+Math.sqrt(radius*radius-dy*dy), sy=a.y+dy;
+        const tx=read?right(b).x:b.x+12;
+        const ty=read?b.y:b.y-Math.sqrt((b.height/2)**2-12**2);
+        const endY=read?ty:ty-14;
+        // Run beside the operator column and bypass any expanded attention or expert bank.
+        let rail=sx+(read?136:90);
+        for(const n of graph.nodes.filter(n=>n!==a && n!==b && n.y+n.height/2>sy && n.y-n.height/2<endY).sort((u,v)=>u.x-v.x)) {
+          if(n.x-n.width/2-8<rail && rail<n.x+n.width/2+8) rail=right(n).x+(read?38:16);
+        }
+        e.sourcePoint={x:sx,y:sy}; e.targetPoint={x:tx,y:ty};
+        e.waypoints=[{x:rail,y:sy},{x:rail,y:endY}];
+        if(!read) e.waypoints.push({x:tx,y:endY});
+        e.mixCaption={x:sx+8,y:sy+(read?-5:21),text:read?'下一子层读入':'本层写回'};
+        continue;
+      }
+      if(a.y===b.y) {
+        e.sourcePoint=a.x<b.x?right(a):left(a); e.targetPoint=a.x<b.x?left(b):right(b);
+        e.waypoints=[];continue;
+      }
+      const sign=Math.sign(b.y-a.y);
+      e.sourcePoint={x:a.x,y:a.y+sign*a.height/2};e.targetPoint={x:b.x,y:b.y-sign*b.height/2};
+      const y1=e.sourcePoint.y+sign*10, y2=e.targetPoint.y-sign*10;
+      const clear=x=>!graph.nodes.some(n=>n.y>Math.min(y1,y2) && n.y<Math.max(y1,y2) && Math.abs(n.x-x)<n.width/2+6);
+      const x=[a.x,b.x,...rails.slice().sort((u,v)=>Math.abs(u-a.x)+Math.abs(u-b.x)-Math.abs(v-a.x)-Math.abs(v-b.x))].find(clear);
+      e.waypoints=x===a.x && x===b.x ? [] : [{x:a.x,y:y1},{x,y:y1},{x,y:y2},{x:b.x,y:y2}];
+    }
+    for(const e of graph.edges) {
+      const a=byId.get(e.source),b=byId.get(e.target);
+      const carriesFour= /\/post$/.test(a.id) && b.valueVariant || a.valueVariant && /\/(input|middle)$/.test(a.id) && /\/(pre|mixes)$/.test(b.id);
+      if(carriesFour) e.bundlePath=[e.sourcePoint,...e.waypoints,e.targetPoint];
+    }
+    graph.metadata.routingFailures=graph.edges.filter(e=>e.waypoints.some(p=>!Number.isFinite(p.x))).map(e=>e.id);
+  }
+  global.DeepSeekProgression={build,route};
+})(window);

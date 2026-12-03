@@ -374,3 +374,5 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--focus-ring); o
 .has-entries:focus-within{box-shadow:var(--shadow-sm)}
 .entry-tip{display:none;position:absolute;bottom:calc(100% + 8px);left:0;width:max-content;max-width:240px;padding:8px 10px;border-radius:8px;background:var(--foreground);color:var(--background);font-size:12px;pointer-events:none;z-index:2}
 .card-entry:hover .entry-tip,.card-entry:focus-visible .entry-tip{display:block}
+
+.card-contract{margin-inline-start:auto;font:var(--type-caption);color:var(--foreground-secondary);text-decoration:underline;text-underline-offset:3px}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSeek V4 Pro · 架构讲解</title>
+<link rel="stylesheet" href="../model-architecture-v41/vendor/tokens/foundation.css">
+<link rel="stylesheet" href="../model-architecture-v41/vendor/tokens/semantic.css">
+<link rel="stylesheet" href="../model-architecture-v41/vendor/tokens/components.css">
+<link rel="stylesheet" href="../model-architecture-v41/vendor/css/style.css">
+<link rel="stylesheet" href="../model-architecture-v41/vendor/patterns/model-graphviz/pattern.css">
+<link rel="stylesheet" href="../model-architecture-v41/vendor/patterns/model-architecture-v4/pattern.css">
+<link rel="stylesheet" href="../../methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.css">
+<link rel="stylesheet" href="../model-architecture-v41/vendor/patterns/model-architecture-v41/pattern.css">
+<link rel="stylesheet" href="../../reports/llm-compute/diagram-legend-library/inference-value-glyph.css">
+<link rel="stylesheet" href="../deepseek-v41-walkthrough/guide.css">
+<link rel="stylesheet" href="compressor-state.css">
+<style>
+.has-deepseek-guide #viewport{clip-path:none}
+.has-deepseek-guide .v41-zoom-dock{z-index:5}
+#compressor-views{margin-top:8px}
+#compressor-views[hidden]{display:none}
+.deepseek-guide-copy{pointer-events:none;isolation:isolate}
+.deepseek-guide-transport::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+}
+.deepseek-guide-transport::before{
+  inset:-10px -34px -18px;
+  background:linear-gradient(transparent,var(--background) 36%);
+}
+.deepseek-guide-copy :is(button,select){pointer-events:auto}
+
+.v41-actions a,.v41-actions button{color:var(--foreground);font:var(--type-body-sm);padding:6px 10px}
+#inspector{bottom:auto;max-height:65vh;background:var(--background)}
+#details{max-height:none}#details a{color:var(--foreground)}
+</style>
+</head><body>
+<main class="v4-preview v41-workspace">
+<header class="v41-identity"><h1>DeepSeek V4</h1><span class="version">Pro · 1.6T / A49B</span></header>
+<nav class="v41-actions" aria-label="来源与显示"><div class="v41-controls" data-liquid-glass="control">
+<a href="https://github.com/CalvinXKY/InfraTech/blob/main/models/deepseek_v4/deepseek_v4_architecture.jpg" target="_blank" rel="noopener" data-control-tip="查看 InfraTech 高清架构图">架构原图 ↗</a>
+<button id="theme" type="button" aria-label="切换浅色模式" data-control-tip="切换浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="v41-theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></g><path class="v41-theme-moon" d="M20.6 15.1A8.7 8.7 0 0 1 8.9 3.4 8.7 8.7 0 1 0 20.6 15.1Z"/></svg></button>
+</div></nav>
+<section class="v4-preview__stage"><div id="graph" class="pto-dv4-architecture is-report-architecture pto-model-graphviz-pattern-page"><div id="viewport" tabindex="0" aria-label="可拖动画布，滚轮缩放"><div id="canvas"></div></div></div>
+<aside id="inspector" class="panel-shell" data-liquid-glass="panel" aria-labelledby="inspector-title" hidden>
+<header><strong id="inspector-title"></strong><button id="close-source" class="btn btn-ghost btn-sm" data-control-tip="关闭节点详情" aria-label="关闭节点详情">×</button></header><div id="details"></div></aside></section>
+<nav class="v41-zoom-dock" data-liquid-glass="control" aria-label="画布缩放">
+<button id="zoom-out" aria-label="缩小" data-control-tip="缩小画布">−</button><button id="zoom-in" aria-label="放大" data-control-tip="放大画布">+</button><button id="fit" data-control-tip="适配当前步骤">适应</button></nav>
+<div id="compressor-views" class="deepseek-guide-choices" role="group" aria-label="计算图局部视图" hidden></div>
+</main><div class="v41-control-tooltip" id="tip" role="tooltip" hidden></div>
+<script src="../model-architecture-v41/vendor/patterns/model-graphviz/pattern.js"></script>
+<script src="../../reports/llm-compute/diagram-legend-library/op-icons.js"></script>
+<script src="../../reports/llm-compute/diagram-legend-library/op-glyph.js"></script>
+<script src="../../reports/llm-compute/diagram-legend-library/tensor-role-glyph.js"></script>
+<script src="../../reports/llm-compute/diagram-legend-library/inference-value-glyph.js"></script>
+<script src="../model-architecture-v41/vendor/patterns/model-architecture-v41/decorate.js"></script>
+<script src="../model-architecture-v41/vendor/patterns/model-architecture-v41/information-layers.js"></script>
+<script src="../training-graph/playback-track.js"></script>
+<script src="../training-graph/graph-layout.js"></script>
+<script src="../training-graph/graph-renderer.js"></script>
+<script src="../training-graph/expert-glyph.js"></script>
+<script src="../npu-memory-atlas/variants/index_comm/approved-glyphs.js"></script>
+<script src="../npu-memory-atlas/variants/index_training/expert-layout.js"></script>
+<script src="../model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4.js"></script>
+<script src="../deepseek-v41-walkthrough/atlas-moe-source.js"></script>
+<script src="../deepseek-v41-walkthrough/atlas-moe.js"></script>
+<script src="../deepseek-v41-walkthrough/progression.js"></script>
+<script src="../deepseek-v41-walkthrough/scene-renderer.js"></script>
+<script src="stages.js"></script>
+<script src="../deepseek-v41-walkthrough/guide.js"></script>
+<script src="compressor-state.js"></script>
+<script src="operation-details.js"></script>
+<script src="graph.js"></script>
+<script src="../../methods/design-spatial-systems-ui/assets/liquid-glass-controls/liquid-glass.js"></script>
+<script src="preview.js"></script>
+</body></html>
