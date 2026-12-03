@@ -116,11 +116,7 @@
     }
     for(const id of Object.keys(labels)) {
       const button = html('button','');
-      if(fronts.has(id)){
-        button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#121212"/><path d="M8 7.2v4.1M8 4.6v.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>'+labels[id]+'</span>';
-      }else{
-        button.textContent = labels[id];
-      }
+      button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#121212"/><path d="M8 7.2v4.1M8 4.6v.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>'+labels[id]+'</span>';
       button.type = 'button';
       button.dataset.id = id;
       button.dataset.tooltip = '在对应结构展开 '+labels[id];

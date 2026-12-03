@@ -26,18 +26,15 @@
 .s369-pins button {
   position:absolute;
   pointer-events:auto;
-}
-.s369-pins.is-animating button {
-  transition:left 280ms cubic-bezier(.22,1,.36,1), top 280ms cubic-bezier(.22,1,.36,1), background-color 180ms ease;
-}
-.s369-pins button[data-id="1"],
-.s369-pins button[data-id="B1"] {
   display:inline-flex;
   align-items:center;
   gap:5px;
   padding:3px 9px 3px 4px;
   background:#FF9500;
   color:#121212;
+}
+.s369-pins.is-animating button {
+  transition:left 280ms cubic-bezier(.22,1,.36,1), top 280ms cubic-bezier(.22,1,.36,1), background-color 180ms ease;
 }
 .s369-pins button svg { width:15px; height:15px; flex:none; color:#FF9500; }
 .s369-pins button[aria-expanded=true] { background:#fff; color:#121212; }
