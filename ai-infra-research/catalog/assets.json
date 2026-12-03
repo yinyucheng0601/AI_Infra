@@ -58,7 +58,7 @@
       "title": "分布式训练 · 计算与通信",
       "type": "pattern",
       "form": "交互 Pattern",
-      "summary": "从 Transformer 训练计算展开 TP/SP 与 MoE/EP，联动 Rank、灵衢部署拓扑和通信 TraceView，核查分片、专家归属与通信类型。",
+      "summary": "从一个基础 Transformer Block 逐步展开前向、反向、TP/SP、MoE/EP 与固定 Rank 的多卡训练部署，最后沿同一对象核查灵衢设备与通信路径。",
       "designValue": "以稳定对象身份、渐进展开、参数轨道和自动聚焦连接模型结构、计算依赖与 Rank 部署。",
       "outline": [
         "模型结构 → 前向 → 输入与参数梯度",
@@ -114,7 +114,8 @@
           "patterns/training-graph/TEMPLATE.md"
         ],
         "renderer": [
-          "patterns/training-graph/rank-pattern/coordinate-binding.js"
+          "patterns/training-graph/demo.js",
+          "patterns/training-graph/graph-model.js"
         ]
       }
     },
@@ -207,7 +208,7 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/methods/ai-infra-visualization/SKILL.md",
-          "sha256": "8c4d8211a026c2a9b1980b260e3da024b48bebe8a7c5276be502300bb584d043",
+          "sha256": "0ab4b3482074b775c4994ddf66c4d886690feb96875db280883c44b26ff3e3b7",
           "url": null,
           "revision": null
         }
@@ -938,6 +939,96 @@
       "author": "Yucheng"
     },
     {
+      "id": "device-perf-lane",
+      "title": "Device Perf Lane · 设备性能泳道",
+      "type": "pattern",
+      "form": "交互 Pattern",
+      "summary": "在共享时间轴上查看 Task、Block、AIC/AIV 物理核与执行特征，通过 Perf Lane Kit 接入新的运行记录。",
+      "designValue": "从性能特征 Tag 定位核上执行区间，用任务身份连接泳道、详情和关键路径。",
+      "outline": [
+        "AIC/AIV 物理核与 Task 泳道",
+        "并发宽度和执行特征",
+        "关键路径与任务证据",
+        "语义着色的 Kernel 结果 Tag"
+      ],
+      "domains": [
+        "AI Infra",
+        "PyPTO",
+        "Profiling"
+      ],
+      "topics": [
+        "operators",
+        "visual",
+        "experience"
+      ],
+      "media": [
+        "web"
+      ],
+      "status": "reviewed",
+      "visibility": "internal",
+      "content": "patterns/device-perf-lane/index.html",
+      "sources": [
+        {
+          "repository": "pypto",
+          "url": null,
+          "path": "Design/device-perf-lane/index-focus.html",
+          "revision": null,
+          "sha256": "c87bf52a9bc93bc33ccddc7c632ecec24484c584ce05471815effbaa2f558c81"
+        },
+        {
+          "repository": "pypto",
+          "url": null,
+          "path": "Design/device-perf-lane/task-semantic-icons.js",
+          "revision": null,
+          "sha256": "59854a127aeda69a9ff941a194e47cfc2eff704e0850972d0979bfa6b9cb5f8f"
+        },
+        {
+          "repository": "pypto",
+          "url": null,
+          "path": "Design/perf-lane-kit/server.js",
+          "revision": null,
+          "sha256": "8fa16e74e01dd7e45fce45fd4b2e02ec4e4d30b1acb45ba5be923fb1e98b0f5e"
+        },
+        {
+          "repository": "pypto",
+          "url": null,
+          "path": "Design/perf-lane-kit/src/data.js",
+          "revision": null,
+          "sha256": "d0b805b9970a5e92afd8d3cc9964973fdc59d9461e3c79451a8f327f9606b98f"
+        },
+        {
+          "repository": "pypto",
+          "url": null,
+          "path": "Design/perf-lane-kit/README.md",
+          "revision": null,
+          "sha256": "124905273c6465ba0ebb63a37de13c3ef04d5612eddf68e42be325f4faf3d36b"
+        }
+      ],
+      "validation": [
+        "2026-12-03：登记原聚焦版与 Perf Lane Kit 启动契约，按截图核对结果 Tag 的形状、特征色和 MatMul 图元。"
+      ],
+      "related": [
+        "csa-swimlane",
+        "critical-path-swimlane",
+        "diagram-legend-library"
+      ],
+      "reviewedAt": "2026-12-03",
+      "author": "PyPTO Design",
+      "templateManifest": "patterns/device-perf-lane/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/device-perf-lane/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/device-perf-lane/launch.json"
+        ],
+        "component": [
+          "patterns/device-perf-lane/tag.js",
+          "patterns/device-perf-lane/tag.css"
+        ]
+      }
+    },
+    {
       "id": "critical-path-swimlane",
       "title": "Inference Request · 推理请求",
       "form": "交互 Pattern",
@@ -1180,7 +1271,7 @@
           "path": "ai-infra-research/patterns/pass-error-cases/index.html",
           "url": null,
           "revision": null,
-          "sha256": "ecf3836a5af3b28b3282fb343781ac062462c868d79fd306c61bdce5a5a0845c"
+          "sha256": "46b347e865b443bec21e739cb767883ebd73b757e20a98f7a7c86e864e9c5637"
         },
         {
           "repository": "PyPTO3-main",
@@ -1822,7 +1913,15 @@
       ],
       "reviewedAt": "2026-11-26",
       "author": "Yucheng",
-      "templateRef": "training-rank-shard-topology"
+      "integrationResources": {
+        "usageContract": [
+          "patterns/npu-memory-atlas/RANK-TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/training-graph/rank-pattern/coordinate-binding.js"
+        ]
+      },
+      "templateManifest": "patterns/npu-memory-atlas/rank-pattern.json"
     },
     {
       "id": "npu-memory-atlas-training",

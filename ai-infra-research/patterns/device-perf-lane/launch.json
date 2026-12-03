@@ -1,0 +1,10 @@
+{
+  "repository": "pypto",
+  "workingDirectory": ".",
+  "entry": "Design/perf-lane-kit/server.js",
+  "argv": ["rtk", "node", "Design/perf-lane-kit/server.js", "--run", "<run-directory-or-zip>"],
+  "sampleArgv": ["rtk", "node", "Design/perf-lane-kit/server.js"],
+  "input": ["PyPTO run directory", "dfx_outputs directory", "focus-export directory or ZIP"],
+  "browserImport": "perf-lane.v1",
+  "views": ["combined", "lane", "path", "critical"]
+}

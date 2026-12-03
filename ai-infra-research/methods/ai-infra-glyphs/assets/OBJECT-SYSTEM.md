@@ -67,3 +67,7 @@ const presentation = {
 [图元预览](filled-tensor-preview.html)直接使用 [实色图元 renderer](tensor-role-glyph.js)。调用必须声明 `variant: 'tensor'` 或 `variant: 'kv-cache'`，并传入对象 ID、标签、角色色和适用尺寸。Tensor 使用方格，KV Cache 使用圆点。底板沿用角色色且填充不透明度为 75%，格子或圆点不透明，标签使用黑字。尺寸只改变可排布的单元数，双行标签通过 `metadata` 提供。缩略图通过同一入口传入紧凑尺寸，纹理不编码元素数量。逐元素检查视图保留独立的采样或数值渲染。
 
 层内 OP 使用 `PtoOpGlyph.render({…, theme: "light"})` 取得浅色默认值（填充 `#d5d5d5`、文字 `#161616`）。省略主题时使用深色默认值。宿主仍可通过 `--op-glyph-fill`、`--op-glyph-ink` 提供交互状态。
+
+### 推理层栈的 Tensor 与 KV Cache
+
+模型架构图需要对齐 Inference Layer Stack 时，使用该页共用的 [绘制函数](inference-value-glyph.js) 与 [样式](inference-value-glyph.css)。调用 `PtoInferenceValueGlyph.append(parent, {variant, id, x, y, width, height, label})`。激活张量使用 `tensor` 的蓝色方格。持久缓存使用 `kv-cache` 的圆点，常规宽度为单排，紧凑宽度为双排。两者均使用居中标签。[推理层栈视觉基准](../../../../layer_stack/inference-layer-stack.html) 已登记在 [Tensor 迁移清单](TENSOR-MIGRATION.md)。

@@ -1,0 +1,20 @@
+{
+  "id": "training-visualization-integrated-v2",
+  "entry": "variants/index_training.html",
+  "usageContract": "RANK-TEMPLATE.md",
+  "template": {
+    "id": "training-rank-shard-topology",
+    "input": "Rank world, ordered TP/PP/CP/EP/replica dimensions, layer ranges, and expert partition rules",
+    "binding": "../training-graph/rank-pattern/coordinate-binding.js",
+    "instances": [
+      {
+        "entry": "variants/index_training.html",
+        "data": "variants/index_comm/rank-model.js"
+      },
+      {
+        "entry": "variants/index_comm.html",
+        "data": "variants/index_comm/rank-model.js"
+      }
+    ]
+  }
+}

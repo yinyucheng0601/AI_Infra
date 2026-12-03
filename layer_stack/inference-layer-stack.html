@@ -278,12 +278,17 @@
 <link rel="stylesheet" href="canvas-layout.css">
 <script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/op-icons.js"></script>
 <script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/op-glyph.js"></script>
+<link rel="stylesheet" href="../ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.css">
+<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.js"></script>
 <link rel="stylesheet" href="../ai-infra-research/patterns/serving-address-and-projection/pattern.css">
 <link rel="stylesheet" href="serving-369.css">
+<link rel="stylesheet" href="eplb-overlay.css">
 <script src="../ai-infra-research/patterns/serving-address-and-projection/pattern.js"></script>
 <script src="serving-369-data.js"></script>
 <script src="layer-neighbor-dock.js"></script>
 <script src="serving-369.js"></script>
+<script src="eplb-data.js"></script>
+<script src="eplb-overlay.js"></script>
 
 
 
@@ -1855,8 +1860,8 @@ function setFrontZoom(scale,anchor){
  frontGraph.setAttribute('viewBox',`${x} ${y} ${frontBaseWidth/next} ${frontBaseHeight/next}`);
  frontZoom=next;
 }
-function viewportMinZoom(){return servingAtlas369?.active() ? .05 : .5;}
-function boundSceneZoom(scale){return Math.max(viewportMinZoom(),Math.min(servingAtlas369?.active()?8:4,scale));}
+function viewportMinZoom(){return (servingAtlas369?.active()||eplbAtlasOverlay?.active()) ? .05 : .5;}
+function boundSceneZoom(scale){return Math.max(viewportMinZoom(),Math.min((servingAtlas369?.active()||eplbAtlasOverlay?.active())?8:4,scale));}
 function fitFrontGraph(apply=true){
  const rect=frontGraph.getBoundingClientRect();if(!rect.width||!rect.height)return;
  const token=get('token-workspace');
@@ -1984,29 +1989,7 @@ zoomScene.addEventListener('wheel',event=>{
 // Icon paths from the formal diagram legend library, op-icons.js.
 // Vendored semantic graph from Compute Explorer; source IDs/edges retained.
 const paSemanticGraph=window.PTO_PYPA_SEMANTIC_GRAPH;
-/* Tensor role glyph: dataTiles copied from AI Infra training report P02.
- * Source: reports/llm-compute/training-parallel-communication-v1.html
- * Formal library variant: system-value / data-1 (数据角色).
- * Uses the host role palette; texture does not encode element count. */
-(function(root){
-'use strict';
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function dataTiles(x,y,w,h,color){
- const pad=4,gap=1.2,rows=h>40?4:2,cell=(h-2*pad-(rows-1)*gap)/rows;
- const cols=Math.max(1,Math.round((w-2*pad+gap)/(cell+gap)));
- const cw=(w-2*pad-(cols-1)*gap)/cols;let tiles='';
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)tiles+=`<rect class="data-tile" x="${x+pad+c*(cw+gap)}" y="${y+pad+r*(cell+gap)}" width="${cw}" height="${cell}" fill="${color}"/>`;
- return `<g pointer-events="none">${tiles}</g>`;
-}
-function render({id,label,metadata='',color,width=280}){
- const w=width,h=metadata?64:35;
- // Four rows of square cells; the texture remains independent of tensor shape.
- const fit=(value,size)=>Math.min(size,(w-24)/Math.max(1,[...String(value)].reduce((n,c)=>n+(c.charCodeAt(0)>255?1:.56),0)));
- const text=(value,y,size)=>`<text x="${w/2}" y="${y}" text-anchor="middle" fill="${color}" style="font-size:${fit(value,size)}px;paint-order:stroke;stroke:#131313;stroke-width:2px;stroke-linejoin:round">${esc(value)}</text>`;
- return `<svg class="ai-role-tensor" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc([label,metadata].filter(Boolean).join(' · '))}"><g data-object="${esc(id)}"><rect class="ai-role-outline" x=".6" y=".6" width="${w-1.2}" height="${h-1.2}" rx="6" fill="#131313" stroke="${color}" stroke-width="1.2"/>${dataTiles(0,0,w,h,color)}${text(label,metadata?29:23,15)}${metadata?text(metadata,46,12):''}</g></svg>`;
-}
-root.PtoTensorRoleGlyph=Object.freeze({render});
-})(window);
+window.PtoTensorRoleGlyph=window.PtoInferenceValueGlyph;
 
 /* Reusable SVG grammar. No DOM or report runtime dependency. */
 (function(root){
@@ -2079,20 +2062,6 @@ const api={tokens,rankBoard,data,memory,node,edge,wrap,render};if(typeof module!
 
 window.VisualSystem=globalThis.VisualSystem;
 
-function appendCacheGlyph(parent,x,y,width,height,label){
- parent.append(el('rect',{x,y,width,height,rx:6,class:'cache-body'}));
- const rows=width<80?2:1;
- const columns=rows===2?3:Math.round(width/(height*.83));
- const pitch=(width-8)/columns;
- const radius=Math.min(pitch*.45,height*(rows===2?.205:.34));
- for(let row=0;row<rows;row++){
-  for(let col=0;col<columns;col++){
-   parent.append(el('circle',{cx:x+4+(col+.5)*pitch,cy:y+height*(row+.5)/rows,r:radius,class:'cache-dot'}));
-  }
- }
- parent.append(el('text',{x:x+width/2,y:y+height/2,'text-anchor':'middle',
-  'dominant-baseline':'middle','font-size':width<80?14:16,class:'cache-label'},label));
-}
 function appendResidualGlyph(parent,x,y,width,height,label,hc=false){
  const group=el('g',{'data-tooltip':label,tabindex:0});
  group.style.setProperty('--residual-fill','var(--bg)');
@@ -2101,25 +2070,20 @@ function appendResidualGlyph(parent,x,y,width,height,label,hc=false){
  parent.append(group);return group;
 }
 function appendGlyph(parent,x,y,width,height,label,role){
- if(role==='cache'){const glyph=el('g');appendCacheGlyph(glyph,x,y,width,height,label);parent.append(glyph);return glyph;}
- const tensor=['activation','pa-data','pa-state'].includes(role);
- const color=role==='pa-state'?'#FFB91B':'#8BD7FC';
- const glyph=el('g');
- if(!tensor){
-  glyph.style.setProperty('--op-glyph-fill','var(--op)');
-  glyph.style.setProperty('--op-glyph-ink','var(--ink)');
-  glyph.innerHTML=window.PtoOpGlyph.render({id:'op-'+role,category:role==='accumulation'?'reduce':role,label,x,y,width,height:34});
- }else{
-  glyph.style.setProperty('--data-role',color);
-  const host=el('svg',{x,y,width,height:35,viewBox:`0 0 ${width} 35`,overflow:'visible'});
-  host.innerHTML=window.PtoTensorRoleGlyph.render({id:'tensor-'+role,label,color,width});glyph.append(host);
+ if(['cache','activation','pa-data','pa-state'].includes(role)){
+  return window.PtoInferenceValueGlyph.append(parent,{variant:role==='cache'?'kv-cache':'tensor',
+   id:'tensor-'+role,x,y,width,height,label,color:role==='pa-state'?'#FFB91B':'#8BD7FC'});
  }
+ const glyph=el('g');
+ glyph.style.setProperty('--op-glyph-fill','var(--op)');
+ glyph.style.setProperty('--op-glyph-ink','var(--ink)');
+ glyph.innerHTML=window.PtoOpGlyph.render({id:'op-'+role,category:role==='accumulation'?'reduce':role,label,x,y,width,height:34});
  parent.append(glyph);return glyph;
 }
 
 // Layer navigation does not create a second input/output inspector.
 const observationSizeObserver=new ResizeObserver(()=>{const panel=get('token-workspace'),hardware=get('lingqu-workspace'),trace=get('trace-workspace');document.documentElement.style.setProperty('--token-clearance',Math.max(panel.hidden?0:panel.getBoundingClientRect().height,hardware.hidden?0:hardware.getBoundingClientRect().height,trace.hidden?0:trace.getBoundingClientRect().height)+'px');if(!panel.hidden&&isQwen())renderExecutionWorkspace();});observationSizeObserver.observe(get('token-workspace'));observationSizeObserver.observe(get('lingqu-workspace'));observationSizeObserver.observe(get('trace-workspace'));
-let servingAtlas369;
+let servingAtlas369, eplbAtlasOverlay;
 function renderArchitectureDetail(){
  get('architecture-layer').textContent='L'+selected+' · '+model.decoder+' · '+kinds[ratios[selected]];
  get('architecture-prev').disabled=selected===0;
@@ -2331,6 +2295,7 @@ function renderFront(kind) {
  const moe=svg.querySelector('[data-node-id="moe"]');
  moe.dataset.tooltip='MoE · Top-6 路由专家 + 1 共享专家';moe.setAttribute('tabindex','0');
  servingAtlas369?.annotateFront(svg);
+ eplbAtlasOverlay?.annotateFront(svg);
  renderArchitectureDetail();
 
 }
@@ -3818,7 +3783,7 @@ document.addEventListener('pointerout',()=>tip.hidden=true);document.addEventLis
 get('model-select').onchange=()=>{
  const resume=playback!==null;pausePlayback();
  if(viewIndex===1){viewIndex=returnView;document.body.classList.remove('front-view','request-inspecting');syncFrontVisibility();}
- modelId=get('model-select').value;servingAtlas369?.syncModel();get('trace-mode').hidden=modelId==='qwen';if(modelId==='qwen')setTracePanel(false);traceStageKey=null;document.body.classList.toggle('ds-profile',modelId==='deepseek');model=modelSpecs[modelId];ratios=model.ratios;lastLayer=ratios.length-1;
+ modelId=get('model-select').value;servingAtlas369?.syncModel();eplbAtlasOverlay?.syncModel();get('trace-mode').hidden=modelId==='qwen';if(modelId==='qwen')setTracePanel(false);traceStageKey=null;document.body.classList.toggle('ds-profile',modelId==='deepseek');model=modelSpecs[modelId];ratios=model.ratios;lastLayer=ratios.length-1;
  setRankPrimary(false,false);selectedRank=0;requestSteps=isQwen()?qwenRequestSteps:dsRequestSteps;positions.prefill=isQwen()?131:8191;positions.decode=isQwen()?132:8191;dsRequest=0;requestIndex=0;paExpanded=false;paReturnCamera=null;observationMode="tokens";executionSelection={block:null,task:null};mappingTask=null;mappingView=null;mappingProgress=0;cancelAnimationFrame(mappingMotion);taskReturnCamera=null;paCaseSelection=null;buildRequestButtons();
  stageStride=ratios.length;requestAxis.max=requestSteps.length*stageStride-1;
  if(animationFrame)cancelAnimationFrame(animationFrame);animationFrame=0;lastFrameTime=0;hovered=null;
@@ -3852,7 +3817,7 @@ function captureSceneState(){
   inspectedToken,inspectedRange,cacheFocus};
 }
 function saveSceneState(force=false){
- if(restoringScene||cameraTransition||servingAtlas369?.active()||(!force&&document.hidden))return;
+ if(restoringScene||cameraTransition||servingAtlas369?.active()||eplbAtlasOverlay?.active()||(!force&&document.hidden))return;
  try{localStorage.setItem(sceneStateKey,JSON.stringify(captureSceneState()));}catch{}
 }
 function scheduleSceneSave(){clearTimeout(sceneSaveTimer);sceneSaveTimer=setTimeout(saveSceneState,250);}
@@ -3897,8 +3862,9 @@ if(initialInvocation){
  let storedScene=null;try{storedScene=JSON.parse(localStorage.getItem(sceneStateKey));}catch{}
  if(!restoreSceneState(storedScene)&&!document.hidden)togglePlayback();
 }
+let atlasHost;
 if(window.ServingAtlas369){
- servingAtlas369=window.ServingAtlas369.mount({
+ servingAtlas369=window.ServingAtlas369.mount(atlasHost={
   capture:()=>({...captureSceneState(),rankGraph:rankGraphOpen(),inline:document.body.classList.contains('request-inspecting')}),
   available:()=>!isQwen(),
   ensureAvailable(){
@@ -3920,7 +3886,7 @@ if(window.ServingAtlas369){
    if(!front&&viewIndex===1)document.body.classList.remove('request-inspecting');
    setViewInstant(front?1:0);
    this.refresh();
-   const focus=servingAtlas369.focusBox();
+   const focus=eplbAtlasOverlay?.active()?eplbAtlasOverlay.focusBox():servingAtlas369.focusBox();
    if(focus)this.frame(front,focus);
    updateViewportReadout();
   },
@@ -3952,8 +3918,16 @@ if(window.ServingAtlas369){
  });
  renderFront(kinds[ratios[selected]]);
  paintRequestLinks();
+ if(window.EplbAtlasOverlay&&atlasHost){
+  eplbAtlasOverlay=window.EplbAtlasOverlay.mount({
+   ...atlasHost,
+   onBeforeOpen(){if(servingAtlas369?.active())servingAtlas369.back();},
+   isOtherActive:()=>Boolean(servingAtlas369?.active())
+  });
+  eplbAtlasOverlay?.annotateFront(get('front-graph'));
+ }
  const experiment=new URLSearchParams(location.search).get('experiment');
- if(experiment)requestAnimationFrame(()=>requestAnimationFrame(()=>servingAtlas369.open(experiment)));
+ if(experiment)requestAnimationFrame(()=>requestAnimationFrame(()=>experiment==='eplb'?eplbAtlasOverlay?.open():servingAtlas369.open(experiment)));
 }
 for(const type of ['click','input','change','pointerup','keyup','wheel'])document.addEventListener(type,scheduleSceneSave,{passive:true});
 window.addEventListener('beforeunload',()=>saveSceneState());

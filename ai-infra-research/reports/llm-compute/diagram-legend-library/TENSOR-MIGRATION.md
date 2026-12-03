@@ -12,7 +12,7 @@
 | Training Integrated V2 · 层面缩略图 | `patterns/npu-memory-atlas/variants/index_training/stack-face-source.js` | 已接入，保留训练层结构与异常提示 |
 | Paged Attention Graph · 数据节点 | `js/studio-graph-legend-skin.js` | 已接入方格 Tensor 和圆点 KV Cache，节点尺寸及语义关系沿用原图 |
 | PanGu Layer Atlas · 层内图 | `layer_stack/layer-front.js` 和 `pangu-layer-stack_副本.html` | 已接入，共用层内图的旧回退已删除 |
-| Inference Layer Stack · 层面、层内图和 KV Cache | `layer_stack/inference-layer-stack.html` 与同名 CSS | 保留已确认的视觉基准 |
+| Inference Layer Stack · 层面、层内图和 KV Cache | [推理层栈图元](inference-value-glyph.js) 与 [样式](inference-value-glyph.css) | 保留已确认的视觉基准；DeepSeek V4.1 渐进讲解复用同一入口 |
 | Reduction Memory Inspector · 应用上下文图 | `patterns/reduction-memory-inspector/index.html` 的 `renderScope` | `tensor` 已接入 |
 | LogSumExp Case 5 · 应用上下文图 | `prototypes/logsumexp-case5/build.py`、`page.html`、`visual-contract.json` | 已重建离线页，六个作用域 Tensor 通过 SVG 检查，逐元素模型验证通过 |
 | Reduction Memory Inspector · 算子数据与索引检查 | 同页的逐元素映射与选择 | 保留元素级渲染 |

@@ -1,0 +1,13 @@
+{
+  "id": "device-perf-lane",
+  "entry": "index.html",
+  "usageContract": "TEMPLATE.md",
+  "template": {
+    "id": "device-perf-lane",
+    "input": "A PyPTO run or focus export for the Kit launcher, or perf-lane.v1 JSON in the browser. The Library entry previews the result tag and provides the Kit launch command.",
+    "binding": "launch.json",
+    "instances": [
+      {"entry": "index.html", "data": "tag-example.js"}
+    ]
+  }
+}

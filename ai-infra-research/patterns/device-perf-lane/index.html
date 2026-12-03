@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device Perf Lane · 设备性能泳道</title>
+<link rel="stylesheet" href="tag.css">
+<style>
+  :root { color-scheme: dark; background: #141414; color: #efefef; font: 15px/1.65 system-ui, sans-serif; }
+  body { margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px; }
+  h1 { margin: 0; font-size: clamp(26px, 6vw, 42px); letter-spacing: -.03em; }
+  h2 { margin: 32px 0 8px; font-size: 18px; }
+  p { color: #bdbdbd; }
+  pre { padding: 14px; background: #252525; overflow: auto; border-radius: 8px; }
+  a { color: #e3d8fa; }
+  figure { margin: 12px 0; padding: 24px 20px; background: #111; border-radius: 12px; }
+  figure svg { display: block; max-width: 100%; height: auto; }
+  figcaption { margin-top: 12px; color: #bdbdbd; font-size: 13px; }
+</style>
+<main>
+  <h1>Device Perf Lane</h1>
+  <p>用 Perf Lane Kit 查看 PyPTO 运行数据里的 AIC/AIV 物理核、Task、并行宽度和关键路径。</p>
+  <h2>打开泳道工作台</h2>
+  <p>从 PyPTO3 checkout 根目录执行命令，打开终端输出的本机地址。省略 <code>--run</code> 可加载 Kit 示例。</p>
+  <pre><code>rtk node Design/perf-lane-kit/server.js --run "&lt;运行目录或导出 ZIP&gt;"</code></pre>
+  <p><a href="TEMPLATE.md">查看调用契约、输入和视图参数</a></p>
+  <h2>泳道结果 Tag</h2>
+  <figure>
+    <svg id="tag-preview" role="img" aria-label="块负载不均：MatMul 任务 qr_hadamard_matmul"></svg>
+    <figcaption>块负载不均 · 紫色表示特征，圆形底标显示 MatMul 图元。</figcaption>
+  </figure>
+  <p><a href="TEMPLATE.md#泳道结果-tag">查看 Tag 的绘制与挂载接口</a></p>
+</main>
+<script src="../../reports/llm-compute/diagram-legend-library/op-icons.js"></script>
+<script src="tag.js"></script>
+<script src="tag-example.js"></script>
+</html>

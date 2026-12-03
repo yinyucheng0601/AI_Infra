@@ -39,6 +39,7 @@ rtk python3 ai-infra-research/methods/ai-infra-visualization/scripts/resolve_tem
 | 家族 ID | 要判断的关系与实际调用 |
 |---|---|
 | `worker-core-trace-swimlane` | 设备 Rank 内 AIC/AIV Worker 任务与 flow。每 Rank 一份 Chrome Trace，`ts/dur` 为 µs；从任务回查原数组索引、pid/tid。多 Rank 各自保留原时钟。 |
+| `device-perf-lane` | Device Perf Lane 设备性能工作台。按解析结果的 `binding` 从 PyPTO3 checkout 启动 Perf Lane Kit，输入运行目录、`dfx_outputs` 或聚焦版导出；浏览器可导入 `perf-lane.v1`。目录入口同时预览按特征着色的 kernel 结果 tag。 |
 | `critical-path-swimlane` | 请求步骤、Host/Device 关系和关键路径。用分步、泳道与有作用域的事件证据接入工作台，核对时钟、依赖和 slack 口径。 |
 | `callable-pass-evidence` | 可调用对象在 P35 等编译阶段的前后变化。用收录的 callable、Pass 序号和相邻快照，从编译层原入口切换 callable 并查证据。 |
 | `static-pass-memory-inspector` | Pass 32 IR 的函数、空间、Tile、字节区间和活跃源码行。用固定 AllocateMemoryAddr 快照绑定函数与对象。时间轴采用 IR 行号。 |
@@ -54,7 +55,7 @@ rtk python3 ai-infra-research/methods/ai-infra-visualization/scripts/resolve_tem
 | `llm-model-architecture` | 用 `model_architecture_graph.v1` 从整网进入代表层、展开并追源码。按[大模型架构图](#大模型架构图)核对绑定与扩展。 |
 | `layer-atlas-selection` | PanGu 层叠视图 → 层内 Query、输入或输出。使用 `layer`、`observation=query\|in\|out`，可用 `reference=openpangu-92b` 接入独立结构证据。 |
 | `paged-attention-task-graph` | 单 Task 的 QK、Softmax、PV 与分页边界。用 `task`、`seq` 进入计算图，按页宽和每 Stack 页数重算次数。物理页需另有映射。 |
-| `inference-invocation-layer-stack` | 从两次实测调用到模型层与 PA 场景。使用 `model=qwen&invocation=<id>&layer=<n>`。整网调用来自实测，KV 分页的逻辑场景有独立来源。 |
+| `inference-invocation-layer-stack` | 从两次实测调用到模型层与 PA 场景。使用 `model=qwen&invocation=<id>&layer=<n>`。整网调用来自实测，KV 分页的逻辑场景有独立来源。要生成渐进式推理讲解时，可用此实例核对请求、层和 KV，再按训练图契约的「换模型与换流程」声明推理阶段及跨步动效。 |
 
 ### 并行与硬件
 
@@ -62,7 +63,8 @@ rtk python3 ai-infra-research/methods/ai-infra-visualization/scripts/resolve_tem
 
 | 家族 ID | 要判断的关系与实际调用 |
 |---|---|
-| `training-rank-shard-topology` | TP/PP/CP/EP、专家副本、分片和通信端点。用 `bind(dimensions,order)` 保持宿主轴顺序与 Rank 编号；按宿主的专家和内存口径检验配置变化。 |
+| `transformer-to-distributed-training` | 从一个基础 Transformer Block 逐步展开前向、DGRAD/WGRAD、TP/SP、MoE/EP，最后把同一批对象落到 Rank、设备和通信路径。使用 `--asset training-graph` 打开十步参考实例。换模型时绑定真实结构；换流程时重新定义各步及相邻步骤的对象延续和动效锚点。当前入口只运行已登记的训练流程。 |
+| `training-rank-shard-topology` | 已进入部署配置后的 Rank/内存调查。核验 TP/PP/CP/EP、专家副本、分片和通信端点。用 `bind(dimensions,order)` 保持宿主轴顺序与 Rank 编号；按宿主的专家和内存口径检验配置变化。 |
 | `atlas-950-component-selection` | 在 SVG Anatomy 和 3D Explorer 间定位同一部件。使用 `--asset` 选页面，以 `part=compute-cabinet`、`compute-drawer` 或 `950dt-package` 定位。部署规模和正式部件规格回查独立来源。 |
 
 各家族的工作台布局、控件和状态由 `design-spatial-systems-ui` 适配。

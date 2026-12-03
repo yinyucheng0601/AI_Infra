@@ -13,13 +13,7 @@
 
   function mount(host) {
     const svg = host.svg;
-    const entry = html('button');
-    entry.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h2m-2 11h2m6-11h2m-2 11h2"/></svg><span>Serving</span>';
-    entry.id = 'serving-369-entry';
-    entry.type = 'button';
-    entry.dataset.tooltip = '显示图中可检查的 V4.1 Serving 对象';
-    entry.setAttribute('aria-pressed','false');
-    document.getElementById('scene-options').append(entry);
+
     const pins = html('div','s369-pins');
     pins.setAttribute('aria-label','Serving 对象');
     const evidence = html('aside','s369-evidence');
@@ -91,7 +85,7 @@
     };
     function placePins() {
       const front = document.getElementById('inference-front').hidden === false;
-      pins.hidden = !enabled || !host.available();
+      pins.hidden = !host.available();
       if (pins.hidden) return;
       for (const button of pins.children) {
         const anchor = anchors.get(button.dataset.id);
@@ -102,14 +96,17 @@
         const coords=typeof anchor.point==='function'?anchor.point(anchor.node.getBBox()):anchor.point;
         const point = new DOMPoint(...coords).matrixTransform(matrix);
         const inView = point.x>=-24 && point.x<=innerWidth+24 && point.y>=45 && point.y<=innerHeight-40;
-        button.hidden = !inView || Boolean(active && (active===button.dataset.id || !(fronts.has(active)&&fronts.has(button.dataset.id))));
+        button.hidden = !inView || Boolean(active && active!==button.dataset.id && !(fronts.has(active)&&fronts.has(button.dataset.id)));
         if (!button.hidden) {
-          const w = button.offsetWidth;
+          const w = button.offsetWidth, h = button.offsetHeight;
           if(anchor.inputRow!==undefined){
             const left=point.x-w-16;
             const beside=left>=8;
             button.style.left=Math.max(8,Math.min(innerWidth-w-8,beside?left:point.x))+'px';
             button.style.top=(point.y+(beside?-10:-76)+anchor.inputRow*34)+'px';
+          }else if(anchor.onLine){
+            button.style.left = Math.max(8,Math.min(innerWidth-w-8,point.x-w/2))+'px';
+            button.style.top = (point.y-h/2)+'px';
           }else{
             button.style.left = Math.max(8,Math.min(innerWidth-w-8,point.x-w/2))+'px';
             button.style.top = (point.y+(anchor.above?-32:3))+'px';
@@ -118,7 +115,12 @@
       }
     }
     for(const id of Object.keys(labels)) {
-      const button = html('button','',labels[id]);
+      const button = html('button','');
+      if(fronts.has(id)){
+        button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#121212"/><path d="M8 7.2v4.1M8 4.6v.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>'+labels[id]+'</span>';
+      }else{
+        button.textContent = labels[id];
+      }
       button.type = 'button';
       button.dataset.id = id;
       button.dataset.tooltip = '在对应结构展开 '+labels[id];
@@ -134,15 +136,15 @@
       dirty();
       if(active&&host.available()){host.refresh();if(focus)host.frame(fronts.has(active),focus);}
     });
-    function pin(id,node,x,y,above=false,inputRow) {
-      anchors.set(id,{node,point:typeof x==='function'?x:[x,y],above,inputRow});
+    function pin(id,node,x,y,above=false,inputRow,onLine=false) {
+      anchors.set(id,{node,point:typeof x==='function'?x:[x,y],above,inputRow,onLine});
       dirty();
     }
-    function toggle(on) {
-      enabled = on;
-      entry.setAttribute('aria-pressed',String(on));
-      host.refresh();
-      dirty();
+    let animTimer=0;
+    function glidePins(){
+      pins.classList.add('is-animating');
+      clearTimeout(animTimer);
+      animTimer=setTimeout(()=>pins.classList.remove('is-animating'),320);
     }
     function syncActive() {
       document.body.classList.toggle('s369-focus',Boolean(active));
@@ -155,8 +157,8 @@
       if(!labels[id])return;
       if(!original)original = host.capture();
       host.ensureAvailable();
-      if(!enabled)toggle(true);
       closeEvidence(false);
+      glidePins();
       active = id;
       candidate = true;
       openedAt = performance.now();
@@ -167,6 +169,7 @@
     function back() {
       if(!active)return;
       const id=active;
+      glidePins();
       active = null;
       focus = null;
       closeEvidence(false);
@@ -177,14 +180,10 @@
       else host.refresh();
       requestAnimationFrame(()=>{
         const button=pins.querySelector('[data-id="'+id+'"]');
-        const fallback=entry.getClientRects().length?entry:document.getElementById('scene-selector');
+        const fallback=document.getElementById('scene-selector');
         (button&&!button.hidden?button:fallback).focus({preventScroll:true});
       });
     }
-    entry.onclick = () => {
-      if(enabled){toggle(false);back();}
-      else {toggle(true);host.reveal();}
-    };
     document.addEventListener('keydown',event=>{
       if(event.key!=='Escape'||(!active&&evidence.hidden)||document.getElementById('info-panel').hidden===false)return;
       event.preventDefault();
@@ -193,15 +192,13 @@
       else back();
     },true);
     function syncModel() {
-      entry.setAttribute('aria-pressed',String(enabled&&host.available()));
-      entry.hidden = !host.available();
-      if(entry.hidden){
+      if(!host.available()){
         active = null;
         original = null;
         focus = null;
         closeEvidence(false);
         syncActive();
-      }
+      }else{dirty();}
     }
     function closeEvidence(restoreFocus=true) {
       evidence.hidden = true;
@@ -278,28 +275,22 @@
     function renderRank(g, graph) {
       heading(g,'B1');
       g=group(g,0,14,'');
-      card(g,27,193);
-      card(g,200,328,true);
-      text(g,0,53,'EP8 · 逻辑 Rank','s369-sub s369-muted');
-      const end=7*53+23;
-      line(g,`M23 103H${end}`,'s369-divider');
-      for(let i=0;i<8;i++)line(g,`M${i*53+23} 93V103`,'s369-divider');
-      line(g,`M0 103H${rank*53+23}V94`,'s369-wire s369-selected-wire');
-      for(let i=0;i<rankWork.length;i++){
-        const key = 'rank-'+i;
-        control(g,key,i*53,62,46,'R'+i,'查看逻辑 Rank '+i,()=>repaint(key,()=>{rank=i;}),i===rank);
-      }
-      for(const [index,[key,label]] of [['attention','本地 Attention'],['moe','源 MoE token']].entries()){
-        const y = 110+43*index;
-        text(g,0,y+21,label,'s369-sub');
-        const action = 'work-'+key;
-        control(g,action,135,y,66,work()[key]?'> 0':'0','切换 '+label+' 的逻辑输入',()=>repaint(action,()=>{work()[key]=!work()[key];}));
-      }
-      control(g,'b1-compare',287,110,131,candidate?'候选路径':'基线路径','切换原层内图的基线与候选路径',()=>repaint('b1-compare',()=>{candidate=!candidate;}),candidate);
-      text(g,418,174,'专家交换保持参与','s369-readout');
+      card(g,24,88,true);
+      card(g,96,368);
+      text(g,0,46,'配对 TPOT 节省（四卡实测）','s369-small s369-muted');
+      text(g,418,46,'EP8 已编译 · 待复测','s369-readout s369-muted');
+      text(g,0,74,'-0.33 ~ -0.39 ms/token','s369-kpi');
+      text(g,418,74,'轮 1: 0.392 · 轮 2: 0.331','s369-readout');
+
+      text(g,0,122,'空闲 Rank 旁路对比','s369-sub');
+      const idle = !work().attention&&!work().moe;
+      control(g,'b1-busy',0,134,198,'本地有请求（完整执行）','查看有本地请求时的正常路径',
+        ()=>repaint('b1-busy',()=>{work().attention=true;work().moe=true;candidate=false;}),!idle);
+      control(g,'b1-idle',208,134,210,'本地空闲（旁路 Attention）','本地 Attention 与 MoE 为空时跳过 Attention',
+        ()=>repaint('b1-idle',()=>{work().attention=false;work().moe=false;candidate=true;}),idle);
+
       const moe = graph.querySelector('[data-node-id=moe]');
       moe.dataset.s369Marked = '';
-      const idle = !work().attention&&!work().moe;
       if(candidate&&idle){
         const input = graph.querySelector('[data-node-id=input]').getBBox();
         const ffn = graph.querySelector('[data-node-id=ffnpre]').getBBox();
@@ -314,32 +305,51 @@
         text(tag,x+17,input.y+172,'复用残差','s369-sub');
         text(tag,x+17,input.y+194,'↳ FFN','s369-small s369-muted');
       } else graph.querySelector('[data-node-id=attention]').dataset.s369Marked = '';
-      text(g,0,224,'历史四卡 · 配对 TPOT 节省','s369-sub');
-      text(g,418,224,'ms/token','s369-readout s369-muted');
+
+      text(g,0,194,'Attention 子层','s369-small');
+      rect(g,108,185,180,8,'s369-track',4);
+      if(!idle)rect(g,108,185,180,8,'s369-on',4);
+      text(g,418,194,idle?'已跳过（省去投影与 KV 访存）':'正常执行','s369-readout');
+
+      text(g,0,224,'MoE 专家交换','s369-small');
+      rect(g,108,215,180,8,'s369-track',4);
+      rect(g,108,215,180,8,'s369-related',4);
+      text(g,418,224,'保持参与（不可整层跳过）','s369-readout');
+
+      line(g,'M0 246H418','s369-divider');
       const readings = records.get('B1').readings;
       for(const [i,row] of readings.entries()){
-        const y=248+i*23;
-        text(g,0,y+5,'轮 '+(i+1),'s369-small s369-muted');
-        rect(g,52,y-2,270,5,'s369-track',2);
-        rect(g,52,y-2,row[2]/0.4*270,5,'s369-related',2);
-        text(g,418,y+5,row[2],'s369-readout');
+        const y=270+i*24;
+        text(g,0,y+4,'实测轮 '+(i+1),'s369-small s369-muted');
+        rect(g,76,y-3,240,6,'s369-track',3);
+        rect(g,76,y-3,row[2]/0.4*240,6,'s369-on',3);
+        text(g,418,y+4,row[2]+' ms/tok','s369-readout');
       }
-      text(g,0,310,'当前 EP8 已编译 · 设备计时待复测','s369-small s369-muted');
+      line(g,'M0 320H418','s369-divider');
+      text(g,0,348,'行动建议：本地无 token 时开启残差旁路，并复测 EP8 实测 TPOT','s369-small');
     }
     function renderWindow(g) {
       heading(g,'1');
       control(g,'window-combo',230,0,111,'#355 同栈','查看地址和 RoPE 的组合测量',()=>open('355'));
       g=group(g,0,20,'');
-      card(g,20,262);
-      card(g,274,391,true);
-      text(g,0,53,'Token / Page','s369-sub s369-muted');
+      card(g,20,86,true);
+      card(g,94,404);
+      const r0=records.get('1').readings[0], r1=records.get('1').readings[1];
+      text(g,0,43,'地址准备耗时（四卡中位数）','s369-small s369-muted');
+      text(g,418,43,'TTFT 端到端','s369-readout s369-muted');
+      text(g,0,71,`${r0[2]} → ${r0[3]} ms`,'s369-kpi');
+      text(g,228,71,'-78.7%','s369-delta');
+      text(g,418,71,`${r1[2]} → ${r1[3]} ms`,'s369-readout');
+
+      const dg=group(g,0,76,'');
+      text(dg,0,53,'Token / Page 跨段寻址','s369-sub s369-muted');
       const input=windowCases[windowCase];
-      control(g,'window-case',258,34,160,input.name,'切换跨页、短窗与段尾',()=>repaint('window-case',()=>{
+      control(dg,'window-case',258,34,160,input.name,'切换跨页、短窗与段尾',()=>repaint('window-case',()=>{
         windowCase=(windowCase+1)%windowCases.length;token=windowCases[windowCase].token;
       }));
-      drawWindow(chart,g,input,windowModel(input),token,(value,key)=>repaint(key,()=>{token=value;}));
-      text(g,418,302,'四卡 · 请求中位数','s369-readout s369-muted');
-      alignedMetrics(g,records.get('1').readings.slice(0,2),{y:302});
+      drawWindow(chart,dg,input,windowModel(input),token,(value,key)=>repaint(key,()=>{token=value;}));
+      line(g,'M0 356H418','s369-divider');
+      text(g,0,384,'行动建议：按 validFrom 对齐 ring/scratch 偏移，避免段尾重算页表','s369-small');
     }
     function projectionInput() {
       return {localRows:mode==='TP1'?requests*6:tpRank===0?0:18,
@@ -451,33 +461,32 @@
       text(g,xDecode,137,'每 DP 4 个请求槽','s369-small');
     }
     function annotateFront(graph) {
-      for(const node of graph.querySelectorAll('.s369-overlay,.s369-bypass,.s369-scope'))node.remove();
+      for(const node of graph.querySelectorAll('.s369-overlay,.s369-bypass,.s369-scope,.s369-tag-wire-1,.s369-tag-wire-B1'))node.remove();
       for(const node of graph.querySelectorAll('[data-s369-marked],[data-s369-inactive]')){
         delete node.dataset.s369Marked;delete node.dataset.s369Inactive;
       }
-      if(!enabled||!host.available())return;
+      if(!host.available())return;
       const raw = graph.querySelector('[data-node-id=raw]'), moe = graph.querySelector('[data-node-id=moe]');
       if(!raw||!moe)return;
       const r=raw.getBBox(), m=moe.getBBox();
-      const topRight = b=>[b.x+b.width*.76,b.y];
-      pin('1',raw,topRight,null,true);
-      pin('B1',moe,topRight,null,true);
+      const narrow=innerWidth<=600;
+      pin('1',raw,b=>active==='1'&&!narrow?[b.x+b.width+46,b.y+b.height/2]:[b.x+b.width*.76,b.y],null,active!=='1'||narrow,undefined,active==='1'&&!narrow);
+      pin('B1',moe,b=>active==='B1'&&!narrow?[b.x+b.width+160,b.y+b.height/2]:[b.x+b.width*.76,b.y],null,active!=='B1'||narrow,undefined,active==='B1'&&!narrow);
       if(!fronts.has(active))return;
       if(active==='1'){
         raw.dataset.s369Marked = '';
-        const x=485,y=369;
+        const x=narrow?485:870,y=narrow?369:210;
         const g=group(graph,x,y);
-        line(g,`M${r.x+r.width-x} ${r.y+r.height/2-y}H434V14H422`,'s369-wire s369-selected-wire');
+        line(g,narrow?`M${r.x+r.width-x} ${r.y+r.height/2-y}H434V14H422`:`M${r.x+r.width-x} ${r.y+r.height/2-y}H-24V14H0`,'s369-tag-wire-1');
         renderWindow(revealPanel(g));
-        focus={x:16,y:23,width:929,height:769,narrow:{x:463,y:126,width:479,height:666}};
+        focus={x:16,y:23,width:1325,height:769,narrow:{x:463,y:126,width:479,height:666}};
       }else{
-        const narrow=innerWidth<=600;
-        const x=narrow?128:481,y=narrow?715:400;
+        const x=narrow?128:870,y=narrow?715:390;
         const g=group(graph,x,y);
         const startX=m.x+m.width-x,startY=m.y+m.height/2-y;
-        line(g,narrow?`M${startX} ${startY}H365V-15H-10V103H0`:`M${startX} ${startY}H-20V103H0`,'s369-wire s369-selected-wire');
+        line(g,narrow?`M${startX} ${startY}H365V-15H-10V103H0`:`M${startX} ${startY}H-24V103H0`,'s369-tag-wire-B1');
         renderRank(revealPanel(g),graph);
-        focus={x:12,y:22,width:908,height:736,narrow:{x:18,y:40,width:560,height:1038}};
+        focus={x:12,y:22,width:1325,height:736,narrow:{x:18,y:40,width:560,height:1038}};
       }
     }
     function mark(g,x,y,label,side='start') {

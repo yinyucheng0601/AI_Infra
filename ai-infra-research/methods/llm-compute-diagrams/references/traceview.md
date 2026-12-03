@@ -20,3 +20,5 @@
 ## 工程 Trace 证据
 
 同组 ai-infra-visualization 提供 PyPTO 批量事件规范化和锁定 DeepSeek V4 投影。批量用原始记录索引区分匿名事件，保留缺失值。DeepSeek 投影必须通过原始采集 SHA256 和 1.1 图校验，原始索引、PID/TID、关联原生字段及单位随记录保留。仅在可比时钟比较区间；Host Runner 窗口只证明主机观测，物理放置与设备计时需另有采集。先明确可核查的运行关系，再选择 Traceview。
+
+要切换核与任务视角，并核查设备 trace 中的低并行、块负载不均或气泡时，经[总 Skill 的 Trace 模板路由](../../ai-infra-visualization/references/pattern-routing.md#trace编译与实验)解析 `device-perf-lane`。用返回的 `binding` 启动 Perf Lane Kit，按模板契约挂载泳道结果 Tag，并把 Tag 激活操作绑定到对应的区间和证据详情。

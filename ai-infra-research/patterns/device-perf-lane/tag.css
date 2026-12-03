@@ -1,0 +1,6 @@
+.device-perf-tag[role=button] { cursor: pointer; }
+.device-perf-tag[role=button]:focus-visible { outline: none; }
+.device-perf-tag[role=button]:is(:hover, :focus-visible) > text:first-of-type {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

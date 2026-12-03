@@ -3,13 +3,14 @@
   "entry": "index.html",
   "usageContract": "TEMPLATE.md",
   "template": {
-    "id": "training-rank-shard-topology",
-    "input": "Rank world, ordered TP/PP/CP/EP/replica dimensions, layer ranges, and expert partition rules",
-    "binding": "rank-pattern/coordinate-binding.js",
+    "id": "transformer-to-distributed-training",
+    "input": "Model source and configuration, training dependencies, parallel and device mapping, plus persistent object IDs and transition anchors for adjacent stages. The registered entry contains the original reference model; another model requires an adapter and end-to-end motion validation.",
+    "binding": "demo.js",
     "instances": [
-      {"entry": "index.html", "data": "rank-pattern/validation-configs.json"},
-      {"entry": "../npu-memory-atlas/variants/index_training.html", "data": "../npu-memory-atlas/variants/index_comm/rank-model.js"},
-      {"entry": "../npu-memory-atlas/variants/index_comm.html", "data": "../npu-memory-atlas/variants/index_comm/rank-model.js"}
+      {
+        "entry": "index.html",
+        "data": "graph-model.js"
+      }
     ]
   }
 }
