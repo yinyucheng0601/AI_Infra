@@ -69,7 +69,7 @@
     const selected=[482,500], first=480, x=206, pitch=22;
     txt(g,390,68,'L20 · 未加 RoPE 的压缩 latent','title','middle');
     line(g,'M390 78V88H202V99 M390 88H572V99');
-    value(g,68,99,268,'L20 · 主 KV [512]');value(g,438,99,268,'L20 · Indexer K [128]');
+    value(g,68,99,268,'L20 · Main KV [512]');value(g,438,99,268,'L20 · Indexer K [128]');
     txt(g,22,165,'长上下文局部 · 每块 8 个位置，最多选 2048 个候选块','muted');
     function row(host,y,label,kind){
       txt(host,22,y+18,label);
@@ -87,7 +87,7 @@
     for(const p of selected){const cx=x+(p-first)*pitch+10;line(b,'M'+cx+' 278v23');}
     row(b,301,'L20 · 读取主 KV','kv');
     const c=phase(g,3);
-    txt(c,22,367,'L24 → L25');value(c,206,343,528,'复用 L24 的位置下标 · 482、500 …','tensor');
+    txt(c,22,367,'L24 → L25');value(c,206,343,528,'L24 Position IDs · 482, 500 …','tensor');
     txt(c,22,407,'图中追踪两个示例位置 · L24 在候选范围内取最多 512 个位置，按位置排序','muted');
   }
   function capacity(g,{layer}){
@@ -117,7 +117,7 @@
     const hit=option==='hit';
     const seam=3840,start=seam-128;
     txt(g,22,72,'请求 A · 写入','title');
-    value(g,22,86,310,'分页 B29 · 主 KV + Indexer K');txt(g,352,109,'→　3FS');
+    value(g,22,86,310,'Block B29 · Main KV + Indexer K');txt(g,352,109,'→　3FS');
     txt(g,22,153,'StateBlock');band(g,169,135,292,'前 20 层 SWA → 产出机内存');band(g,465,135,277,'Consumer SWA / 边界状态','idle');
     txt(g,169,182,'20 × 134 × 528 B = 1,415,040 B');txt(g,470,182,'短时驻留','muted');
     const match=phase(g,1);
@@ -127,7 +127,7 @@
     for(let i=0;i<32;i++)rect(match,x+i*block,242,block-1,20,i<30?'blue':'empty');
     txt(match,22,257,'Block KV');
     txt(match,22,292,'SWA 接缝');
-    band(match,x,275,245,'… 已复用前缀');band(match,x+249,275,160,hit?'快照可用':'重放 B29','violet');band(match,x+414,275,156,'未命中后缀','idle');
+    band(match,x,275,245,'… 已复用前缀');band(match,x+249,275,160,hit?'恢复窗口':'重放 B29','violet');band(match,x+414,275,156,'未命中后缀','idle');
     txt(match,x+328,322,'['+start+','+seam+')','mono','middle');txt(match,x+492,322,'[3840,4096)','mono','middle');
     line(match,'M'+(x+29.5*block)+' 263L'+(x+328)+' 273');
     txt(match,22,352,hit?'从 3840 继续 Prefill，窗口快照可按目录从产出机取回。':'从 3712 有界重放 128 个位置，近似恢复 SWA；B29 的分页 KV 保留。','muted');
@@ -151,13 +151,13 @@
     if(n.valueVariant)value(g,245,0,290,n.label,n.valueVariant);
     else {
       const op=element(g,'g',{});
-      op.innerHTML=PtoOpGlyph.render({id:n.id,category:n.cacheScene.type==='candidates'?'topk':'attention',label:n.label,x:245,y:0,width:290,height:38,theme:document.documentElement.dataset.theme});
+      op.innerHTML=PtoOpGlyph.render({id:n.id,category:n.cacheScene.type==='candidates'?'topk':'attention',label:n.label,x:245,y:0,width:290,height:48,theme:document.documentElement.dataset.theme});
     }
     draw[n.cacheScene.type](g,n.cacheScene);
   }
   function connectHeader(graph,id){
     const n=graph.nodes.find(node=>node.id===id);
-    const headerY=n.y-n.height/2+17.5;
+    const headerY=n.y-n.height/2+(n.valueVariant ? 17.5 : 24);
     for(const edge of graph.edges.filter(e=>e.target===id && e.targetPoint.y===n.y)){
       const side=Math.sign(edge.targetPoint.x-n.x);
       edge.waypoints.push(edge.targetPoint,{x:edge.targetPoint.x,y:headerY});

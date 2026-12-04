@@ -11,6 +11,20 @@
 
   const trainingBase = new URL('../training-graph/', document.currentScript.src);
 
+  function picker(title, key, entries, value, choose) {
+    const details=make('details','guide-picker');
+    const summary=make('summary','',entries.find(([v])=>v===value)[1]);
+    summary.dataset.key=key;
+    summary.dataset.controlTip='切换'+title;
+    summary.setAttribute('aria-label',title+' · '+summary.textContent);
+    const row=make('div','deepseek-guide-choices');
+    for(const [id,text] of entries){
+      const item=button(text,'查看'+text,'deepseek-guide-pill');
+      item.dataset.key=key;item.setAttribute('aria-pressed',String(id===value));
+      item.onclick=()=>choose(id);row.append(item);
+    }
+    details.append(summary,row);return details;
+  }
   function mount(workspace, params, actions) {
     const transport = make('div', 'deepseek-guide-transport');
     const shadow = transport.attachShadow({mode: 'open'});
@@ -57,6 +71,19 @@
     let cursor = state.step * stride;
     const track = TrainingPlaybackTrack.mount(steps, shadow.getElementById('stage-labels'),
       stages.map(stage => ({name: stage.title, tip: '查看' + stage.title})), seek);
+    if(workspace.querySelector('.v41-guide-graph')){
+      // Keep each caption centered on its tick, including both endpoints.
+      const fitTrack=()=>{
+        const widths=track.anchors.map(b=>b.getBoundingClientRect().width);
+        const pitch=Math.max(...widths.slice(1).map((w,i)=>
+          (widths[i]+w)/2+10));
+        transport.style.setProperty('--track-width',Math.ceil(pitch*(widths.length-1)+(widths[0]+widths.at(-1))/2+8)+'px');
+        transport.style.setProperty('--track-start',Math.ceil(widths[0]/2)+'px');
+        transport.style.setProperty('--track-end',Math.ceil(widths.at(-1)/2)+'px');
+      };
+      const observer=new ResizeObserver(fitTrack);track.anchors.forEach(b=>observer.observe(b));
+      theme.textContent+='footer{display:flex;justify-content:center;padding-inline:0;width:100%}footer .evolution-bottom{flex:0 1 auto;width:fit-content;max-width:100%;margin:0 auto;gap:12px}footer .layer-scroll{flex:0 1 var(--track-width);width:var(--track-width);max-width:calc(100vw - 84px);padding-inline:var(--track-start) var(--track-end)}#stage-labels button{transform:translateX(-50%)!important}@media(max-width:600px){#stage-labels button{font-size:9px;max-width:4em;white-space:normal;line-height:1.1}}';
+    }
     workspace.classList.add('has-deepseek-guide');
     const fitButton = workspace.querySelector('#fit');
     fitButton.textContent = '适应';
@@ -69,12 +96,16 @@
       return item;
     };
     let expertPage=0;
+    let contextOpen=false;
     let overviewOpen=false;
     const overview = button('整网', '查看整网总览', 'deepseek-guide-pill');
     overview.onclick = () => { stop(); overviewOpen=!overviewOpen; update(); overview.focus(); };
 
     function update() {
       const stage = stages[state.step];
+      const flash=!!workspace.querySelector('.v41-guide-graph');
+      const kvControls=flash && stage.phase;
+      copy.classList.toggle('kv-guide-copy',flash);
       if (!stage.choices[state.choice]) state.choice = choices[state.step];
       choices[state.step] = state.choice;
       if (stage.choiceGroup) stages.forEach((other,i) => {
@@ -92,26 +123,33 @@
       note.textContent = current.note;
       track.paint(cursor);
       const choiceGroup = make('div', 'deepseek-guide-choices');
+      choiceGroup.dataset.group='layer';
       if (stage.choices.length > 1) stage.choices.forEach((choice, index) => {
         choiceGroup.append(selectionButton(choice.label, index === state.choice, () => {
           stop();
           overviewOpen=false;
           state.choice = index;
           update();
-          options.firstElementChild.children[index]?.focus();
+          options.querySelector('[data-group="layer"] [aria-pressed="true"]')?.focus();
         }));
       });
       const phases = make('div', 'deepseek-guide-choices');
+      phases.dataset.group='phase';
       if (stage.phase) for (const phase of ['prefill', 'decode']) {
         phases.append(selectionButton(phase === 'prefill' ? 'Prefill' : 'Decode', phase === state.mode, () => {
           stop();
           state.mode = phase;
           update();
-          options.children[1].querySelector('[aria-pressed="true"]')?.focus();
+          options.querySelector('[data-group="phase"] [aria-pressed="true"]')?.focus();
         }));
       }
       options.replaceChildren(choiceGroup, phases);
-      if(current.expertPool && !overviewOpen) {
+      if(current.expertPool && flash && !overviewOpen){
+        const entries=Array.from({length:DeepSeekAtlasMoe.pages},(_,i)=>[i,(8*i+1)+'–'+(8*i+8)+' / 48']);
+        options.append(make('span','kv-field-title','每组展示的专家'),picker('每组展示的专家','experts',entries,expertPage,i=>{
+          stop();expertPage=i;update();options.querySelector('summary[data-key="experts"]').focus();
+        }));
+      }else if(current.expertPool && !overviewOpen) {
         const pageGroup=make('div','deepseek-guide-choices');
         const picker=document.createElement('select');
         picker.className='deepseek-guide-pill';
@@ -125,6 +163,7 @@
       actions.apply(current);
       if (current.evidence) {
         const evidence = make('div', 'deepseek-guide-choices');
+        evidence.dataset.group='evidence';
         for (const id of current.evidence) {
           const source = actions.node(id);
           const labels = {'shared_kv':'主 KV', 'shared_k':'Indexer K', top:'本层 Top‑K', 'shared_indices':'复用 Top‑K'};
@@ -135,7 +174,37 @@
         }
         options.append(evidence);
       }
+      if(current.open?.includes('v41/dspark') && !current.overview){
+        const source=make('a','fc-source','验证调度 · 论文 §2.4.3 ↗');
+        source.href='https://arxiv.org/html/2609.19969v1#S2.SS4.SSS3';
+        source.target='_blank';source.rel='noopener';source.dataset.controlTip='查看草稿置信度与送验长度的选择依据';
+        options.append(source);
+      }
       if (state.step > 0) options.append(overview);
+      if(flash && !kvControls) {
+        const labelGroup=(row,name)=>{
+          if(!row?.childElementCount)return;
+          row.before(make('span','kv-field-title',name));
+          row.setAttribute('role','group');row.setAttribute('aria-label',name);
+        };
+        labelGroup(choiceGroup,['架构范围','','','','','输入分支','输出分支'][state.step]);
+        if(state.step>0)overview.textContent=overviewOpen?'返回当前步骤':'查看整网 →';
+      }
+      if(kvControls && !overviewOpen) {
+        const details=make('details','kv-context');
+        details.open=contextOpen;
+        const summary=make('summary','',stage.choices[state.choice].label+' · '+(state.mode==='prefill'?'Prefill':'Decode'));
+        summary.dataset.controlTip='展开层与推理阶段设置';
+        summary.prepend(make('span','kv-field-title','当前上下文'));
+        details.append(summary);
+        for(const [key,name] of [['layer',state.step===3?'共享路径':'观察层'],['phase','推理阶段'],['evidence','查看节点源码']]) {
+          const row=options.querySelector('[data-group="'+key+'"]');
+          if(row){row.setAttribute('role','group');row.setAttribute('aria-label',name);details.append(make('span','kv-field-title',name),row);}
+        }
+        overview.textContent='查看整网 →';
+        details.append(overview);options.replaceChildren(details);
+        details.ontoggle=()=>{if(details.isConnected)contextOpen=details.open;};
+      }
     }
     function stepOrDefault() { return state.step === 0 ? 0 : choices[state.step]; }
     function seek(tick) {
@@ -202,7 +271,9 @@
     new MutationObserver(syncTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
     syncTheme();
     stop();
-    return {update, stop, state, getCurrent: () => current};
+    return {update, stop, state, getCurrent: () => current, openChoice(step, choice) {
+      stop(); overviewOpen=false; cursor=step*stride; state.step=step; state.choice=choice; update();
+    }};
   }
 
   function decorate(canvas, graph, view) {
@@ -218,5 +289,5 @@
     }
 
   }
-  global.DeepSeekArchitectureGuide = {mount, decorate};
+  global.DeepSeekArchitectureGuide = {mount, decorate, picker};
 })(window);

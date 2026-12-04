@@ -16,7 +16,7 @@ function render({id,label,metadata='',color,width=280}){
  const w=width,h=metadata?64:35;
  // Four rows of square cells; the texture remains independent of tensor shape.
  const fit=(value,size)=>Math.min(size,(w-24)/Math.max(1,[...String(value)].reduce((n,c)=>n+(c.charCodeAt(0)>255?1:.56),0)));
- const text=(value,y,size)=>`<text x="${w/2}" y="${y}" text-anchor="middle" fill="${color}" style="font-size:${fit(value,size)}px;paint-order:stroke;stroke:#131313;stroke-width:2px;stroke-linejoin:round">${esc(value)}</text>`;
+ const text=(value,y,size)=>`<text x="${w/2}" y="${y}" text-anchor="middle" fill="${color}" style="font-size:${size===15 ? `var(--compute-graph-label-size, ${fit(value,size)}px)` : fit(value,size)+'px'};paint-order:stroke;stroke:#131313;stroke-width:2px;stroke-linejoin:round">${esc(value)}</text>`;
  return `<svg class="ai-role-tensor" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc([label,metadata].filter(Boolean).join(' · '))}"><g data-object="${esc(id)}"><rect class="ai-role-outline" x=".6" y=".6" width="${w-1.2}" height="${h-1.2}" rx="6" fill="#131313" stroke="${color}" stroke-width="1.2"/>${dataTiles(0,0,w,h,color)}${text(label,metadata?29:23,15)}${metadata?text(metadata,46,12):''}</g></svg>`;
 }
 function el(tag,attrs,text){
@@ -37,7 +37,7 @@ function appendCacheGlyph(parent,x,y,width,height,label){
   }
  }
  parent.append(el('text',{x:x+width/2,y:y+height/2,'text-anchor':'middle',
-  'dominant-baseline':'middle','font-size':width<80?14:16,class:'cache-label'},label));
+  'dominant-baseline':'middle','font-size':width<80?14:'var(--compute-graph-label-size, 16px)',class:'cache-label'},label));
 }
 // Shapes in the architecture graph are part of the centered label, as in the layer stack.
 function append(parent,{variant,id,x=0,y=0,width,height,label,color='#8BD7FC'}){

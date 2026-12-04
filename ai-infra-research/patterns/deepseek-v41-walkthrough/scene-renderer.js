@@ -36,7 +36,7 @@
     for(const el of svg.querySelectorAll('[data-residual-variant="hc-merge"]')) {
       const group=el.closest('[data-node-id]'), caption=document.createElementNS(svgNS,'text');
       caption.setAttribute('class','guide-hc-post');caption.setAttribute('x',30);caption.setAttribute('y',5);
-      caption.textContent='HC Post · 四路合回'; group.append(caption);
+      caption.textContent='HC Post'; group.append(caption);
     }
     PtoDv4ArchitecturePattern.decorateFrontGraph(scratch,graph);
     const bundles=graph.edges.filter(e=>e.bundlePath);

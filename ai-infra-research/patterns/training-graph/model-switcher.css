@@ -1,0 +1,45 @@
+.architecture-model-title {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  pointer-events: auto;
+}
+.architecture-model-title select {
+  display: block;
+  appearance: none;
+  field-sizing: content;
+  max-width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0 1em 0 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.architecture-model-title::after {
+  content: '';
+  position: absolute;
+  top: 46%;
+  right: .15em;
+  width: .3em;
+  height: .3em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-50%) rotate(45deg);
+  pointer-events: none;
+}
+.architecture-model-title select:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.architecture-model-title option {
+  background: var(--background, #171717);
+  color: var(--foreground, #eee);
+  font: 15px system-ui, sans-serif;
+}
+@media (max-width: 760px) {
+  .v41-identity:has(.architecture-model-title) { flex-wrap: wrap; gap: 0 8px; }
+}

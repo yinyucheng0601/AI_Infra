@@ -6,7 +6,7 @@
     layer: index,
     open: [layer(index, '/attn'), layer(index, '/attn/window'), ...(index===2 ? [layer(2, '/attn/compress')] : [])],
     focus: [layer(index, '/attn/window'), layer(index, '/attn/sparse'), layer(index, '/attn/query')],
-    highlight: [layer(index, windowNode(mode)), layer(index, '/attn/sparse'), ...(index === 2 ? [layer(2, '/attn/cache'), layer(2, '/attn/index')] : [])],
+    highlight: [layer(index, windowNode(mode)), ...(index === 2 ? [layer(2, '/attn/cache'), layer(2, '/attn/index')] : [])],
   });
   const context = {
     prefill: 'Prefill：Query 读取当前块的窗口可见域，并为后续 Decode 准备窗口状态。',
@@ -18,7 +18,7 @@
       note: 'L24 的 Attention 和 FFN（MoE）依次更新四路残差流。四条旁路线携带同一 token 的四个 5120 维向量。HC Post 将混合后的四路残差与子层输出合并。',
     })}, {label: '整网', view: () => ({
       overview: true, layer: 24,
-      note: '从 Embedding 到 LM Head。40 层主干分为 Causal Encoder 与 Decoder，视觉输入、Engram 和 DSpark 在对应位置接入。',
+      note: '点选层位追踪主 KV 和 Top-K 下标。Full 生成两者，Reuse 复用两者，Reindex 读取共享 KV 并重新选位置。SWA 只读本层滑窗。',
     })}]},
     {title: 'Block', choices: [{label: 'L24', view: () => ({
       layer: 24,
@@ -76,7 +76,7 @@
         note: 'Engram 读取 n‑gram 查表结果，通过门控在 L' + index + ' 注入主干。本模型也在另一处 Engram 层使用同类结构。',
       })})),
     ]},
-    {title: '输出与 DSpark', choices: [
+    {title: '输出与 DSpark', initialChoice: 1, choices: [
       {label: 'LM Head', view: () => ({
         layer: 39, focus: ['v41/collapse', 'v41/norm', 'v41/head', 'v41/output'],
         highlight: ['v41/collapse', 'v41/head', 'v41/logits', 'v41/sample'],
@@ -86,7 +86,7 @@
         layer: 39, open: ['v41/dspark'],
         focus: ['v41/main_hidden', 'v41/dspark'],
         highlight: ['v41/main_hidden', 'v41/dspark/project', 'v41/dspark/head', 'v41/dspark/result'],
-        note: 'DSpark 读取 L37–39 的特征生成草稿和置信度。目标模型负责验证草稿。源码 Inspector 可查看独立的 forward_spec。',
+        note: 'Decode 时，L37–39 的特征进入三个 DSpark Block，一次得到五个位置的基础 logits。Markov Head 依次采样；解码引擎结合置信度和吞吐选择送验长度，由目标模型验证前缀。',
       })},
     ]},
   ];

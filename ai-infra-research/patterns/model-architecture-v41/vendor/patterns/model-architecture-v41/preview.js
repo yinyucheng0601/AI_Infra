@@ -6,14 +6,15 @@ const modelKey = params.get('model');
 const model = PtoArchitectureModels[Object.hasOwn(PtoArchitectureModels,modelKey)?modelKey:'v41'];
 const guideEnabled = model.id === 'v41' && params.get('guide') === 'architecture';
 if (guideEnabled) {
-  const assets = ['../reports/llm-compute/diagram-legend-library/inference-value-glyph.css', '../reports/llm-compute/diagram-legend-library/inference-value-glyph.js', 'training-graph/playback-track.js', 'deepseek-v41-walkthrough/guide.css',
+  root.classList.add('v41-guide-graph');
+  const assets = ['../reports/llm-compute/diagram-legend-library/inference-value-glyph.css', '../reports/llm-compute/diagram-legend-library/inference-value-glyph.js', 'training-graph/playback-track.js', 'training-graph/model-switcher.css', 'training-graph/model-switcher.js', 'deepseek-v41-walkthrough/guide.css',
     'training-graph/graph-layout.js', 'training-graph/graph-renderer.js', 'training-graph/expert-glyph.js',
     'npu-memory-atlas/variants/index_comm/approved-glyphs.js',
     'npu-memory-atlas/variants/index_training/expert-layout.js',
     'model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4.js',
     'deepseek-v41-walkthrough/atlas-moe-source.js', 'deepseek-v41-walkthrough/atlas-moe.js',
     'deepseek-v41-walkthrough/cache-scenes.css','deepseek-v41-walkthrough/cache-scenes.js','deepseek-v41-walkthrough/cache-controls.js',
-    'deepseek-v41-walkthrough/progression.js', 'deepseek-v41-walkthrough/scene-renderer.js', 'deepseek-v41-walkthrough/stages.js', 'deepseek-v41-walkthrough/guide.js'];
+    'deepseek-v41-walkthrough/architecture-details.js', 'deepseek-v41-walkthrough/op-styles.js', 'deepseek-v41-walkthrough/progression.js', 'deepseek-v41-walkthrough/scene-renderer.js', 'deepseek-v41-walkthrough/stages.js', 'deepseek-v41-walkthrough/guide.js'];
   for (const path of assets) await new Promise((resolve,reject) => {
     const css = path.endsWith('.css');
     const tag = document.createElement(css ? 'link' : 'script');
@@ -60,6 +61,9 @@ function setScopeOptions() {
 const isOverview = level==='l0' && model.fitOnOpen==='overview' && params.get('view')!=='layer';
 const state={layer,level,open:projection.defaults(data,layer,level,model),theme:params.get('theme')==='light'?'light':'dark',zoom:1,x:0,y:0,selected:null,infoLayers:PtoV41InformationLayers.normalize((params.get('infoLayers')??params.get('infoLayer')??(guideEnabled?'':'shape,precision,storage,control,count,sync')).split(','))};
 if (isOverview) state.open.delete(model.backbone);
+let atlasLayer=Number(params.get('atlasLayer') ?? 24);
+if (!layers.includes(atlasLayer)) atlasLayer=24;
+let draftTour;
 let graph,drag=null,suppress=false,guide,guideView,cacheControls;
 const layerCapabilities=PtoV41InformationLayers.capabilities(data);
 state.infoLayers=state.infoLayers.filter(key=>layerCapabilities[key]);
@@ -139,7 +143,11 @@ function render(transition = false){
  if (guideView) {
    DeepSeekSceneRenderer.draw(canvas,graph,guideView,state,data,id=>{
      state.selected=id; render(); inspect(id);
-   },transition,FlashCacheScenes.decorate);
+   },transition,(svg,scene)=>{
+     FlashCacheScenes.decorate(svg,scene);
+     FlashArchitectureDetails.decorate(svg,scene,atlasLayer);
+     FlashOpStyles.apply(svg);
+   });
    cacheControls.afterDraw(guideView);
  } else {
  PtoModelGraphvizPattern.render(canvas,graph,{width:graph.width,height:graph.height,ariaLabel:model.title+' 全模型架构',autoFit:false,initialTransform:{tx:0,ty:0,zoom:1},reportOverlays:false,metricOverlays:false,performanceHeatmap:{enabled:false},colormap:PtoModelGraphvizPattern.modelArchitectureColormap(graph,{theme:state.theme}),interaction:{panZoom:false,selectable:true,selectableClusters:true},selectable:true,selectableClusters:true,activeNodeId:state.selected,edgeRouting:'orthogonal',edgeCornerRadius:12,edgeMarkerSize:6,onToggle({nodeId}){const before=box(nodeId);if(state.open.has(nodeId))state.open.delete(nodeId);else state.open.add(nodeId);render();const after=box(nodeId);if(before&&after){state.x+=(before.x+before.width/2-after.x-after.width/2)*state.zoom;state.y+=(before.y-after.y)*state.zoom;transform();}},onSelect(s){if(!s.nodeId||!['graph','cluster','keyboard'].includes(s.source))return;state.selected=s.nodeId;inspect(s.nodeId);}});
@@ -154,6 +162,7 @@ function render(transition = false){
    locationParams.set('step',String(guide.state.step+1));
    locationParams.set('choice',String(guide.state.choice));
    locationParams.set('phase',guide.state.mode);
+   if(guideView?.overview)locationParams.set('atlasLayer',atlasLayer);
    if(guideView?.lens && FlashCacheScenes.available(guideView).length){
      locationParams.set('part',guideView.lens);
      if(guideView.lensOption)locationParams.set('variant',guideView.lensOption);
@@ -371,7 +380,8 @@ document.addEventListener('pointerdown',hideControlTip);
 document.addEventListener('keydown',event=>{if (event.key==='Escape') hideControlTip();});
 
 if (guideEnabled) {
-  document.title += ' · 架构讲解';
+  ArchitectureModelSwitcher.mount(document.querySelector('.v41-identity h1'), 'flash');
+  document.querySelector('.v41-identity .version').textContent = model.version.replace(/^Flash · /, '');
   guide=DeepSeekArchitectureGuide.mount(document.querySelector('.v41-workspace'),params,{
     node: id => map.get(id),
     apply(view) {
@@ -393,6 +403,8 @@ if (guideEnabled) {
       render(Boolean(from));
       fitGuideView();
       DeepSeekSceneRenderer.moveCamera(canvas,from);
+      draftTour.enter(Boolean(!view.overview && view.step===6 && view.open?.includes('v41/dspark')));
+      if(view.overview) refreshAtlasLink(); else atlasLink.hidden=true;
     },
     inspect(id) {
       state.selected=id;
@@ -409,7 +421,40 @@ if (guideEnabled) {
   const deployment=document.createElement('section');
   deployment.innerHTML='<strong>DeepInfer · Prefix Cache</strong><p>分页主 KV 和 Indexer K 写入 3FS；SWA 快照保留在产出节点内存。前缀按 128 个 token 对齐匹配。如果分页块命中但窗口快照已失效，可以复用分页块，通过有界重放重建窗口。</p><a href="https://mp.weixin.qq.com/s/MTXrCCTyCUckAN7krYPF9g" target="_blank" rel="noopener">文章 · DS V4.1-Flash 模型的 KV Cache ↗</a>';
   $('legend').append(deployment);
+  const opKey=document.createElement('section');
+  opKey.innerHTML='<strong>算子图标底托</strong><p class="v41-op-key"><span data-badge-role="transform">投影与矩阵运算</span><span data-badge-role="normalize">归一化</span><span data-badge-role="position">位置编码</span><span data-badge-role="aggregate">汇聚与混合</span><span data-badge-role="choice">选择与路由</span><span data-badge-role="state">状态读写</span><span data-badge-role="neutral">其他操作</span></p>';
+  $('legend').prepend(opKey);
   for (const event of ['pointerdown','wheel']) viewport.addEventListener(event,()=>DeepSeekSceneRenderer.moveCamera(canvas,null),{capture:true,passive:true});
+  const atlasLink=document.createElement('button');
+  atlasLink.className='deepseek-guide-pill';
+  function refreshAtlasLink(){
+    const attrs=map.get(model.layerId(atlasLayer)).attrs;
+    const choice=attrs.kv_source_layer===20 && [20,24].includes(attrs.index_source_layer) ? 1
+      : attrs.kv_source_layer===2 && attrs.index_source_layer===2 ? 0 : null;
+    atlasLink.hidden=choice===null;
+    if(choice===null)return;
+    const example=choice?'L20 → L24':'L2 → L3';
+    atlasLink.textContent='KV 共享 · '+example+' ↗';
+    atlasLink.dataset.controlTip='进入第四步，展开 '+example+' 的计算';
+    atlasLink.onclick=()=>{guide.openChoice(3,choice);};
+    // The guide rebuilds its choice buttons after applying the view.
+    document.querySelector('.deepseek-guide-copy').append(atlasLink);
+  }
+  function chooseLayer(event){
+    const tile=event.target.closest('[data-layer-slot]');
+    if(!tile || (event.type==='keydown' && !['Enter',' '].includes(event.key)))return;
+    event.preventDefault();event.stopPropagation();
+    atlasLayer=Number(tile.dataset.layerSlot);guide.stop();render();refreshAtlasLink();
+    if(event.type==='keydown')canvas.querySelector('[data-layer-slot="'+atlasLayer+'"]')?.focus({preventScroll:true});
+  }
+  canvas.addEventListener('click',chooseLayer,true);
+  canvas.addEventListener('keydown',chooseLayer,true);
+  draftTour=FlashArchitectureDetails.tour(canvas, ids=>{
+    const from=getComputedStyle(canvas).transform;
+    fit(ids,true);DeepSeekSceneRenderer.moveCamera(canvas,from);
+  });
+  for(const event of ['pointerdown','wheel','keydown']) viewport.addEventListener(event,()=>draftTour.stop(),{capture:true,passive:true});
+  $('fit').addEventListener('click',()=>draftTour.stop());
   cacheControls=FlashCacheControls.mount(document.querySelector('.v41-workspace'),canvas,params,()=>{guide.stop();guide.update();});
   guide.update();
 } else {

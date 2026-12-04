@@ -55,6 +55,25 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       assert(await page.evaluate(()=>[...kept].every(([id,el])=>el===document.querySelector('[data-node="'+CSS.escape(id)+'"]'))));
       assert(await page.evaluate(()=>document.querySelector('#canvas').getAnimations({subtree:true}).length>0));
       assert.deepEqual(await page.evaluate(()=>V41Preview.getGraph().metadata.routingFailures),[]);
+      if(i===6) {
+        const labelErrors=await page.locator('#canvas [data-node-id]').evaluateAll(nodes=>{
+          const errors=[];
+          for(const node of nodes) {
+            const label=node.querySelector(':scope > .pto-model-graphviz-node-label, .v41-formal-glyph [data-kind="op"] > text, [data-inference-value] text');
+            if(!label || !label.getClientRects().length) continue;
+            const badge=node.querySelector('[data-op-surface="badge"]');
+            const surface=node.querySelector('[data-op-surface="capsule"], .ai-role-outline, .cache-body') || node.querySelector(':scope > rect');
+            const text=label.getBoundingClientRect(), bounds=surface.getBoundingClientRect();
+            const left=badge ? badge.getBoundingClientRect().right : bounds.left;
+            if(getComputedStyle(label).fontSize!=='15px' || text.left<left || text.right>bounds.right || /\p{Script=Han}/u.test(label.textContent)) {
+              errors.push([node.dataset.nodeId,label.textContent,getComputedStyle(label).fontSize]);
+            }
+          }
+          return errors;
+        });
+        assert.deepEqual(labelErrors,[]);
+        assert.equal(await page.locator('#viewport').evaluate(el=>getComputedStyle(el).clipPath),'none');
+      }
       if(i===1) {
         for(const sub of ['attention','ffn']) {
           const prefix='v41/layer/24/'+sub+'/';
@@ -91,14 +110,14 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       previous=next;counts.push(next.length);
     }
     await steps.nth(4).click();
-    const bank=page.locator('.atlas-moe'), picker=page.getByRole('combobox',{name:'每组显示的专家'});
+    const bank=page.locator('.atlas-moe'), picker=page.locator('summary[data-key=experts]');
     assert.equal(await bank.locator('.module-frame').count(),8);
     assert.equal(await bank.locator('.is-route').count(),6);
     assert.equal(await bank.locator('path[data-atlas-edge^="moe-dispatch-"]').count(),6);
     assert.equal(await bank.locator('path[data-atlas-edge^="moe-return-"]').count(),6);
     const all=new Set();
     for(let i=0;i<6;i++) {
-      await picker.selectOption(String(i));
+      await picker.click();await page.locator('button[data-key=experts]').nth(i).click();
       const visible=await bank.locator('[data-expert-id]').evaluateAll(els=>els.map(el=>+el.dataset.expertId));
       assert.equal(visible.length,64);visible.forEach(id=>all.add(id));
     }
@@ -117,9 +136,26 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       assert.equal(await reference.locator('.cache-body').evaluate(el=>getComputedStyle(el).fill),'rgb(148, 174, 204)');
       assert.equal(await reference.locator('.cache-dot').evaluateAll(dots=>new Set(dots.map(dot=>dot.getAttribute('cy'))).size),1);
     }
+    await page.locator('.kv-context summary').click();
     await page.getByRole('button',{name:'主 KV ↗'}).click();
     await page.locator('#details button').filter({hasText:'来自 L20'}).click();
     assert.match(await page.locator('#inspector-title').innerText(),/L20/);
+    await steps.first().click();
+    await page.locator('.deepseek-guide-options').getByRole('button',{name:'整网',exact:true}).click();
+    const slots=page.locator('[data-layer-slot]');
+    assert.equal(await slots.count(),40);
+    const sources=()=>page.locator('[data-dependency]').evaluateAll(rows=>rows.map(row=>
+      [row.dataset.dependency,Number(row.dataset.producer),Number(row.dataset.consumer)]));
+    assert.deepEqual(await sources(),[['Main KV',20,24],['Top-K',24,24],['Main KV',20,25],['Top-K',24,25]]);
+    await slots.nth(25).focus();await page.keyboard.press('Enter');
+    assert.deepEqual(await sources(),[['Main KV',20,25],['Top-K',24,25]]);
+    await page.getByRole('button',{name:/KV 共享 · L20/}).click();
+    assert.equal(await page.locator('.deepseek-step-number').textContent(),'04');
+    await steps.last().click();
+    const result=page.locator('[data-node-id="v41/dspark/result"]');
+    assert.equal(await result.locator('[data-draft-position]').count(),5);
+    const target=await result.locator('[data-draft-verify]').boundingBox();
+    assert(target.y>0 && target.y+target.height<720);
     assert.deepEqual(errors,[]);
     console.log('PASS · vertical ports, cumulative object counts',counts,'· keyed SVG, motion, reverse, reduced motion and KV source');
   } finally {await browser.close();}

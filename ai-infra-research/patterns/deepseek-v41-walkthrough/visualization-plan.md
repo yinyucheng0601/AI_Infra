@@ -36,3 +36,7 @@ X、Y、Z 按 [B,T,4,5120] 的流维画四路。HC Pre 加权读取，HC Mixes �
 ### Flash KV 局部视图
 
 在原步骤的 Sparse Attention、Top-K 或共享主 KV 节点内展开局部图，同一节点 ID 继续连接输入输出。沿用正式 OP、Tensor、KV Cache 和播放条；位置、候选和数据载荷用 copy-blue / l0a-violet 实填。局部动画进入播放一次，停止后保留来源和对应位置。以 1017 配置核对 L20→L24→L25，按 DeepInfer 文档单独核对 YoCo 配置和请求生命周期。检查同一压缩位置、L2/L3 的新增字节以及 B29 的存储、命中和换入。
+
+### 全网来源与草稿验证
+
+整网沿两个主干分组展示全部层位，用各层的 kv_source_layer、index_source_layer 和 compress_ratio 推导角色。点 L24 或 L25 核对 KV 和下标的两条来源，再进入第四步的对应实例。第七步从 L37–39 进入三个草稿 Block，按 1017 的 block_size 展开五个位置。用正式 Tensor 和 OP 表达返回值及目标模型验证，用示例前缀区分送验和接受。进场自动播放一次，减少动态效果时直接显示结果。

@@ -1,4 +1,4 @@
-.v41-workspace.has-deepseek-guide { --v41-safe-bottom: 118px; --guide-aside: 240px; }
+.v41-workspace.has-deepseek-guide { --v41-safe-bottom: 118px; --guide-aside: 240px; --compute-graph-label-size: 15px; }
 .has-deepseek-guide .v41-status,
 .has-deepseek-guide .v41-controls > .v41-select,
 .has-deepseek-guide .v41-more :is([data-level], .v41-select, #focus) { display: none; }
@@ -6,7 +6,8 @@
   position: absolute; z-index: 4; left: 34px; right: 34px; bottom: 18px;
   pointer-events: none; font: 14px/1.6 Inter,"PingFang SC",sans-serif;
 }
-.deepseek-guide-copy { position: absolute; left: 34px; top: 21%; width: 200px; color: var(--foreground); }
+.deepseek-guide-copy { position: absolute; left: 34px; top: 21%; width: 200px; color: var(--foreground); pointer-events: none; }
+.deepseek-guide-copy :is(button, select, a) { pointer-events: auto; }
 .deepseek-step-number { display: block; font: 350 80px/1 system-ui,sans-serif; letter-spacing: -.06em; }
 .deepseek-step-title { margin: 16px 0 10px; font: 550 21px/1.4 system-ui,sans-serif; }
 .deepseek-guide-note { margin: 0; font: 14px/1.75 system-ui,sans-serif; color: var(--foreground-secondary); }
@@ -43,18 +44,62 @@
 .has-deepseek-guide #graph .pto-model-graphviz-cluster[data-report-foldable="false"] > rect:first-child {
   fill: var(--foreground) !important; fill-opacity: .055 !important; stroke: none !important;
 }
+:root[data-theme='light'] .has-deepseek-guide #graph.v41-guide-graph .pto-model-graphviz-cluster > rect:first-child {
+  fill:#fff !important; fill-opacity:.4 !important;
+  filter:url(#v41-guide-outer-shadow);
+}
+.v41-guide-graph .flash-cache-figure {
+  --op-glyph-fill:var(--v4-report-compute);
+  --op-glyph-ink:var(--v4-report-ink);
+}
+.v41-workspace:has(.v41-guide-graph) {
+  --guide-ink:#131635;
+  --guide-cyan:#99e5ff;
+  --guide-lime:#def101;
+}
+.v41-workspace [data-badge-role="transform"] {--op-badge:var(--guide-cyan)}
+.v41-workspace [data-badge-role="normalize"] {--op-badge:#ffc5ad}
+.v41-workspace [data-badge-role="position"] {--op-badge:#aebefe}
+.v41-workspace [data-badge-role="aggregate"] {--op-badge:var(--guide-lime)}
+.v41-workspace [data-badge-role="choice"] {--op-badge:var(--highlight-l0a-violet-200)}
+.v41-workspace [data-badge-role="state"] {--op-badge:var(--highlight-mte-amber-200)}
+.v41-workspace [data-badge-role] > [data-op-surface="badge"] {fill:var(--op-badge,#101010)}
+.v41-workspace [data-badge-role]:not([data-badge-role="neutral"]) > path {stroke:var(--guide-ink,#101010)}
+.v41-op-key {display:flex;flex-wrap:wrap;gap:4px 12px}
+.v41-op-key span::before {content:'';display:inline-block;width:.75em;height:.75em;margin-right:4px;border-radius:50%;background:var(--op-badge,#505050)}
+
+/* Light walkthrough palette sampled from the supplied reference. */
+:root[data-theme='light'] .v41-workspace:has(.v41-guide-graph) {
+  --guide-paper:#f3f4f6;
+  --guide-gray:#f3f3f5;
+  --foreground:var(--guide-ink);
+  --foreground-secondary:#585b6c;
+  --background:var(--guide-paper);
+  background-color:var(--guide-paper);
+}
+:root[data-theme='light'] #graph.v41-guide-graph {
+  --background:var(--guide-paper);
+  --model-graphviz-bg:var(--guide-paper);
+  --model-graphviz-stage-bg:var(--guide-paper);
+  --v4-report-compute:color-mix(in srgb,var(--guide-gray) 93%,var(--guide-ink));
+  --v4-report-ink:var(--guide-ink);
+  --cache-surface:#c9dce4;
+  --cache-blue:#e0f6ff;
+  background-color:var(--guide-paper);
+}
+#graph.v41-guide-graph :is(.fc-blue,.ad-kv) {fill:var(--guide-cyan)}
+#graph.v41-guide-graph :is(.fc-violet,.ad-index) {fill:var(--guide-lime)}
 
 .has-deepseek-guide .v41-zoom-dock { gap: 0; padding: 3px; }
 .has-deepseek-guide .v41-zoom-dock :is(#zoom-status,.v41-zoom-separator) { display: none; }
 .has-deepseek-guide .v41-zoom-dock :is(#zoom-out,#zoom-in,#fit) { padding: 4px; min-width: 26px; }
 
-.has-deepseek-guide #viewport {
-  clip-path: inset(calc(var(--v41-safe-top) - 8px) 0 var(--v41-safe-bottom) var(--guide-aside));
-}
-.has-deepseek-guide .v41-formal-glyph [data-kind="op"] > text { font-size: 18px; }
+.has-deepseek-guide #graph .pto-model-graphviz-node-label { font-size: var(--compute-graph-label-size); }
 
 .has-deepseek-guide .pto-dv4-mhc-bundle-line { fill:none; stroke:#565656; stroke-width:1.1px; }
 .has-deepseek-guide .pto-dv4-mhc-bundle-line.is-flow-hover { stroke:#696969; }
+:root[data-theme='light'] #graph.v41-guide-graph .pto-dv4-mhc-bundle-line {stroke:#a0a3ab}
+:root[data-theme='light'] #graph.v41-guide-graph .pto-dv4-mhc-bundle-line.is-flow-hover {stroke:#80848d}
 .has-deepseek-guide .atlas-moe .module-frame { fill:var(--foreground); fill-opacity:.055; stroke:none; }
 .has-deepseek-guide .atlas-moe .atlas-small { fill:var(--foreground-secondary); font:14px system-ui,sans-serif; }
 .has-deepseek-guide .atlas-moe .atlas-weight { fill:#bca0f3; font:16px system-ui,sans-serif; }
@@ -70,3 +115,20 @@
 
 .has-deepseek-guide .guide-mix-caption { fill:var(--foreground); font:17px system-ui,sans-serif; pointer-events:none; paint-order:stroke; stroke:var(--background); stroke-width:3px; stroke-linejoin:round; }
 .has-deepseek-guide #graph .guide-mix-output { stroke:var(--foreground-secondary); opacity:.9; stroke-opacity:.9; stroke-width:1.8; stroke-dasharray:6 4; }
+
+.flash-architecture-detail text {font:15px system-ui,sans-serif;fill:var(--foreground)}
+.flash-architecture-detail .ad-title {font-size:18px;font-weight:600}
+.flash-architecture-detail .ad-muted,.flash-architecture-detail .ad-role {font-size:13px;fill:var(--foreground-secondary)}
+.flash-architecture-detail .ad-cell {font-weight:600}
+.flash-architecture-detail [data-layer-slot] {cursor:pointer}
+.flash-architecture-detail [data-layer-slot]:focus-visible .ad-cell,
+.flash-architecture-detail [data-layer-slot]:hover .ad-cell {text-decoration:underline}
+.flash-architecture-detail :is(.ad-idle rect,.ad-neutral) {fill:color-mix(in srgb,var(--foreground) 11%,var(--background))}
+.flash-architecture-detail :is(.ad-related rect,.ad-kv) {fill:var(--highlight-copy-blue-200)}
+.flash-architecture-detail :is(.ad-selected rect,.ad-index) {fill:var(--highlight-l0a-violet-200)}
+.flash-architecture-detail :is(.ad-selected text,.ad-related text,.ad-ink) {fill:#121212}
+.flash-architecture-detail .ad-wire {fill:none;stroke:var(--foreground-secondary);stroke-width:1.6}
+@media (prefers-reduced-motion:no-preference) {
+  .flash-architecture-detail .is-revealing {animation:flash-draft-in .36s both;animation-delay:var(--draft-delay)}
+  @keyframes flash-draft-in {from {opacity:.16} to {opacity:1}}
+}

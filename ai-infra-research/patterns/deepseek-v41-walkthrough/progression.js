@@ -3,7 +3,7 @@
   'use strict';
   const layerId = n => 'v41/layer/' + n;
   const main = layerId(24);
-  const col = 322, center = 1250, opWidth = 256;
+  const col = 322, center = 1250, opHeight = 48, nodeWidth = 288;
   function build(data, index, view) {
     const {map, parents} = index;
     const stage = view.overview ? 6 : view.step;
@@ -16,9 +16,9 @@
       const residual = /Residual (Add|Merge)|Add Shared Expert/.test(n.label);
       const value = ['state','input','output'].includes(n.kind);
       const valueVariant=value ? (n.stateType==='cache' ? 'kv-cache' : 'tensor') : undefined;
-      const text = label || n.displayLabel || n.label;
+      const text = label ?? n.label;
       const node = {...n, id, label:text, operationName:n.label, canonical, row, lane,
-        height:residual ? 38 : value ? (valueVariant==='tensor' ? 35 : 38) : 46, valueVariant, width:residual ? 38 : opWidth, collapsed:false,
+        height:residual ? 38 : value ? (valueVariant==='tensor' ? 35 : 38) : opHeight, valueVariant, width:residual ? 38 : nodeWidth, collapsed:false,
         hideTypeLabel:true, selectable:true, tensorName:text, tensorDetail:n.attrs?.shape || '',
         residualVariant:n.label.includes('HC Post') ? 'hc-merge' : residual ? 'add' : undefined, kind:value ? 'tensor' : n.kind,
         colorKey:value ? 'io:state' : 'sem:linear', ...options};
@@ -47,11 +47,11 @@
     if(stage >= 3 && view.cacheLayer !== 24) compare.add(view.cacheLayer);
     if(stage >= 5) { compare.add(1); compare.add(14); }
     if(view.overview) {
-      next('v41/tokens',0,'Token IDs'); add('v41/images',1,'图像');
+      next('v41/tokens',0,'Token IDs'); add('v41/images',1);
       next('v41/embed',0,'Token Embedding'); add('v41/vision',1,'Vision Encoder',{category:'attention'});
-      next('v41/merge',0,'合入视觉嵌入'); next('v41/expand',0,'展开四路 mHC');
+      next('v41/merge',0); next('v41/expand',0);
     } else if(stage >= 5) {
-      next('v41/tokens',0,'Token IDs'); add('v41/images',1,'图像');
+      next('v41/tokens',0,'Token IDs'); add('v41/images',1);
       next('v41/embed',0,'Token Embedding'); add('v41/vision/prep',1,'Resize / Patchify');
       add('v41/hash',-1,'N-gram Hash',{category:'embedding'});
       next('v41/vision/patch',1,'Patch Projection');
@@ -59,7 +59,7 @@
       next('v41/vision/norm',1,'Vision RMSNorm');
       next('v41/vision/align',1,'Aligner',{category:'linear'});
       band('v41/vision','Vision Encoder',row-4,row,nodes.filter(n=>n.id.startsWith('v41/vision/')));
-      next('v41/merge',0,'合入视觉嵌入'); next('v41/expand',0,'展开四路 mHC');
+      next('v41/merge',0); next('v41/expand',0);
     }
     function cacheRef(producer, suffix, lane, label) {
       const canonical = layerId(producer)+'/attn/'+suffix;
@@ -70,56 +70,56 @@
     }
     function attention(n, cache) {
       const a=layerId(n)+'/attn', first=row+1, start=nodes.length;
-      next(a+'/query',0,'Query 投影',{category:'linear'});
-      add(a+'/window/proj',1,'共享 KV 投影');
+      next(a+'/query',0,undefined,{category:'linear'});
+      add(a+'/window/proj',1);
       next(a+'/window/norm',1,'KV RMSNorm');
       next(a+'/window/rope',1,'KV RoPE');
-      next(a+'/window/cache',1,'滑窗 KV Cache');
-      next(a+'/window/values',1,'窗口 KV');
+      next(a+'/window/cache',1);
+      next(a+'/window/values',1);
       if(n===2) {
-        add(a+'/compress',-1,'压缩历史',{category:'compress'});
-        next(a+'/cache',-1,'压缩主 KV'); add(a+'/index',0,'Sparse Indexer',{category:'topk'});
+        add(a+'/compress',-1,undefined,{category:'compress'});
+        next(a+'/cache',-1); add(a+'/index',0,'Sparse Indexer',{category:'topk'});
       }
       if(cache && (n===3 || n===24)) {
         const producer=n===3 ? 2 : 20;
-        next(a+'/shared_kv',-1,'L'+n+' 读取 · 主 KV');
-        cacheRef(producer,'cache',-2,'主 KV');
+        next(a+'/shared_kv',-1,'L'+n+' · Read Main KV');
+        cacheRef(producer,'cache',-2,'Main KV');
         if(n===3) {
-          next(a+'/shared_indices',0,'复用 Top-K'); cacheRef(2,'index/positions',-1,'Top-K');
+          next(a+'/shared_indices',0); cacheRef(2,'index/positions',-1,'Top-K');
         } else {
-          next(a+'/index/shared_k',-1,'L24 读取 · Indexer K'); cacheRef(20,'index/cache',-2,'Indexer K');
+          next(a+'/index/shared_k',-1,'L24 · Read Indexer K'); cacheRef(20,'index/cache',-2,'Indexer K');
           add(a+'/index/q',0,'Indexer Query');
           next(a+'/index/score',0,'Query × Index K');
-          next(a+'/index/top',0,'本层 Top-K');
-          next(a+'/index/positions',0,'选中位置');
+          next(a+'/index/top',0);
+          next(a+'/index/positions',0);
         }
       }
-      next(a+'/sparse',0,n===0?'窗口注意力':'稀疏注意力');
-      next(a+'/output',0,'分组输出投影',{category:'linear'});
+      next(a+'/sparse',0,n===0?'Window Attention':'Sparse Attention');
+      next(a+'/output',0,undefined,{category:'linear'});
       band(a,'L'+n+' · Attention',first,row,nodes.slice(start));
     }
     function experts() {
       const a=main+'/moe', first=row+1, start=nodes.length;
-      const pool=next(a+'/experts',0,'路由专家',{atlasMoe:true,width:DeepSeekAtlasMoe.width,height:DeepSeekAtlasMoe.height});
+      const pool=next(a+'/experts',0,undefined,{atlasMoe:true,width:DeepSeekAtlasMoe.width,height:DeepSeekAtlasMoe.height});
       rows[row].kind='moe';
       aliases.set(a+'/gate',pool.id);
       aliases.set(a+'/reduce',pool.id);
-      add(a+'/shared',0,'共享专家',{category:'router',sharedBranch:true});
-      next(a+'/join',0,'合入共享专家');
+      add(a+'/shared',0,undefined,{category:'router',sharedBranch:true});
+      next(a+'/join',0);
       band(a,'L24 · MoE',first,row,nodes.slice(start));
     }
     function block(n) {
       const l=layerId(n), detail=n===24 && stage>=1;
       if(stage>=5 && [1,14].includes(n)) {
         const first=row+1,start=nodes.length;
-        for(const [key,title] of [['lookup','N-gram 查表'],['kv','Key / Value 投影'],['gate','门控'],['add','Engram 合入']])
-          next(l+'/engram/'+key,0,title);
+        for(const key of ['lookup','kv','gate','add'])
+          next(l+'/engram/'+key,0);
         band(l+'/engram','L'+n+' · Engram',first,row,nodes.slice(start));
-        next(l+'/input',0,'X · L'+n+' 输入');
+        next(l+'/input',0,'X · L'+n+' Input');
         next(l,0,'Block · L'+n);
         return;
       }
-      next(l+'/input',0,'X · L'+n+' 输入');
+      next(l+'/input',0,'X · L'+n+' Input');
       for(const [sub,operator,label] of [['attention','attn','Attention'],['ffn','moe','FFN']]) {
         const first=row+1,start=nodes.length;
         if(detail) next(l+'/'+sub+'/mixes',0,'HC Mixes / Sinkhorn');
@@ -129,9 +129,9 @@
         else if(operator==='moe' && n===24 && stage>=4) experts();
         else next(l+'/'+operator,0,operator==='attn'?'Attention':'MoE',{category:operator==='attn'?'attention':'router'});
         next(l+'/'+sub+'/post',0,'HC Post');
-        band(l+'/'+sub,'L'+n+' · '+label+' 子层',first,row,nodes.slice(start));
+        band(l+'/'+sub,'L'+n+' · '+label+' Sublayer',first,row,nodes.slice(start));
         const mid=operator==='attn';
-        next(l+(mid?'/middle':'/output'),0,mid?'Y · 子层间残差':'Z · L'+n+' 输出');
+        next(l+(mid?'/middle':'/output'),0,mid?'Y · Residual':'Z · L'+n+' Output');
       }
     }
     if(view.overview) {
@@ -148,24 +148,25 @@
       if(stage>=1) next(layerId(25)+'/attention/pre',0,'L25 Attention · HC Pre',{mixBoundary:true});
     }
     if(view.overview) {
-      next('v41/collapse',0,'收拢四路 mHC'); add('v41/main_hidden',1,'拼接 L37–39 特征');
+      next('v41/collapse',0); add('v41/main_hidden',1,'Concat L37–39 Features');
       next('v41/norm',0,'RMSNorm'); next('v41/head',0,'LM Head');
-      next('v41/logits',0,'Logits');next('v41/sample',0,'采样');next('v41/output',0,'输出 token');
+      next('v41/logits',0,'Logits');next('v41/sample',0);next('v41/output',0);
       next('v41/dspark',1,'DSpark');
     } else if(stage>=6) {
       range(25,36); range(37,37); range(38,38); range(39,39);
-      next('v41/collapse',0,'收拢四路 mHC'); add('v41/main_hidden',1,'拼接 L37–39 特征');
-      next('v41/norm',0,'RMSNorm'); add('v41/dspark/project',1,'草稿上下文投影');
+      next('v41/collapse',0); add('v41/main_hidden',1,'Concat L37–39 Features');
+      next('v41/norm',0,'RMSNorm'); add('v41/dspark/project',1);
       next('v41/head',0,'LM Head');
-      next('v41/logits',0,'Logits'); next('v41/sample',0,'采样'); next('v41/output',0,'输出 token');
+      next('v41/logits',0,'Logits'); next('v41/sample',0); next('v41/output',0);
       const first=row+1,start=nodes.length;
-      next('v41/dspark/input',1,'草稿输入'); next('v41/dspark/embed',1,'草稿嵌入');
+      next('v41/dspark/input',1); next('v41/dspark/embed',1);
       for(let i=0;i<3;i++) next('v41/dspark/stage/'+i,1,'DSpark Stage '+i);
-      next('v41/dspark/head',1,'草稿预测头'); next('v41/dspark/result',1,'草稿 ID 与置信度');
+      next('v41/dspark/head',1); next('v41/dspark/result',1,'Draft IDs / Logits / Confidence');
       band('v41/dspark','DSpark · forward_spec',first,row,nodes.slice(start));
     }
+    global.FlashArchitectureDetails?.bind(nodes,rows,view,map);
     const localFocus=view.lens && global.FlashCacheScenes?.bind(nodes,rows,view);
-    const h=layoutTrainingRows(rows,{opWidth,startY:38,gap:27,expertLayout:DeepSeekAtlasMoe.layout});
+    const h=layoutTrainingRows(rows,{opWidth:opHeight*360/64,startY:38,gap:27,expertLayout:DeepSeekAtlasMoe.layout});
     for(const n of nodes) { n.x=center+n.lane*col; n.y=rows[n.row].cy; if(n.sharedBranch) n.x+=DeepSeekAtlasMoe.width/2+166; }
     // Visible groups retain their canonical identity as an operator expands into children.
     const clusters=bands.map(b=>{
@@ -174,8 +175,11 @@
       const outer=b.id.endsWith('/attention') || b.id.endsWith('/ffn');
       const pad=outer?128:36;
       const top=rows[b.first].y-(outer?31:25);
+      const last=b.members.at(-1);
+      // forward_spec ends at its output tensor. The verification rows belong to the engine.
+      const bottom=last.draftSize ? last.y-last.height/2+35 : rows[b.last].y+rows[b.last].h;
       return {...map.get(b.id),id:b.id,label:b.label,x:left-pad,y:top,
-        width:right-left+2*pad,height:rows[b.last].y+rows[b.last].h+12-top,
+        width:right-left+2*pad,height:bottom+12-top,
         parent:null,children:[],nodes:b.members.map(n=>n.id),collapsible:false,selectable:true};
     }).sort((a,b)=>b.height-a.height);
     const visible=new Map(nodes.map(n=>[n.id,n]));
@@ -219,7 +223,7 @@
       view.open?.includes('v41/vision')?['v41/images','v41/tokens','v41/vision','v41/merge','v41/expand']:[L+'/engram',L+'/input'],
       view.open?.includes('v41/dspark')?['v41/output','v41/dspark']:['v41/layer/39','v41/collapse','v41/head','v41/output','v41/main_hidden'],
     ];
-    result.metadata.focus=localFocus ? [localFocus] : view.overview ? [...visible.keys()] : focus[view.step];
+    result.metadata.focus=localFocus ? [localFocus] : view.overview ? global.FlashArchitectureDetails.groups : focus[view.step];
     return result;
   }
   // Horizontal channels lie in the gaps between training rows. The middle
@@ -236,7 +240,7 @@
         e.sourcePoint=left(a);e.targetPoint=left(b);
         e.waypoints=[{x:rail,y:a.y},{x:rail,y:b.y}];
         e.bundlePath=[e.sourcePoint,...e.waypoints,e.targetPoint];
-        e.residualLabel={x:rail-18,y:(a.y+b.y)/2,text:'B · 4×4 流间混合'};continue;
+        e.residualLabel={x:rail-18,y:(a.y+b.y)/2,text:'B · 4×4 Stream Mix'};continue;
       }
       if(e.mixOutput) {
         const read=e.mixOutput==='pre_mix';
@@ -253,11 +257,14 @@
         e.sourcePoint={x:sx,y:sy}; e.targetPoint={x:tx,y:ty};
         e.waypoints=[{x:rail,y:sy},{x:rail,y:endY}];
         if(!read) e.waypoints.push({x:tx,y:endY});
-        e.mixCaption={x:sx+8,y:sy+(read?-5:21),text:read?'下一子层读入':'本层写回'};
+        e.mixCaption={x:sx+8,y:sy+(read?-5:21),text:read?'Next Sublayer':'Write Back'};
         continue;
       }
       if(a.y===b.y) {
         e.sourcePoint=a.x<b.x?right(a):left(a); e.targetPoint=a.x<b.x?left(b):right(b);
+        const direction=Math.sign(b.x-a.x);
+        e.sourcePoint.x-=direction*FlashOpStyles.sideInset(a);
+        e.targetPoint.x+=direction*FlashOpStyles.sideInset(b);
         e.waypoints=[];continue;
       }
       const sign=Math.sign(b.y-a.y);

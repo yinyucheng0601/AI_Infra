@@ -2,7 +2,7 @@
 // EP8 and the selected token are explicit display inputs, independent of model weights.
 (function (root) {
   'use strict';
-  const ownerCount=8, perWindow=8, perOwner=48, oh=256*64/360;
+  const ownerCount=8, perWindow=8, perOwner=48, oh=48;
   const layout=layoutTrainingExperts(ownerCount*perWindow,ownerCount);
   const height=layout.combineY+oh, width=layout.halfWidth*2;
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,8 +17,8 @@
     }
     const ops={
       'moe-router':['gate/top',hash?'Hash Router · 6 IDs':'Router · Top-6',hash?'Token ID 查表取得 6 个专家编号，门控分数决定权重。':'384 个候选专家，按 token 选出 6 个，随后归一化路由权重。'],
-      'moe-dispatch':['experts','按专家分发','按选中的专家编号分组，交给拥有该专家的 Rank。'],
-      'moe-combine':['reduce','加权汇总 · AllReduce','参考实现对本地专家的加权输出求和，跨 Rank 执行 AllReduce。'],
+      'moe-dispatch':['experts','Expert Dispatch','按选中的专家编号分组，交给拥有该专家的 Rank。'],
+      'moe-combine':['reduce','Weighted Sum · AllReduce','参考实现对本地专家的加权输出求和，跨 Rank 执行 AllReduce。'],
     };
     const html=renderAtlasMoeSource({
       parameterState:{token:0},moeRoute:()=>({chosen}),experts:layout.cards.length,

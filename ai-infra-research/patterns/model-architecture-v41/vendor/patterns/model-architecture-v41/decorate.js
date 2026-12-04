@@ -25,6 +25,7 @@
   ].flatMap(([category, names]) => names.map(name => [name, category])));
 
   const kvCacheNames = new Set(['Window KV Cache', 'Shared Compressed KV']);
+  const categoryOf = node => node.presentation?.opCategory || opCategories.get(node.operationName);
 
   function decorateReportGraph(host, graph) {
     const svg = host.querySelector('svg');
@@ -70,7 +71,7 @@
           color: kv ? '#AED3F8' : isParameter ? '#BCA0F3' : '#B1EF6B', width, height,
         });
       } else if (node.kind === 'op') {
-        const category = node.presentation?.opCategory || opCategories.get(node.operationName);
+        const category = categoryOf(node);
         if (!category) {
           el.dataset.glyphResolution = 'unresolved';
           return;
@@ -133,4 +134,5 @@
   }
 
 global.PtoV41Decorate=decorateReportGraph;
+global.PtoV41Decorate.categoryOf=categoryOf;
 })(window);
