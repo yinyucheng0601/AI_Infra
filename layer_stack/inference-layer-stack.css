@@ -757,3 +757,31 @@ body:has(.inference-bottom-bar) :is(#token-workspace, #lingqu-workspace, #trace-
 @media (max-width:600px) {
  .front-view:not(.rank-primary) .view-dial { top:124px; }
 }
+
+@media (max-width:600px) {
+  body.v41-atlas:has(.model-control) > .top-actions { top:14px; }
+}
+
+/* Prevent accidental text selection on SVG labels and HUD controls */
+svg text, .compact-header, .rank-overview, .token-cell {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.v41-native-graph {
+  --model-graphviz-node-label: var(--ink);
+  --model-graphviz-cluster-label: var(--muted);
+  --model-graphviz-line: var(--muted);
+  --op-glyph-fill: var(--op);
+  --op-glyph-ink: var(--ink);
+}
+.v41-native-graph .pto-model-graphviz-node.is-module > rect { fill:var(--op); }
+.v41-native-graph .pto-model-graphviz-node-label { font:500 23px sans-serif; }
+.v41-native-graph .pto-model-graphviz-cluster-label { fill:var(--muted); }
+.v41-native-graph .pto-model-graphviz-cluster > rect:first-child { fill:var(--ink); fill-opacity:.045; }
+.v41-native-graph .pto-model-graphviz-edge { fill:none; stroke:var(--muted); stroke-width:2; }
+.v41-native-graph .pto-model-graphviz-node-type { display:none; }
+.v41-native-graph .ai-role-label,.v41-native-graph .ai-role-meta { fill:#161616; }
+
+.v41-atlas.s369-focus.front-view #kv-memory { visibility:hidden; }
+.v41-native-graph { --model-graphviz-toggle-icon:var(--ink); --model-graphviz-toggle-bg:var(--surface); }

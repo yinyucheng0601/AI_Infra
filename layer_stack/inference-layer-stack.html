@@ -5,7 +5,7 @@
 <title>Layer Stack · 模型推理</title>
 
 
-<link rel="stylesheet" href="inference-controls/liquid-glass.css"><link rel="stylesheet" href="inference-layer-stack.css"><!-- SHARED_HARDWARE_CSS_START --><style>/* Source Pattern rules, scoped to the physical scene. Host overrides follow. */
+<link rel="stylesheet" href="inference-controls/liquid-glass.css"><link rel="stylesheet" href="inference-layer-stack.css?v=07c3a37ca177"><!-- SHARED_HARDWARE_CSS_START --><style>/* Source Pattern rules, scoped to the physical scene. Host overrides follow. */
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-sp{fill: #151515; stroke: #444444; stroke-width: calc(1.5px / var(--zk, 1)); vector-effect: non-scaling-stroke;}
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-sp.is-on{stroke: #5C5C5C;}
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-splabel{font-size: 11px; fill: #E8E8E8;}
@@ -281,12 +281,17 @@
 <link rel="stylesheet" href="../ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.css">
 <script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.js"></script>
 <link rel="stylesheet" href="../ai-infra-research/patterns/serving-address-and-projection/pattern.css">
-<link rel="stylesheet" href="serving-369.css?v=f01a0505d696">
+<link rel="stylesheet" href="serving-369.css?v=d8972761057f">
 <link rel="stylesheet" href="eplb-overlay.css">
 <script src="../ai-infra-research/patterns/serving-address-and-projection/pattern.js"></script>
 <script src="serving-369-data.js"></script>
+<template id="v41-assets"><link rel="stylesheet" href="../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-graphviz/pattern.css"><script src="../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/offline-data.js"></script><script src="../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-graphviz/pattern.js"></script><script src="../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/routing.js"></script><script src="../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/model-bindings.js"></script><script src="../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/adapter.js"></script><script src="../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/decorate.js"></script><script src="inference-layer-stack-v41.js?v=18e21595efdc"></script></template>
+<script>
+const atlasV41Page=new URLSearchParams(location.search).get('atlasModel')==='v41';
+if(atlasV41Page)document.write(document.getElementById('v41-assets').innerHTML);
+</script>
 <script src="layer-neighbor-dock.js"></script>
-<script src="serving-369.js?v=4c7ccb42cab8"></script>
+<script src="serving-369.js?v=b67e449a8264"></script>
 <script src="eplb-data.js"></script>
 <script src="eplb-overlay.js"></script>
 
@@ -704,7 +709,7 @@ global.TraceEvidenceView={mount};
 
 window.INFERENCE_TRACE_DATA.run.provenanceFile=URL.createObjectURL(new Blob(["{\n  \"source\": \"trace_view_pto_tp1_dp16_8k_16b.json\",\n  \"sha256\": \"04acfb37b21f44f5225b48d2fc6c914cac95aa5cee093cd1dfdfa7bc713a19d2\",\n  \"eventCount\": 16170,\n  \"steps\": 32,\n  \"lanes\": 512,\n  \"laneIdentity\": [\n    {\n      \"dev\": 0,\n      \"pid\": 2983083\n    },\n    {\n      \"dev\": 1,\n      \"pid\": 2983084\n    },\n    {\n      \"dev\": 2,\n      \"pid\": 2983085\n    },\n    {\n      \"dev\": 3,\n      \"pid\": 2983086\n    },\n    {\n      \"dev\": 4,\n      \"pid\": 2983087\n    },\n    {\n      \"dev\": 5,\n      \"pid\": 2983088\n    },\n    {\n      \"dev\": 6,\n      \"pid\": 2983089\n    },\n    {\n      \"dev\": 7,\n      \"pid\": 2983090\n    },\n    {\n      \"dev\": 8,\n      \"pid\": 2983091\n    },\n    {\n      \"dev\": 9,\n      \"pid\": 2983092\n    },\n    {\n      \"dev\": 10,\n      \"pid\": 2983093\n    },\n    {\n      \"dev\": 11,\n      \"pid\": 2983094\n    },\n    {\n      \"dev\": 12,\n      \"pid\": 2983095\n    },\n    {\n      \"dev\": 13,\n      \"pid\": 2983096\n    },\n    {\n      \"dev\": 14,\n      \"pid\": 2983097\n    },\n    {\n      \"dev\": 15,\n      \"pid\": 2983098\n    }\n  ],\n  \"mapping\": {\n    \"group\": \"chip.run args.inv\",\n    \"bind\": \"chip.run.bind\",\n    \"runner\": \"chip.run.runner_run\",\n    \"end\": \"chip.run end\",\n    \"origin\": \"earliest complete event; milliseconds\",\n    \"prefill\": \"batch_prefill temporal containment; may contain multiple invocations\",\n    \"worker\": \"step_id within Worker; temporal candidate across layers\",\n    \"scope\": \"complete multi-request capture; not a single request\",\n    \"lane\": \"sorted chip child process IDs; ordinal is not a verified physical device ID\"\n  },\n  \"validation\": {\n    \"browser\": \"not run; visual acceptance reserved for user\"\n  }\n}\n"],{type:"application/json"}));</script><!-- TRACEVIEW_SHARED_END -->
 </head><body><div class="top-actions" aria-label="页面工具"><button type="button" class="icon-button" data-liquid-glass="icon" id="theme-mode" aria-label="切换浅色模式" aria-pressed="false"><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><button type="button" class="icon-button" data-liquid-glass="icon" id="help" aria-label="图例与说明" aria-expanded="false" aria-controls="info-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor" stroke="none"/></svg></button></div><aside id="info-panel" class="info-panel" role="dialog" aria-label="图例与说明" data-liquid-glass="panel" hidden><header><h2>图例与说明</h2><button id="info-close" class="icon-button" aria-label="关闭说明">×</button></header><h3>当前观察</h3><p>层栈看模型结构；Token 表检查位置；Rank / Worker 看执行资源与当前层缓存归属。</p><h3>颜色</h3><p>蓝色：当前执行位置与缓存切片。灰色：可读历史 KV。浅灰：临时检查的位置。激活 Tensor 和缓存保留各自图元颜色。</p><h3>运行数据</h3><p>Qwen 使用 TP2 采集；DeepSeek采集文件名标记TP1/DP16。配套源码config.py默认TP4/DP4/EP16，MoE可用--ep覆盖；本次运行EP未在trace直接记录；按DSpark源码EP=ranks推断为16。上层一个Serving Worker管理16个chip执行端；图中Rank为逻辑编号，不绑定物理设备ID。Lingqu面板沿用training-demo的硬件布局模板；槽位用于组织视图，不是本次采集的实测设备放置。立方体复用结构分区，不表示实测容量或字节占比。Worker ID 与物理 Rank 的对应关系尚未记录。层序播放用于架构浏览，调用时间不分摊为层耗时。</p><h3>架构与位置</h3><p id="model-source">43 层与 SWA 128 位置窗口来自本地 Flash 配置。DeepSeek 采集使用8192个Prompt位置；Decode请求归属与位置明细未记录。</p><a href="https://huggingface.co/Qwen/Qwen3-14B/blob/main/config.json" target="_blank" rel="noopener">Qwen3-14B 官方配置 ↗</a><h3>操作</h3><p>拖拽平移，滚轮缩放。右下角控制当前可见画布；打开浮层不重置视野。</p><a href="inference-layer-stack-before-ablation.html" target="_blank">查看消融前版本 ↗</a></aside><main>
-<header class="compact-header"><h1>Layer Atlas</h1><div class="model-control"><select id="model-select" aria-label="切换模型" data-tooltip="切换模型架构与 KV 缓存"><option value="deepseek" selected>DeepSeek V4 Flash · 43 层</option><option value="qwen">Qwen3-14B · 40 层</option></select></div></header>
+<header class="compact-header"><h1>Layer Atlas</h1><div class="model-control"><select id="model-select" aria-label="切换模型" data-tooltip="切换模型架构与 KV 缓存"><option value="deepseek" selected>DeepSeek V4 Flash · 43 层</option><option value="v41">DeepSeek V4.1-Flash · 40 层</option><option value="qwen">Qwen3-14B · 40 层</option></select><a id="v41-entry" hidden data-preview-entry href="inference-layer-stack-v41.html">V4.1</a></div></header>
 <div class="view-dial" aria-label="模型视角">
 <button type="button" id="cycle-view" aria-label="当前视角 2.5D，点击切换 Side" data-tooltip="点击轮切：2.5D → Front → Side">
 <svg viewBox="0 0 148 148" aria-hidden="true">
@@ -1599,11 +1604,12 @@ const modelSpecs={
  deepseek:{name:'DeepSeek V4 Flash',ratios:deepseekRatios,ffn:'MoE',decoder:'V4 Decoder'},
  qwen:{name:'Qwen3-14B',ratios:Array(40).fill(-1),ffn:'Dense SwiGLU',decoder:'Qwen3 Decoder'}
 };
-let modelId='deepseek',model=modelSpecs[modelId],ratios=model.ratios;
+if(atlasV41Page)modelSpecs.v41=V41Atlas.model;
+let modelId=atlasV41Page?'v41':'deepseek',model=modelSpecs[modelId],ratios=model.ratios;
 const isQwen=()=>modelId==='qwen';
 const cacheStart=position=>isQwen()?0:Math.max(0,position-127);
 const cacheName=()=>isQwen()?'Paged KV':'SWA';
-const kinds = {'-1':'GQA',0:'SWA',4:'CSA',128:'HCA'};
+const kinds = {'-1':'GQA',0:'SWA',1:'Decoder · r1',2:'Encoder · r2',4:'CSA',128:'HCA'};
 let lastLayer = ratios.length-1;
 const layers=[], groups=[], labels=[];
 let selected=0, phase='prefill';
@@ -1668,6 +1674,7 @@ function selectRequest(index,layer=selected){
 
 let playback=null;
 function syncPlayback(){
+ document.body.classList.toggle('atlas-playing',playback!==null);
  const label=playback===null?'播放完整请求':'暂停播放';
  get('play').dataset.tooltip=label;
  get('play').setAttribute('aria-label',label);
@@ -1800,7 +1807,7 @@ for(let l=0;l<ratios.length;l++){
  const label=el('text',{fill:'#a0a0a0','font-size':13,'font-family':'monospace','text-anchor':'end','class':'external-layer-number'},String(l));label.dataset.layer=String(l);label.style.cursor='pointer';label.addEventListener('click',()=>choose(l));labels.push(label);
  const matrix=el('g',{'data-matrix':l,transform:'translate(24 72)'});
  g.append(el('text',{x:24,y:23,fill:'var(--muted)','font-size':10,'font-family':'monospace','pointer-events':'none','class':'layer-rms-label'},'Attention'),el('text',{x:24,y:53,fill:'var(--ink)','font-size':22,'font-family':'monospace','class':'layer-rms-value','pointer-events':'none'},'—'));
- g.append(matrix);g.addEventListener('click',()=>{choose(l);openArchitecture();});groups.push(g);layers.push(l);
+ g.append(matrix);g.addEventListener('click',()=>{choose(l);if(servingAtlas369?.active()!=='reuse')openArchitecture();});groups.push(g);layers.push(l);
 
 }
 // Fixed painter order preserves the layer sequence while the dock wave moves.
@@ -1818,6 +1825,7 @@ let cameraTransition=false,returnView=0;
 let returnProjection=null;
 document.getElementById('cycle-view').addEventListener('click',()=>rankPrimary&&!isQwen()?setRankView((rankViewIndex+1)%4):applyView((viewIndex+1)%viewPresets.length));
 function applyView(index){
+ if(atlasV41Page&&rankPrimary)return;
  if(rankPrimary&&!isQwen()){setRankView(index);return;}
  if(cameraTransition)return;
  if(index===1&&viewIndex!==1){openArchitecture();return;}
@@ -1867,8 +1875,8 @@ function fitFrontGraph(apply=true){
  const token=get('token-workspace');
  const safe=rankGraphOpen()?{left:12,top:12,right:12,bottom:12}:{left:innerWidth<=600?20:70,top:140,right:innerWidth<=600?30:innerWidth<=1000?210:330,bottom:(token.hidden?0:token.getBoundingClientRect().height)+(innerWidth<=600?150:100)};
  const availableWidth=Math.max(100,rect.width-safe.left-safe.right),availableHeight=Math.max(100,rect.height-safe.top-safe.bottom);
- const bounds={x:-10,y:-30,width:isQwen()&&paExpanded&&executionSelection.task!==null?taskGraphLayout().width+20:870,height:isQwen()&&paExpanded&&executionSelection.task!==null?taskGraphLayout().height+40:paDetailActive()?2170:750};
- const scale=.75*Math.min(availableWidth/bounds.width,availableHeight/bounds.height);
+ const bounds=atlasV41Page?frontGraph.querySelector('.layer-architecture-frame rect').getBBox():{x:-10,y:-30,width:isQwen()&&paExpanded&&executionSelection.task!==null?taskGraphLayout().width+20:870,height:isQwen()&&paExpanded&&executionSelection.task!==null?taskGraphLayout().height+40:paDetailActive()?2170:750};
+ const scale=(atlasV41Page ? .96 : .75)*Math.min(availableWidth/bounds.width,availableHeight/bounds.height);
  if(!apply)return rect.width/scale;
  frontBaseWidth=rect.width/scale;frontBaseHeight=rect.height/scale;frontZoom=1;
  const cx=bounds.x+bounds.width/2;
@@ -2130,6 +2138,7 @@ function renderFront(kind) {
   }
   return group;
  };
+ if(atlasV41Page){V41Atlas.front(svg,selected);servingAtlas369?.annotateFront(svg);renderArchitectureDetail();return;}
  const moduleFrame=(x,y,width,height,label)=>{
   const group=el('g',{class:'module-frame','pointer-events':'none'});
   group.append(el('rect',{x,y,width,height,rx:12,class:'decoder-sublayer-fill',fill:'var(--ink)','fill-opacity':.05,stroke:'none'}),el('text',{x:x+14,y:y-9,fill:'var(--muted)','font-size':13},label));svg.append(group);
@@ -2320,6 +2329,9 @@ function render() {
   if(matrix.dataset.phase===phase)continue;
   g.querySelector('.layer-rms-value').textContent=kinds[ratios[l]];
   g.dataset.tooltip='L'+l+' · '+kinds[ratios[l]]+' + '+model.ffn+' · 点击查看层内图';
+  if(atlasV41Page){
+   matrix.replaceChildren(V41Atlas.face(l));matrix.dataset.phase=phase;continue;
+  }
   const inputLabel=phase==='prefill'?(isQwen()?'Prompt · T tokens':'Prompt · 8192 tokens'):'Decode · 1 token';
   const face=el('g',{class:'face'});
   // The compact face retains both sublayers and residual topology.
@@ -2337,7 +2349,7 @@ function render() {
    if(i)wire('M181 '+(nodes[i-1][1]+44)+'V'+y);
    const glyph=role==='add'||role==='hcmerge'?appendResidualGlyph(face,72,y,218,44,name,role==='hcmerge'):appendGlyph(face,72,y,218,44,name,role);
    glyph.dataset.nodeId=id;
-   glyph.addEventListener('click',event=>{event.stopPropagation();choose(l);openArchitecture();});
+   glyph.addEventListener('click',event=>{event.stopPropagation();choose(l);if(servingAtlas369?.active()!=='reuse')openArchitecture();});
   });
   matrix.replaceChildren(face);
   matrix.dataset.phase=phase;
@@ -2345,7 +2357,7 @@ function render() {
  renderRequest();
  renderFront(kind);
  get('identity-layer').textContent='L'+selected;
- get('identity-name').textContent='Attention / '+kind;
+ get('identity-name').textContent=atlasV41Page?V41Atlas.identity(selected):'Attention / '+kind;
  if(!get('token-workspace').hidden)renderTokenView(position,start,kind);
  if(!get('lingqu-workspace').hidden)renderLingquPanel();
  renderKVMemory();
@@ -2816,6 +2828,7 @@ function dsWorkerSummary(id){
  return runs.length+' 次派发 · '+requestSteps[requestIndex].label;
 }
 function renderProfileRanks(){
+ if(atlasV41Page){V41Atlas.memory(selected,rankPrimary);return;}
  if(rankPrimary&&!isQwen()){renderParallelRankScene();return;}
  const target=get('kv-memory-graphic');
  const dsRanks=window.TrainingRankPatternPlanner.enumerateRanks({worldSize:16,dimensions:{tp:1,pp:1,cp:1,ep:16,edp:1},sourceLevel:'source-derived'});
@@ -2832,7 +2845,7 @@ function renderProfileRanks(){
   const base=6,kvBase=65,kvHeight=285,pitch=kvHeight/ratios.length,height=429;
   let body=(isQwen()?g.block(base,48,'#BCA0F3'):g.block(base,24,'#BCA0F3')+g.block(35,24,'#BCA0F3'))+g.block(kvBase,kvHeight,'#3187EC')+g.block(360,40,'#D0D0D0');
   body+=g.block(kvBase+selected*pitch,Math.max(3,pitch*.65),'#F5F5F5').replace(/<polygon[^>]*\/>$/,'');
-  const frame=`<path class="rank-cube-frame" d="M${g.P(0,155,height)}L${g.P(0,0,height)}L${g.P(245,0,height)}L${g.P(245,155,height)}Z M${g.P(0,155,height)}L${g.P(0,155,0)}L${g.P(245,155,0)}L${g.P(245,0,0)}L${g.P(245,0,height)} M${g.P(245,155,height)}L${g.P(245,155,0)}" fill="none" stroke="${ink}" stroke-width="2.4"/>`;
+  const frame=g.frame(height,ink);
   const label=(z,text,size=17)=>{const p=g.P(239,140,z);return `<text transform="matrix(.8660254 -.5 0 1 ${p[0]} ${p[1]})" fill="${ink}" font-size="${size}">${text}</text>`;};
   const wall=g.P(0,140,height);
   const compactReplica=!isQwen()&&rankPrimary;
@@ -3422,6 +3435,7 @@ function renderDeepseekTokens(position,kind){
  });
 }
 function renderTokenView(position,start,kind){
+ if(atlasV41Page){V41Atlas.tokens(selected);return;}
  renderExecutionWorkspace();
  if(isQwen()){
   get('profile-token-sequence').dataset.model='qwen';get('profile-token-sequence').replaceChildren(...profileTokens);
@@ -3517,7 +3531,7 @@ function tweenCamera(from,to,fromBox,toBox,reverse=false){
    projectionX=from.px+(to.px-from.px)*e;projectionY=from.py+(to.py-from.py)*e;layerStepY=from.stepY+(to.stepY-from.stepY)*e;
    layers.forEach(l=>{const a=from.positions[l],b=to.positions[l];displayedPositions[l]={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e};
     groups[l].style.opacity=String(l===selected?1:reverse?e:1-e);labels[l].style.opacity=String(reverse?e:1-e);});
-   zoomScene.setAttribute('viewBox',fromBox.map((v,i)=>v+(toBox[i]-v)*e).join(' '));
+   zoomScene.setAttribute('viewBox',fromBox.map((v,i)=>{const n=v+(toBox[i]-v)*e;return i>=2?Math.max(1,n):n;}).join(' '));
    paintGeometry();get('request-links').style.opacity=String(reverse?e:1-e);
    get('dial-marker').setAttribute('transform',`rotate(${(reverse?0:viewPresets[returnView].angle)+(reverse?viewPresets[returnView].angle:-viewPresets[returnView].angle)*e} 74 74)`);
    if(t<1)requestAnimationFrame(frame);else resolve();
@@ -3589,6 +3603,7 @@ get('graph-entry').onclick=()=>{
  openArchitecture();
 };
 get('open-front').onclick=()=>{
+ if(atlasV41Page&&rankPrimary){setRankPrimary(false);return;}
  if(rankPrimary&&!isQwen()){returnRankOverview();return;}
  if(!get('inference-front').hidden){get('architecture-model').click();return;}
  openArchitecture();
@@ -3635,7 +3650,10 @@ function paintRequestLinks(){
  servingAtlas369?.invalidateOverview();
  const spatial=get('scene').dataset.view==='2.5d';
  get('request-cache').style.display='none';
- if(!spatial)return;
+ if(!spatial){
+  if(atlasV41Page && viewIndex===2){V41Atlas.relations(group,selected,true);servingAtlas369?.annotateReuse(group);}
+  return;
+ }
  // Use a stable port through the centre of every layer face, independent of pop.
  const stablePort=(layer,localX)=>({x:170+layer*layerStepX+projectionX*localX,y:365-layer*layerStepY+projectionY*localX+245});
  const entry=stablePort(0,planeWidth/2);
@@ -3653,10 +3671,11 @@ function paintRequestLinks(){
   group.append(el('text',{x:x+14,y:y+57,fill:'var(--muted)','font-size':20},detail));
   return {x,y,width,height:76};
  };
- const inputDetail=isQwen()?(phase==='prefill'?'Prompt':'Decode 输入'):phase==='prefill'?'Prompt 0–8191':'Decode 输入';
+ const inputDetail=(isQwen()||atlasV41Page)?(phase==='prefill'?'Prompt':'Decode 输入'):phase==='prefill'?'Prompt 0–8191':'Decode 输入';
  const inputPort=endpoint(entry.x-295,entry.y-38,'Embedding',inputDetail,220);
  route(`M${exit.x} ${exit.y}h80`);
  const outputPort=endpoint(exit.x+80,exit.y-38,'Final Norm · LM Head','Logits → 采样',310);
+ if(atlasV41Page)V41Atlas.relations(group,selected);
  servingAtlas369?.annotateOverview(group,groups[0],inputPort,outputPort);
  if(selected===lastLayer&&isLayerStep(requestIndex)&&isLayerStep(requestIndex+1)&&requestSteps[requestIndex+1].phase==='decode'){
   const bottom=modelBounds.bottom+128,completed=selected===lastLayer;
@@ -3691,7 +3710,7 @@ function changeViewport(factor){
 }
 get('viewport-in').onclick=()=>changeViewport(1.2);
 get('viewport-out').onclick=()=>changeViewport(1/1.2);
-get('viewport-fit').onclick=()=>{if(rankPrimary&&!isQwen()){rankDetail=false;rankSceneKey='';renderKVMemory();}else if(isFrontViewport())fitFrontGraph();else resetSceneView();updateViewportReadout();};
+get('viewport-fit').onclick=()=>{if(atlasV41Page&&rankPrimary)rankSceneZoom=1;if(rankPrimary&&!isQwen()){rankDetail=false;rankSceneKey='';renderKVMemory();}else if(isFrontViewport())fitFrontGraph();else resetSceneView();updateViewportReadout();};
 new MutationObserver(updateViewportReadout).observe(get('scene'),{attributes:true,attributeFilter:['viewBox']});
 new MutationObserver(updateViewportReadout).observe(get('front-graph'),{attributes:true,attributeFilter:['viewBox']});
 new MutationObserver(updateViewportReadout).observe(get('inference-front'),{attributes:true,attributeFilter:['hidden']});
@@ -3781,10 +3800,12 @@ document.addEventListener('pointerover',showTip);document.addEventListener('focu
 document.addEventListener('pointerout',()=>tip.hidden=true);document.addEventListener('focusout',()=>tip.hidden=true);document.addEventListener('click',()=>tip.hidden=true);
 
 get('model-select').onchange=()=>{
+ if(atlasV41Page&&get('model-select').value!=='v41'){location.assign('inference-layer-stack.html?atlasModel='+get('model-select').value);return;}
+ if(!atlasV41Page&&get('model-select').value==='v41'){get('model-select').value=modelId;location.assign(get('v41-entry').href);return;}
  const resume=playback!==null;pausePlayback();
  if(viewIndex===1){viewIndex=returnView;document.body.classList.remove('front-view','request-inspecting');syncFrontVisibility();}
  modelId=get('model-select').value;servingAtlas369?.syncModel();eplbAtlasOverlay?.syncModel();get('trace-mode').hidden=modelId==='qwen';if(modelId==='qwen')setTracePanel(false);traceStageKey=null;document.body.classList.toggle('ds-profile',modelId==='deepseek');model=modelSpecs[modelId];ratios=model.ratios;lastLayer=ratios.length-1;
- setRankPrimary(false,false);selectedRank=0;requestSteps=isQwen()?qwenRequestSteps:dsRequestSteps;positions.prefill=isQwen()?131:8191;positions.decode=isQwen()?132:8191;dsRequest=0;requestIndex=0;paExpanded=false;paReturnCamera=null;observationMode="tokens";executionSelection={block:null,task:null};mappingTask=null;mappingView=null;mappingProgress=0;cancelAnimationFrame(mappingMotion);taskReturnCamera=null;paCaseSelection=null;buildRequestButtons();
+ setRankPrimary(false,false);selectedRank=0;requestSteps=atlasV41Page?V41Atlas.steps:isQwen()?qwenRequestSteps:dsRequestSteps;positions.prefill=isQwen()?131:8191;positions.decode=isQwen()?132:8191;dsRequest=0;requestIndex=0;paExpanded=false;paReturnCamera=null;observationMode="tokens";executionSelection={block:null,task:null};mappingTask=null;mappingView=null;mappingProgress=0;cancelAnimationFrame(mappingMotion);taskReturnCamera=null;paCaseSelection=null;buildRequestButtons();
  stageStride=ratios.length;requestAxis.max=requestSteps.length*stageStride-1;
  if(animationFrame)cancelAnimationFrame(animationFrame);animationFrame=0;lastFrameTime=0;hovered=null;
  for(const group of groups)group.remove();for(const label of labels)label.remove();sideRmsGroup.replaceChildren();
@@ -3798,9 +3819,9 @@ get('model-select').onchange=()=>{
  selectRequest(requestIndex,Math.min(selected,lastLayer));setViewInstant(viewIndex);resetSceneView();
  if(resume)togglePlayback();
 };
-get('model-select').value='deepseek';
+get('model-select').value=modelId;
 get('model-select').onchange();
-selectRequest(0,1);
+selectRequest(0,atlasV41Page?V41Atlas.initialLayer:1);
 applyView(0);
 updateViewportReadout();
 // Versioned, local-only scene state. Snapshot on departure as well as user
@@ -3817,7 +3838,7 @@ function captureSceneState(){
   inspectedToken,inspectedRange,cacheFocus};
 }
 function saveSceneState(force=false){
- if(restoringScene||cameraTransition||servingAtlas369?.active()||eplbAtlasOverlay?.active()||(!force&&document.hidden))return;
+ if(atlasV41Page||restoringScene||cameraTransition||servingAtlas369?.active()||eplbAtlasOverlay?.active()||(!force&&document.hidden))return;
  try{localStorage.setItem(sceneStateKey,JSON.stringify(captureSceneState()));}catch{}
 }
 function scheduleSceneSave(){clearTimeout(sceneSaveTimer);sceneSaveTimer=setTimeout(saveSceneState,250);}
@@ -3853,11 +3874,15 @@ function restoreSceneState(state){
  requestAnimationFrame(()=>requestAnimationFrame(restoreCameras));return true;
 }
 const initialInvocation=InferenceInvocationBinding.select(location.search,{invocations:qwenInvocations,layerCount:modelSpecs.qwen.ratios.length});
-if(initialInvocation){
+if(atlasV41Page){
+ V41Atlas.setup();
+}else if(initialInvocation){
  pausePlayback();
  get('model-select').value=initialInvocation.model;
  get('model-select').onchange();
  selectRequest(initialInvocation.request,initialInvocation.layer);
+}else if(['qwen','deepseek'].includes(new URLSearchParams(location.search).get('atlasModel'))){
+ get('model-select').value=new URLSearchParams(location.search).get('atlasModel');get('model-select').onchange();
 }else{
  let storedScene=null;try{storedScene=JSON.parse(localStorage.getItem(sceneStateKey));}catch{}
  if(!restoreSceneState(storedScene)&&!document.hidden)togglePlayback();
@@ -3876,7 +3901,7 @@ if(window.ServingAtlas369){
   locate(front,id){
    pausePlayback();
    if(rankPrimary)setRankPrimary(false,false);
-   const stage=/^(A5|B1)$/.test(id)?dsRequestSteps.findIndex(step=>step.phase==='decode'&&step.kind!=='output'):0;
+   const stage=id==='reuse'||id==='batch'?requestIndex:/^(A5|B1|cache)$/.test(id)?requestSteps.findIndex(step=>step.phase==='decode'&&step.kind!=='output'):0;
    selectRequest(Math.max(0,stage),selected);
    if(front&&viewIndex!==1){
     setViewInstant(0);
@@ -3884,7 +3909,7 @@ if(window.ServingAtlas369){
     returnProjection={px:projectionX,py:projectionY,stepY:layerStepY,positions:layers.map(l=>({...displayedPositions[l]}))};
    }
    if(!front&&viewIndex===1)document.body.classList.remove('request-inspecting');
-   setViewInstant(front?1:0);
+   setViewInstant(front?1:id==='reuse'&&viewIndex===2?2:0);
    this.refresh();
    const focus=eplbAtlasOverlay?.active()?eplbAtlasOverlay.focusBox():servingAtlas369.focusBox();
    if(focus)this.frame(front,focus);
@@ -3918,7 +3943,7 @@ if(window.ServingAtlas369){
  });
  renderFront(kinds[ratios[selected]]);
  paintRequestLinks();
- if(window.EplbAtlasOverlay&&atlasHost){
+ if(!atlasV41Page&&window.EplbAtlasOverlay&&atlasHost){
   eplbAtlasOverlay=window.EplbAtlasOverlay.mount({
    ...atlasHost,
    onBeforeOpen(){if(servingAtlas369?.active())servingAtlas369.back();},

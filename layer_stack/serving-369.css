@@ -11,6 +11,7 @@
 .s369-control-icon { fill:none; stroke:var(--ink); stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
 .s369-action:focus { outline:none; }
 .s369-action:focus-visible:not([aria-pressed=true]) > .s369-control { fill:color-mix(in srgb,var(--ink) 25%,var(--surface)); }
+.atlas-playing .s369-pins button[data-id="reuse"],
 .s369-pins[hidden], .s369-pins button[hidden], .s369-evidence[hidden] { display:none; }
 .s369-pins { position:fixed; inset:0; z-index:13; pointer-events:none; }
 .s369-pins button, .s369-evidence button, .s369-evidence a {

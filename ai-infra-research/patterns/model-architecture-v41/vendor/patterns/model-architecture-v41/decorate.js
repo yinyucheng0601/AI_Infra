@@ -28,7 +28,7 @@
   const categoryOf = node => node.presentation?.opCategory || opCategories.get(node.operationName);
 
   function decorateReportGraph(host, graph) {
-    const svg = host.querySelector('svg');
+    const svg = host.localName === 'g' ? host : host.querySelector('svg');
     if (!svg) return;
     graph.clusters.forEach(cluster => {
       const el = host.querySelector(`[data-cluster-id="${CSS.escape(cluster.id)}"]`);
@@ -79,6 +79,13 @@
         graphic.innerHTML = global.PtoOpGlyph.render({id:node.id, category, label:node.label, width, height});
       } else {
         return;
+      }
+      const embedded=graphic.querySelector('svg');
+      if(embedded){
+        embedded.setAttribute('width',width);
+        embedded.setAttribute('height',height);
+        const outline=embedded.querySelector('.ai-role-outline');
+        if(outline)embedded.style.setProperty('--data-role',outline.getAttribute('stroke'));
       }
       rect.style.opacity = '0';
       el.querySelectorAll(':scope > text').forEach(text => text.remove());

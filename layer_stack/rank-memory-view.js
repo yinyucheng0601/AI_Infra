@@ -13,6 +13,9 @@
       +polygon([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],shade(color,1.04))
       +polygon([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],shade(color,.94));
   }
+  function frame(height,ink) {
+    return `<path class="rank-cube-frame" d="M${P(0,155,height)}L${P(0,0,height)}L${P(245,0,height)}L${P(245,155,height)}Z M${P(0,155,height)}L${P(0,155,0)}L${P(245,155,0)}L${P(245,0,0)}L${P(245,0,height)} M${P(245,155,height)}L${P(245,155,0)}" fill="none" stroke="${ink}" stroke-width="2.4"/>`;
+  }
   function render(target,data) {
     if (!Number.isFinite(data.capacityGB) || data.capacityGB<=0 || !Array.isArray(data.categories)
       || data.categories.some(c=>!Number.isFinite(c.valueGB)||c.valueGB<0)
@@ -61,7 +64,7 @@
       highlight=`<g class="rank-anomaly-shard" aria-label="异常分片快照，模拟位置">${block(6,12,'#FD5644',6,y,233,143/8)}</g>`;
     }
     markup+=highlight;
-    markup+=`<path d="M${P(0,155,height)} L${P(0,0,height)} L${P(245,0,height)} L${P(245,155,height)} Z M${P(0,155,height)} L${P(0,155,0)} L${P(245,155,0)} L${P(245,0,0)} L${P(245,0,height)} M${P(245,155,height)} L${P(245,155,0)}" fill="none" stroke="#eee" stroke-width="2.4"/>`;
+    markup+=frame(height,'#eee');
     markup+=surfaceLabels;
     // Reuse v10's rank-wall typography, following the isometric left edge.
     const wall=P(0,140,height);
@@ -69,5 +72,5 @@
     const title=`Rank ${data.rank} · ${data.scope}；${(data.assumptions||[]).join('；')}`;
     target.innerHTML=`<svg viewBox="345 222 460 553" role="img" aria-label="${escape(title)}"><title>${escape(title)}</title>${markup}</svg>`;
   }
-  global.RankMemoryView={render,colors:Object.freeze(colors),geometry:Object.freeze({P,points,polygon,shade,block})};
+  global.RankMemoryView={render,colors:Object.freeze(colors),geometry:Object.freeze({P,points,polygon,shade,block,frame})};
 })(window);

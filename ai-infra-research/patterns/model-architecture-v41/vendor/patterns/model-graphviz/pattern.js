@@ -2166,7 +2166,7 @@
     target.innerHTML = '';
 
     const markerId = `pto-model-graphviz-arrowhead-${renderSequence += 1}`;
-    const svg = createSvgElement('svg', {
+    const svg = target.namespaceURI === SVG_NS && target.localName === 'g' ? target : createSvgElement('svg', {
       class: 'pto-model-graphviz-svg',
       role: 'img',
       'aria-label': resolvedOptions.ariaLabel || 'PTO model graphviz pattern preview',
@@ -2231,7 +2231,7 @@
       });
     }
 
-    target.appendChild(svg);
+    if (target !== svg) target.appendChild(svg);
     const metadata = { width, height, nodeEntries, edgeEntries, clusterEntries, performanceHeatmap };
     svg.ptoModelGraphviz = { graph: data, metadata };
     if (resolvedOptions.interaction || resolvedOptions.overlays || resolvedOptions.attachController) {

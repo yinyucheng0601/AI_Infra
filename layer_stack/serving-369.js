@@ -3,7 +3,13 @@
   const {experiments, source, loads, combinedReadings, dynamic} = window.ServingExperiments369;
   const records = new Map(experiments.map(item => [item.id, item]));
   const fronts = new Set(['1', 'B1']);
-  const labels = {'1':'滑窗地址', B1:'空闲 Rank', A5:'DSpark 验证头', X3:'Prefill 预算', '364':'Prefill / Decode 调度', '355':'#355 组合'};
+  const labels = {'1':'Prefill 滑窗地址', B1:'Decode 空闲 Rank', A5:'DSpark 验证头', X3:'Prefill 预算', '364':'Prefill / Decode 调度', '355':'#355 组合'};
+  const architectureScenes = {
+    cache: ['KV 缓存','仅展示本层 128 位置窗口。分数格表示因果可见的 Q/K 配对；窗口覆盖按零基位置对 128 取模。', '窗口实现','../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/sources/inference/model.py'],
+    reuse: ['跨层复用','格子表示索引过程，掩码图案与格数仅作结构示意。Indexer.forward 使用本层查询评分，重索引层应用候选掩码，按分数取 Top-K 后按位置排序；复用层的 _compress_topk_idxs 直接返回 shared_attn.topk_idxs。','索引与复用源码','../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/sources/inference/model.py'],
+    batch: ['连续批处理','两条请求槽和 A/B/C 是机制示例。B 完成后，等待中的 C 可从下一轮进入。未绑定设备时间或实际请求轨迹。','迭代级调度原文','https://www.anyscale.com/blog/continuous-batching-llm-inference']
+  };
+  for(const [id,[label]] of Object.entries(architectureScenes))labels[id]=label;
   const windowCases = [
     {name:'跨 ring / scratch',start:128,count:192,width:128,pageTokens:128,validFrom:0,query:128,token:128},
     {name:'短窗',start:0,count:192,width:128,pageTokens:128,validFrom:0,query:1,token:1},
@@ -24,7 +30,7 @@
     let enabled = true, active = null, original, focus, evidenceKey, pinFrame;
     let windowCase = 0, token = windowCases[0].token;
     let rank = 1, requests = 3, mode = 'TP1', tpRank = 0, concurrency = 1, load = 4;
-    let candidate = true;
+    let candidate = true, cacheStep = 4, batchRound = 0;
     const rankWork = Array.from({length:8},(_,i)=>({attention:i===0,moe:i===0}));
     const anchors = new Map();
 
@@ -89,14 +95,14 @@
       if (pins.hidden) return;
       for (const button of pins.children) {
         const anchor = anchors.get(button.dataset.id);
-        const isFront = anchor?.node.ownerSVGElement?.id === 'front-graph';
+        const isFront = Boolean(anchor?.node.closest('#front-graph'));
         const matrix = anchor?.node.isConnected && anchor.node.getScreenCTM();
         button.hidden = !matrix || front !== isFront;
         if (button.hidden) continue;
         const coords=typeof anchor.point==='function'?anchor.point(anchor.node.getBBox()):anchor.point;
         const point = new DOMPoint(...coords).matrixTransform(matrix);
         const inView = point.x>=-24 && point.x<=innerWidth+24 && point.y>=45 && point.y<=innerHeight-40;
-        button.hidden = !inView || Boolean(active && active!==button.dataset.id && !(fronts.has(active)&&fronts.has(button.dataset.id)));
+        button.hidden = !inView || Boolean(active === button.dataset.id && architectureScenes[active]) || Boolean(active && active!==button.dataset.id && !(fronts.has(active)&&fronts.has(button.dataset.id)));
         if (!button.hidden) {
           const w = button.offsetWidth, h = button.offsetHeight;
           if(anchor.inputRow!==undefined){
@@ -204,7 +210,8 @@
     function showEvidence(id,key) {
       const item = records.get(id);
       evidenceKey = key;
-      const title = html('h2','','V4.1-Flash · '+labels[id]+' · '+item.status);
+      const scene = architectureScenes[id];
+      const title = html('h2','',scene ? labels[id] : 'V4.1-Flash · '+labels[id]+' · '+item.status);
       const close = html('button','s369-close','×');
       close.type = 'button';
       close.setAttribute('aria-label','关闭证据');
@@ -213,15 +220,15 @@
       const header = html('header');
       header.append(title,close);
       const links = html('nav');
-      for(const ref of ['issue',...item.refs]){
-        const link = html('a','','#'+(ref==='issue'?'369':ref));
-        link.href = source[ref];
+      for(const ref of scene ? [scene[2]] : ['issue',...item.refs]){
+        const link = html('a','',scene ? ref : '#'+(ref==='issue'?'369':ref));
+        link.href = scene ? scene[3] : source[ref];
         link.target = '_blank';
         link.rel = 'noopener';
         link.dataset.tooltip = '打开 GitHub '+link.textContent;
         links.append(link);
       }
-      evidence.replaceChildren(header,html('p','',item.evidence),links);
+      evidence.replaceChildren(header,html('p','',scene ? scene[1] : item.evidence),links);
       if(id==='355')links.before(html('p','',item.before+' → '+item.after));
       evidence.hidden = false;
       close.focus({preventScroll:true});
@@ -273,7 +280,7 @@
       g=group(g,0,14,'');
       card(g,24,88,true);
       card(g,96,368);
-      text(g,0,46,'配对 TPOT 节省（四卡实测）','s369-small s369-muted');
+      text(g,0,46,'配对 TPOT 节省（历史四卡）','s369-small s369-muted');
       text(g,418,46,'EP8 已编译 · 待复测','s369-readout s369-muted');
       text(g,0,74,'-0.33 ~ -0.39 ms/token','s369-kpi');
       text(g,418,74,'轮 1: 0.392 · 轮 2: 0.331','s369-readout');
@@ -285,22 +292,23 @@
       control(g,'b1-idle',208,134,210,'本地空闲（旁路 Attention）','本地 Attention 与 MoE 为空时跳过 Attention',
         ()=>repaint('b1-idle',()=>{work().attention=false;work().moe=false;candidate=true;}),idle);
 
-      const moe = graph.querySelector('[data-node-id=moe]');
+      const moe = frontNode(graph,'moe');
       moe.dataset.s369Marked = '';
       if(candidate&&idle){
-        const input = graph.querySelector('[data-node-id=input]').getBBox();
-        const ffn = graph.querySelector('[data-node-id=ffnpre]').getBBox();
+        const input = boundsInGraph(graph,frontNode(graph,'input'));
+        const ffn = boundsInGraph(graph,frontNode(graph,'ffnpre'));
         const local = ['pre','norm','query','attention','output','post','kvproj','raw','indexer','compressor','compressed'];
         graph.querySelectorAll('[data-node-id],[data-source-node],[data-target-node],[data-s369-attention]').forEach(node=>{
           if(node.hasAttribute('data-s369-attention')||[node.dataset.nodeId,node.dataset.sourceNode,node.dataset.targetNode].some(id=>local.includes(id)))
             node.dataset.s369Inactive = '';
         });
+        frontNode(graph,'attention').dataset.s369Inactive='';
         const x = input.x-105;
         line(graph,`M${input.x} ${input.y+input.height/2}H${x}V${ffn.y+ffn.height/2}H${ffn.x}`,'s369-bypass').setAttribute('marker-end','url(#front-arrow)');
         const tag = group(graph);
         text(tag,x+17,input.y+172,'复用残差','s369-sub');
         text(tag,x+17,input.y+194,'↳ FFN','s369-small s369-muted');
-      } else graph.querySelector('[data-node-id=attention]').dataset.s369Marked = '';
+      } else frontNode(graph,'attention').dataset.s369Marked = '';
 
       text(g,0,194,'Attention 子层','s369-small');
       rect(g,108,185,180,8,'s369-track',4);
@@ -456,44 +464,177 @@
       for(let slot=0;slot<4;slot++)rect(g,xDecode+slot*27,107,22,15,'s369-on',3);
       text(g,xDecode,137,'每 DP 4 个请求槽','s369-small');
     }
+    function frontNode(graph,role){
+      const original=graph.querySelector('[data-node-id="'+role+'"]');
+      if(original)return original;
+      const suffixes={raw:['/attn/window/cache','/attn/window','/attn','/attention'],
+        moe:['/moe','/ffn'],attention:['/attention'],input:['/input'],ffnpre:['/ffn/pre','/ffn']};
+      for(const suffix of suffixes[role]){
+        const node=graph.querySelector(`[data-node-id$="${suffix}"],[data-cluster-id$="${suffix}"]`);
+        if(node)return node;
+      }
+    }
+    function boundsInGraph(graph,node){
+      const b=node.getBBox(),m=graph.getScreenCTM().inverse().multiply(node.getScreenCTM());
+      const a=new DOMPoint(b.x,b.y).matrixTransform(m),z=new DOMPoint(b.x+b.width,b.y+b.height).matrixTransform(m);
+      return {x:a.x,y:a.y,width:z.x-a.x,height:z.y-a.y};
+    }
     function annotateFront(graph) {
       for(const node of graph.querySelectorAll('.s369-overlay,.s369-bypass,.s369-scope,.s369-tag-wire-1,.s369-tag-wire-B1'))node.remove();
       for(const node of graph.querySelectorAll('[data-s369-marked],[data-s369-inactive]')){
         delete node.dataset.s369Marked;delete node.dataset.s369Inactive;
       }
       if(!host.available())return;
-      const raw = graph.querySelector('[data-node-id=raw]'), moe = graph.querySelector('[data-node-id=moe]');
+      const raw = frontNode(graph,'raw'), moe = frontNode(graph,'moe');
       if(!raw||!moe)return;
-      const r=raw.getBBox(), m=moe.getBBox();
+      const r=boundsInGraph(graph,raw), m=boundsInGraph(graph,moe);
       const narrow=innerWidth<=600;
       pin('1',raw,b=>active==='1'&&!narrow?[b.x+b.width+46,b.y+b.height/2]:[b.x+b.width*.76,b.y],null,active!=='1'||narrow,undefined,active==='1'&&!narrow);
       pin('B1',moe,b=>active==='B1'&&!narrow?[b.x+b.width+160,b.y+b.height/2]:[b.x+b.width*.76,b.y],null,active!=='B1'||narrow,undefined,active==='B1'&&!narrow);
       if(!fronts.has(active))return;
-      if(active==='1'){
-        raw.dataset.s369Marked = '';
-        const x=narrow?485:870,y=narrow?369:210;
-        const g=group(graph,x,y);
-        line(g,narrow?`M${r.x+r.width-x} ${r.y+r.height/2-y}H434V14H422`:`M${r.x+r.width-x} ${r.y+r.height/2-y}H-24V14H0`,'s369-tag-wire-1');
+      const frame=graph.querySelector('.layer-architecture-frame rect').getBBox();
+      const windowScene=active==='1', node=windowScene?r:m;
+      const height=windowScene?424:382;
+      const right=frame.x+frame.width, bottom=frame.y+frame.height;
+      // Card surfaces start 19 units to the left of their drawing origin.
+      const x=right+19+22;
+      const anchorY=node.y+node.height/2;
+      const y=Math.max(frame.y,Math.min(anchorY-16,bottom-height));
+      const g=group(graph,x,y);
+      line(g,`M${node.x+node.width-x} ${anchorY-y}H-29V16H0`,windowScene?'s369-tag-wire-1':'s369-tag-wire-B1');
+      if(windowScene){
+        raw.dataset.s369Marked='';
         renderWindow(revealPanel(g));
-        focus={x:16,y:23,width:1325,height:769,narrow:{x:463,y:126,width:479,height:666}};
-      }else{
-        const x=narrow?128:870,y=narrow?715:390;
-        const g=group(graph,x,y);
-        const startX=m.x+m.width-x,startY=m.y+m.height/2-y;
-        line(g,narrow?`M${startX} ${startY}H365V-15H-10V103H0`:`M${startX} ${startY}H-24V103H0`,'s369-tag-wire-B1');
-        renderRank(revealPanel(g),graph);
-        focus={x:12,y:22,width:1325,height:736,narrow:{x:18,y:40,width:560,height:1038}};
-      }
+      }else renderRank(revealPanel(g),graph);
+      const left=Math.min(frame.x,graph.querySelector('.s369-bypass')?.getBBox().x??frame.x)-12;
+      focus={x:left,y:frame.y-12,width:x+449-left,height:Math.max(bottom,y+height)-frame.y+24,
+        narrow:{x:x-52,y:y-160,width:510,height:height+90}};
+
     }
     function mark(g,x,y,label,side='start') {
       const dot = svg('circle',{cx:x,cy:y,r:label?5:2.8,class:label?'s369-on':'s369-related'});
       g.append(dot);
       if(label)g.append(svg('text',{x:x+(side==='start'?10:-10),y:y-9,class:active==='364'?'s369-small':'s369-sub','text-anchor':side},label));
     }
+    function mechanismCard(g,id){
+      heading(g,id);
+      card(g,45, id==='cache'?369:id==='batch'?344:257);
+      const cell=(x,y,w,h,lit)=>g.append(svg('rect',{x,y,width:w,height:h,rx:2,fill:lit?'var(--ink)':'var(--muted)',opacity:lit?1:.52}));
+      const choice=(key,x,w,label,action,pressed)=>control(g,key,x,58,w,label,label,()=>repaint(key,action),pressed);
+      if(id==='cache'){
+        const limit=window.PtoV41OfflineData.graph.metadata.config.window_size;
+        const boundary=cacheStep>=limit;
+        text(g,0,80,'第 '+cacheStep+' 步','s369-heading');
+        choice('cache-prev',127,48,'上步',()=>cacheStep=cacheStep===limit?6:Math.max(1,cacheStep-1));
+        choice('cache-next',182,48,'下步',()=>cacheStep=cacheStep===6?limit:Math.min(limit+2,cacheStep+1));
+        choice('cache-jump',249,157,boundary?'回到第 4 步':'跳到窗口边界',()=>cacheStep=boundary?4:limit);
+        if(boundary){
+          text(g,0,135,'128 个槽 · 按物理槽号排列');
+          const pos=cacheStep-1,slot=pos%limit;
+          const slots=[0,1,2,125,126,127];
+          slots.forEach((v,i)=>{
+            const x=30+i*60, token=pos-((slot-v+limit)%limit);
+            cell(x,175,48,24,v===slot);
+            text(g,x,160,'槽 '+v,'s369-small');
+            text(g,x,228,'t'+token);
+          });
+          text(g,0,290,'本步写入 t'+pos+' → 槽 '+slot+(pos>=limit?'，覆盖 t'+(pos-limit):'，窗口已满'));
+          return;
+        }
+        const n=cacheStep, pitch=Math.min(15,80/n), h=pitch-2;
+        const ink='var(--ink)', history='#85818e', computed='#a8b6bf';
+        const tile=(x,y,w,h,fill)=>g.append(svg('rect',{x,y,width:w,height:h,rx:1.5,fill}));
+        for(const [cached,base] of [[false,144],[true,262]]){
+          text(g,0,base-27,cached?'使用缓存':'重算前缀','s369-sub');
+          for(const [x,label] of [[12,'Q'],[87,'Kᵀ'],[181,'QKᵀ'],[295,'V'],[364,'输出']])
+            text(g,x,base-6,label,'s369-small');
+          for(let i=0;i<n;i++){
+            const last=i===n-1,y=base+i*pitch;
+            const tone=cached&&!last?history:computed;
+            tile(78+i*pitch,base,h,n*pitch-2,tone);
+            tile(287,y,40,h,tone);
+            if(cached&&!last)continue;
+            tile(2,y,38,h,last?ink:computed);
+            tile(365,y,40,h,last?ink:computed);
+            for(let j=0;j<n;j++)tile(174+j*pitch,y,h,h,j>i?'var(--surface)':last?ink:computed);
+          }
+        }
+        text(g,0,356,'灰紫：读缓存','s369-small');
+        text(g,158,356,'亮行：当前 Query 与输出','s369-small');
+      }else{
+        text(g,0,80,'迭代 '+(batchRound+2),'s369-heading');
+        choice('batch-step',245,160,batchRound?'回到上一轮':'进入下一轮',()=>batchRound=1-batchRound);
+        const dx=65, x0=105, cursor=x0+(batchRound+1)*dx;
+        g.append(svg('rect',{x:cursor-4,y:105,width:dx,height:214,rx:8,fill:'var(--ink)',opacity:.07}));
+        for(let t=0;t<4;t++)text(g,x0+t*dx+20,124,String(t+1),'s369-small');
+        for(const [continuous,top] of [[false,148],[true,248]]){
+          text(g,0,top+15,continuous?'连续批次':'静态批次','s369-sub');
+          for(let lane=0;lane<2;lane++){
+            const y=top+lane*29;
+            for(let t=0;t<4;t++){
+              const x=x0+t*dx, future=t>batchRound+1;
+              const request=lane===0?'A':t<2?'B':continuous?'C':'';
+              const block=svg('g',{opacity:future ? .38 : 1,'data-request':request||'idle'});
+              g.append(block);
+              block.append(svg('rect',{x,y,width:dx-7,height:23,rx:5,fill:request==='C'?'var(--ink)':request?'var(--muted)':'none',opacity:request==='A' ? .78 : 1,stroke:request?'none':'var(--muted)','stroke-dasharray':'4 3'}));
+              if(request){
+                const label=svg('text',{x:x+7,y:y+16,class:'s369-small'},request);
+                label.style.fill='var(--surface)';
+                block.append(label);
+                if(lane===1&&t===1)block.append(svg('path',{d:`M${x+45} ${y+5}v13`,stroke:'var(--surface)','stroke-width':3}));
+              }
+            }
+          }
+        }
+        const entry=x0+2*dx;
+        g.append(svg('path',{d:`M${entry-29} 322 H${entry+28} V304 m-4 5 4 -5 4 5`,fill:'none',stroke:'var(--ink)','stroke-width':1.5}));
+        text(g,entry-92,327,'C 入队','s369-small');
+
+      }
+    }
+    function annotateReuse(parent){
+      const port=layerPort(selected,0,0);
+      if(!active && selected>=2)pin('reuse',parent,port.x,port.y,true);
+      if(active!=='reuse')return false;
+      const diagram=parent.querySelector('[data-reuse-diagram]');
+      if(!diagram)return false;
+      const bounds=diagram.getBBox();
+      const detail=diagram.querySelector('[data-reuse-detail]');
+      const origin=detail?.transform.baseVal.getItem(0).matrix;
+      const tools=group(parent,origin?origin.e+210:port.x-96,origin?origin.f-23:port.y+37);
+      const buttons=group(tools,-344,0);
+      headingTools(buttons,'reuse');
+      const left=Math.min(bounds.x,port.x)-40, right=Math.max(bounds.x+bounds.width,port.x+112)+70;
+      const top=Math.min(bounds.y,port.y)-58;
+      focus={x:left,y:top,width:Math.max(410,right-left),height:Math.max(260,bounds.y+bounds.height-top+86)};
+      focus.narrow={...focus,y:focus.y-200};
+      return true;
+    }
     function annotateOverview(parent,first,input,output) {
       if(!enabled||!host.available())return;
+      if(document.body.classList.contains('v41-atlas')){
+        const port=layerPort(selected,0,0), id=selected<2?'cache':'reuse';
+        if(annotateReuse(parent))return;
+        if(id==='cache')pin(id,parent,port.x,port.y,true);
+        const slotX=input.x+input.width/2, slotY=input.y+input.height+34;
+        const slots=group(parent,slotX-54,slotY);
+        text(slots,0,0,'请求槽','s369-small');
+        [48,67].forEach(x=>rect(slots,x,-12,15,12,'s369-control',2));
+        pin('batch',parent,slotX,slotY+4);
+        if(architectureScenes[active]){
+          const anchor=active==='batch'?{x:slotX,y:slotY}:port;
+          if(active==='cache'&&id==='reuse'){active=id;syncActive();host.refresh();return;}
+          const x=anchor.x-485,y=anchor.y+48;
+          const panel=revealPanel(parent,x,y);
+          line(panel,'M418 15 H453 V-48 H485','s369-wire s369-selected-wire');
+          mechanismCard(panel,active);
+          focus={x:x-30,y:y-65,width:555,height:active==='cache'?464:active==='batch'?441:354};
+          return;
+        }
+      }else{
       pin('X3',parent,input.x,input.y,true,0);
       pin('364',parent,input.x,input.y,true,1);
+      }
       pin('A5',parent,output.x+output.width/2,output.y,true);
       if(!active||fronts.has(active))return;
       const g=group(parent);
@@ -541,9 +682,9 @@
         narrow:{x:x-24,y:input.y-(schedule?140:45),width:schedule?474:595,height}};
     }
     syncModel();
-    return {open,back,annotateFront,annotateOverview,syncModel,focusBox:()=>focus,
+    return {open,back,annotateReuse,annotateFront,annotateOverview,syncModel,focusBox:()=>focus,
       visible:()=>enabled&&host.available(),active:()=>active,
-      invalidateOverview(){for(const id of ['X3','364','A5','355'])anchors.delete(id);dirty();}};
+      invalidateOverview(){for(const id of ['X3','364','A5','355','cache','reuse','batch'])anchors.delete(id);dirty();}};
   }
   window.ServingAtlas369 = {mount};
 })();
