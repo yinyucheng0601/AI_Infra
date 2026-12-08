@@ -52,8 +52,9 @@ function project(data,state,model=global.PtoArchitectureModels.v41){
   const branch=n.presentation?.centerRows||/\/(attn|moe)$/.test(n.id);
   const left=Math.max(...rows.map(row=>boxes.get(row[0]).flowX));
   const right=Math.max(...rows.map((row,i)=>rowWidths[i]-boxes.get(row[0]).flowX));
-  const width=branch?Math.max(440,...rowWidths)+2*PAD:Math.max(440,left+right)+2*PAD;
-  const flowX=branch?width/2:PAD+left;let y=HEAD;
+  const padding=n.presentation?.sidePadding ?? PAD;
+  const width=branch?Math.max(440,...rowWidths)+2*padding:Math.max(n.presentation?.sidePadding ? W : 440,left+right)+2*padding;
+  const flowX=branch?width/2:padding+left;let y=HEAD;
   for(let i=0;i<rows.length;i++){const row=rows[i];let x=branch?(width-rowWidths[i])/2:flowX-boxes.get(row[0]).flowX;const height=Math.max(...row.map(id=>boxes.get(id).height));for(const id of row){const b=boxes.get(id),v=visible.get(id);shift(id,x+(graph.nodes.includes(v)?b.width/2:0),y);x+=b.width+rowGap;}y+=height+GAP;}
   const c={...n,label:label(n),parent,x:0,y:0,width,height:y-GAP+PAD,nodes:children.filter(n=>graph.nodes.includes(visible.get(n.id))).map(n=>n.id),children:children.filter(n=>graph.clusters.includes(visible.get(n.id))).map(n=>n.id),collapsible:true,colorKey:'sem:linear',repeat:false};graph.clusters.push(c);visible.set(n.id,c);boxes.set(n.id,{width,height:c.height,flowX});return boxes.get(n.id);
  }
@@ -107,7 +108,35 @@ function project(data,state,model=global.PtoArchitectureModels.v41){
  const normal=graph.edges.filter(e=>!residuals.includes(e)&&!sideInputs.includes(e));const all=graph.edges;graph.edges=normal;
  global.PtoArchitectureRouting.route(graph);graph.edges=all;
  for(const e of sideInputs){const a=visible.get(e.source),b=visible.get(e.target);e.sourceAnchor='right';e.targetAnchor='left';e.curve='horizontal';e.sourcePoint={x:a.x+a.width/2,y:a.y};e.targetPoint={x:b.x-b.width/2,y:b.y};const lane=(layerBox?.x??b.x-b.width/2)-112;e.waypoints=a.y===b.y?[]:[{x:lane,y:a.y},{x:lane,y:b.y}];}
- for(const e of residuals){const a=visible.get(e.source),b=visible.get(e.target);const scope=visible.get(e.residualScope),layer=visible.get(layerId);const left=Math.min(scope.x,layer?.x??scope.x)-72;const start={x:a.x-a.width/2,y:a.y},end={x:b.x-b.width/2,y:b.y};e.sourcePoint=start;e.targetPoint=end;e.waypoints=[{x:left,y:start.y},{x:left,y:end.y}];e.residualLabel={x:left-18,y:(start.y+end.y)/2,text:e.presentation?.residualLabel || model.residualLabel};}
+ for(const e of residuals){const a=visible.get(e.source),b=visible.get(e.target);const scope=visible.get(e.residualScope),layer=visible.get(layerId);const left=e.streamCount ? Math.min(scope.x+17,a.x-a.width/2-28,b.x-b.width/2-28) : Math.min(scope.x,layer?.x??scope.x)-72;const start={x:a.x-a.width/2,y:a.y},end={x:b.x-b.width/2,y:b.y};e.sourcePoint=start;e.targetPoint=end;e.waypoints=[{x:left,y:start.y},{x:left,y:end.y}];e.residualLabel={x:left-18,y:(start.y+end.y)/2,text:e.presentation?.residualLabel || model.residualLabel};}
+ // Draw each mHC stream along the same semantic dependency, with distinct ports.
+ graph.edges = graph.edges.flatMap(edge => {
+   if (!(edge.streamCount > 1)) return [edge];
+   if (!edge.residualLabel) {
+     const a = visible.get(edge.source), b = visible.get(edge.target);
+     if (a.x !== b.x || b.y <= a.y || edge.semanticEdgeType !== 'activation') return [edge];
+     return Array.from({length:edge.streamCount}, (_, index) => {
+       const dx = (index - (edge.streamCount - 1) / 2) * 3.5;
+       const dy = a.residualVariant ? Math.sqrt((a.height / 2) ** 2 - dx ** 2) : a.height / 2;
+       return {...edge,id:edge.id+'/stream/'+index,streamIndex:index,waypoints:[],
+         sourcePoint:{x:a.x+dx,y:a.y+dy},targetPoint:{x:b.x+dx,y:b.y-b.height/2}};
+     });
+   }
+   const source = visible.get(edge.source), target = visible.get(edge.target);
+   function port(node, point, offset) {
+     const radius = node.height / 2;
+     const inset = node.residualVariant ? radius - Math.sqrt(radius * radius - offset * offset) : 0;
+     return {x: point.x + inset, y: point.y + offset};
+   }
+   return Array.from({length:edge.streamCount}, (_, index) => {
+     const offset = (index - (edge.streamCount - 1) / 2) * 3.5;
+     return {...edge, id:edge.id + '/stream/' + index, streamIndex:index,
+       sourcePoint:port(source, edge.sourcePoint, offset),
+       targetPoint:port(target, edge.targetPoint, -offset),
+       waypoints:edge.waypoints.map((p,i)=>({x:p.x+offset,y:p.y+(i===0?offset:-offset)})),
+       residualLabel:index===0 ? edge.residualLabel : undefined};
+   });
+ });
  graph.width=Math.max(...graph.nodes.map(n=>n.x+n.width/2),...graph.clusters.map(c=>c.x+c.width))+120;graph.height=Math.max(...graph.nodes.map(n=>n.y+n.height/2),...graph.clusters.map(c=>c.y+c.height))+100;graph.metadata.layer=state.layer;
  return graph;
 }

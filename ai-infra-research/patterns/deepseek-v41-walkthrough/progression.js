@@ -46,14 +46,10 @@
     if(stage >= 2 && view.attentionLayer !== 24) compare.add(view.attentionLayer);
     if(stage >= 3 && view.cacheLayer !== 24) compare.add(view.cacheLayer);
     if(stage >= 5) { compare.add(1); compare.add(14); }
-    if(view.overview) {
-      next('v41/tokens',0,'Token IDs'); add('v41/images',1);
-      next('v41/embed',0,'Token Embedding'); add('v41/vision',1,'Vision Encoder',{category:'attention'});
-      next('v41/merge',0); next('v41/expand',0);
-    } else if(stage >= 5) {
+    if(view.overview || stage === 0 || stage >= 5) {
       next('v41/tokens',0,'Token IDs'); add('v41/images',1);
       next('v41/embed',0,'Token Embedding'); add('v41/vision/prep',1,'Resize / Patchify');
-      add('v41/hash',-1,'N-gram Hash',{category:'embedding'});
+      if (stage >= 5 && !view.overview) add('v41/hash',-1,'N-gram Hash',{category:'embedding'});
       next('v41/vision/patch',1,'Patch Projection');
       next('v41/vision/blocks',1,'ViT Blocks ×32',{category:'attention'});
       next('v41/vision/norm',1,'Vision RMSNorm');
@@ -137,6 +133,8 @@
     if(view.overview) {
       range(0,19); range(20,39);
       nodes.at(-2).label='Causal Encoder · L0–19'; nodes.at(-1).label='Decoder · L20–39';
+    } else if(stage === 0) {
+      range(0,23);
     } else if(compare.size || stage>=5) {
       let lo=0;
       for(const n of [...compare].sort((a,b)=>a-b)) {range(lo,n-1);block(n);lo=n+1;}
@@ -215,7 +213,7 @@
     const ids=prefix=>nodes.filter(n=>n.id.startsWith(prefix)).map(n=>n.id);
     const L=layerId(view.layer);
     const focus=[
-      [main+'/attention',main+'/ffn',main+'/input',main+'/output'],
+      view.sublayers ? [main+'/attention',main+'/ffn',main+'/input',main+'/output'] : ['v41/images','v41/tokens','v41/vision','v41/embed','v41/merge','v41/expand','view/layers/0-23'],
       [main+'/attention',main+'/ffn',main+'/input',main+'/output',layerId(25)+'/attention/pre'],
       [L+'/attention/norm',L+'/attn',L+'/attention/post'],
       [...ids(L+'/attn/shared'),...ids(L+'/attn/index/'),...nodes.filter(n=>n.id.startsWith('view/reference/'+layerId(view.layer===3?2:20))).map(n=>n.id),L+'/attn/sparse'],
@@ -223,7 +221,7 @@
       view.open?.includes('v41/vision')?['v41/images','v41/tokens','v41/vision','v41/merge','v41/expand']:[L+'/engram',L+'/input'],
       view.open?.includes('v41/dspark')?['v41/output','v41/dspark']:['v41/layer/39','v41/collapse','v41/head','v41/output','v41/main_hidden'],
     ];
-    result.metadata.focus=localFocus ? [localFocus] : view.overview ? global.FlashArchitectureDetails.groups : focus[view.step];
+    result.metadata.focus=localFocus ? [localFocus] : view.overview ? ['v41/tokens','v41/images','v41/vision','v41/merge',...global.FlashArchitectureDetails.groups,'v41/output','v41/dspark'] : focus[view.step];
     return result;
   }
   // Horizontal channels lie in the gaps between training rows. The middle

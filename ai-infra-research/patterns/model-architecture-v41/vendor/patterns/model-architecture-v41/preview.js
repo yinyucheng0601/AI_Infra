@@ -5,18 +5,27 @@ const params = new URLSearchParams(location.search);
 const modelKey = params.get('model');
 const model = PtoArchitectureModels[Object.hasOwn(PtoArchitectureModels,modelKey)?modelKey:'v41'];
 const guideEnabled = model.id === 'v41' && params.get('guide') === 'architecture';
-if (guideEnabled) {
-  root.classList.add('v41-guide-graph');
-  const assets = ['../reports/llm-compute/diagram-legend-library/inference-value-glyph.css', '../reports/llm-compute/diagram-legend-library/inference-value-glyph.js', 'training-graph/playback-track.js', 'training-graph/model-switcher.css', 'training-graph/model-switcher.js', 'deepseek-v41-walkthrough/guide.css',
+const flashGuide = model.id === 'v4flash';
+if (guideEnabled || flashGuide) {
+  if (guideEnabled) root.classList.add('v41-guide-graph');
+  const assets = flashGuide ? [
+    'training-graph/expert-glyph.js?v=flash-experts',
+    '../reports/llm-compute/diagram-legend-library/inference-value-glyph.css',
+    '../reports/llm-compute/diagram-legend-library/inference-value-glyph.js',
+    'deepseek-v41-walkthrough/op-styles.js',
+    'model-architecture-v41/vendor/patterns/model-architecture-v41/flash-sources.js',
+    'training-graph/playback-track.js', 'training-graph/model-switcher.css?v=model-links', 'training-graph/model-switcher.js?v=model-links-2',
+    'deepseek-v41-walkthrough/guide.css', 'deepseek-v41-walkthrough/guide.js?v=visual-input'
+  ] : ['../reports/llm-compute/diagram-legend-library/inference-value-glyph.css', '../reports/llm-compute/diagram-legend-library/inference-value-glyph.js', 'training-graph/playback-track.js', 'training-graph/model-switcher.css?v=model-links', 'training-graph/model-switcher.js?v=model-links-2', 'deepseek-v41-walkthrough/guide.css',
     'training-graph/graph-layout.js', 'training-graph/graph-renderer.js', 'training-graph/expert-glyph.js',
     'npu-memory-atlas/variants/index_comm/approved-glyphs.js',
     'npu-memory-atlas/variants/index_training/expert-layout.js',
     'model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4.js',
     'deepseek-v41-walkthrough/atlas-moe-source.js', 'deepseek-v41-walkthrough/atlas-moe.js',
     'deepseek-v41-walkthrough/cache-scenes.css','deepseek-v41-walkthrough/cache-scenes.js','deepseek-v41-walkthrough/cache-controls.js',
-    'deepseek-v41-walkthrough/architecture-details.js', 'deepseek-v41-walkthrough/op-styles.js', 'deepseek-v41-walkthrough/progression.js', 'deepseek-v41-walkthrough/scene-renderer.js', 'deepseek-v41-walkthrough/stages.js', 'deepseek-v41-walkthrough/guide.js'];
+    'deepseek-v41-walkthrough/architecture-details.js', 'deepseek-v41-walkthrough/op-styles.js', 'deepseek-v41-walkthrough/progression.js?v=visual-input', 'deepseek-v41-walkthrough/scene-renderer.js', 'deepseek-v41-walkthrough/stages.js?v=visual-input', 'deepseek-v41-walkthrough/guide.js?v=visual-input'];
   for (const path of assets) await new Promise((resolve,reject) => {
-    const css = path.endsWith('.css');
+    const css = path.split('?')[0].endsWith('.css');
     const tag = document.createElement(css ? 'link' : 'script');
     if (css) { tag.rel='stylesheet'; tag.href='../../../../'+path; }
     else tag.src='../../../../'+path;
@@ -64,6 +73,7 @@ if (isOverview) state.open.delete(model.backbone);
 let atlasLayer=Number(params.get('atlasLayer') ?? 24);
 if (!layers.includes(atlasLayer)) atlasLayer=24;
 let draftTour;
+let flashFocus;
 let graph,drag=null,suppress=false,guide,guideView,cacheControls;
 const layerCapabilities=PtoV41InformationLayers.capabilities(data);
 state.infoLayers=state.infoLayers.filter(key=>layerCapabilities[key]);
@@ -114,7 +124,7 @@ function fit(id, contain = false) {
   const top = parseFloat(style.getPropertyValue('--v41-safe-top'));
   const bottom = parseFloat(style.getPropertyValue('--v41-safe-bottom'));
   const gutter = 2 * parseFloat(style.getPropertyValue('--v41-inset'));
-  const aside = guideView ? parseFloat(style.getPropertyValue('--guide-aside')) || 0 : 0;
+  const aside = guideView || flashGuide ? parseFloat(style.getPropertyValue('--guide-aside')) || 0 : 0;
   const safeHeight = Math.max(1, height - top - bottom);
   state.zoom = Math.min(.85, Math.max(1, width - gutter - aside) / bounds.width,
     id && !contain ? Infinity : safeHeight / bounds.height);
@@ -152,6 +162,7 @@ function render(transition = false){
  } else {
  PtoModelGraphvizPattern.render(canvas,graph,{width:graph.width,height:graph.height,ariaLabel:model.title+' 全模型架构',autoFit:false,initialTransform:{tx:0,ty:0,zoom:1},reportOverlays:false,metricOverlays:false,performanceHeatmap:{enabled:false},colormap:PtoModelGraphvizPattern.modelArchitectureColormap(graph,{theme:state.theme}),interaction:{panZoom:false,selectable:true,selectableClusters:true},selectable:true,selectableClusters:true,activeNodeId:state.selected,edgeRouting:'orthogonal',edgeCornerRadius:12,edgeMarkerSize:6,onToggle({nodeId}){const before=box(nodeId);if(state.open.has(nodeId))state.open.delete(nodeId);else state.open.add(nodeId);render();const after=box(nodeId);if(before&&after){state.x+=(before.x+before.width/2-after.x-after.width/2)*state.zoom;state.y+=(before.y-after.y)*state.zoom;transform();}},onSelect(s){if(!s.nodeId||!['graph','cluster','keyboard'].includes(s.source))return;state.selected=s.nodeId;inspect(s.nodeId);}});
  PtoV41Decorate(canvas,graph);
+ if (flashGuide) FlashOpStyles.apply(canvas);
  PtoV41InformationLayers.decorate(canvas,graph,data,state.infoLayers);
  const svg=canvas.querySelector('svg');for(const e of graph.edges.filter(e=>e.residualLabel)){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('class','v4-report-residual-label');t.setAttribute('transform',`translate(${e.residualLabel.x} ${e.residualLabel.y}) rotate(-90)`);t.setAttribute('text-anchor','middle');t.setAttribute('pointer-events','none');t.textContent=e.residualLabel.text;svg.append(t);}
  }
@@ -250,6 +261,7 @@ function zoomAtCenter(factor){const r=viewport.getBoundingClientRect(),x=r.width
 $('zoom-out').onclick=()=>zoomAtCenter(1/1.2);$('zoom-in').onclick=()=>zoomAtCenter(1.2);
 $('theme').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';render();};$('fit').onclick=()=>fitGuideView();$('focus').onclick=()=>jump($('scope').value);
 function fitGuideView() {
+  if (flashGuide) { fit(flashFocus, true); return; }
   if (guideView && graph.metadata.focus) { fit(graph.metadata.focus,true); return; }
   if (!guideView?.focus) { fit(); return; }
   const related = new Set(guideView.highlight);
@@ -320,6 +332,12 @@ function jump(scope){
 }
 $('scope').onchange=()=>jump($('scope').value);
 $('layer').onchange=()=>{
+  if (flashGuide) {
+    state.layer = Number($('layer').value);
+    guide.stop();
+    guide.update();
+    return;
+  }
   leaveGuideOverview();
   state.layer=Number($('layer').value);
   state.open=initialOpen(state.layer);
@@ -379,7 +397,42 @@ document.addEventListener('focusout',leaveControlTip);
 document.addEventListener('pointerdown',hideControlTip);
 document.addEventListener('keydown',event=>{if (event.key==='Escape') hideControlTip();});
 
-if (guideEnabled) {
+if (flashGuide) {
+  const workspace = document.querySelector('.v41-workspace');
+  workspace.classList.add('flash-native-guide');
+  ArchitectureModelSwitcher.mount(workspace.querySelector('h1'), 'v4flash');
+  const choice = (label, focus, note) => ({label, view: mode => ({
+    layer:state.layer, focus, note:typeof note === 'function' ? note(mode) : note
+  })});
+  const overview = choice('整网', 'model', 'Token Embedding 展开为四路残差。43 层主干之后，HC Head 合流，再经归一化与词表投影得到 logits。');
+  const stages = [
+    {title:'模型主干', choices:[choice('当前层', 'layer', '每层依次执行 Attention 和 MoE。前后层按范围折叠。'), overview]},
+    {title:'多流残差', choices:[choice('Attention','attention','HC Pre 将四路残差混成一路。HC Post 使用 post 和 comb 将子层输出与旁路合回四路。'),choice('FFN','ffn','V4 Flash 的 FFN 自己计算 pre、post 和 comb。pre 用于本次 FFN 读入，post 和 comb 用于本次写回。')]},
+    {title:'注意力', phase:true, choices:[choice('Attention','attention/attn',mode => {
+      const kind = data.metadata.layerKinds[state.layer];
+      const branch = {SWA:'使用最近 128 个位置。', CSA:'按 4 个位置压缩 KV，Indexer 选择压缩块。', HCA:'按 128 个位置压缩 KV，按位置生成压缩块索引。'}[kind];
+      return 'L' + state.layer + ' · ' + kind + '。' + branch + (mode==='decode'?' 单 token 写入环形窗口，再读取缓存。':' 首块 Prefill 使用当前块 KV，同时写入窗口。');
+    })]},
+    {title:'专家计算', choices:[choice('MoE','ffn/moe','每个 token 选中 256 位路由专家中的 6 位，再加上共享专家的输出。前三层按 token ID 路由。')]}
+  ];
+  guide = DeepSeekArchitectureGuide.mount(workspace,params,{
+    apply(view) {
+      state.phase = view.mode;
+      const id = model.layerId(state.layer);
+      state.open = initialOpen(state.layer);
+      state.selected = null;
+      $('inspector').hidden = true;
+      flashFocus = view.focus === 'layer' ? id : id + '/' + view.focus;
+      if (view.focus === 'model') {
+        state.open.delete(model.backbone);
+        flashFocus = undefined;
+      } else state.open.add(flashFocus);
+      render();
+      fitGuideView();
+    }
+  }, stages);
+  guide.update();
+} else if (guideEnabled) {
   ArchitectureModelSwitcher.mount(document.querySelector('.v41-identity h1'), 'flash');
   document.querySelector('.v41-identity .version').textContent = model.version.replace(/^Flash · /, '');
   guide=DeepSeekArchitectureGuide.mount(document.querySelector('.v41-workspace'),params,{

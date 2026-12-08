@@ -216,3 +216,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--background);colo
   stroke-width: 3px;
   stroke-dasharray: 8 5;
 }
+
+.flash-native-guide.has-deepseek-guide .v41-controls > .v41-select { display: inline-flex; }
+
+.flash-native-guide { --guide-lime:#def101; --guide-cyan:#99e5ff; --guide-ink:#131635; }
+.flash-native-guide .pto-model-graphviz-edge[data-report-residual="true"] { stroke:var(--foreground-secondary); }
+
+.flash-native-guide #graph .pto-model-graphviz-edge.pto-dv4-mhc-bundle-line:not(.is-flow-hover) {
+  stroke: #565656 !important;
+  stroke-width: 1.35px !important;
+}
+:root[data-theme='light'] .flash-native-guide #graph .pto-model-graphviz-edge.pto-dv4-mhc-bundle-line:not(.is-flow-hover) {
+  stroke: #a0a3ab !important;
+}

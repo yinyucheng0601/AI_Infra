@@ -7,7 +7,7 @@
     element.dataset.controlTip = tip;
     return element;
   };
-  const stages = global.DeepSeekArchitectureStages;
+
 
   const trainingBase = new URL('../training-graph/', document.currentScript.src);
 
@@ -25,7 +25,7 @@
     }
     details.append(summary,row);return details;
   }
-  function mount(workspace, params, actions) {
+  function mount(workspace, params, actions, stages = global.DeepSeekArchitectureStages) {
     const transport = make('div', 'deepseek-guide-transport');
     const shadow = transport.attachShadow({mode: 'open'});
     for (const file of ['layer-stack-progress.css', 'demo.css']) {
@@ -206,7 +206,7 @@
         details.ontoggle=()=>{if(details.isConnected)contextOpen=details.open;};
       }
     }
-    function stepOrDefault() { return state.step === 0 ? 0 : choices[state.step]; }
+    function stepOrDefault() { return choices[state.step]; }
     function seek(tick) {
       stop();
       if(overviewOpen){overviewOpen=false;update();}

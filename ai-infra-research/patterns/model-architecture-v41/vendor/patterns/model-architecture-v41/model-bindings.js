@@ -232,5 +232,27 @@
       }
     },
   };
-  global.PtoArchitectureModels = {v41, pangu, qwen, gemma2, qnext};
+  const v4flash = {
+    id: 'v4flash', title: 'DeepSeek V4 Flash', version: '43 层 · mHC ×4',
+    layerPrefix: 'flash/layer/', layerId: i => 'flash/layer/' + i,
+    backbone: 'flash/backbone', alwaysOpen: ['flash/backbone'], foldLayerRanges: true,
+    nodeLabel(n, state) {
+      if (n.id.endsWith('/kv-input')) return state.phase === 'decode' ? '读取本层 KV Cache' : '当前块 KV';
+      return n.displayLabel;
+    },
+    scopes: [],
+    layerOption: (i, data) => 'L' + i + ' · ' + data.metadata.layerKinds[i],
+    summary(data, i) { return this.layerOption(i, data) + ' · 43 层 · hidden 4096'; },
+    legend: ['L0–1 使用 SWA。后续偶数层使用 CSA，奇数层使用 HCA。', '每层包含 mHC–Attention 与 mHC–MoE，路由激活 6 位专家，另有 1 位共享专家。'],
+    validationHref: 'https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/tree/main/inference',
+    residualLabel: 'Mix B · 4→4',
+    placeRoots({boxes, place, backbone, GAP}) {
+      let y = 60;
+      for (const id of ['tokens','embed','expand','backbone','collapse','norm','head','logits']) {
+        place('flash/' + id, backbone.flowX + 80, y);
+        y += boxes.get('flash/' + id).height + GAP;
+      }
+    },
+  };
+  global.PtoArchitectureModels = {v4flash, v41, pangu, qwen, gemma2, qnext};
 })(window);

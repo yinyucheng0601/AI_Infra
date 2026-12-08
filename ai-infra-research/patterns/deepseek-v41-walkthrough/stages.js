@@ -13,12 +13,14 @@
     decode: 'Decode：新位置写入 128 槽滑窗环。',
   };
   const stages = [
-    {title: '模型架构', choices: [{label: '双子层', view: () => ({
+    {title: '模型架构', initialChoice:2, choices: [{label: '双子层', view: () => ({
       layer: 24, sublayers: true,
       note: 'L24 的 Attention 和 FFN（MoE）依次更新四路残差流。四条旁路线携带同一 token 的四个 5120 维向量。HC Post 将混合后的四路残差与子层输出合并。',
     })}, {label: '整网', view: () => ({
       overview: true, layer: 24,
       note: '点选层位追踪主 KV 和 Top-K 下标。Full 生成两者，Reuse 复用两者，Reindex 读取共享 KV 并重新选位置。SWA 只读本层滑窗。',
+    })}, {label:'视觉输入', view: () => ({
+      layer:24, note:'图像经 32 层 ViT 编码，Aligner 将视觉特征映射到 5120 维并写入序列中的图像位置。合并后的序列展开为四路，进入 L0。'
     })}]},
     {title: 'Block', choices: [{label: 'L24', view: () => ({
       layer: 24,

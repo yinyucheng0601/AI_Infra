@@ -1000,6 +1000,7 @@
         ...edge.waypoints.map((point) => ({ x: Number(point.x), y: Number(point.y) })),
         end,
       ];
+      if (edge.streamIndex !== undefined) return points.map((p,i) => (i ? 'L ' : 'M ') + p.x + ' ' + p.y).join(' ');
       if (orthogonal) return roundedRoutePath(points, cornerRadius);
       if (edge.route === 'smooth' || edge.curve === 'smooth') {
         return smoothRoutePath(points, edge.tension);
@@ -2194,7 +2195,7 @@
       const source = nodesById.get(edge.source);
       const targetNode = nodesById.get(edge.target);
       if (!source || !targetNode) return;
-      const edgeKey = `${edge.source}->${edge.target}`;
+      const edgeKey = edge.streamIndex === undefined ? `${edge.source}->${edge.target}` : edge.id;
       if (renderedEdges.has(edgeKey)) return;
       renderedEdges.add(edgeKey);
       const el = createSvgElement('path', {
@@ -2203,6 +2204,7 @@
         stroke: edge.color || LINE_COLOR,
         'stroke-dasharray': edge.dashed ? '8 7' : null,
         'marker-end': `url(#${markerId})`,
+        'data-stream': edge.streamIndex,
         'data-source': edge.source,
         'data-target': edge.target,
       });

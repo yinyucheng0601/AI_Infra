@@ -4,28 +4,51 @@
   const entries = {
     training: ['训练 · 分布式 Transformer', 'training-graph/index.html'],
     flash: ['推理 · DeepSeek V4.1 Flash', 'deepseek-v41-walkthrough/index.html'],
+    v4flash: ['推理 · DeepSeek V4 Flash', 'model-architecture-v41/vendor/patterns/model-architecture-v41/pattern.html?model=v4flash&guide=architecture&rev=flash-native-2'],
     pro: ['推理 · DeepSeek V4 Pro', 'deepseek-v4-walkthrough/index.html'],
   };
 
   function mount(heading, current) {
     const [label] = entries[current];
-    const select = document.createElement('select');
-    select.setAttribute('aria-label', '切换训练或推理模型');
-    select.dataset.controlTip = select.dataset.tip = '切换训练或推理模型';
-    for (const [id, [name]] of Object.entries(entries)) {
-      select.add(new Option(name, id, id === current, id === current));
+    const picker = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = label;
+    summary.dataset.controlTip = summary.dataset.tip = '切换训练或推理模型';
+    summary.setAttribute('aria-label', '切换训练或推理模型 · ' + label);
+    const menu = document.createElement('nav');
+    menu.setAttribute('aria-label', '模型列表');
+    for (const [id, [name, path]] of Object.entries(entries)) {
+      const link = document.createElement('a');
+      link.textContent = name;
+      if (id === current) link.setAttribute('aria-current', 'page');
+      const update = () => {
+        const target = new URL(path, base);
+        if (id === 'v4flash') {
+          const from = new URLSearchParams(location.search);
+          for (const key of ['layer', 'phase', 'infoLayers']) {
+            if (from.has(key)) target.searchParams.set(key, from.get(key));
+          }
+          target.searchParams.set('step', '3');
+        }
+        if (id !== 'training' && document.documentElement.dataset.theme === 'light') {
+          target.searchParams.set('theme', 'light');
+        }
+        link.href = target.href;
+      };
+      update();
+      picker.addEventListener('toggle', () => { if (picker.open) update(); });
+      menu.append(link);
     }
-    select.onchange = () => {
-      const target = new URL(entries[select.value][1], base);
-      if (select.value !== 'training' && document.documentElement.dataset.theme === 'light') {
-        target.searchParams.set('theme', 'light');
-      }
-      select.value = current;
-      location.assign(target);
-    };
+    picker.append(summary, menu);
+    picker.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { picker.open = false; summary.focus(); }
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!picker.contains(event.target)) picker.open = false;
+    });
     heading.classList.add('architecture-model-title');
     heading.setAttribute('aria-label', label);
-    heading.replaceChildren(select);
+    heading.replaceChildren(picker);
     document.title = label + ' · 计算图';
   }
 

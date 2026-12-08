@@ -63,6 +63,29 @@
         graphic.innerHTML = global.PtoOpGlyph.renderResidual({
           variant: node.residualVariant, cx: width / 2, cy: height / 2, diameter: height,
         });
+        if (node.presentation?.caption) {
+          const caption = make('text',{x:width+12,y:height/2+5,fill:'var(--foreground-secondary)','font-size':16});
+          caption.textContent = node.presentation.caption;
+          graphic.append(caption);
+        }
+      } else if (['expert-bank','shared-expert'].includes(node.presentation?.glyph)) {
+        const bank = node.presentation.glyph === 'expert-bank';
+        const {count,topk} = node.presentation;
+        const cardWidth = 38, top = (height-cardWidth*91/71)/2;
+        graphic.innerHTML = bank
+          ? expertGlyph(0,30,top,cardWidth) + expertGlyph(1,74,top,cardWidth)
+            + expertGlyph(count-1,149,top,cardWidth)
+          : expertGlyph('shared',width/2-54,top,cardWidth,'S');
+        const text = (x, value) => {
+          const label = make('text',{x,y:height/2,'dominant-baseline':'middle',fill:'var(--foreground)','font-size':18});
+          label.textContent = value;
+          graphic.append(label);
+        };
+        if (bank) text(105,'…');
+        text(bank ? 185 : width/2-22, bank ? topk+' / '+count+' 路由专家' : '共享专家');
+      } else if (node.presentation?.glyph === 'residual-tensor') {
+        global.PtoInferenceValueGlyph.append(graphic,{variant:'tensor',id:node.id,width,height,
+          label:node.tensorName + ' · ' + node.tensorDetail, color:'#8bd7fc'});
       } else if (isValue || isParameter) {
         const kv = node.stateType === 'cache' && (node.presentation?.glyph === 'kv-cache' || kvCacheNames.has(node.operationName));
         graphic.innerHTML = global.PtoTensorRoleGlyph.render({
@@ -70,7 +93,7 @@
           id: node.id, label: node.tensorName || node.label, metadata: node.tensorDetail || '',
           color: kv ? '#AED3F8' : isParameter ? '#BCA0F3' : '#B1EF6B', width, height,
         });
-      } else if (node.kind === 'op') {
+      } else if (node.kind === 'op' || (node.kind === 'module' && node.presentation?.opCategory && node.id.startsWith('flash/'))) {
         const category = categoryOf(node);
         if (!category) {
           el.dataset.glyphResolution = 'unresolved';
@@ -92,13 +115,18 @@
       rect.after(graphic);
     });
     graph.edges.forEach(edge => {
-      const el = host.querySelector(`[data-source="${CSS.escape(edge.source)}"][data-target="${CSS.escape(edge.target)}"]`);
+      const lane = edge.streamIndex === undefined ? '' : `[data-stream="${edge.streamIndex}"]`;
+      const el = host.querySelector(`${lane}[data-source="${CSS.escape(edge.source)}"][data-target="${CSS.escape(edge.target)}"]`);
       if (el) {
         el.dataset.reportFlow = edge.semanticEdgeType === 'parameter' ? 'parameter' : 'activation';
         if (edge.temporalCarry) el.dataset.temporalCarry = edge.temporalCarry;
         const residual = edge.semanticEdgeType === 'residual' ? {id:edge.id} : null;
         el.dataset.reportResidual = String(Boolean(residual));
-        if (residual) el.dataset.residualGroup = residual.id;
+        if (edge.streamIndex !== undefined) {
+          el.classList.add('pto-dv4-mhc-bundle-line');
+          el.removeAttribute('marker-end');
+          el.dataset.residualGroup = edge.source + '>' + edge.target;
+        } else if (residual) el.dataset.residualGroup = residual.id;
         if (graph.nodes.find(n => n.id === edge.target)?.role === 'residual-annotation') el.removeAttribute('marker-end');
       }
     });
