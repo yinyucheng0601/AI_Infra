@@ -5,7 +5,7 @@
 <title>Layer Stack · 模型推理</title>
 
 
-<link rel="stylesheet" href="inference-controls/liquid-glass.css"><link rel="stylesheet" href="inference-layer-stack.css?v=07c3a37ca177"><!-- SHARED_HARDWARE_CSS_START --><style>/* Source Pattern rules, scoped to the physical scene. Host overrides follow. */
+<link rel="stylesheet" href="inference-controls/liquid-glass.css"><link rel="stylesheet" href="inference-layer-stack.css?v=484e1a3d22b8"><!-- SHARED_HARDWARE_CSS_START --><style>/* Source Pattern rules, scoped to the physical scene. Host overrides follow. */
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-sp{fill: #151515; stroke: #444444; stroke-width: calc(1.5px / var(--zk, 1)); vector-effect: non-scaling-stroke;}
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-sp.is-on{stroke: #5C5C5C;}
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-splabel{font-size: 11px; fill: #E8E8E8;}
@@ -277,9 +277,9 @@
 
 <link rel="stylesheet" href="canvas-layout.css">
 <script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/op-icons.js"></script>
-<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/op-glyph.js"></script>
-<link rel="stylesheet" href="../ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.css">
-<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.js"></script>
+<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/op-glyph.js?v=b1b82b6de8e9"></script>
+<link rel="stylesheet" href="../ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.css?v=1ebd4f4b7530">
+<script src="../ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.js?v=b768afde1cac"></script>
 <link rel="stylesheet" href="../ai-infra-research/patterns/serving-address-and-projection/pattern.css">
 <link rel="stylesheet" href="serving-369.css?v=d8972761057f">
 <link rel="stylesheet" href="eplb-overlay.css">
@@ -290,10 +290,337 @@
 const atlasV41Page=new URLSearchParams(location.search).get('atlasModel')==='v41';
 if(atlasV41Page)document.write(document.getElementById('v41-assets').innerHTML);
 </script>
+<template id="flash-attention-assets"><script src="../ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/mapping-registry.js"></script><script src="../ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4-architecture-data.js"></script><script src="../ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4.js"></script><script src="../ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/pattern.js"></script></template>
+<script>if(!atlasV41Page)document.write(document.getElementById("flash-attention-assets").innerHTML);</script>
+<script>
+// L1 projection of deepseek_v4_flash_csa/model-canvas. Layer ranges and
+// attention variants come from the Atlas Flash configuration.
+const FlashFront = (() => {
+  const defaultCsaGroups=['sparse','sparse/attention','sparse/attention/qk-pv'];
+  let layer, csaReturnView, expanded = new Set(), explorerGroups=new Set(defaultCsaGroups);
+  const roleColors={
+    linear:'#9fe7ff',matmul:'#9fe7ff',attention:'#e0f000',mix:'#e0f000',compress:'#e0f000',
+    norm:'#ffc5ad',reduce:'#ffc5ad',activation:'#ffc5ad',softmax:'#ffc5ad',gate:'#ffc5ad',
+    exchange:'#d9c6ff',topk:'#d9c6ff',router:'#d9c6ff',cache:'#b0cef2',reshape:'#b0cef2',rope:'#b0cef2'
+  };
+  function tintBadge(node,role){
+    const badge=node.querySelector('[data-op-surface="badge"]');
+    if(!badge||!roleColors[role])return;
+    badge.setAttribute('fill',roleColors[role]);
+    badge.nextElementSibling.setAttribute('stroke','#141414');
+  }
+  const explorerRoles=[
+    [/matmul|low.rank O/i,'matmul'],[/sparse attention|qk_pv/i,'attention'],
+    [/allgather|scatter|all-to-all|redistribution|publish|notify|wait|complete|group readback/i,'exchange'],
+    [/rope/i,'rope'],[/top.k|planning|ordering|index preparation/i,'topk'],
+    [/projection|HC Linear|low-rank seed/i,'linear'],[/norm|rms/i,'norm'],
+    [/sum|max|pool|accumulate|merge statistics/i,'reduce'],[/exponential|sink contribution/i,'softmax'],
+    [/gate|post weight/i,'gate'],[/compressor/i,'compress'],
+    [/write|read|store|slot|commit/i,'cache'],[/scale|quant|bias|neutral|weighting/i,'activation'],
+    [/mix|combination|^HC /i,'mix']
+  ];
+  function draw(svg, kind, glyph) {
+    if (layer !== selected) {
+      const follow=playback!==null && viewIndex===1 && expanded.has('attention') && !expanded.has('attention-folded');
+      layer=selected; csaReturnView=null; expanded=new Set(follow?['attention']:[]);
+      if(!follow)explorerGroups=new Set(defaultCsaGroups);
+    }
+    const center = 425, h = 34, w = 216;
+    let y = 44, previous = null, frameInset = 0;
+    const frame = svg.querySelector('.layer-architecture-frame rect');
+    const boxes = el('g'), wires = el('g', {fill:'none',stroke:'var(--muted)','stroke-width':1});
+    svg.querySelector('.layer-architecture-frame').after(boxes,wires);
+    const line = (d,arrow=false,parent=wires) => {
+      const path=el('path',{d,fill:'none',stroke:'var(--muted)','stroke-width':1,
+        ...(arrow?{'marker-end':'url(#front-arrow)'}:{})});
+      parent.append(path);return path;
+    };
+    const row = (id,label,role,action) => {
+      const node = glyph(id,center-w/2,y,w,h,label,role);
+      tintBadge(node,role);
+      if(id==='lm-head')window.PtoOpGlyph.layoutArchitectureOp?.(node,{projection:true});
+      if(previous!==null){
+        if(['pre','ffnpre','after-attention','hidden'].includes(id)){
+          for(const offset of [-4.5,-1.5,1.5,4.5])line(`M${center+offset} ${previous+h} V${y}`);
+        }else line(`M${center} ${previous+h} V${y}`,true);
+      }
+      if(action)toggle(node,id,action,center+w/2-11,y+17);
+      previous=y; y+=58; return node;
+    };
+    function fitExpansion() {
+      const scope=svg.querySelector('[data-hybrid-bounds]');
+      fitFrontGraph(true,scope?.getBBox());
+      updateViewportReadout();
+    }
+    function toggle(node,id,action,x,cy) {
+      const open=expanded.has(id);
+      node.append(el('text',{x,y:cy+5,'text-anchor':'middle',fill:'var(--ink)','font-size':17},open?'−':'+'));
+      csaControl(node,(open?'收起 ':'展开 ')+action,event=>{
+        const csa=id==='attention' && kind==='CSA';
+        if(csa){
+          if(!open){
+            explorerGroups=new Set(defaultCsaGroups);
+            csaReturnView={box:svg.getAttribute('viewBox'),zoom:frontZoom,width:frontBaseWidth,height:frontBaseHeight};
+          }
+        }
+        if(open)expanded.delete(id);else expanded.add(id);
+        renderFront(kind);
+        if(csa && open && csaReturnView){
+          frontZoom=csaReturnView.zoom;frontBaseWidth=csaReturnView.width;frontBaseHeight=csaReturnView.height;
+          svg.setAttribute('viewBox',csaReturnView.box);csaReturnView=null;updateViewportReadout();
+        }else fitExpansion();
+        if(event.type==='keydown')svg.querySelector('[data-node-id="'+id+'"]')?.focus({preventScroll:true});
+      });
+    }
+    function region(top,bottom,x,label,foldKey,replacesNode=false){
+      const g=el('g');
+      g.append(el('rect',{x,y:top,width:850-2*x,height:bottom-top,rx:10,fill:'var(--ink)','fill-opacity':.045}),
+        el('text',{x:x+14,y:top+21,fill:'var(--muted)','font-size':14},label));
+      if(foldKey){
+        const button=el('g',{'data-node-id':foldKey});
+        button.append(el('rect',{x:850-x-36,y:top+3,width:32,height:28,rx:10,fill:'var(--surface)'}));
+        toggle(button,foldKey,label,850-x-20,top+16);
+        button.lastElementChild.textContent=replacesNode?'−':expanded.has(foldKey)?'+':'−';
+        if(replacesNode)button.setAttribute('aria-expanded','true');
+        g.append(button);
+      }
+      boxes.append(g);
+    }
+    function range(start,end,name){
+      if(end<start)return;
+      const x=center-w/2;
+      svg.append(el('rect',{x,y,width:w,height:h,rx:17,fill:'none',stroke:'var(--muted)','stroke-dasharray':'5 4'}),
+        el('text',{x:center,y:y+15,'text-anchor':'middle',fill:'var(--ink)','font-size':12},name),
+        el('text',{x:center,y:y+28,'text-anchor':'middle',fill:'var(--muted)','font-size':10},'L'+start+'–'+end));
+      line(`M${center} ${previous+h} V${y}`,true);previous=y;y+=58;
+    }
+    function explorerAttention() {
+      const graph=layoutCsaExplorer(explorerGroups);
+      const first=graph.nodes.find(n=>n.id==='input'), last=graph.nodes.find(n=>n.id==='output');
+      const scale=1, sceneWidth=graph.width, left=center-first.x-first.w/2, top=y+12;
+      frameInset=Math.min(0,left-100,850-left-sceneWidth-100);
+
+      const group=el('g',{transform:`translate(${left} ${top}) scale(${scale})`,'data-csa-explorer':''});
+      svg.append(group);
+
+      function toggleGroup(id,event){
+        const selector='[data-csa-node="'+id+'"]';
+        const point=node=>{
+          const box=node.getBBox();
+          return new DOMPoint(box.x+box.width/2,box.y+box.height/2)
+            .matrixTransform(node.getScreenCTM()).matrixTransform(svg.getScreenCTM().inverse());
+        };
+        const before=point(svg.querySelector(selector));
+        if(explorerGroups.has(id)){
+          explorerGroups.delete(id);
+        }else explorerGroups.add(id);
+        renderFront(kind);
+        const target=svg.querySelector(selector), after=point(target), camera=svg.viewBox.baseVal;
+        svg.setAttribute('viewBox',`${camera.x+after.x-before.x} ${camera.y+after.y-before.y} ${camera.width} ${camera.height}`);
+        if(event.type==='keydown')target.focus({preventScroll:true});
+      }
+      for(const n of graph.nodes.filter(n=>n.expandedGroup)){
+        group.append(el('rect',{'data-csa-frame':n.id,x:n.x,y:n.y,width:n.groupWidth,height:n.groupHeight,rx:10,
+          fill:'var(--ink)','fill-opacity':.045}));
+      }
+      graph.edges.forEach((e,i)=>{
+        const r=graph.edgeRoutes[i];
+        const wire=line(r.points.map((pt,index)=>(index?'L':'M')+pt.x+' '+pt.y).join(' '),true,group);
+        wire.dataset.csaEdge=e.id;
+        wire.dataset.edgeType=e.type;
+        wire.append(el('title',{},e.label));
+        wire.dataset.tooltip=e.label;
+      });
+      for(const n of graph.nodes){
+        const node=el('g',{'data-csa-node':n.id});
+        group.append(node);
+        const data=n.kind==='data', frame=n.expandedGroup;
+        const width=n.w, height=n.h;
+        const x=n.x+(n.w-width)/2, y=n.y+(n.h-height)/2;
+        node.setAttribute('transform',`translate(${x} ${y})`);
+        if(frame){
+          node.append(el('rect',{width,height,fill:'transparent'}),
+            el('text',{x:14,y:21,fill:'var(--muted)','font-size':14},n.title));
+        }else if(data){
+          const tensor=window.PtoInferenceValueGlyph.append(node,{variant:n.type==='state'&&/cache/i.test(n.title)?'kv-cache':'tensor',id:n.id,x:0,y:0,width,height,
+            label:'',color:n.name==='qk_scores'?'#ffbf27':'#8abff4'});
+          const text=(value,dy,size)=>tensor.append(el('text',{x:width/2,y:height/2+dy,
+            'text-anchor':'middle',fill:'#101010','font-size':size},value));
+          const meta=[n.card?.shapeText,n.overlay?.precision].filter(Boolean).join(' · ');
+          text(n.title,meta?-2:4,11);if(meta)text(meta,10,9);
+        }else{
+          const role=explorerRoles.find(([pattern])=>pattern.test(n.title))?.[1]||'reshape';
+          node.innerHTML=window.PtoOpGlyph.render({id:'csa-'+n.id,category:role,label:n.title,x:0,y:0,width,height});
+          tintBadge(node,role);
+          window.PtoOpGlyph.layoutArchitectureOp(node,{controlInset:n.expandable?22:0});
+        }
+        node.dataset.tooltip=n.detail+' · '+n.source.file+':'+n.sourceLine;
+        node.append(el('title',{},node.dataset.tooltip));
+        if(n.expandable||frame){
+          node.append(el('circle',{cx:width-15,cy:height/2,r:9,fill:'var(--surface)'}),el('text',{x:width-15,y:height/2+5,'text-anchor':'middle',fill:'var(--ink)','font-size':16},frame?'−':'+'));
+          csaControl(node,(frame?'收起 ':'展开 ')+n.title,event=>toggleGroup(n.id,event));
+          node.setAttribute('aria-expanded',String(!!frame));
+        }
+      }
+      const bottom=top+graph.height*scale;
+      boxes.append(el('rect',{'data-hybrid-bounds':'',x:left-6,y:top-48,width:sceneWidth+12,height:bottom-top+56,fill:'none','pointer-events':'none'}));
+      line(`M${center} ${previous+h} V${top+first.y}`,true);
+      line(`M${center} ${top+last.y+(last.groupHeight||last.h)} V${bottom+36}`,true);
+      y=bottom+36;previous=null;
+    }
+    function hcaAttention() {
+      const graph=window.PtoDv4ArchitecturePattern.buildFrontGraph(selected);
+      const scope=graph.clusters.find(c=>c.id.endsWith('/hca'));
+      const top = y, input = previous + h;
+      const width = 520, left = center-width/2;
+      const clusters = graph.clusters.filter(c => c.parent === scope.id);
+      const parents = new Set([scope.id, ...clusters.map(c => c.id)]);
+      const nodes = graph.nodes.filter(n => parents.has(n.parent));
+      const glyphScaleFor=n=>Math.min(n.width/220,n.height/34);
+      const byId = new Map(nodes.map(n => [n.id,n]));
+      const xmin = Math.min(...nodes.map(n=>n.x-n.width/2),...clusters.map(c=>c.x));
+      const xmax = Math.max(...nodes.map(n=>n.x+n.width/2),...clusters.map(c=>c.x+c.width));
+      const ymin = Math.min(...nodes.map(n=>n.y-n.height/2),...clusters.map(c=>c.y));
+      const ymax = Math.max(...nodes.map(n=>n.y+n.height/2),...clusters.map(c=>c.y+c.height));
+      const scale = (width-20)/(xmax-xmin);
+      const start = top+30, end = start+(ymax-ymin)*scale+12;
+      const group = el('g',{transform:`translate(${left+10} ${start}) scale(${scale}) translate(${-xmin} ${-ymin})`});
+      svg.append(group);
+      boxes.append(el('rect',{x:left,y:top,width,height:end-top,rx:7,fill:'var(--ink)','fill-opacity':.085}));
+      svg.append(el('text',{x:left+8,y:top+16,fill:'var(--ink)','font-size':11},
+        kind+' · L'+selected));
+      const path = d => group.append(el('path',{d,fill:'none',stroke:'var(--muted)','stroke-width':1.5,'marker-end':'url(#front-arrow)'}));
+      for(const c of clusters) {
+        group.append(el('rect',{x:c.x,y:c.y,width:c.width,height:c.height,rx:9,fill:'var(--ink)','fill-opacity':.06}));
+      }
+      for(const edge of graph.edges) {
+        const a=byId.get(edge.source), b=byId.get(edge.target);
+        if(a && b) {
+          const from=a.y+17*glyphScaleFor(a),to=b.y-17*glyphScaleFor(b);
+          if(to>from)path(`M${a.x} ${from} V${(from+to)/2} H${b.x} V${to}`);
+          else {
+            const side=Math.max(a.x+a.width/2,b.x+b.width/2)+6;
+            path(`M${a.x+a.width/2} ${a.y} H${side} V${b.y} H${b.x+b.width/2}`);
+          }
+        } else if(b && !a) {
+          const bx=left+10+(b.x-xmin)*scale, by=start+(b.y-17*glyphScaleFor(b)-ymin)*scale;
+          const side=left+3;
+          line(`M425 ${input} V${top-6} H${side} V${by-4} H${bx} V${by}`,true);
+        }
+      }
+      for(const n of nodes) {
+        const label=n.label;
+        const role=/recent.window|SWA KV|Compressed KV$|cache/i.test(label)?'cache':
+          /projection/i.test(label)?'linear':/indexer|top.k/i.test(label)?'topk':
+          /attention|MQA/i.test(label)?'attention':n.kind==='tensor'?'activation':'mix';
+        const glyphScale=glyphScaleFor(n), glyphWidth=n.width/glyphScale;
+        const nodeGroup=el('g',{transform:`translate(${n.x-n.width/2} ${n.y-17*glyphScale}) scale(${glyphScale})`,'data-node-id':n.id});
+        group.append(nodeGroup);
+        const body=appendGlyph(nodeGroup,0,0,glyphWidth,34,label,role);
+        tintBadge(body,role);
+        if(role==='linear')window.PtoOpGlyph.layoutArchitectureOp?.(body,{projection:true});
+        if(role==='cache'){
+          csaControl(nodeGroup,'定位 Rank · '+label,()=>selectCacheBranch(/SWA/.test(label)?'swa':'compressed'));
+        }
+      }
+      const bottom=end;
+      const output=nodes.find(n=>graph.edges.some(e=>e.source===n.id && e.target.endsWith('/hc_post')));
+      const outputX=left+10+(output.x-xmin)*scale;
+      const outputY=start+(output.y+17*glyphScaleFor(output)-ymin)*scale;
+      y=bottom+24;
+      boxes.append(el('rect',{'data-hybrid-bounds':'',x:left-6,y:input-h-4,width:width+12,height:y-input+h+8,fill:'none','pointer-events':'none'}));
+      line(`M${outputX} ${outputY} V${y-8} H${center} V${y}`,true);
+      previous=null;
+    }
+    function sublayer(attention){
+      const input=previous, top=y; y+=32;
+      const key=attention?'attention':'moe';
+      const foldKey=key+'-folded';
+      if(expanded.has(foldKey)){
+        row(attention?'attention':'moe',attention?'mHC–Attention':'mHC–FFN',attention?'attention':'router');
+        region(top,y-8,76,attention?'mHC–Attention':'mHC–FFN',foldKey);
+        y+=16;return;
+      }
+      if(attention && kind==='CSA' && expanded.has(key)){
+        explorerAttention();
+        region(top,y-12,76+frameInset,'CSA Attention · L'+selected+' · Decode · TP2 实现',key,true);
+        return;
+      }
+      row(attention?'pre':'ffnpre','HC Pre · 4→1','mix');
+      row(attention?'norm':'ffnnorm','RMSNorm '+(attention?'1':'2'),'norm');
+      row(key,attention?kind+' Attention':'DeepSeekMoE',attention?'attention':'router',attention?'Attention':'DeepSeekMoE');
+      if(expanded.has(key)){
+        if(attention && kind!=='SWA'){
+          hcaAttention();
+        }else if(attention){
+          const branch=previous+h, qx=255, kx=580;
+          const branchNode=(id,x,yy,label,role)=>glyph(id,x-98,yy,196,h,label,role);
+          const split=y;
+          line(`M425 ${branch} V${split-12} H${qx} V${split}`,true);
+          line(`M425 ${split-12} H${kx} V${split}`,true);
+          branchNode('query',qx,split,'Query Projection / RoPE','linear');
+          branchNode('kvproj',kx,split,'KV Projection / RoPE','linear');
+          branchNode('raw',kx,split+54,'Recent-window KV','cache');
+          line(`M${kx} ${split+h} v20`,true);
+          let last=split+54;
+          const join=last+59;
+          line(`M${qx-98} ${split+17} h-12 V${join} H425`);
+          line(`M${kx} ${last+h} V${join} H425`);
+          line(`M425 ${join} v14`,true);
+          previous=null;y=join+14;
+          row('attn-core',kind+' · '+phase,'attention');
+          row('output','Output Projection','linear');
+        }else{
+          const start=y;
+          glyph('router',197,y,196,h,selected<3?'Hash Router':'Router','router');
+          glyph('routed',197,y+54,196,h,'Top-6 Routed Experts','linear');
+          glyph('shared',460,y+54,196,h,'Shared Expert','linear');
+          line(`M425 ${previous+h} v12 H295 V${y}`,true);
+          line(`M425 ${previous+h+12} H558 V${y+54}`,true);
+          line(`M295 ${y+h} v20`,true);
+          y=start+116;previous=null;
+          line(`M295 ${start+54+h} v12 H425 V${y}`,true);
+          line(`M558 ${start+54+h} v12 H425`);
+          row('expert-sum','Expert Sum','reduce');
+        }
+      }
+      row(attention?'post':'ffnpost','HC Post · 1→4','mix');
+      const merge=y;
+      row(attention?'add1':'add2','Residual Add','add');
+      for(const offset of [-4.5,-1.5,1.5,4.5]){
+        const rail=128+offset;
+        line(`M317 ${input+h/2+offset} H${rail} V${merge+h/2+offset} H${center-Math.sqrt((h/2)**2-offset**2)}`);
+      }
+      const mid=(input+merge)/2;
+      svg.append(el('text',{x:117,y:mid,transform:`rotate(-90 117 ${mid})`,fill:'var(--muted)','font-size':11},'Mix B · 4→4'));
+      region(top,y-10,76,attention?'mHC–Attention · 4 × d → d → 4 × d':'mHC–FFN · 4 × d → d → 4 × d',foldKey);
+      y+=16;
+    }
+    row('tokens','Input Tokens','activation'); row('embedding','Token Embedding','embedding');
+    range(0,selected-1,'Previous Decoder Layers');
+    const top=y; y+=36;
+    row('input','X'+selected+' · 4 × 4096','activation');
+    sublayer(true);
+    row('after-attention','X'+selected+'′ · 4 × 4096','activation');
+    sublayer(false);
+    row('hidden','X'+(selected+1)+' · 4 × 4096','activation');
+    region(top,y-10,20+frameInset,'DeepSeek V4 Flash Decoder Layer · L'+selected);
+    boxes.prepend(boxes.lastChild); y+=18;
+    range(selected+1,lastLayer,'Remaining Decoder Layers');
+    row('final-norm','Final RMSNorm','norm');row('lm-head','LM Head','linear');row('tokens-out','Output Tokens','activation');
+    frame.setAttribute('height',y+18);
+    frame.setAttribute('x',frameInset);
+    frame.setAttribute('width',850-2*frameInset);
+    svg.querySelector('#layer-frame-close').setAttribute('transform',`translate(${-frameInset} 0)`);
+    svg.querySelector('[data-layer-heading]').setAttribute('x',18+frameInset);
+  }
+  return {draw, csaOpen:()=>layer===selected && expanded.has('attention') && !expanded.has('attention-folded')};
+})();
+</script>
 <script src="layer-neighbor-dock.js"></script>
-<script src="serving-369.js?v=b67e449a8264"></script>
+<script src="serving-369.js?v=b44662d9bc73"></script>
 <script src="eplb-data.js"></script>
-<script src="eplb-overlay.js"></script>
+<script src="eplb-overlay.js?v=5f25c3fd79e5"></script>
 
 
 
@@ -708,7 +1035,2509 @@ global.TraceEvidenceView={mount};
 })(window);
 
 window.INFERENCE_TRACE_DATA.run.provenanceFile=URL.createObjectURL(new Blob(["{\n  \"source\": \"trace_view_pto_tp1_dp16_8k_16b.json\",\n  \"sha256\": \"04acfb37b21f44f5225b48d2fc6c914cac95aa5cee093cd1dfdfa7bc713a19d2\",\n  \"eventCount\": 16170,\n  \"steps\": 32,\n  \"lanes\": 512,\n  \"laneIdentity\": [\n    {\n      \"dev\": 0,\n      \"pid\": 2983083\n    },\n    {\n      \"dev\": 1,\n      \"pid\": 2983084\n    },\n    {\n      \"dev\": 2,\n      \"pid\": 2983085\n    },\n    {\n      \"dev\": 3,\n      \"pid\": 2983086\n    },\n    {\n      \"dev\": 4,\n      \"pid\": 2983087\n    },\n    {\n      \"dev\": 5,\n      \"pid\": 2983088\n    },\n    {\n      \"dev\": 6,\n      \"pid\": 2983089\n    },\n    {\n      \"dev\": 7,\n      \"pid\": 2983090\n    },\n    {\n      \"dev\": 8,\n      \"pid\": 2983091\n    },\n    {\n      \"dev\": 9,\n      \"pid\": 2983092\n    },\n    {\n      \"dev\": 10,\n      \"pid\": 2983093\n    },\n    {\n      \"dev\": 11,\n      \"pid\": 2983094\n    },\n    {\n      \"dev\": 12,\n      \"pid\": 2983095\n    },\n    {\n      \"dev\": 13,\n      \"pid\": 2983096\n    },\n    {\n      \"dev\": 14,\n      \"pid\": 2983097\n    },\n    {\n      \"dev\": 15,\n      \"pid\": 2983098\n    }\n  ],\n  \"mapping\": {\n    \"group\": \"chip.run args.inv\",\n    \"bind\": \"chip.run.bind\",\n    \"runner\": \"chip.run.runner_run\",\n    \"end\": \"chip.run end\",\n    \"origin\": \"earliest complete event; milliseconds\",\n    \"prefill\": \"batch_prefill temporal containment; may contain multiple invocations\",\n    \"worker\": \"step_id within Worker; temporal candidate across layers\",\n    \"scope\": \"complete multi-request capture; not a single request\",\n    \"lane\": \"sorted chip child process IDs; ordinal is not a verified physical device ID\"\n  },\n  \"validation\": {\n    \"browser\": \"not run; visual acceptance reserved for user\"\n  }\n}\n"],{type:"application/json"}));</script><!-- TRACEVIEW_SHARED_END -->
-</head><body><div class="top-actions" aria-label="页面工具"><button type="button" class="icon-button" data-liquid-glass="icon" id="theme-mode" aria-label="切换浅色模式" aria-pressed="false"><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><button type="button" class="icon-button" data-liquid-glass="icon" id="help" aria-label="图例与说明" aria-expanded="false" aria-controls="info-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor" stroke="none"/></svg></button></div><aside id="info-panel" class="info-panel" role="dialog" aria-label="图例与说明" data-liquid-glass="panel" hidden><header><h2>图例与说明</h2><button id="info-close" class="icon-button" aria-label="关闭说明">×</button></header><h3>当前观察</h3><p>层栈看模型结构；Token 表检查位置；Rank / Worker 看执行资源与当前层缓存归属。</p><h3>颜色</h3><p>蓝色：当前执行位置与缓存切片。灰色：可读历史 KV。浅灰：临时检查的位置。激活 Tensor 和缓存保留各自图元颜色。</p><h3>运行数据</h3><p>Qwen 使用 TP2 采集；DeepSeek采集文件名标记TP1/DP16。配套源码config.py默认TP4/DP4/EP16，MoE可用--ep覆盖；本次运行EP未在trace直接记录；按DSpark源码EP=ranks推断为16。上层一个Serving Worker管理16个chip执行端；图中Rank为逻辑编号，不绑定物理设备ID。Lingqu面板沿用training-demo的硬件布局模板；槽位用于组织视图，不是本次采集的实测设备放置。立方体复用结构分区，不表示实测容量或字节占比。Worker ID 与物理 Rank 的对应关系尚未记录。层序播放用于架构浏览，调用时间不分摊为层耗时。</p><h3>架构与位置</h3><p id="model-source">43 层与 SWA 128 位置窗口来自本地 Flash 配置。DeepSeek 采集使用8192个Prompt位置；Decode请求归属与位置明细未记录。</p><a href="https://huggingface.co/Qwen/Qwen3-14B/blob/main/config.json" target="_blank" rel="noopener">Qwen3-14B 官方配置 ↗</a><h3>操作</h3><p>拖拽平移，滚轮缩放。右下角控制当前可见画布；打开浮层不重置视野。</p><a href="inference-layer-stack-before-ablation.html" target="_blank">查看消融前版本 ↗</a></aside><main>
+<script>
+// Derived from PyPTO Compute Explorer csa-semantic-graph.js, revision 2b834e.
+// Compute Explorer's CSA model, compound-port projection and edge router.
+window.layoutCsaExplorer=(function(window){
+/* Semantic contract. Layout and presentation remain separate projections. */
+(function (root) {
+  'use strict';
+  const schemaVersion = 2;
+  const TYPES = new Set(['data', 'operation', 'state', 'composite']);
+  const EDGES = new Set(['data', 'computation', 'state', 'control', 'feedback']);
+  const PROVENANCE = new Set(['fact', 'resolved', 'compiled', 'estimated', 'measured']);
+  const RELATIONS = new Set(['identity', 'view', 'slice', 'aggregate', 'control']);
+  const UNKNOWN = /^(?:unknown|待确认|未知|tbd|todo|n\/a|\?)$/i;
+  const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
+  const fail = (path, message) => { throw new Error(`${path}: ${message}`); };
+  const object = (value, path) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) fail(path, 'expected object');
+    return value;
+  };
+  const string = (value, path) => {
+    if (typeof value !== 'string' || !value.trim() || UNKNOWN.test(value.trim())) fail(path, 'expected known nonempty string');
+  };
+  const list = (value, path) => { if (!Array.isArray(value)) fail(path, 'expected array'); return value; };
+  function noUnknown(value, path) {
+    if (value == null) fail(path, 'null/undefined is not a known value');
+    if (typeof value === 'string' && UNKNOWN.test(value.trim())) fail(path, 'unknown placeholder');
+    if (Array.isArray(value)) value.forEach((v, i) => noUnknown(v, `${path}[${i}]`));
+    else if (typeof value === 'object') Object.entries(value).forEach(([k, v]) => noUnknown(v, `${path}.${k}`));
+  }
+  function source(value, path, files) {
+    object(value, path); string(value.file, `${path}.file`);
+    if (files && !files.has(value.file)) fail(path, `source file ${value.file} is not declared`);
+    list(value.ranges, `${path}.ranges`).forEach((range, i) => {
+      object(range, `${path}.ranges[${i}]`);
+      if (!Number.isInteger(range.start) || !Number.isInteger(range.end) || range.start < 1 || range.end < range.start) fail(path, 'invalid source range');
+      const count = files?.get(value.file);
+      if (count !== undefined && range.end > count) fail(path, 'source range exceeds lineCount');
+    });
+    list(value.symbols, `${path}.symbols`).forEach((symbol, i) => string(symbol, `${path}.symbols[${i}]`));
+    if (own(value, 'primaryRange') && (!Number.isInteger(value.primaryRange) || value.primaryRange < 0 || value.primaryRange >= value.ranges.length)) fail(path, 'invalid primary source range');
+  }
+  function provenance(value, path, requiredFields) {
+    const covered = new Set();
+    list(value, path).forEach((entry, i) => {
+      const at = `${path}[${i}]`; object(entry, at);
+      if (!PROVENANCE.has(entry.kind)) fail(at, 'invalid provenance kind');
+      string(entry.origin, `${at}.origin`);
+      list(entry.fields, `${at}.fields`).forEach((field) => {
+        string(field, `${at}.fields`);
+        if (requiredFields.length && !requiredFields.includes(field) && !requiredFields.some((key) => field.startsWith(`${key}.`))) fail(at, `field ${field} is not populated`);
+        covered.add(field);
+      });
+      if (own(entry, 'note')) string(entry.note, `${at}.note`);
+    });
+    requiredFields.forEach((field) => {
+      if (![...covered].some((item) => item === field || field.startsWith(`${item}.`))) fail(path, `missing provenance for ${field}`);
+    });
+  }
+  function ports(value, path) {
+    object(value, path);
+    for (const side of ['inputs', 'outputs']) {
+      object(value[side], `${path}.${side}`);
+      Object.entries(value[side]).forEach(([name, port]) => {
+        string(name, `${path}.${side} name`); object(port, `${path}.${side}.${name}`);
+        if (own(port, 'entity')) string(port.entity, `${path}.${side}.${name}.entity`);
+        if (own(port, 'description')) string(port.description, `${path}.${side}.${name}.description`);
+        for (const key of ['dtype', 'granularity']) if (own(port, key)) string(port[key], `${path}.${side}.${name}.${key}`);
+      });
+    }
+  }
+  function payload(node, path) {
+    const value = object(node[node.type], `${path}.${node.type}`);
+    if (node.type === 'data') {
+      string(value.role, `${path}.${node.type}.role`); string(value.granularity, `${path}.${node.type}.granularity`);
+      for (const key of ['dtype', 'layout', 'symbol', 'entity']) if (own(value, key)) string(value[key], `${path}.data.${key}`);
+      if (own(value, 'shape')) {
+        object(value.shape, `${path}.${node.type}.shape`);
+        if (!own(value.shape, 'allocated') && !own(value.shape, 'valid')) fail(path, 'empty shape');
+        for (const key of ['allocated', 'valid'].filter((key) => own(value.shape, key))) list(value.shape[key], `${path}.${node.type}.shape.${key}`).forEach((dim) => {
+          if ((typeof dim !== 'string' || !dim.trim()) && (!Number.isInteger(dim) || dim < 0)) fail(path, `invalid ${key} dimension`);
+        });
+        if (value.shape.allocated && value.shape.valid && value.shape.allocated.length !== value.shape.valid.length) fail(path, 'shape rank mismatch');
+      }
+      if (own(value, 'relations')) list(value.relations, `${path}.${node.type}.relations`).forEach((relation) => {
+        object(relation, `${path}.${node.type}.relations`);
+        string(relation.kind, `${path}.${node.type}.relations.kind`);
+        string(relation.entity, `${path}.${node.type}.relations.entity`);
+        string(relation.description, `${path}.${node.type}.relations.description`);
+      });
+      if (own(value, 'addressing')) {
+        object(value.addressing, `${path}.${node.type}.addressing`);
+        Object.entries(value.addressing).forEach(([key, expression]) => { string(key, `${path}.${node.type}.addressing key`); string(expression, `${path}.${node.type}.addressing.${key}`); });
+      }
+      if (own(value, 'storage')) { object(value.storage, `${path}.${node.type}.storage`); string(value.storage.space, `${path}.${node.type}.storage.space`); }
+      for (const key of ['producer', 'consumers']) if (own(value, key)) {
+        const ids = key === 'producer' ? [value[key]] : list(value[key], `${path}.${node.type}.${key}`);
+        ids.forEach((id) => string(id, `${path}.${node.type}.${key}`));
+      }
+    } else if (node.type === 'state') {
+      string(value.initial, `${path}.${node.type}.initial`); string(value.update, `${path}.${node.type}.update`);
+      if (own(value, 'feedback')) string(value.feedback, `${path}.${node.type}.feedback`);
+      if (own(value, 'symbols')) list(value.symbols, `${path}.${node.type}.symbols`).forEach((symbol) => string(symbol, `${path}.${node.type}.symbols`));
+      for (const key of ['dtype', 'granularity', 'entity']) if (own(value, key)) string(value[key], `${path}.state.${key}`);
+    } else {
+      string(value.semantics, `${path}.${node.type}.semantics`); string(value.category, `${path}.${node.type}.category`);
+      list(value.api, `${path}.${node.type}.api`).forEach((api) => string(api, `${path}.${node.type}.api`));
+      if (node.type === 'composite') {
+        object(value.subgraph, `${path}.${node.type}.subgraph`);
+        object(value.portMappings, `${path}.${node.type}.portMappings`);
+      }
+    }
+    return value;
+  }
+  function mapping(node, byId, path) {
+    const { subgraph, portMappings } = node.composite;
+    for (const side of ['inputs', 'outputs']) {
+      const declared = node.ports[side];
+      const maps = object(portMappings[side], `${path}.portMappings.${side}`);
+      if (Object.keys(maps).sort().join('|') !== Object.keys(declared).sort().join('|')) fail(path, `${side} mappings must match declared ports`);
+      Object.entries(maps).forEach(([name, map]) => {
+        const at = `${path}.portMappings.${side}.${name}`; object(map, at);
+        string(map.node, `${at}.node`); string(map.port, `${at}.port`);
+        if (!RELATIONS.has(map.relation)) fail(at, 'invalid relation');
+        if (['slice', 'aggregate'].includes(map.relation)) string(map.description, `${at}.description`);
+        const child = byId.get(map.node);
+        if (!child || !own(child.ports[side], map.port)) fail(at, 'missing child endpoint port');
+        const parentPort = declared[name], childPort = child.ports[side][map.port];
+        const childEntity = childPort.entity || child.data?.entity || child.state?.entity;
+        if (['identity', 'view'].includes(map.relation) && parentPort.entity && childEntity && parentPort.entity !== childEntity) fail(at, 'entity mismatch');
+        if (map.relation !== 'control') {
+          const parent = parentPort, inner = childPort;
+          for (const key of ['dtype', 'granularity']) {
+            if (key === 'granularity' && map.relation !== 'identity') continue;
+            const a = parent[key] || node[node.type][key], b = inner[key] || child[child.type][key];
+            if (a && b && a !== b) fail(at, `${key} mismatch`);
+          }
+        }
+      });
+    }
+    if (own(subgraph, 'inputs') || own(subgraph, 'outputs')) fail(path, 'legacy subgraph ports are not allowed');
+  }
+  function validate(model) {
+    noUnknown(model, 'graph');
+    if (model.schemaVersion !== schemaVersion) fail('graph', `schemaVersion must be ${schemaVersion}`);
+    function visit(graph, path, files) {
+      object(graph, path); string(graph.id, `${path}.id`);
+      if (graph.schemaVersion !== undefined && graph.schemaVersion !== schemaVersion) fail(path, 'invalid schemaVersion');
+      if (own(graph, 'sourceFiles')) {
+        files = new Map();
+        const entries = Array.isArray(graph.sourceFiles) ? graph.sourceFiles : Object.entries(object(graph.sourceFiles, `${path}.sourceFiles`)).map(([file, value]) => ({ file, lineCount: typeof value === 'number' ? value : value?.lineCount }));
+        entries.forEach((entry) => {
+          object(entry, `${path}.sourceFiles`); string(entry.file, `${path}.sourceFiles.file`);
+          if (!Number.isInteger(entry.lineCount) || entry.lineCount < 1) fail(path, 'invalid lineCount');
+          if (files.has(entry.file)) fail(path, 'duplicate source file');
+          files.set(entry.file, entry.lineCount);
+        });
+      }
+      const nodes = list(graph.nodes, `${path}.nodes`), edges = list(graph.edges, `${path}.edges`);
+      const byId = new Map(), allIds = new Set();
+      nodes.forEach((node) => {
+        object(node, `${path}.node`); string(node.id, `${path}.node.id`);
+        if (node.id.includes('/')) fail(path, 'node id cannot contain /');
+        for (const key of ['lines', 'sourceLine', 'sourceRanges', 'semanticType', 'title', 'sub', 'kind', 'badge', 'api', 'detail', 'evidence']) if (own(node, key)) fail(path, `derived field ${key} is not semantic schema`);
+        if (allIds.has(node.id)) fail(path, `duplicate id ${node.id}`); allIds.add(node.id);
+        const at = `${path}/${node.id}`;
+        if (!TYPES.has(node.type)) fail(at, 'invalid node type');
+        string(node.name, `${at}.name`); string(node.description, `${at}.description`);
+        source(node.source, `${at}.source`, files); ports(node.ports, `${at}.ports`);
+        const value = payload(node, at);
+        const fields = node.type === 'data' ? Object.keys(value).filter((key) => !['producer', 'consumers'].includes(key)).map((key) => `data.${key}`) :
+          node.type === 'state' ? Object.keys(value).map((key) => `state.${key}`) : [];
+        provenance(node.provenance, `${at}.provenance`, fields);
+        if (!node.provenance.length) fail(at, 'missing provenance');
+        byId.set(node.id, node);
+      });
+      nodes.forEach((node) => {
+        const at = `${path}/${node.id}`;
+        if (node.type === 'composite') {
+          const children = visit(node.composite.subgraph, at, files);
+          mapping(node, children, at);
+        }
+        if (node.type === 'data') {
+          const value = node[node.type];
+          for (const key of ['producer', 'consumers']) if (own(value, key)) {
+            const ids = key === 'producer' ? [value[key]] : value[key];
+            ids.forEach((id) => { if (!byId.has(id)) fail(at, `unknown ${key} ${id}`); });
+            ids.forEach((id) => {
+              if (!edges.some((edge) => key === 'producer' ? edge.s === id && edge.t === node.id : edge.s === node.id && edge.t === id)) fail(at, `${key} does not match dependency graph`);
+            });
+          }
+        }
+      });
+      edges.forEach((edge) => {
+        object(edge, `${path}.edge`); string(edge.id, `${path}.edge.id`);
+        if (allIds.has(edge.id)) fail(path, `duplicate id ${edge.id}`); allIds.add(edge.id);
+        const at = `${path}.edge.${edge.id}`;
+        if (!EDGES.has(edge.type)) fail(at, 'invalid edge type');
+        const s = byId.get(edge.s), t = byId.get(edge.t);
+        if (!s || !t) fail(at, 'broken endpoint');
+        string(edge.sourcePort, `${at}.sourcePort`); string(edge.targetPort, `${at}.targetPort`);
+        if (!own(s.ports.outputs, edge.sourcePort) || !own(t.ports.inputs, edge.targetPort)) fail(at, 'missing edge port');
+        const sourcePort = s.ports.outputs[edge.sourcePort], targetPort = t.ports.inputs[edge.targetPort];
+        if (sourcePort.entity && targetPort.entity && sourcePort.entity !== targetPort.entity) fail(at, 'edge entity mismatch');
+        if (sourcePort.dtype && targetPort.dtype && sourcePort.dtype !== targetPort.dtype) fail(at, 'edge dtype mismatch');
+        if (own(edge, 'route')) string(edge.route, `${at}.route`);
+      });
+      // Loop dependencies are semantic feedback, independent of route/style.
+      const degree = new Map(nodes.map((node) => [node.id, 0]));
+      const successors = new Map(nodes.map((node) => [node.id, []]));
+      edges.filter((edge) => edge.type !== 'feedback').forEach((edge) => {
+        degree.set(edge.t, degree.get(edge.t) + 1); successors.get(edge.s).push(edge.t);
+      });
+      const ready = nodes.filter((node) => degree.get(node.id) === 0).map((node) => node.id);
+      let visited = 0;
+      while (ready.length) {
+        const id = ready.shift(); visited += 1;
+        successors.get(id).forEach((target) => { degree.set(target, degree.get(target) - 1); if (!degree.get(target)) ready.push(target); });
+      }
+      if (visited !== nodes.length) fail(path, 'forward dependency cycle; mark feedback semantically');
+      list(graph.groups || [], `${path}.groups`).forEach((group) => {
+        object(group, `${path}.group`); string(group.id, `${path}.group.id`);
+        if (allIds.has(group.id)) fail(path, `duplicate id ${group.id}`); allIds.add(group.id);
+        if (group.type !== 'region') fail(path, 'invalid group type');
+        string(group.name, `${path}.group.name`); string(group.description, `${path}.group.description`);
+        source(group.source, `${path}.group.source`, files);
+        provenance(group.provenance, `${path}.group.provenance`, []);
+        list(group.members, `${path}.group.members`).forEach((id) => { if (!byId.has(id)) fail(path, `unknown group member ${id}`); });
+        if (own(group, 'ports')) ports(group.ports, `${path}.group.ports`);
+      });
+      return byId;
+    }
+    visit(model, 'graph');
+    return model;
+  }
+  function materialize(model, expandedIds, options) {
+    validate(model);
+    return root.PTO_COMPUTATION_LAYOUT.layout(model, expandedIds, options);
+  }
+  root.PTO_SEMANTIC_COMPUTATION_GRAPH = { schemaVersion, validate, materialize };
+})(typeof window === 'undefined' ? globalThis : window);
+
+/* Read-only UI projection of the semantic graph. No geometry or semantic defaults.
+ *
+ * 本文件只做「语义数据 → 展示数据」的投影，不新增语义、不修改输入模型：
+ *  - node / edge / inspector：既有投影，保持原字段与含义；
+ *  - card：DATA / STATE 卡片要显示的一行 Shape 与一行元信息（Step 2）；
+ *  - region：Allocated / Valid 的二维有效区域示意（只在可可靠解释时给出）；
+ *  - tensorDetail：面向 Tensor 理解的结构化 Inspector 数据（Step 2）；
+ *  - transformation：从子图节点、端口与依赖边推导的输入 → 操作 → 输出 Shape 关系。
+ * 所有形状都来自语义节点已声明的字段：constants 把常量名换成静态求值结果，
+ * runtimeDims 中的符号保留原名（不套用典型配置），缺失字段一律照缺省处理。
+ * 这里不对表达式求值、不使用 eval，也不为缺失字段补默认值。 */
+(function (root) {
+  'use strict';
+  const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
+  const human = (value) => {
+    if (Array.isArray(value)) return value.map(human).join(' · ');
+    if (value && typeof value === 'object') return Object.entries(value).map(([key, item]) => `${key}: ${human(item)}`).join(' · ');
+    return String(value);
+  };
+  function sourceRanges(node) {
+    if (node.source?.ranges) return node.source.ranges.map(({ start, end }) => [start, end]);
+    if (Array.isArray(node.sourceRanges)) return node.sourceRanges.map((range) => Array.isArray(range) ? range : [range.start, range.end]);
+    const lines = String(node.lines || '').match(/\d+(?:\s*[-–]\s*\d+)?/g) || [];
+    return lines.map((range) => range.split(/\s*[-–]\s*/).map(Number)).map((pair) => pair.length === 1 ? [pair[0], pair[0]] : pair);
+  }
+  const sourceLine = (node) => sourceRanges(node)[node.source?.primaryRange || 0]?.[0];
+  function formatSource(source) {
+    if (!source) return '';
+    const ranges = source.ranges || [];
+    return `${source.file}${ranges.length ? ':' + ranges.map(({ start, end }) => start === end ? start : `${start}–${end}`).join(', ') : ''}`;
+  }
+
+  /* ================= Tensor / Tile 形状投影 ================= */
+
+  /* 数据角色是源码里的英文枚举，展示时给出中文含义并保留原值。 */
+  const ROLE_LABELS = {
+    input: '输入', intermediate: '中间结果', cache: 'Cache', output: '输出',
+    'input-view': '输入切片', 'cache-view': 'Cache 切片', metadata: '索引 / 控制数据',
+  };
+  const roleLabel = (role) => (ROLE_LABELS[role] ? `${ROLE_LABELS[role]}（${role}）` : role);
+  const GRANULARITY_LABELS = {
+    tensor: 'Tensor', tile: 'Tile', page: 'Page', token: 'Token', stack: 'Stack',
+    scalar: 'Scalar', bundle: 'Bundle',
+  };
+  const granularityLabel = (value) => (GRANULARITY_LABELS[value] ? GRANULARITY_LABELS[value] : value);
+  /* 只用于把常量折叠成可读文本：不做表达式求值，取不到就照抄原文。 */
+  const numberText = (value) => (Number.isInteger(value) ? String(value) : String(Number(value.toFixed(6))));
+  const constantOf = (model, name) => (model && model.constants && model.constants[name]) || null;
+  const isRuntime = (model, name) => !!model && Array.isArray(model.runtimeDims) && model.runtimeDims.includes(name);
+  function dimension(model, value) {
+    if (typeof value === 'number') return { name: String(value), text: numberText(value), value, origin: 'literal', runtime: false };
+    const entry = constantOf(model, value);
+    if (entry) return { name: String(value), text: numberText(entry.value), value: entry.value, line: entry.line, origin: 'constant', runtime: false };
+    return { name: String(value), text: String(value), value: null, origin: isRuntime(model, value) ? 'runtime' : 'symbol', runtime: isRuntime(model, value) };
+  }
+  /* 一个维度轴：常量给数值，运行时符号保留名字，其余照抄。 */
+  function axis(model, values) {
+    if (!Array.isArray(values) || !values.length) return null;
+    const dims = values.map((value) => dimension(model, value));
+    return { dims, rank: dims.length,
+      text: `[${dims.map((item) => item.text).join(', ')}]`,
+      symbol: `[${dims.map((item) => item.name).join(', ')}]`,
+      numeric: dims.every((item) => item.value !== null),
+      runtime: dims.filter((item) => item.runtime).map((item) => item.name) };
+  }
+  /* 同时给出 allocated 与 valid 两个轴；源码只声明其一时只返回那一个。 */
+  function axes(model, payload) {
+    if (!payload || !payload.shape) return null;
+    const allocated = axis(model, payload.shape.allocated);
+    const valid = axis(model, payload.shape.valid);
+    return allocated || valid ? { allocated, valid } : null;
+  }
+  /* 卡片上优先显示 allocated（Tensor / Tile 的形状），并保留 valid 的说明。 */
+  function shapeLine(view) {
+    if (!view) return null;
+    const primary = view.allocated || view.valid;
+    const parts = [];
+    if (view.allocated) parts.push(`allocated ${view.allocated.symbol} = ${view.allocated.text}`);
+    if (view.valid) parts.push(`valid ${view.valid.symbol} = ${view.valid.text}`);
+    return { text: primary.text, symbol: primary.symbol, title: parts.join('；'), numeric: primary.numeric, runtime: primary.runtime };
+  }
+  /* DATA / STATE 卡片内容：Shape 一行 + dtype·粒度·内存一行。 */
+  function card(semantic, model) {
+    const type = semantic.type, payload = semantic[type] || {};
+    if (type !== 'data' && type !== 'state') return null;
+    const line = shapeLine(axes(model, payload));
+    const meta = [payload.dtype, payload.granularity && granularityLabel(payload.granularity), payload.storage && payload.storage.space].filter(Boolean).join(' · ');
+    return { shapeText: line ? line.text : null, shapeSymbol: line ? line.symbol : null, shapeTitle: line ? line.title : '',
+      meta, tensor: type === 'data', undeclared: !line };
+  }
+  /* Overlay 属性只读现有语义节点与依赖；开关留在 UI，不参与布局。 */
+  function overlays(item, { model, qualifiedId } = {}) {
+    const semantic = item.semantic || item, payload = semantic[semantic.type] || {};
+    const view = axes(model, payload), shape = shapeLine(view);
+    const found = locate(model, qualifiedId || item.id || semantic.id);
+    const transform = transformation(item, { model, qualifiedId });
+    const resultNodes = found ? (found.graph.edges || []).filter((edge) => edge.s === found.node.id && edge.type === 'data')
+      .map((edge) => found.graph.nodes.find((node) => node.id === edge.t)).filter(Boolean) : [];
+    const outputs = transform ? transform.results.map((entry) => entry.dtype).filter(Boolean)
+      : resultNodes.filter((node) => node.type === 'data').map((node) => node.data.dtype).filter(Boolean);
+    const inputTypes = semantic.type === 'operation' && (payload.api || []).includes('pl.cast') && found
+      ? (found.graph.edges || []).filter((edge) => edge.t === found.node.id && edge.type === 'data').map((edge) => found.graph.nodes.find((node) => node.id === edge.s)?.data?.dtype).filter(Boolean) : [];
+    const precision = inputTypes.length && outputs.length ? `${[...new Set(inputTypes)].join('/')} → ${[...new Set(outputs)].join('/')}` : payload.dtype ? payload.dtype : ['operation', 'composite'].includes(semantic.type)
+      ? [...new Set(outputs)].map((dtype) => `输出 ${dtype}`).join(' · ') : '';
+    const incomingTypes = found ? (found.graph.edges || []).filter((edge) => edge.t === found.node.id || edge.s === found.node.id).map((edge) => edge.type) : [];
+    return { shape: shape?.text || null, shapeTitle: shape?.title || '',
+      valid: view?.valid && view.valid.text !== view.allocated?.text ? view.valid.text : null,
+      granularity: payload.granularity ? granularityLabel(payload.granularity) : '',
+      precision, memory: payload.storage?.space || '', executionUnit: payload.executionUnit || '',
+      control: semantic.type === 'state' || payload.role === 'metadata' || (payload.relations || []).some((entry) => entry.kind === 'control') || incomingTypes.some((type) => ['control', 'state', 'feedback'].includes(type)),
+      evidence: (semantic.provenance || []).map((entry) => ({ kind: entry.kind, fields: [...entry.fields], note: entry.note || entry.origin })) };
+  }
+  /* 二维有效区域：只在 Allocated 与 Valid 都取到数值、尺度一致时才可画。
+     动态符号维度会被明确拒绝——不同尺度的两个范围画成比例图就是错的。 */
+  function regionView(model, payload) {
+    const view = axes(model, payload);
+    if (!view || !view.allocated || !view.valid) return null;
+    if (view.allocated.rank !== 2) return { skip: '有效区域示意只针对二维 Tensor / Tile。' };
+    const unknown = [...view.allocated.dims, ...view.valid.dims].filter((item) => item.value === null);
+    if (unknown.length) {
+      const runtime = unknown.filter((item) => item.runtime).map((item) => item.name);
+      return { skip: `${[...new Set(unknown.map((item) => item.name))].join('、')} 在源码里${runtime.length ? '是运行时维度' : '不是可静态求解的常量'}，与 Valid 的尺度不同，按比例绘制会给出错误的比例；请以文字 Shape 为准。` };
+    }
+    const rows = view.allocated.dims[0], cols = view.allocated.dims[1];
+    const validRows = view.valid.dims[0], validCols = view.valid.dims[1];
+    if (!(rows.value > 0 && cols.value > 0) || validRows.value > rows.value || validCols.value > cols.value) {
+      return { skip: 'Valid 超出 Allocated，无法绘制有效区域。' };
+    }
+    const r = rows.value, c = cols.value, vr = validRows.value, vc = validCols.value;
+    return {
+      rows: r, cols: c, validRows: vr, validCols: vc, full: vr === r && vc === c,
+      headline: `Allocated ${r} × ${c} · Valid ${vr} × ${vc}`,
+      rowLine: vr === r
+        ? `行 0–${r - 1} 全部有效（${rows.name} = ${r}）。`
+        : `行 0–${vr - 1} 属于当前计算有效区域（${validRows.name} = ${vr} / ${rows.name} = ${r}）；行 ${vr}–${r - 1} 不属于当前计算。`,
+      colLine: vc === c
+        ? `列 0–${c - 1} 全部有效（${cols.name} = ${c}）。`
+        : `列 0–${vc - 1} 属于当前计算有效区域（${validCols.name} = ${vc} / ${cols.name} = ${c}）。`,
+      legend: { valid: '当前计算有效区域', invalid: '非当前计算有效区域' },
+      disclaimer: '非有效区域不等于 Padding，也不默认为 0；本算子没有声明这些行列的取值。',
+    };
+  }
+
+  /* ================= 语义图遍历 ================= */
+  function flatten(graph, prefix = '') {
+    if (!graph || !Array.isArray(graph.nodes)) return [];
+    return graph.nodes.flatMap((node) => [
+      { node, id: prefix + node.id, prefix },
+      ...(node.composite ? flatten(node.composite.subgraph, `${prefix}${node.id}/`) : []),
+    ]);
+  }
+  const holdsMatmul = (payload) => !!payload && Array.isArray(payload.api) && payload.api.some((api) => api.indexOf('pl.matmul') === 0);
+  /* 某个子图在整张模型里的限定前缀；用于区分「同一实体在父图与子图里的两个节点」。 */
+  function graphPrefix(model, graph) {
+    const walk = (current, prefix) => {
+      if (current === graph) return prefix;
+      for (const child of current.nodes || []) {
+        if (!child.composite?.subgraph) continue;
+        const hit = walk(child.composite.subgraph, `${prefix}${child.id}/`);
+        if (hit !== null) return hit;
+      }
+      return null;
+    };
+    return model && graph ? walk(model, '') || '' : '';
+  }
+
+  /* ================= 节点 / 边投影 ================= */
+  function node(semantic, context = {}) {
+    const p = semantic[semantic.type] || {}, type = semantic.type;
+    const sub = type === 'data' ? [p.dtype, p.granularity].filter(Boolean).slice(0, 2).join(' · ') :
+      type === 'state' ? [p.dtype, p.granularity && `跨 ${p.granularity}`].filter(Boolean).slice(0, 2).join(' · ') :
+      type === 'composite' ? [p.category, p.subgraph && `${p.subgraph.nodes.length} 个节点`].filter(Boolean).join(' · ') :
+      [p.category, p.api?.[0]].filter(Boolean).slice(0, 2).join(' · ');
+    const id = context.id || semantic.id;
+    const stats = context.model ? card(semantic, context.model) : null;
+    /* 语义色键：数据/状态按 role 归入中性 IO 层，操作/复合按 category 分层。
+       键名沿用 model-graphviz 的 sem:* 约定，取值留空时退回操作层的默认色。 */
+    const sem = type === 'data' || type === 'state'
+      ? `io:${p.role || type}`
+      : `op:${p.category || type}`;
+    return { ...semantic, semantic, id, parentId: context.parentId, sem,
+      semanticType: type, type, kind: type === 'data' || type === 'state' ? 'data' : 'operation',
+      badge: type.toUpperCase(), title: semantic.name, sub, detail: semantic.description,
+      api: Array.isArray(p.api) ? p.api.join(' · ') : '', lines: (semantic.source?.ranges || []).map(({ start, end }) => start === end ? String(start) : `${start}–${end}`).join('、'),
+      sourceRanges: sourceRanges(semantic), sourceLine: sourceLine(semantic),
+      ...(stats ? { card: stats } : {}),
+      overlay: overlays(semantic, { model: context.model, qualifiedId: id }) };
+  }
+  function edge(semantic, context = {}) {
+    return { ...semantic, semantic, id: context.id || semantic.id,
+      s: context.sourceId || semantic.s, t: context.targetId || semantic.t,
+      internal: !!context.internal,
+      route: semantic.route || (semantic.type === 'feedback' ? 'feedback' : semantic.type) };
+  }
+  function locate(model, qualifiedId) {
+    if (!model || !qualifiedId) return null;
+    const parts = qualifiedId.split('/'); let graph = model, found;
+    for (let i = 0; i < parts.length; i++) {
+      found = graph.nodes?.find((item) => item.id === parts[i]);
+      if (!found) return null;
+      if (i < parts.length - 1) graph = found.composite?.subgraph;
+    }
+    return { node: found, graph };
+  }
+  /* 依赖方向一律从边推导，不在数据节点里重复保存。 */
+  function connectionRows(graph, id) {
+    if (!graph) return [];
+    const label = (nodeId) => {
+      const found = (graph.nodes || []).find((item) => item.id === nodeId);
+      return found && found.name !== nodeId ? `${found.name}（${nodeId}）` : nodeId;
+    };
+    const incoming = (graph.edges || []).filter((item) => item.t === id);
+    const outgoing = (graph.edges || []).filter((item) => item.s === id);
+    const rows = [];
+    const producers = incoming.filter((item) => item.type === 'data').map((item) => label(item.s));
+    const consumers = outgoing.filter((item) => item.type === 'data').map((item) => label(item.t));
+    if (producers.length) rows.push({ label: 'Producer', value: producers.join('、') });
+    if (consumers.length) rows.push({ label: 'Consumer', value: consumers.join('、') });
+    const other = [...incoming.map((item) => ({ item, side: 'in' })), ...outgoing.map((item) => ({ item, side: 'out' }))]
+      .filter(({ item }) => item.type !== 'data')
+      .map(({ item, side }) => `${item.type}：${label(side === 'in' ? item.s : item.t)}（${item.label}）`);
+    if (other.length) rows.push({ label: '控制 / 状态', value: other.join('、') });
+    return rows;
+  }
+  function inspector(item, { model, qualifiedId } = {}) {
+    const semantic = item.semantic || item;
+    const p = semantic[semantic.type] || {};
+    const sections = [];
+    const add = (title, entries) => {
+      const rows = entries.filter(([, value]) => value !== undefined && value !== null && value !== '' &&
+        !(Array.isArray(value) && !value.length) && !(typeof value === 'object' && !Object.keys(value).length)).map(([label, value]) => ({ label, value: human(value) }));
+      if (rows.length) sections.push({ title, rows });
+    };
+    add('语义', [['类型', semantic.type], ['名称', semantic.name], ['描述', semantic.description]]);
+    // Render every populated payload key; new engineering attributes remain visible.
+    add('属性', Object.entries(p).filter(([key]) => !['subgraph', 'portMappings', 'producer', 'consumers', 'inputs', 'outputs'].includes(key)));
+    if (semantic.ports) add('端口', ['inputs', 'outputs'].flatMap((side) => Object.entries(semantic.ports[side] || {}).map(([name, value]) => [`${side}.${name}`, Object.keys(value).length ? value : name])));
+    if (p.portMappings) add('端口映射', ['inputs', 'outputs'].flatMap((side) => Object.entries(p.portMappings[side] || {}).map(([name, value]) => [`${side}.${name}`, value])));
+    if (semantic.source) add('源码', [['位置', formatSource(semantic.source)], ['符号', semantic.source.symbols?.length ? semantic.source.symbols : undefined]]);
+    if (semantic.provenance?.length) add('来源依据', semantic.provenance.map((entry, i) => [`${i + 1}. ${entry.kind}`, { origin: entry.origin, fields: entry.fields, ...(own(entry, 'note') ? { note: entry.note } : {}) }]));
+    const found = locate(model, qualifiedId || item.id);
+    if (found) {
+      const id = found.node.id, edges = found.graph.edges || [];
+      const incoming = edges.filter((edge) => edge.t === id);
+      const outgoing = edges.filter((edge) => edge.s === id);
+      if (semantic.type === 'state') add('状态演化', [
+        ['含义', semantic.description], ['更新公式', p.update], ['反馈', p.feedback],
+        ['输入来源', incoming.map((edge) => `${found.graph.nodes.find((node) => node.id === edge.s)?.name || edge.s} · ${edge.label}`)],
+        ['输出去向', outgoing.map((edge) => `${found.graph.nodes.find((node) => node.id === edge.t)?.name || edge.t} · ${edge.label}`)],
+        ['数据类型', '源码声明与静态推导；未选择具体 Task 时不表示运行时数值'],
+      ]);
+      add('依赖', [
+        ['生产者', incoming.filter((edge) => edge.type === 'data').map((edge) => edge.s)],
+        ['消费者', outgoing.filter((edge) => edge.type === 'data').map((edge) => edge.t)],
+        ['输入', incoming.map((edge) => `${edge.s}.${edge.sourcePort} → ${edge.targetPort} (${edge.type})`)],
+        ['输出', outgoing.map((edge) => `${edge.sourcePort} → ${edge.t}.${edge.targetPort} (${edge.type})`)]
+      ]);
+    }
+    return sections;
+  }
+
+  function inspectorEdge(edge, { model } = {}) {
+    const parts = edge.id.split('/');
+    let graph = model;
+    for (const id of parts.slice(0, -1)) graph = graph?.nodes.find((node) => node.id === id)?.composite?.subgraph;
+    if (!graph) return [];
+    const semantic = edge.semantic || edge;
+    const source = graph.nodes.find((node) => node.id === semantic.s);
+    const target = graph.nodes.find((node) => node.id === semantic.t);
+    const rows = [
+      { label: '含义', value: edge.type === 'feedback' ? '更新后的状态经循环传给下一 Stack 的 Previous' : '状态参与当前计算' },
+      { label: '来源', value: source?.name || semantic.s },
+      { label: '去向', value: target?.name || semantic.t },
+      { label: '依赖', value: semantic.label },
+      { label: '更新公式', value: source?.state?.update || target?.state?.update || source?.description },
+      { label: '数据类型', value: '源码声明与静态推导；不表示运行时状态数值' },
+    ].filter((row) => row.value);
+    return [{ title: edge.type === 'feedback' ? '反馈' : '状态依赖', rows },
+      { title: '源码', rows: [source, target].filter(Boolean).map((node) => ({
+        label: node.name, value: formatSource(node.source),
+      })) }];
+  }
+
+  /* ================= Tensor Inspector（结构化数据） ================= */
+  /* 供 Inspector 使用：只装配内容，不生成 HTML。 */
+  function tensorDetail(item, options = {}) {
+    const { model, qualifiedId } = options;
+    const semantic = item.semantic || item;
+    const type = semantic.type, payload = semantic[type] || {};
+    const found = locate(model, qualifiedId || item.id);
+    const id = found ? found.node.id : semantic.id;
+    const graph = found ? found.graph : null;
+    const view = type === 'data' || type === 'state' ? axes(model, payload) : null;
+    const line = shapeLine(view);
+    const groups = [];
+    if (type === 'data' || type === 'state') {
+      const rows = [
+        { label: '数据角色', value: payload.role ? roleLabel(payload.role) : '跨 Stack 状态（不是单轮张量数据）' },
+        { label: 'Granularity', value: payload.granularity ? granularityLabel(payload.granularity) : '源码未声明' },
+      ];
+      if (view?.allocated) rows.push({ label: 'Allocated Shape', value: view.allocated.text, note: view.allocated.symbol !== view.allocated.text ? view.allocated.symbol : '', mono: true });
+      if (view?.valid) rows.push({ label: 'Valid Shape', value: view.valid.text, note: view.valid.symbol !== view.valid.text ? view.valid.symbol : '', mono: true });
+      if (!view) rows.push({ label: 'Shape', value: '源码未声明' });
+      rows.push({ label: 'Dtype', value: payload.dtype || '源码未声明' });
+      if (payload.storage) rows.push({ label: 'Memory Space', value: payload.storage.space });
+      if (payload.symbol) rows.push({ label: '源码变量', value: payload.symbol, mono: true });
+      groups.push({ id: 'metrics', title: 'Shape · Dtype · Memory', rows });
+      const shapeOrigin = (semantic.provenance || [])
+        .filter((entry) => (entry.fields || []).some((field) => field === `${type}.shape` || field.startsWith(`${type}.shape.`)))
+        .map((entry) => ({ label: `Shape 来源（${entry.kind}）`, value: entry.note || entry.origin }));
+      const dynamic = view?.allocated?.runtime || [];
+      const originRows = [
+        ...(payload.relations || []).map((relation, index) => ({ label: `来源关系 ${index + 1}（${relation.kind}）`, value: `${relation.entity} — ${relation.description}` })),
+        ...shapeOrigin,
+        ...(dynamic.length ? [{ label: '动态维度', value: `${dynamic.join('、')} 由运行时输入决定，不写成固定值。` }] : []),
+        ...connectionRows(graph, id),
+      ];
+      if (originRows.length) groups.push({ id: 'origin', title: '数据来源与关系', rows: originRows });
+    }
+    const region = type === 'data' || type === 'state' ? regionView(model, payload) : null;
+    /* 不绘图时给出可核对的原因，避免读者以为漏了一行。 */
+    const regionNote = !view ? '' : (region && region.skip) ? region.skip
+      : view.allocated && !view.valid ? '源码只声明了 Allocated Shape，没有声明 Valid Shape，因此不绘制有效区域。'
+        : !view.allocated && view.valid ? '源码只声明了 Valid Shape，没有声明 Allocated Shape，因此不绘制有效区域。' : '';
+    const evidence = (semantic.provenance || []).map((entry, index) => ({ index: index + 1, kind: entry.kind, origin: entry.origin, fields: entry.fields || [], note: entry.note }));
+    const advanced = [
+      ...Object.entries(payload.addressing || {}).map(([key, value]) => ({ label: `addressing.${key}`, value })),
+      ...Object.entries(payload)
+        .filter(([key]) => !['addressing', 'shape', 'storage', 'relations', 'dtype', 'granularity', 'role', 'entity', 'symbol'].includes(key))
+        .map(([key, value]) => ({ label: `${type}.${key}`, value: human(value) })),
+      ...(semantic.source?.symbols?.length ? [{ label: 'source.symbols', value: semantic.source.symbols.join('、') }] : []),
+      ...(semantic.provenance || []).map((entry, index) => ({ label: `provenance[${index}] ${entry.kind}`, value: `${entry.origin} · ${(entry.fields || []).join('、')}${entry.note ? ' — ' + entry.note : ''}` })),
+    ];
+    return { id, type, badge: type.toUpperCase(), title: semantic.name, symbol: payload.symbol || '',
+      lead: semantic.description, granularity: payload.granularity ? granularityLabel(payload.granularity) : '', groups,
+      shapeTitle: line ? line.title : '', region: region && !region.skip ? region : null, regionNote,
+      evidence, advanced, transformation: transformation(item, options) };
+  }
+
+  /* ================= Shape Transformation ================= */
+  /* 输入 / 操作 / 输出全部取自当前作用域的依赖边与数据节点；
+     形状规则由两侧操作数维名收缩推导，并与结果节点已声明的 Shape 互校。 */
+  function transformation(item, options = {}) {
+    const { model, qualifiedId } = options;
+    const semantic = item.semantic || item;
+    const found = locate(model, qualifiedId || item.id);
+    if (!found) return null;
+    const target = found.node;
+    let operation = null, scope = found.graph;
+    if (target.type === 'operation' && holdsMatmul(target.operation)) operation = target;
+    else if (target.type === 'composite') {
+      const candidates = (target.composite.subgraph.nodes || []).filter((child) => child.type === 'operation' && holdsMatmul(child.operation));
+      if (candidates.length === 1) { operation = candidates[0]; scope = target.composite.subgraph; }
+    }
+    if (!operation) return null;
+    const payload = operation.operation;
+    const transpose = payload.transposedInput || null;
+    const child = new Map((scope.nodes || []).map((entry) => [entry.id, entry]));
+    const axisOf = (entry, side) => {
+      const childAxes = entry ? axes(model, entry[entry.type] || {}) : null;
+      const allocated = childAxes?.allocated || null;
+      const valid = childAxes?.valid || null;
+      if (!allocated) return null;
+      const flipped = side === 'operand' && transpose && transpose.node === entry.id;
+      const dims = flipped ? [...allocated.dims].reverse() : allocated.dims;
+      return { text: `[${dims.map((d) => d.text).join(', ')}]`, symbol: `[${dims.map((d) => d.name).join(', ')}]`, dims, valid, numeric: allocated.numeric };
+    };
+    const operands = (scope.edges || []).filter((edge) => edge.t === operation.id && edge.type === 'data').map((edge) => {
+      const entry = child.get(edge.s) || null;
+      return { id: edge.s, name: entry ? entry.name : edge.s, label: edge.label,
+        transposed: !!(transpose && transpose.node === edge.s),
+        dtype: entry ? (entry[entry.type] || {}).dtype || null : null,
+        shape: axisOf(entry, 'operand'), note: entry ? entry.description : '' };
+    });
+    const results = (scope.edges || []).filter((edge) => edge.s === operation.id && edge.type === 'data').map((edge) => {
+      const entry = child.get(edge.t) || null;
+      return { id: edge.t, name: entry ? entry.name : edge.t, label: edge.label,
+        dtype: entry ? (entry[entry.type] || {}).dtype || null : null,
+        shape: axisOf(entry, 'result'), note: entry ? entry.description : '',
+        relation: entry ? (entry[entry.type] || {}).relations?.[0] || null : null };
+    });
+    const rule = matmulRule(operands, results);
+    const notes = [];
+    for (const operand of operands) {
+      const valid = operand.shape?.valid;
+      if (!valid || !operand.shape) continue;
+      if (operand.shape.text === valid.text) continue;
+      notes.push({ label: '有效范围', value: `${operand.name} 参与本次计算的只有 Valid Shape ${valid.text}（${valid.symbol}）；Allocated ${operand.shape.text} 的其余行列不属于当前计算。` });
+    }
+    for (const result of results) {
+      /* 写入语义（例如「每页 Scores 只写进当前 Stack 的列区间」）直接来自节点描述。 */
+      if (result.note) notes.push({ label: `${result.name} 写入语义`, value: result.note });
+      const relation = result.relation || null;
+      if (!relation) continue;
+      /* 结果实体在父图里另有同名数据节点时，说明两者粒度不同、不能互相替代。
+         父图节点必须在当前作用域之外，否则找到的会是结果节点自己。 */
+      const scopePrefix = graphPrefix(model, scope);
+      const inScope = scopePrefix ? (entry) => entry.id.indexOf(scopePrefix) === 0 : (entry) => entry.id === result.id;
+      const parent = flatten(model).find((entry) => entry.node.type === 'data' && entry.node.data.entity === relation.entity && entry.node.data.shape && !inScope(entry));
+      if (!parent) continue;
+      const parentAxes = axes(model, parent.node.data);
+      const parentShape = shapeLine(parentAxes);
+      const resultNode = child.get(result.id);
+      const resultGranularity = resultNode?.data?.granularity;
+      notes.push({ label: '粒度区别', value: `${result.name} 是实体 ${relation.entity} 在 ${result.shape ? result.shape.text : '单页'} 上的${relation.kind === 'aggregate' ? '聚合' : '单页'}切片（粒度 ${resultGranularity ? granularityLabel(resultGranularity) : relation.kind}）；父图 ${parent.node.name}（${parent.node.data.symbol || parent.id}）粒度是 ${granularityLabel(parent.node.data.granularity)}，Allocated ${parentShape.text}。两者不是同一个 Tensor。` });
+    }
+    /* Composite 与内部算子同名时（QK Matmul / PV Matmul）不再重复一遍名字。 */
+    const title = target.type === 'composite' && target.name !== operation.name ? `${target.name} · ${operation.name}` : operation.name;
+    return { id: operation.id, name: operation.name, title,
+      operation: { name: operation.name, category: payload.category, api: payload.api, semantics: payload.semantics },
+      transposeNote: transpose ? transpose.note : '', operands, results, rule, notes,
+      boundary: target.type === 'composite' ? boundaryOf(found, target) : [] };
+  }
+  /* 二维 Matmul 的形状规则：A 的末维与 B 的首维收缩，结果维取 A[0] 与 B[1]。
+     只在两侧都是二维、且维名确实相等时给出；否则不生成公式。 */
+  function matmulRule(operands, results) {
+    if (operands.length !== 2) return null;
+    const [left, right] = operands;
+    if (!left.shape || !right.shape || left.shape.dims.length !== 2 || right.shape.dims.length !== 2) return null;
+    const contract = left.shape.dims[1];
+    if (contract.name !== right.shape.dims[0].name) return null;
+    const dims = [left.shape.dims[0], right.shape.dims[1]];
+    const text = `[${dims.map((d) => d.text).join(', ')}]`;
+    const symbol = `[${dims.map((d) => d.name).join(', ')}]`;
+    const declared = results[0]?.shape?.text || null;
+    return { contract: contract.name, text, symbol, declared, consistent: declared ? declared === text : null,
+      steps: [`${left.name} 的末维 ${contract.name} 与 ${right.name} 的首维 ${contract.name} 收缩。`,
+        `结果维取 ${left.name}[0] = ${dims[0].name}、${right.name}[1] = ${dims[1].name} → ${symbol} = ${text}。`] };
+  }
+  /* Composite 的边界端口来自父图依赖边，用于说明展开后的输入输出对应关系。 */
+  function boundaryOf(found, target) {
+    const graph = found.graph;
+    return (graph.edges || []).filter((edge) => edge.s === target.id || edge.t === target.id).map((edge) => {
+      const outgoing = edge.s === target.id;
+      const peerId = outgoing ? edge.t : edge.s;
+      const peer = (graph.nodes || []).find((entry) => entry.id === peerId);
+      return { direction: outgoing ? 'out' : 'in', type: edge.type, label: edge.label,
+        peer: peer ? peer.name : peerId, peerId, transposed: false };
+    });
+  }
+
+  function synchronization(event, model) {
+    const stage = (end) => model.nodes.find((node) => node.id === end.node)?.name || end.node;
+    return {
+      title: `${event.name} · Event ${event.eventId}`,
+      direction: `${event.producer.coreType} → ${event.consumer.coreType}`,
+      rows: [
+        { label: '同步类型', value: 'Cross-core Synchronization' },
+        { label: 'Producer', value: `${stage(event.producer)} / ${event.producer.coreType}` },
+        { label: 'Set Pipe', value: event.producer.pipe },
+        { label: 'Consumer', value: `${model.nodes.find(node => node.id === (event.consumer.boundary || event.consumer.node))?.name || event.consumer.boundary || event.consumer.node} / ${event.consumer.coreType}` },
+        { label: 'WAIT 位置', value: `${event.consumer.boundary || event.consumer.node} · ${event.consumer.anchor}` },
+        { label: 'Wait Pipe', value: event.consumer.pipe },
+        { label: 'Transfer Buffer', value: `${event.buffer} · GM`, mono: true },
+        { label: 'Data', value: `${event.dtype} · ${flatten(model).find((entry) => entry.id === event.tensor)?.node.name || event.tensor}` },
+        { label: 'ffts_mode', value: `set: ${event.producer.fftsMode}；wait: 源码未传入` },
+        { label: 'Reason', value: event.explanation },
+        { label: '证据边界', value: '静态 READY 次序；逻辑 Tick 不表示耗时，WAIT 不表示已发生 Stall。Buffer Slot 复用与 State Feedback 分别建模。' },
+      ],
+      sources: [['set', event.producer], ['wait', event.consumer]].flatMap(([action, end]) =>
+        end.source.ranges.map((range, index) => ({ action, index, range, source: end.source,
+          label: `sync_${action} · ${end.source.file}:${range.start}–${range.end}` }))),
+    };
+  }
+
+  root.PTO_COMPUTATION_PRESENTATION = { node, edge, sourceRanges, sourceLine, formatSource, inspector, inspectorEdge,
+    flatten, shapeAxes: axes, shapeLine, card, regionView, tensorDetail, transformation, matmulRule,
+    roleLabel, granularityLabel, overlays, synchronization };
+})(typeof window === 'undefined' ? globalThis : window);
+
+/* Deterministic top-to-bottom layout for typed hierarchical computation graphs.
+   It reads semantic nodes, edges and regions; it never adds or deletes them. */
+(function (root) {
+  'use strict';
+
+  const BASE = { rootX: 16, rootTop: 12, childX: 0, childTop: 0,
+    columnGap: 32, layerGap: 32, childColumnGap: 32, childLayerGap: 32,
+    regionSide: 28, regionTop: 55, regionBottom: 28,
+    compositeSide: 16, compositeHeader: 42, compositeBottom: 16 };
+  const fullId = (prefix, local) => prefix ? `${prefix}/${local}` : local;
+  const forward = (edge) => edge.type !== 'feedback';
+
+  function nodeSize(node, child, options) {
+    return {w:216,h:34};
+  }
+
+  function rankNodes(nodes, edges, scope) {
+    const byId = new Map(nodes.map((item) => [item.node.id, item]));
+    const incoming = new Map(nodes.map((item) => [item.node.id, []]));
+    const outgoing = new Map(nodes.map((item) => [item.node.id, []]));
+    edges.filter(forward).forEach((edge) => {
+      incoming.get(edge.t).push(edge.s);
+      outgoing.get(edge.s).push(edge.t);
+    });
+    const degree = new Map(nodes.map((item) => [item.node.id, incoming.get(item.node.id).length]));
+    const ready = nodes.filter((item) => !degree.get(item.node.id)).map((item) => item.node.id);
+    let visited = 0;
+    while (ready.length) {
+      const id = ready.shift();
+      const item = byId.get(id);
+      item.rank = Math.max(0, ...incoming.get(id).map((source) => byId.get(source).rank + 1));
+      visited += 1;
+      outgoing.get(id).forEach((target) => {
+        degree.set(target, degree.get(target) - 1);
+        if (!degree.get(target)) { ready.push(target); ready.sort((a, b) => byId.get(a).index - byId.get(b).index); }
+      });
+    }
+    if (visited !== nodes.length) throw new Error(`${scope}: forward graph has a cycle; mark feedback edges explicitly`);
+    return { incoming, outgoing };
+  }
+
+  function layoutScope(graph, prefix, expanded, childScope, options) {
+    const nodes = graph.nodes.map((node, index) => {
+      const id = fullId(prefix, node.id);
+      const inner = node.composite?.subgraph && expanded.has(id)
+        ? layoutScope(node.composite.subgraph, id, expanded, true, options) : null;
+      const base = nodeSize(node, childScope, options);
+      const footprint = inner ? {right:0,bottom:0} : options.executionFootprints?.[id] || {right:0,bottom:0};
+      return { node, id, inner, index,
+        footprint, frontW:base.w, frontH:base.h,
+        boxW: inner ? Math.max(base.w, inner.width + BASE.compositeSide * 2) : base.w + footprint.right,
+        boxH: inner ? BASE.compositeHeader + inner.height + BASE.compositeBottom : base.h + footprint.bottom };
+    });
+    const byId = new Map(nodes.map((item) => [item.node.id, item]));
+    if (!nodes.length) return { graph, prefix, nodes, regions: [], width: 120, height: 90 };
+    const { incoming, outgoing } = rankNodes(nodes, graph.edges, prefix || graph.id || 'graph');
+    const membership = new Map();
+    (graph.groups || []).forEach((group, index) => group.members.forEach((id) => membership.set(id, index)));
+    const regionKey = (item) => membership.get(item.node.id) ?? (graph.groups || []).length;
+    const ranks = new Map();
+    nodes.forEach((item) => {
+      if (!ranks.has(item.rank)) ranks.set(item.rank, []);
+      ranks.get(item.rank).push(item);
+    });
+    const levels = [...ranks.keys()].sort((a, b) => a - b);
+    const order = new Map();
+    levels.forEach((rank) => {
+      const row = ranks.get(rank);
+      row.sort((a, b) => {
+        const region = regionKey(a) - regionKey(b);
+        if (region) return region;
+        const barycenter = (item) => {
+          const predecessors = incoming.get(item.node.id).filter((id) => order.has(id));
+          return predecessors.length ? predecessors.reduce((sum, id) => sum + order.get(id), 0) / predecessors.length : Infinity;
+        };
+        return barycenter(a) - barycenter(b) || a.index - b.index;
+      });
+      row.forEach((item, index) => order.set(item.node.id, index));
+    });
+    // A reverse sweep reduces crossings where one producer fans out to several rows.
+    [...levels].reverse().forEach((rank) => {
+      const row = ranks.get(rank);
+      row.sort((a, b) => {
+        const region = regionKey(a) - regionKey(b);
+        if (region) return region;
+        const avg = (item) => {
+          const successors = outgoing.get(item.node.id).filter((id) => order.has(id));
+          return successors.length ? successors.reduce((sum, id) => sum + order.get(id), 0) / successors.length : Infinity;
+        };
+        return avg(a) - avg(b) || order.get(a.node.id) - order.get(b.node.id);
+      });
+      row.forEach((item, index) => order.set(item.node.id, index));
+    });
+
+    const side = childScope ? BASE.childX : BASE.rootX;
+    const top = childScope ? BASE.childTop : options.overviewLayout ? 58 : BASE.rootTop;
+    const columnGap = childScope ? BASE.childColumnGap : BASE.columnGap;
+    const layerGap = childScope ? (options.childLayerGap ?? BASE.childLayerGap) : options.overviewLayout ? 16 : (options.rootLayerGap ?? BASE.layerGap);
+    const rowWidth = (row) => row.reduce((sum, item) => sum + item.boxW, 0) + Math.max(0, row.length - 1) * columnGap;
+    const widest = Math.max(0, ...levels.map((rank) => rowWidth(ranks.get(rank))));
+    let width = widest + side * 2;
+    let cursorY = top;
+    if (childScope && graph.stateEvolution && options.overviewLayout) {
+      const phases = graph.stateEvolution;
+      const phaseRows = ['previous', 'current', 'updated'].flatMap((phase) => {
+        const members = (phases[phase] || []).map((id) => byId.get(id)).filter(Boolean);
+        return members.map((item) => ({ phase, members: [item] }));
+      });
+      // Reserve room for the unscaled viewport labels at the overview's typical
+      // fit scale; the semantic phases stay in one column at any operator size.
+      const phaseWidth = Math.max(520, ...phaseRows.map((row) => rowWidth(row.members)));
+      width = phaseWidth + side * 2 + 32;
+      phaseRows.forEach((row, index) => {
+        let x = side + (phaseWidth - rowWidth(row.members)) / 2;
+        row.members.forEach((item) => { item.x = x; item.y = cursorY; x += item.boxW + columnGap; });
+        cursorY += Math.max(...row.members.map((item) => item.boxH)) +
+          (phaseRows[index + 1]?.phase === row.phase ? 28 : 68);
+      });
+    } else if (options.flowLayout && !options.centerRows) {
+      // Find a readable computation spine from graph topology, not operator names.
+      // Feedback and state/control links remain semantic edges, but do not pull the spine sideways.
+      const score = new Map(), previous = new Map();
+      const ordered = nodes.slice().sort((a, b) => a.rank - b.rank || a.index - b.index);
+      ordered.forEach((item) => {
+        const candidates = (incoming.get(item.node.id) || []).map((id) => {
+          const edge = graph.edges.find((entry) => entry.s === id && entry.t === item.node.id && ['data', 'state'].includes(entry.type));
+          return edge ? { id, value: score.get(id) || 0 } : null;
+        }).filter(Boolean).sort((a, b) => b.value - a.value);
+        const weight = item.node.type === 'operation' || item.node.type === 'composite' ? 4 : item.node.type === 'data' ? 2 : 0;
+        score.set(item.node.id, weight + (candidates[0]?.value || 0));
+        if (candidates[0]) previous.set(item.node.id, candidates[0].id);
+      });
+      const end = ordered.filter((item) => item.node.type !== 'state').sort((a, b) =>
+        (score.get(b.node.id) || 0) - (score.get(a.node.id) || 0) || b.rank - a.rank)[0];
+      const spine = new Set();
+      for (let id = end?.node.id; id; id = previous.get(id)) {
+        if (byId.get(id).node.type !== 'state') spine.add(id);
+      }
+      const isStateRail = (item) => item.node.type === 'state' &&
+        (item.node.state?.feedback || graph.edges.some((edge) => edge.type === 'feedback' && (edge.s === item.node.id || edge.t === item.node.id)));
+      const parallel = !!options.parallelBranches && (ranks.get(0) || []).filter((item) => item.node.type === 'composite').length > 1;
+      const sideRows = levels.map((rank) => ranks.get(rank).filter((item) => !spine.has(item.node.id) && !isStateRail(item)));
+      const split = (row) => ({ left: row.filter((_, index) => index % 2 === 0), right: row.filter((_, index) => index % 2 === 1) });
+      const leftWidth = parallel ? 0 : Math.max(0, ...sideRows.map((row) => rowWidth(options.overviewLayout ? split(row).left : row)));
+      const rightWidth = parallel ? Math.max(0, ...sideRows.map((row) => rowWidth(row))) : options.overviewLayout ? Math.max(0, ...sideRows.map((row) => rowWidth(split(row).right))) : 0;
+      const spineWidth = Math.max(188, ...nodes.filter((item) => spine.has(item.node.id)).map((item) => item.boxW));
+      const center = side + (leftWidth ? leftWidth + columnGap : 0) + spineWidth / 2;
+      const stateX = center + spineWidth / 2 + columnGap * 2;
+      const parallelSpan = Math.max(widest, spineWidth + (rightWidth ? columnGap + rightWidth : 0));
+      const centeredRail = new Set();
+      levels.forEach((rank) => {
+        const row = ranks.get(rank), main = row.find((item) => spine.has(item.node.id));
+        const rail = row.filter(isStateRail);
+        const others = row.filter((item) => item !== main && !rail.includes(item));
+        const sides = parallel ? { left: [], right: others } : options.overviewLayout ? split(others) : { left: others, right: [] };
+        let leftX = center - spineWidth / 2 - columnGap - rowWidth(sides.left);
+        sides.left.forEach((item) => { item.x = leftX; item.y = cursorY; leftX += item.boxW + columnGap; });
+        if (main) {
+          // Keep the front card on the connection axis while reserving space for its layers.
+          const width = options.alignSpineFront && !main.inner ? main.frontW : main.boxW;
+          main.x = center - width / 2;
+          main.y = cursorY;
+        }
+        let rightX = center + spineWidth / 2 + columnGap;
+        sides.right.forEach((item) => { item.x = rightX; item.y = cursorY; rightX += item.boxW + columnGap; });
+        if (parallel && !main && !others.length && rail.length) {
+          let railX = side + Math.max(0, (parallelSpan - rowWidth(rail)) / 2);
+          rail.forEach((item) => { item.x = railX; item.y = cursorY; railX += item.boxW + columnGap; centeredRail.add(item); });
+        } else {
+          rail.forEach((item, index) => { item.x = stateX + index * (item.boxW + columnGap); item.y = cursorY; });
+        }
+        cursorY += Math.max(...row.map((item) => item.boxH)) + layerGap;
+      });
+      const sideRailNodes = nodes.filter((item) => isStateRail(item) && !centeredRail.has(item));
+      width = Math.max(width, ...nodes.map(item=>item.x+item.boxW+side), center + spineWidth / 2 + columnGap + rightWidth + side,
+        sideRailNodes.length ? stateX + Math.max(0, ...sideRailNodes.map((item) => item.boxW)) + side : 0,
+        center + spineWidth / 2 + side);
+    } else {
+      levels.forEach((rank) => {
+        const row = ranks.get(rank);
+        let cursorX = side + (widest - rowWidth(row)) / 2;
+        row.forEach((item) => { item.x = cursorX; item.y = cursorY; cursorX += item.boxW + columnGap; });
+        cursorY += Math.max(...row.map((item) => item.boxH)) + layerGap;
+      });
+    }
+    const regionTop = options.overviewLayout && !childScope ? 68 : BASE.regionTop;
+    const regionBottom = BASE.regionBottom;
+    if (!childScope) {
+      // Region frames are layout objects: reserve their header and a gap before
+      // the next region instead of drawing overlapping boxes after placement.
+      let previousBottom = -Infinity;
+      (graph.groups || []).forEach((group, index) => {
+        const members = group.members.map((id) => byId.get(id)).filter(Boolean);
+        if (!members.length) return;
+        const firstTop = Math.min(...members.map((item) => item.y)) - regionTop;
+        const shift = Math.max(0, previousBottom + 32 - firstTop);
+        if (shift) {
+          const later = new Set(graph.groups.slice(index).flatMap((entry) => entry.members));
+          nodes.filter((item) => later.has(item.node.id)).forEach((item) => { item.y += shift; });
+        }
+        previousBottom = Math.max(...members.map((item) => item.y + item.boxH)) + regionBottom;
+      });
+    }
+    const regions = (graph.groups || []).map((group) => {
+      const members = group.members.map((id) => byId.get(id));
+      return { ...group,
+        label: group.name,
+        id: fullId(prefix, group.id),
+        x: Math.min(...members.map((item) => item.x)) - BASE.regionSide,
+        y: Math.min(...members.map((item) => item.y)) - regionTop,
+        w: Math.max(...members.map((item) => item.x + item.boxW)) - Math.min(...members.map((item) => item.x)) + BASE.regionSide * 2,
+        h: Math.max(...members.map((item) => item.y + item.boxH)) - Math.min(...members.map((item) => item.y)) + regionTop + regionBottom,
+      };
+    });
+    const left = Math.min(0, ...regions.map((group) => group.x));
+    if (left < 0) {
+      const shift = -left + 16;
+      nodes.forEach((item) => { item.x += shift; });
+      regions.forEach((group) => { group.x += shift; });
+      width += shift;
+    }
+    const bottom = Math.max(cursorY - layerGap + (childScope ? 0 : 12), ...regions.map((group) => group.y + group.h + 28));
+    width = Math.max(width, ...regions.map((group) => group.x + group.w + 28));
+    return { graph, prefix, nodes, regions, width, height: bottom };
+  }
+
+  function layout(model, expandedIds = new Set(), options = {}) {
+    const expanded = new Set(expandedIds);
+    const hierarchy = layoutScope(model, '', expanded, false, options);
+    const nodes = [], groups = [], rawEdges = [], opened = new Set();
+    const visit = (scope, offsetX, offsetY) => {
+      scope.regions.forEach((group) => groups.push({ ...group, x: offsetX + group.x, y: offsetY + group.y }));
+      scope.nodes.forEach((item) => {
+        const node = item.node;
+        const id = item.id;
+        // 投影需要 model 才能解析常量与运行时维度；几何仍只由语义节点决定。
+        nodes.push({ ...root.PTO_COMPUTATION_PRESENTATION.node(node, { id, parentId: scope.prefix || undefined, model }),
+          x: offsetX + item.x, y: offsetY + item.y, w: item.inner ? item.boxW : item.frontW,
+          h: item.inner ? 30 : item.frontH, executionFootprint:item.footprint,
+          childOperation: !!scope.prefix, expandable: !!node.composite?.subgraph,
+          expandedGroup: !!item.inner, groupWidth: item.inner ? item.boxW : undefined,
+          groupHeight: item.inner ? item.boxH : undefined,
+        });
+        if (item.inner) {
+          opened.add(id);
+          visit(item.inner, offsetX + item.x + BASE.compositeSide, offsetY + item.y + BASE.compositeHeader);
+        }
+      });
+      scope.graph.edges.forEach((edge) => rawEdges.push(root.PTO_COMPUTATION_PRESENTATION.edge(edge, {
+        id: fullId(scope.prefix, edge.id), sourceId: fullId(scope.prefix, edge.s), targetId: fullId(scope.prefix, edge.t),
+        internal: !!scope.prefix })));
+    };
+    visit(hierarchy, 0, 0);
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    const endpoint = (id, port, side) => {
+      let current = byId.get(id), name = port || 'default';
+      while (current?.expandedGroup) {
+        const mapping = current.composite.portMappings[side]?.[name];
+        if (!mapping) throw new Error(`${current.id}: missing ${side} port ${name}`);
+        current = byId.get(`${current.id}/${mapping.node}`);
+        name = mapping.port;
+      }
+      return { id: current?.id, port: name };
+    };
+    const edges = rawEdges.map((edge) => {
+      const source = endpoint(edge.s, edge.sourcePort, 'outputs'), target = endpoint(edge.t, edge.targetPort, 'inputs');
+      return { ...edge, semanticSource: edge.s, semanticTarget: edge.t,
+        s: source.id, t: target.id, sourcePort: source.port, targetPort: target.port };
+    });
+    const right = Math.max(hierarchy.width, ...nodes.map((node) => node.x + node.w), ...groups.map((group) => group.x + group.w));
+    const bottom = Math.max(hierarchy.height, ...nodes.map((node) => node.y + (node.groupHeight || node.h)), ...groups.map((group) => group.y + group.h));
+    const geometry = routeEdges(nodes, edges, right, options);
+    return { ...model, semantic: model, nodes, edges, groups, opened, flowLayout: !!options.flowLayout, edgeRoutes: geometry,
+      width: Math.max(right + 88, ...geometry.map((route) => route.maxX + 32)), height: bottom + 100 };
+  }
+
+  /* 正交折线的圆角拐点，与 pto-design-system/patterns/model-graphviz 的
+     roundedRoutePath 同构：每个拐点用二次贝塞尔过渡，半径统一 12px
+     （pattern.js edgeCornerRadius 默认值），过长段自动退让到半段。 */
+  const EDGE_CORNER_RADIUS = 12;
+  function roundedPath(points, radius) {
+    const clean = points.filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
+    if (clean.length < 2) return '';
+    const limit = Math.max(0, radius);
+    const parts = [`M ${clean[0].x} ${clean[0].y}`];
+    if (clean.length === 2 || !limit) {
+      clean.slice(1).forEach((point) => parts.push(`L ${point.x} ${point.y}`));
+      return parts.join(' ');
+    }
+    const along = (from, to, distance) => {
+      const dx = to.x - from.x, dy = to.y - from.y, length = Math.hypot(dx, dy);
+      if (!length) return { ...from };
+      const ratio = Math.min(1, Math.max(0, distance / length));
+      return { x: from.x + dx * ratio, y: from.y + dy * ratio };
+    };
+    for (let index = 1; index < clean.length - 1; index += 1) {
+      const previous = clean[index - 1], corner = clean[index], next = clean[index + 1];
+      const size = Math.min(limit, Math.hypot(corner.x - previous.x, corner.y - previous.y) / 2,
+        Math.hypot(next.x - corner.x, next.y - corner.y) / 2);
+      if (size <= 0.5) { parts.push(`L ${corner.x} ${corner.y}`); continue; }
+      const before = along(corner, previous, size), after = along(corner, next, size);
+      parts.push(`L ${before.x} ${before.y}`);
+      parts.push(`Q ${corner.x} ${corner.y} ${after.x} ${after.y}`);
+    }
+    const last = clean[clean.length - 1];
+    parts.push(`L ${last.x} ${last.y}`);
+    return parts.join(' ');
+  }
+
+  /* 边标签按仓库 edge-tag 的规格占位：12px 字号，CJK 12px/字、其余 6.8px/字，
+     左右各 6px 内边距，高度 18px。渲染层直接用这个宽度画底板，不再二次估算。 */
+  const EDGE_TAG_HEIGHT = 18;
+  const labelWidth = (text) => [...String(text)]
+    .reduce((sum, char) => sum + (/[\u2e80-\u9fff\uff00-\uffef]/.test(char) ? 12 : 6.8), 0) + 12;
+
+  function routeFlowEdges(nodes, edges, rightBound, options = {}) {
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    const stateInputs = new Map();
+    if (options.branchEdgeLabels) {
+      for (const edge of edges) {
+        if (edge.type === 'state') stateInputs.set(edge.t, (stateInputs.get(edge.t) || 0) + 1);
+      }
+    }
+    const obstacles = nodes.filter((node) => !node.expandedGroup).map(node=>({...node,w:node.w+(node.executionFootprint?.right||0),h:node.h+(node.executionFootprint?.bottom||0)}));
+    const clearance = options.overviewLayout ? 3 : 10;
+    const same = (a, b) => Math.abs(a - b) < 0.5;
+    const clear = (points, source, target) => points.slice(1).every((end, index) => {
+      const start = points[index];
+      return obstacles.every((node) => {
+        if (node.id === source.id || node.id === target.id) return true;
+        const left = node.x - clearance, right = node.x + node.w + clearance;
+        const top = node.y - clearance, bottom = node.y + node.h + clearance;
+        if (same(start.x, end.x)) return start.x <= left || start.x >= right ||
+          Math.max(start.y, end.y) <= top || Math.min(start.y, end.y) >= bottom;
+        return start.y <= top || start.y >= bottom ||
+          Math.max(start.x, end.x) <= left || Math.min(start.x, end.x) >= right;
+      });
+    });
+    let returnLane = 0;
+    return edges.map((edge) => {
+      const source = byId.get(edge.s), target = byId.get(edge.t);
+      const sx = source.x + source.w / 2, sy = source.y + source.h;
+      const tx = target.x + target.w / 2, ty = target.y;
+      // Same-row state edges use a distinct upper channel, never pass through peers.
+      if (Math.abs(source.y-target.y)<1 && source.id!==target.id) {
+        const band=Math.min(source.y,target.y)-28-returnLane++*12;
+        const points=[{x:sx,y:source.y},{x:sx,y:band},{x:tx,y:band},{x:tx,y:target.y}];
+        if(clear(points,source,target))return {points,path:roundedPath(points,EDGE_CORNER_RADIUS),labelX:(sx+tx)/2,labelY:band-8,labelAnchor:'middle',maxX:Math.max(sx,tx)};
+      }
+      if (edge.type === 'feedback' || ty <= sy + (options.overviewLayout ? 4 : 22)) {
+        if(source.y > target.y + target.h + 20){
+          const laneY=(target.y + target.h + source.y)/2;
+          const points=[{x:sx,y:source.y},{x:sx,y:laneY},{x:tx,y:laneY},{x:tx,y:target.y+target.h}];
+          if(clear(points,source,target)){
+            // Place a return label next to its state branch, below the shared rail.
+            const atSource=options.branchEdgeLabels&&edge.type==='feedback'&&Math.abs(sx-tx)>32;
+            return {points,path:roundedPath(points,EDGE_CORNER_RADIUS),labelX:(atSource?sx:tx)+10,
+              labelY:laneY+(atSource?22:-8),labelAnchor:'start',maxX:Math.max(sx,tx)};
+          }
+        }
+        if(edge.type==='feedback'&&source.y>target.y){
+          const exitY=source.y-24,lanes=[target.x-24,target.x+target.w+24,source.x-24,source.x+source.w+24,rightBound+32+returnLane*18,Math.min(...nodes.map(node=>node.x))-32];
+          const candidates=lanes.map(lane=>{const end={x:lane<tx?target.x:target.x+target.w,y:target.y+target.h/2};return [{x:sx,y:source.y},{x:sx,y:exitY},{x:lane,y:exitY},{x:lane,y:end.y},end];});
+          const valid=candidates.filter(points=>clear(points,source,target));
+          if(valid.length){const points=valid.sort((a,b)=>Math.abs(a[2].x-sx)-Math.abs(b[2].x-sx))[0];returnLane++;return {points,path:roundedPath(points,EDGE_CORNER_RADIUS),labelX:points[2].x-10,labelY:(exitY+points[4].y)/2,labelAnchor:'end',maxX:Math.max(...points.map(point=>point.x))};}
+        }
+        const parentId = source.parentId && source.parentId === target.parentId ? source.parentId : null;
+        const frame = parentId && byId.get(parentId);
+        const left = frame?.expandedGroup && target.x - frame.x < frame.x + frame.groupWidth - target.x - target.w;
+        const lane = frame?.expandedGroup ? left ? frame.x + 10 : frame.x + frame.groupWidth - 10 : rightBound + 32 + returnLane++ * 18;
+        const start = { x: left ? source.x : source.x + source.w, y: source.y + source.h / 2 };
+        const end = { x: left ? target.x : target.x + target.w, y: target.y + target.h / 2 };
+        const points = [start, { x: lane, y: start.y }, { x: lane, y: end.y }, end];
+        const selfFeedback = options.branchEdgeLabels && edge.type === 'feedback' && source.id === target.id;
+        return { points, path: roundedPath(points, EDGE_CORNER_RADIUS), labelX: selfFeedback ? sx + 10 : lane - 10,
+          labelY: selfFeedback ? sy + 24 : (start.y + end.y) / 2,
+          labelAnchor: selfFeedback ? 'start' : 'end', maxX: lane };
+      }
+      const middle = (sy + ty) / 2;
+      const direct = [{ x: sx, y: sy }, { x: sx, y: middle }, { x: tx, y: middle }, { x: tx, y: ty }];
+      const candidates = [direct];
+      const bend = options.overviewLayout ? 6 : 28;
+      const upper = sy + Math.min(bend, (ty - sy) / 3);
+      const lower = ty - Math.min(bend, (ty - sy) / 3);
+      const corridor = obstacles.filter((node) => node.id !== source.id && node.id !== target.id &&
+        node.y < lower && node.y + node.h > upper);
+      const lanes = [sx, tx, ...corridor.flatMap((node) => [node.x - 24, node.x + node.w + 24]),
+        Math.min(source.x, target.x) - 32, Math.max(source.x + source.w, target.x + target.w) + 32];
+      [...new Set(lanes)].forEach((lane) => candidates.push([
+        { x: sx, y: sy }, { x: sx, y: upper }, { x: lane, y: upper },
+        { x: lane, y: lower }, { x: tx, y: lower }, { x: tx, y: ty },
+      ]));
+      const valid = candidates.filter((points) => clear(points, source, target));
+      const cost = (points) => points.slice(1).reduce((sum, point, index) =>
+        sum + Math.abs(point.x - points[index].x) + Math.abs(point.y - points[index].y), 0) + points.length * 12;
+      const points = (valid.length ? valid : candidates.slice(-2)).sort((a, b) => cost(a) - cost(b))[0];
+      let labelX = tx + 10, labelY = points.length === 4 ? middle : lower, labelAnchor = 'start';
+      if (edge.type === 'state' && stateInputs.get(edge.t) > 1) {
+        // Label converging inputs on their horizontal branches before they share the target's port.
+        const railEnd = points.length === 6 && !same(points[3].x, points[4].x) ? 4 : 2;
+        const from = points[railEnd - 1], to = points[railEnd];
+        if (Math.abs(from.x - to.x) > 32) {
+          labelX = (from.x + to.x) / 2;
+          labelY = from.y;
+          labelAnchor = 'middle';
+        }
+      }
+      return { points, path: roundedPath(points, EDGE_CORNER_RADIUS), labelX,
+        labelY: labelY - 8, labelAnchor, maxX: Math.max(...points.map((point) => point.x)) };
+    });
+  }
+
+  function routeEdges(nodes, edges, rightBound, options = {}) {
+    if (options.flowLayout) return routeFlowEdges(nodes, edges, rightBound, options);
+    /* 圆角拐点与带底板标签只在显式开启时生效（matmul 走 model-graphviz 契约），
+       其余图保持原有的直角折线与无底板标签读法。 */
+    const corner = options.modelGraphviz ? EDGE_CORNER_RADIUS : 0;
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    const incoming = new Map(nodes.map((node) => [node.id, []]));
+    const outgoing = new Map(nodes.map((node) => [node.id, []]));
+    edges.forEach((edge, index) => { incoming.get(edge.t).push(index); outgoing.get(edge.s).push(index); });
+    incoming.forEach((list) => list.sort((a, b) => byId.get(edges[a].s).x - byId.get(edges[b].s).x || a - b));
+    outgoing.forEach((list) => list.sort((a, b) => byId.get(edges[a].t).x - byId.get(edges[b].t).x || a - b));
+    const port = (node, list, index) => node.x + node.w * (list.indexOf(index) + 1) / (list.length + 1);
+    let sideLane = 0;
+    const routes = edges.map((edge, index) => {
+      const source = byId.get(edge.s), target = byId.get(edge.t);
+      const sx = port(source, outgoing.get(edge.s), index), tx = port(target, incoming.get(edge.t), index);
+      const sy = source.y + source.h, ty = target.y;
+      if (edge.route === 'feedback') {
+        const frames = nodes.filter((node) => node.expandedGroup &&
+          source.x >= node.x && target.x >= node.x &&
+          source.x + source.w <= node.x + node.groupWidth && target.x + target.w <= node.x + node.groupWidth &&
+          source.y >= node.y && target.y >= node.y &&
+          source.y + source.h <= node.y + node.groupHeight && target.y + target.h <= node.y + node.groupHeight);
+        frames.sort((a, b) => a.groupWidth * a.groupHeight - b.groupWidth * b.groupHeight);
+        const left = frames.length && target.x + target.w / 2 < frames[0].x + frames[0].groupWidth / 2;
+        const lane = frames.length ? left ? frames[0].x + 10 : frames[0].x + frames[0].groupWidth - 10 : rightBound + 42;
+        const x1 = left ? source.x : source.x + source.w;
+        const x2 = left ? target.x : target.x + target.w;
+        const y1 = source.y + source.h / 2, y2 = target.y + target.h / 2;
+        return { path: roundedPath([{ x: x1, y: y1 }, { x: lane, y: y1 }, { x: lane, y: y2 }, { x: x2, y: y2 }], corner),
+          labelX: lane + (left ? 10 : -10), labelY: (y1 + y2) / 2, labelAnchor: left ? 'start' : 'end',
+          labelAxis: 'y', labelMin: Math.min(y1, y2), labelMax: Math.max(y1, y2), maxX: Math.max(lane, x1, x2) };
+      }
+      // Contracted DATA paths may pass directly through the now-empty card space.
+      // Keep the side lane when a retained operation still occupies that corridor.
+      const blocked = !edge.sourceEdgeIds || nodes.some((node) => node.id !== edge.s && node.id !== edge.t && !node.expandedGroup
+        && node.y < ty && node.y + node.h > sy
+        && node.x < Math.max(sx, tx) + 12 && node.x + node.w > Math.min(sx, tx) - 12);
+      if (ty - sy > 190 && blocked) {
+        const leftBound = Math.min(...nodes.map((node) => node.x));
+        const useLeft = (source.x + target.x) / 2 < rightBound / 2;
+        const lane = useLeft ? Math.max(22, leftBound - 42 - sideLane * 14) : rightBound + 42 + sideLane * 14;
+        sideLane = (sideLane + 1) % 4;
+        return { path: roundedPath([{ x: sx, y: sy }, { x: sx, y: sy + 28 }, { x: lane, y: sy + 28 },
+          { x: lane, y: ty - 28 }, { x: tx, y: ty - 28 }, { x: tx, y: ty }], corner),
+          labelX: lane + (useLeft ? 10 : -10), labelY: (sy + ty) / 2, labelAnchor: useLeft ? 'start' : 'end',
+          labelAxis: 'y', labelMin: sy + 28, labelMax: ty - 28, maxX: Math.max(lane, sx, tx) };
+      }
+      const middle = (sy + ty) / 2;
+      /* 水平段落上方的标签按中间对齐；两侧太窄时改成从目标节点右侧起排，避免压住竖线。 */
+      const inline = Math.abs(sx - tx) > 38;
+      return { path: roundedPath([{ x: sx, y: sy }, { x: sx, y: middle }, { x: tx, y: middle }, { x: tx, y: ty }], corner),
+        labelX: inline ? (sx + tx) / 2 : tx + 12,
+        /* 标签底板是不透明的：压在线段正中即为仓库的 edge-tag 读法。 */
+        labelY: inline ? (corner ? middle : middle - 7) : middle - 7, labelAnchor: inline ? 'middle' : 'start', labelAxis: inline ? 'x' : 'y',
+        labelMin: inline ? Math.min(sx, tx) : sy,
+        labelMax: inline ? Math.max(sx, tx) : ty,
+        maxX: Math.max(sx, tx) };
+    });
+    const placed = [];
+    /* 展开的父容器也是一道边界：跨层标签压在外框上比压在线段上更难读，
+       所以容器外框也参与避让；完全落在某个容器内的标签不受该容器约束。 */
+    const frames = nodes.filter((node) => node.expandedGroup)
+      .map((node) => ({ x: node.x - 3, y: node.y - 8, w: node.groupWidth + 6, h: node.groupHeight }));
+    const contains = (box, frame) => box.x >= frame.x && box.x + box.w <= frame.x + frame.w &&
+      box.y >= frame.y && box.y + box.h <= frame.y + frame.h;
+    const crossesFrame = (box) => frames.some((frame) => !contains(box, frame) &&
+      box.x < frame.x + frame.w && box.x + box.w > frame.x && box.y < frame.y + frame.h && box.y + box.h > frame.y);
+    routes.forEach((route, index) => {
+      if (!edges[index].label) return;
+      const width = labelWidth(edges[index].label);
+      route.labelW = width;
+      route.labelH = EDGE_TAG_HEIGHT;
+      const anchor = route.labelAnchor || 'middle';
+      /* 侧边车道上的标签沿垂直方向排，所以避让要先纵向让开容器、再横向让开车道；
+         水平标签则沿垂直方向挪。盒子左边按锚点折算，避免 start/end 时错当成居中。 */
+      const boxLeft = (x) => anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x;
+      const candidates = route.labelAxis === 'x'
+        ? [[0, 0], [0, 22], [0, -22], [0, 44], [0, -44], [0, 66], [0, -66]]
+        : [[0, 0], [0, -42], [0, 42], [0, -88], [0, 88], [18, 0], [-18, 0]];
+      for (const [dx, dy] of candidates) {
+        const x = route.labelX + dx;
+        const y = route.labelY + dy;
+        const box = { x: boxLeft(x), y: y - EDGE_TAG_HEIGHT / 2, w: width, h: EDGE_TAG_HEIGHT };
+        const intersects = (other) => box.x < other.x + other.w && box.x + box.w > other.x && box.y < other.y + other.h && box.y + box.h > other.y;
+        if (placed.some(intersects) || nodes.filter((node) => !node.expandedGroup).some(intersects)) continue;
+        if (crossesFrame(box)) continue;
+        route.labelX = x; route.labelY = y; placed.push(box); return;
+      }
+      placed.push({ x: boxLeft(route.labelX), y: route.labelY - EDGE_TAG_HEIGHT / 2, w: width, h: EDGE_TAG_HEIGHT });
+    });
+    return routes;
+  }
+
+  function placeSyncMarker(marker, occupied, bounds) {
+    const gap = 10;
+    const rowStep = marker.h + gap;
+    const positions = [];
+    for (const dy of [0, -rowStep, rowStep, -2 * rowStep, 2 * rowStep]) {
+      const y = marker.y + dy;
+      if (y < 0 || y + marker.h > bounds.h) continue;
+      const row = occupied.filter(box => box.y < y + marker.h + gap && box.y + box.h > y - gap);
+      const candidates = [marker.x, ...row.flatMap(box => [box.x - marker.w - gap, box.x + box.w + gap])];
+      for (const x of candidates) {
+        if (x < 0 || x + marker.w > bounds.w) continue;
+        if (row.some(box => box.x < x + marker.w + gap && box.x + box.w > x - gap)) continue;
+        positions.push({ x, y, distance: Math.abs(x - marker.x) + Math.abs(dy) * 2 });
+      }
+    }
+    positions.sort((a, b) => a.distance - b.distance);
+    const position = positions[0] || {
+      x: Math.max(bounds.w, ...occupied.map(box => box.x + box.w)) + gap,
+      y: marker.y
+    };
+    return { ...marker, x: position.x, y: position.y };
+  }
+
+  // Project static synchronization metadata after layout; never rank it as data flow.
+  function synchronizationBridges(graph) {
+    if (!graph.synchronizations?.length) return [];
+    const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+    const right = Math.max(...graph.nodes.map((node) => node.x + (node.groupWidth || node.w)));
+    const resolve = (end) => byId.get(end.anchor) || byId.get(end.boundary || end.node);
+    const occupied = graph.nodes.map(node => ({
+      x: node.x, y: node.y,
+      w: node.w + (node.executionFootprint?.right || 0),
+      h: node.h + (node.executionFootprint?.bottom || 0)
+    }));
+    graph.edgeRoutes?.forEach((route, index) => {
+      const label = graph.edges[index]?.label;
+      if (!label || !route) return;
+      // Match the compact edge font and leave room for its optional count.
+      const w = labelWidth(label) * 1.25 + 40;
+      const offset = route.labelAnchor === 'start' ? 0 : route.labelAnchor === 'end' ? w : w / 2;
+      occupied.push({ x: route.labelX - offset, y: route.labelY - 17, w, h: 22 });
+    });
+    return graph.synchronizations.map((event) => {
+      const producer = resolve(event.producer), consumer = resolve(event.consumer);
+      if (!producer || !consumer) throw new Error(`${event.name}: unresolved synchronization boundary`);
+      const sx = producer.x + producer.w / 2, sy = producer.y + producer.h;
+      const tx = consumer.x + consumer.w / 2, ty = consumer.y;
+      if (graph.flowLayout) {
+        const route = routeFlowEdges(graph.nodes, [{ s: producer.id, t: consumer.id, type: 'sync' }], right)[0];
+        const x = (route.points[3]?.x ?? producer.x + producer.w) + 16;
+        const marker = placeSyncMarker({ x, y: sy + 18, w: 254, h: 48 }, occupied, {
+          w: Math.max(graph.width || 0, x + 254),
+          h: graph.height || Infinity
+        });
+        occupied.push(marker);
+        return { event, producer: producer.id, consumer: consumer.id,
+          ...marker, path: route.path, maxX: Math.max(route.maxX, marker.x + marker.w) };
+      }
+      const lane = right + 24 + event.eventId * 12;
+      return { event, producer: producer.id, consumer: consumer.id,
+        x: producer.x + producer.w + 24, y: sy + 22, w: 254, h: 48,
+        path: roundedPath([{ x: sx, y: sy }, { x: sx, y: sy + 12 }, { x: lane, y: sy + 12 },
+          { x: lane, y: ty - 20 }, { x: tx, y: ty - 20 }, { x: tx, y: ty }], 0),
+        maxX: Math.max(lane, producer.x + producer.w + 278) };
+    });
+  }
+
+  root.PTO_COMPUTATION_LAYOUT = { layout, routeEdges, synchronizationBridges };
+})(typeof window === 'undefined' ? globalThis : window);
+
+/* CSA-only static model. Source facts and high-level dependency abstractions. */
+window.PtoCsaModel = Object.freeze({
+  "objects": {
+    "rank": {
+      "id": "rank",
+      "label": "Rank",
+      "kind": "rank",
+      "topic": "gather",
+      "what": "一个 decode_csa_test 实例绑定一个物理 device。",
+      "why": "Rank 同时拥有本地 query token、全流 KV 副本与一部分 O Group 权重。",
+      "data": "TP=2；默认每 Rank 32 requests × 8 tokens = 256 tokens。",
+      "how": "l3_decode_csa 对输入取 [rank]，传 tp_rank=rank、device=rank。",
+      "source": [
+        [
+          "decode_csa.py",
+          624,
+          751
+        ],
+        [
+          "config.py",
+          242,
+          245
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "pre": {
+      "id": "pre",
+      "label": "HC Pre / RMSNorm",
+      "kind": "op",
+      "topic": "gather",
+      "what": "HC Pre 混合多路 hidden，再做 Attention RMSNorm。",
+      "why": "为两条 Projection 数据路径提供一致的归一化输入。",
+      "data": "x_hc [T,4,4096] FP32 → x_normed_t [T,4096] BF16。",
+      "how": "两个 pl.scope：HC Pre 与 RMSNorm；RoPE 准备另有 rope_tid。",
+      "source": [
+        [
+          "decode_csa.py",
+          216,
+          274
+        ]
+      ],
+      "sem": "sem:norm"
+    },
+    "local": {
+      "id": "local",
+      "label": "x_normed_t",
+      "kind": "tensor",
+      "topic": "gather",
+      "what": "当前 Rank 的归一化 token 行。",
+      "why": "Q Projection 与 Indexer query 只服务本地 token，不需要把 Q 扩成全组行。",
+      "data": "[T,4096] BF16；T 为运行时本地 token 数，默认容量 256。",
+      "how": "进入 AllGather，同时作为 Q Projection 和 Indexer 的 local 输入。",
+      "source": [
+        [
+          "decode_csa.py",
+          273,
+          318
+        ],
+        [
+          "decode_csa.py",
+          374,
+          381
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "gather": {
+      "id": "gather",
+      "label": "Token AllGather",
+      "kind": "comm",
+      "topic": "gather",
+      "what": "每个 Rank 收到按 source rank 排序的整组 token 行。",
+      "why": "KV 和 Compressor 必须处理全组 token，维持每个 Rank 的 Cache 状态。",
+      "data": "[T,D] × 2 → 每 Rank 一份 [2T,D]；默认 [512,4096]。",
+      "how": "Push / Put → payload wait → readback → completion wait → signal retire。",
+      "source": [
+        [
+          "decode_csa.py",
+          276,
+          288
+        ],
+        [
+          "decode_cp_token_allgather.py",
+          79,
+          182
+        ]
+      ],
+      "sem": "sem:comm"
+    },
+    "full": {
+      "id": "full",
+      "label": "x_normed_full",
+      "kind": "tensor",
+      "topic": "gather",
+      "what": "AllGather 后的 rank-major 完整 token stream。",
+      "why": "两路 Compressor 与 KV Projection 消费同一组行；不是仅收到对端 shard。",
+      "data": "[KV_T_DYN,4096] BF16，TP=2 等长输入时 KV_T=2T。",
+      "how": "行 [0,T) 来自 Rank 0；[T,2T) 来自 Rank 1。",
+      "source": [
+        [
+          "decode_csa.py",
+          276,
+          288
+        ],
+        [
+          "decode_cp_token_allgather.py",
+          91,
+          103
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "q": {
+      "id": "q",
+      "label": "Q Projection",
+      "kind": "op",
+      "topic": "gather",
+      "what": "本地 x_normed_t 生成 Q 与供 Indexer 使用的量化 qr。",
+      "why": "保持 query token 的 Rank-local 归属。",
+      "data": "q [T,64,512] BF16；qr [T,1024] INT8；qr_scale [T,1] FP32。",
+      "how": "读取 local RoPE；调用位于 AllGather 后的 scope，不能据 local 输入推断它与 AllGather 已重叠。",
+      "source": [
+        [
+          "decode_csa.py",
+          290,
+          318
+        ]
+      ],
+      "sem": "sem:linear"
+    },
+    "kv": {
+      "id": "kv",
+      "label": "KV Projection",
+      "kind": "op",
+      "topic": "cache",
+      "what": "用 gathered token stream 生成 kv_full。",
+      "why": "各 Rank 为全组请求更新原始 KV Cache。",
+      "data": "kv_full [2T,512] BF16；使用 full-stream RoPE。",
+      "how": "kv_proj_rope(x_normed_full, …, kv_full, late_dep)。",
+      "source": [
+        [
+          "decode_csa.py",
+          298,
+          320
+        ]
+      ],
+      "sem": "sem:linear"
+    },
+    "write": {
+      "id": "write",
+      "label": "Original KV Writeback",
+      "kind": "op",
+      "topic": "cache",
+      "what": "把 kv_full 写入 Original KV Cache。",
+      "why": "slot mapping 将当前 token 对齐到请求的分页 Cache。",
+      "data": "ori_slot_mapping [2T]；只写非负 slot。",
+      "how": "csa_cache_writeback SPMD；每个 Block 负责 8 个 token。产生 ori_cache_write_tid。",
+      "source": [
+        [
+          "decode_csa.py",
+          322,
+          334
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "original": {
+      "id": "original",
+      "label": "Original KV Cache",
+      "kind": "state",
+      "topic": "cache",
+      "what": "保留未压缩的近期 KV 数据。",
+      "why": "Sparse Attention 的滑动窗口分支使用它。",
+      "data": "[N_ori,128,1,512] BF16；N_ori 为动态分页块数。",
+      "how": "由 KV Writeback 更新；window_swa_indices 指定 Attention 读取项。",
+      "source": [
+        [
+          "decode_csa.py",
+          188,
+          198
+        ],
+        [
+          "decode_csa.py",
+          322,
+          334
+        ],
+        [
+          "decode_csa.py",
+          383,
+          392
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "main": {
+      "id": "main",
+      "label": "Main Compressor",
+      "kind": "op",
+      "topic": "cache",
+      "what": "对 gathered stream 做 ratio-4 压缩并更新压缩 Cache。",
+      "why": "为较长上下文提供压缩 KV；与 Original Writeback 是两个依赖分支。",
+      "data": "compress_state FP32；cmp_kv BF16；状态按 request 组织。",
+      "how": "compressor_ratio4 返回 cmp_cache_write_tid；与 ori_cache_write_tid 在 cache_ready_dep 汇合。",
+      "source": [
+        [
+          "decode_csa.py",
+          336,
+          361
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "compressed": {
+      "id": "compressed",
+      "label": "Compressed KV Cache",
+      "kind": "state",
+      "topic": "cache",
+      "what": "Main Compressor 维护的主 Attention 压缩 KV。",
+      "why": "Indexer 返回的 Top-k 用于 Sparse Attention 的压缩检索分支。",
+      "data": "[N_cmp,128,1,512] BF16；cmp_block_table [B,CMP_MAX_BLOCKS]。",
+      "how": "压缩写入完成与 Original 写入完成后，Sparse Attention 才能读取。",
+      "source": [
+        [
+          "decode_csa.py",
+          189,
+          191
+        ],
+        [
+          "decode_csa.py",
+          352,
+          361
+        ],
+        [
+          "decode_csa.py",
+          383,
+          392
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "idxcomp": {
+      "id": "idxcomp",
+      "label": "Indexer Compressor",
+      "kind": "op",
+      "topic": "cache",
+      "what": "为索引检索生成独立的量化 Cache。",
+      "why": "索引特征与主 Attention KV 不同，不能把两个 Cache 画成同一数据。",
+      "data": "idx_kv_cache INT8；idx_kv_scale FP32；inner_compress_state FP32。",
+      "how": "消费 x_normed_full；产生 idx_cache_write_tid，显式传入 Indexer。",
+      "source": [
+        [
+          "decode_csa.py",
+          363,
+          381
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "indexcache": {
+      "id": "indexcache",
+      "label": "Indexer KV Cache",
+      "kind": "state",
+      "topic": "cache",
+      "what": "用于 Indexer 打分的压缩量化索引。",
+      "why": "它帮助选择压缩 token，本身不是 Sparse Attention 使用的主 KV 值。",
+      "data": "[N_idx,128,1,128] INT8 + [N_idx,128,1,1] FP32 scale。",
+      "how": "Indexer Compressor 写；Indexer 读；需 idx_cache_write_tid。",
+      "source": [
+        [
+          "decode_csa.py",
+          192,
+          194
+        ],
+        [
+          "decode_csa.py",
+          365,
+          381
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "indexer": {
+      "id": "indexer",
+      "label": "Indexer",
+      "kind": "op",
+      "topic": "cache",
+      "what": "本地 query 与索引 Cache 打分，输出 Top-k 索引。",
+      "why": "在主 Attention 前选出压缩上下文。",
+      "data": "idx_topk [T,512] INT32；idx_topk_scores [T,512] FP32。",
+      "how": "读取 x_normed_t、qr、qr_scale；等待 idx_cache_write_tid。",
+      "source": [
+        [
+          "decode_csa.py",
+          220,
+          221
+        ],
+        [
+          "decode_csa.py",
+          374,
+          392
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "ready": {
+      "id": "ready",
+      "label": "Cache Ready",
+      "kind": "sync",
+      "topic": "cache",
+      "what": "Original 与 Main 压缩 Cache 的写入汇合点。",
+      "why": "不能只等其中一路就让 Attention 读取 KV。",
+      "data": "task_dummy(deps=[ori_cache_write_tid, cmp_cache_write_tid])。",
+      "how": "Indexer 另有自己的 idx_cache_write_tid；三种依赖不要合成一个虚构的全局 barrier。",
+      "source": [
+        [
+          "decode_csa.py",
+          352,
+          381
+        ]
+      ],
+      "sem": "sem:gate"
+    },
+    "attention": {
+      "id": "attention",
+      "label": "Sparse Attention",
+      "kind": "op",
+      "topic": "output",
+      "what": "本地 Q 对 Original 窗口和 Top-k Compressed KV 执行稀疏 Attention。",
+      "why": "query 归属仍是本地 token；输出随后按 O Group 重新分配。",
+      "data": "输入 q、kv_cache、cmp_kv、idx_topk；输出分块 m/l/o。",
+      "how": "等待 cache_ready_dep；产出 qk_tid、attn_rope_tid。",
+      "source": [
+        [
+          "decode_csa.py",
+          383,
+          393
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "group": {
+      "id": "group",
+      "label": "Attention Groups",
+      "kind": "tensor",
+      "topic": "output",
+      "what": "将 64 个 Attention Head 分成 8 个 O Group。",
+      "why": "O Projection 权重按 Group 分配，因此要从 token-local 转为 group-local。",
+      "data": "每 Group 8 Heads × 512 = 4096；每 Rank 负责 4 Groups。",
+      "how": "destination_rank = global_group // LOCAL_O_GROUPS。",
+      "source": [
+        [
+          "decode_csa.py",
+          118,
+          120
+        ],
+        [
+          "decode_csa.py",
+          395,
+          410
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "publish": {
+      "id": "publish",
+      "label": "Merge / Pack / Publish",
+      "kind": "comm",
+      "topic": "output",
+      "what": "合并 Sparse 分块结果，完成归一化与输出 RoPE，然后按 Group 发布。",
+      "why": "把本地 token 的所有 Head 结果发送给各 O Group 的目标 Rank。",
+      "data": "attention_grouped [8×T_PAD,4096] BF16；目标为 attention_window。",
+      "how": "csa_merge_pack_publish 的 deps=[qk_tid,attn_rope_tid]；Put 与 Notify 在生产者中融合。",
+      "source": [
+        [
+          "decode_csa.py",
+          395,
+          479
+        ]
+      ],
+      "sem": "sem:comm"
+    },
+    "window": {
+      "id": "window",
+      "label": "attention_window",
+      "kind": "tensor",
+      "topic": "output",
+      "what": "每个目标 Rank 的 Group-major 接收窗口。",
+      "why": "目标 Rank 要收齐自己 4 个 Groups 中来自两个 source Rank 的 token。",
+      "data": "[LOCAL_O_GROUPS×GROUP_T_PAD,4096]；默认 [2048,4096] BF16。",
+      "how": "target_row = local_group×GROUP_T_PAD + source_rank×local_t + token_offset。",
+      "source": [
+        [
+          "decode_csa.py",
+          446,
+          477
+        ],
+        [
+          "decode_o_proj.py",
+          56,
+          76
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "a2a": {
+      "id": "a2a",
+      "label": "All-to-All Completion",
+      "kind": "comm",
+      "topic": "output",
+      "what": "完成已在 Merge / Publish 发起的 Group 重分布。",
+      "why": "这不是另一次重复发送：o_group_a2a 等待、读回并回收已发布窗口。",
+      "data": "attention_local_groups [4,2T_PAD,4096] BF16；默认 [4,512,4096]。",
+      "how": "publish_dep → peer signal wait → local gather → completion / signal retire。",
+      "source": [
+        [
+          "decode_csa.py",
+          481,
+          489
+        ],
+        [
+          "decode_o_proj.py",
+          269,
+          335
+        ]
+      ],
+      "sem": "sem:comm"
+    },
+    "oproj": {
+      "id": "oproj",
+      "label": "O Projection",
+      "kind": "op",
+      "topic": "output",
+      "what": "当前 Rank 用自己的 4 个 O Groups 权重计算所有 token 的部分输出。",
+      "why": "分组权重贡献需要跨 Rank 相加，才能恢复各 token 的完整 hidden。",
+      "data": "wo_a [4,1024,4096]；wo_b [4096,4096] INT8；partial [2T,4096]。",
+      "how": "o_proj_reduce_scatter 内对 owner token slices 组织计算；内部子算子本轮合并展示。",
+      "source": [
+        [
+          "decode_csa.py",
+          490,
+          498
+        ],
+        [
+          "decode_o_proj.py",
+          457,
+          503
+        ]
+      ],
+      "sem": "sem:linear"
+    },
+    "rs": {
+      "id": "rs",
+      "label": "ReduceScatter",
+      "kind": "comm",
+      "topic": "output",
+      "what": "把每个 token owner 的部分输出送回 owner，做 FP32 跨 Rank 累加。",
+      "why": "既有 reduce 也有 scatter，不能简化成仅将 token 切开。",
+      "data": "attn_out [T,4096] BF16；o_window 中按来源 Rank 排列 partial。",
+      "how": "Put / Notify → peer wait → owner 对来源 Rank 累加 → completion / retire。",
+      "source": [
+        [
+          "decode_o_proj.py",
+          606,
+          697
+        ],
+        [
+          "decode_csa.py",
+          490,
+          498
+        ]
+      ],
+      "sem": "sem:comm"
+    },
+    "post": {
+      "id": "post",
+      "label": "HC Post",
+      "kind": "op",
+      "topic": "output",
+      "what": "将本地 Attention 输出与 HC residual 混合，形成 x_out。",
+      "why": "恢复当前 Rank 的本地 token 输出边界。",
+      "data": "x_out [T,4,4096] FP32。",
+      "how": "HC Post 在输出 Projection / ReduceScatter 的 scope 之后。",
+      "source": [
+        [
+          "decode_csa.py",
+          500,
+          503
+        ]
+      ],
+      "sem": "sem:norm"
+    },
+    "push": {
+      "id": "push",
+      "label": "Put to both Ranks",
+      "kind": "comm",
+      "topic": "gather",
+      "what": "每个 source Rank 向所有目标窗口写自己的行。",
+      "why": "保证消费者读取已发布的数据或状态。",
+      "data": "dst row = source_rank × local_t",
+      "how": "16 个 Push workers；每 worker 发送完成后通知对端。",
+      "source": [
+        [
+          "decode_cp_token_allgather.py",
+          95,
+          118
+        ]
+      ],
+      "sem": "sem:comm"
+    },
+    "payload": {
+      "id": "payload",
+      "label": "Payload Wait",
+      "kind": "sync",
+      "topic": "gather",
+      "what": "等待 peer 的 payload 发布。",
+      "why": "保证消费者读取已发布的数据或状态。",
+      "data": "expected = PUSH_WORKERS = 16",
+      "how": "deps=[_push_tid]；每个 peer signal 达到阈值后放行。",
+      "source": [
+        [
+          "decode_cp_token_allgather.py",
+          120,
+          131
+        ]
+      ],
+      "sem": "sem:gate"
+    },
+    "readback": {
+      "id": "readback",
+      "label": "Readback / Retire",
+      "kind": "sync",
+      "topic": "gather",
+      "what": "读回整组行并完成两阶段 signal epoch。",
+      "why": "保证消费者读取已发布的数据或状态。",
+      "data": "group_rows=TP_SIZE × local_rows",
+      "how": "readback deps=[_push_tid,_payload_wait_tid]；完成通知后回收计数。",
+      "source": [
+        [
+          "decode_cp_token_allgather.py",
+          133,
+          182
+        ]
+      ],
+      "sem": "sem:gate"
+    },
+    "rope": {
+      "id": "rope",
+      "label": "RoPE Dependency",
+      "kind": "sync",
+      "topic": "cache",
+      "what": "连接预处理与后续 Projection / Compressor 的任务依赖。",
+      "why": "保证消费者读取已发布的数据或状态。",
+      "data": "late_dep = task_dummy(deps=[rope_tid])",
+      "how": "仅表示 Task dependency，未表达运行耗时。",
+      "source": [
+        [
+          "decode_csa.py",
+          234,
+          274
+        ],
+        [
+          "decode_csa.py",
+          298,
+          310
+        ]
+      ],
+      "sem": "sem:gate"
+    },
+    "rows0": {
+      "id": "rows0",
+      "label": "Rank 0 rows · [0,T)",
+      "kind": "tensor",
+      "topic": "gather",
+      "what": "完整 Tensor 中来自 Rank 0 的行段。",
+      "why": "两路 Compressor 与 KV Projection 消费同一组行；不是仅收到对端 shard。",
+      "data": "[T,4096] BF16；在 rank-major 结果中占 [0,T)。",
+      "how": "这是逻辑行段；未表达物理地址或存储连续性。",
+      "source": [
+        [
+          "decode_csa.py",
+          276,
+          288
+        ],
+        [
+          "decode_cp_token_allgather.py",
+          91,
+          103
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "rows1": {
+      "id": "rows1",
+      "label": "Rank 1 rows · [T,2T)",
+      "kind": "tensor",
+      "topic": "gather",
+      "what": "完整 Tensor 中来自 Rank 1 的行段。",
+      "why": "两路 Compressor 与 KV Projection 消费同一组行；不是仅收到对端 shard。",
+      "data": "[T,4096] BF16；在 rank-major 结果中占 [T,2T)。",
+      "how": "两个目标 Rank 都得到这两段；不是各取一半。",
+      "source": [
+        [
+          "decode_csa.py",
+          276,
+          288
+        ],
+        [
+          "decode_cp_token_allgather.py",
+          91,
+          103
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "group0": {
+      "id": "group0",
+      "label": "Groups 0–3 → Rank 0",
+      "kind": "tensor",
+      "topic": "output",
+      "what": "当前 source Rank 生成的前四个 O Groups。",
+      "why": "O Projection 权重按 Group 分配，因此要从 token-local 转为 group-local。",
+      "data": "4 Groups × 本地 T token 行 × O_GROUP_IN=4096。",
+      "how": "destination_rank=global_group//4；Rank 0 还会接收另一个 source Rank 的这些 Group。",
+      "source": [
+        [
+          "decode_csa.py",
+          118,
+          120
+        ],
+        [
+          "decode_csa.py",
+          395,
+          410
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "group1": {
+      "id": "group1",
+      "label": "Groups 4–7 → Rank 1",
+      "kind": "tensor",
+      "topic": "output",
+      "what": "当前 source Rank 生成的后四个 O Groups。",
+      "why": "O Projection 权重按 Group 分配，因此要从 token-local 转为 group-local。",
+      "data": "4 Groups × 本地 T token 行 × O_GROUP_IN=4096。",
+      "how": "destination_rank=global_group//4；Rank 1 还会接收另一个 source Rank 的这些 Group。",
+      "source": [
+        [
+          "decode_csa.py",
+          118,
+          120
+        ],
+        [
+          "decode_csa.py",
+          395,
+          410
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "mainstate": {
+      "id": "mainstate",
+      "label": "compress_state · FP32",
+      "kind": "tensor",
+      "topic": "cache",
+      "what": "Main Compressor 持续维护的每请求压缩状态。",
+      "why": "为较长上下文提供压缩 KV；与 Original Writeback 是两个依赖分支。",
+      "data": "[N_state,MAIN_STATE_BLOCK_SIZE,2048] FP32；2048=2×COFF×HEAD_DIM。",
+      "how": "通过 compress_state_block_table 和 state_slot_mapping 寻址；状态并不是主 KV Cache。",
+      "source": [
+        [
+          "decode_csa.py",
+          336,
+          361
+        ]
+      ],
+      "sem": "sem:attention"
+    },
+    "innerstate": {
+      "id": "innerstate",
+      "label": "inner_compress_state · FP32",
+      "kind": "tensor",
+      "topic": "cache",
+      "what": "Indexer Compressor 独立维护的每请求状态。",
+      "why": "索引特征与主 Attention KV 不同，不能把两个 Cache 画成同一数据。",
+      "data": "[N_inner,INNER_STATE_BLOCK_SIZE,512] FP32；512=2×COFF×IDX_HEAD_DIM。",
+      "how": "它与 Main Compressor 的状态分开，不能误画成共享同一压缩缓冲。",
+      "source": [
+        [
+          "decode_csa.py",
+          363,
+          381
+        ]
+      ],
+      "sem": "sem:attention"
+    }
+  },
+  "topics": {
+    "gather": "Local → Gathered",
+    "cache": "Cache / Compressor / Indexer",
+    "output": "Attention Output Redistribution"
+  },
+  "kindLabels": {
+    "op": "计算",
+    "tensor": "数据",
+    "state": "持久状态",
+    "comm": "通信",
+    "sync": "同步 / 控制",
+    "rank": "Rank"
+  },
+  "sourceBase": "../../Data/DeepseekV4/deepseek_v4_flash_dspark/",
+  "facts": {
+    "tp": 2,
+    "localCapacity": 256,
+    "groupCapacity": 512,
+    "hidden": 4096,
+    "heads": 64,
+    "headDim": 512,
+    "groups": 8,
+    "localGroups": 4
+  },
+  "sourceNote": "本地源码静态关系；位置表达依赖层级，不表达耗时。T 为每 Rank 的运行时 token 数；数字 Shape 使用默认容量 T=256。",
+  "relations": {
+    "pipeline": [
+      [
+        "pre",
+        "gather"
+      ],
+      [
+        "pre",
+        "q"
+      ],
+      [
+        "gather",
+        "q",
+        "sync"
+      ],
+      [
+        "gather",
+        "kv"
+      ],
+      [
+        "gather",
+        "main"
+      ],
+      [
+        "gather",
+        "idxcomp"
+      ],
+      [
+        "kv",
+        "write"
+      ],
+      [
+        "write",
+        "ready",
+        "sync"
+      ],
+      [
+        "main",
+        "ready",
+        "sync"
+      ],
+      [
+        "idxcomp",
+        "indexer",
+        "sync"
+      ],
+      [
+        "q",
+        "indexer"
+      ],
+      [
+        "q",
+        "attention"
+      ],
+      [
+        "ready",
+        "attention",
+        "sync"
+      ],
+      [
+        "indexer",
+        "attention"
+      ],
+      [
+        "attention",
+        "publish",
+        "sync"
+      ],
+      [
+        "publish",
+        "a2a",
+        "sync"
+      ],
+      [
+        "a2a",
+        "oproj"
+      ],
+      [
+        "oproj",
+        "rs",
+        "comm"
+      ],
+      [
+        "rs",
+        "post"
+      ]
+    ],
+    "cache": [
+      [
+        "local",
+        "q"
+      ],
+      [
+        "full",
+        "kv"
+      ],
+      [
+        "full",
+        "main"
+      ],
+      [
+        "full",
+        "idxcomp"
+      ],
+      [
+        "kv",
+        "write"
+      ],
+      [
+        "write",
+        "original"
+      ],
+      [
+        "main",
+        "compressed"
+      ],
+      [
+        "idxcomp",
+        "indexcache"
+      ],
+      [
+        "write",
+        "ready",
+        "sync"
+      ],
+      [
+        "main",
+        "ready",
+        "sync"
+      ],
+      [
+        "idxcomp",
+        "indexer",
+        "sync"
+      ],
+      [
+        "indexcache",
+        "indexer"
+      ],
+      [
+        "q",
+        "indexer"
+      ],
+      [
+        "q",
+        "attention"
+      ],
+      [
+        "original",
+        "attention"
+      ],
+      [
+        "compressed",
+        "attention"
+      ],
+      [
+        "ready",
+        "attention",
+        "sync"
+      ],
+      [
+        "indexer",
+        "attention"
+      ],
+      [
+        "rope",
+        "kv",
+        "sync"
+      ],
+      [
+        "rope",
+        "main",
+        "sync"
+      ],
+      [
+        "rope",
+        "idxcomp",
+        "sync"
+      ],
+      [
+        "rope",
+        "indexer",
+        "sync"
+      ]
+    ]
+  }
+});
+
+/* CSA compute graph. Each child range is checked against the local implementation. */
+(function (global) {
+  'use strict';
+  const facts=global.PtoCsaModel.objects;
+  const root='decode_csa.py';
+  const ranges={
+    'decode_csa.py':2079,'hc_pre.py':467,'hc_post.py':239,'rmsnorm.py':233,
+    'decode_cp_token_allgather.py':331,'qkv_proj_rope.py':1176,
+    'decode_compressor_ratio4.py':608,'decode_indexer_compressor.py':689,
+    'decode_indexer.py':1336,'decode_sparse_attn_csa.py':819,'decode_o_proj.py':775
+  };
+  const src=(file,start,end)=>({file,ranges:[{start,end}],symbols:[]});
+  const factSrc=key=>{const [file,start,end]=facts[key].source.find(([f])=>f===root)||facts[key].source[0];return src(file,start,end);};
+  const P=(inputs=['default'],outputs=['default'])=>({inputs:Object.fromEntries(inputs.map(x=>[x,{}])),outputs:Object.fromEntries(outputs.map(x=>[x,{}]))});
+  const base=(id,type,name,description,source,ports=P())=>({id,type,name,description,source,ports,provenance:[{kind:'fact',origin:'source',fields:[]}]});
+  const op=(id,name,description,source,ins=['default'],outs=['default'])=>({...base(id,'operation',name,description,source,P(ins,outs)),operation:{semantics:description,category:'compute',api:[]}});
+  const data=(id,name,description,source,shape,dtype,options={})=>{
+    const n=base(id,'data',name,description,source);
+    n.data={role:options.role||'intermediate',granularity:'tensor',entity:id,...(shape?{shape:{allocated:shape}}:{}),...(dtype?{dtype}:{}),...(options.symbol?{symbol:options.symbol}:{}),...(options.storage?{storage:{space:options.storage}}:{})};
+    if(options.producer)n.data.producer=options.producer;
+    if(options.consumers)n.data.consumers=options.consumers;
+    const facts=['shape','dtype','symbol'].filter(k=>k in n.data).map(k=>'data.'+k);
+    const resolved=['role','granularity','entity','storage'].filter(k=>k in n.data).map(k=>'data.'+k);
+    n.provenance=[...(facts.length?[{kind:'fact',origin:`${source.file}:${source.ranges[0].start}–${source.ranges[0].end}`,fields:facts}]:[]),{kind:'resolved',origin:'CSA 静态数据流',fields:resolved,note:'节点角色、存储归类及 Producer / Consumer 由源码调用和读写关系整理。'}];
+    return n;
+  };
+  const state=(id,name,description,source,options={})=>{
+    const n=base(id,'state',name,description,source);
+    n.state={initial:options.initial||'跨 Decode Step 保留的已有内容',update:description,...(options.dtype?{dtype:options.dtype}:{}),...(options.shape?{shape:{allocated:options.shape}}:{}),...(options.storage?{storage:{space:options.storage}}:{}),...(options.feedback?{feedback:options.feedback}:{}),granularity:options.granularity||'request'};
+    const facts=['dtype','shape'].filter(k=>k in n.state).map(k=>'state.'+k);
+    const resolved=Object.keys(n.state).filter(k=>!['dtype','shape'].includes(k)).map(k=>'state.'+k);
+    n.provenance=[...(facts.length?[{kind:'fact',origin:`${source.file}:${source.ranges[0].start}–${source.ranges[0].end}`,fields:facts}]:[]),{kind:'resolved',origin:'CSA Cache / State 生命周期',fields:resolved,note:'当前调用的写入与跨 Decode Step 留存分别表达。'}];
+    return n;
+  };
+  const E=(s,t,label,type='data',sp='default',tp='default')=>({id:`${s}>${t}:${label}`,s,t,label,type,sourcePort:sp,targetPort:tp});
+  const m=(node,port='default',relation='view')=>({node,port,relation});
+  function mod(id,name,description,source,children,links,inputs,outputs){
+    const n=base(id,'composite',name,description,source,P(Object.keys(inputs),Object.keys(outputs)));
+    n.composite={semantics:description,category:'module',api:[],subgraph:{schemaVersion:2,id:id+'-detail',nodes:children,edges:links.map(x=>E(...x)),groups:[]},portMappings:{inputs,outputs}};
+    return n;
+  }
+  const S=(a,b,c)=>src(a,b,c);
+  const hc=mod('hc-pre','HC Pre','RMS 分支和线性分支在门控处汇合，混合得到 Attention 输入；Sinkhorn 权重供 HC Post 使用。',factSrc('pre'),[
+    data('input','HC input','本地 HC 输入与后续残差。',S('hc_pre.py',49,49),['T_DYN','HC_MULT','D'],'FP32',{symbol:'x',storage:'GM',role:'input',consumers:['rms','linear','mix']}),
+    op('rms','HC RMS', '归一化 HC 输入。',S('hc_pre.py',74,92)),
+    op('linear','HC Linear','计算 HC 线性分支。',S('hc_pre.py',97,123)),
+    op('gate','Pre/Post gate','从 RMS 与线性结果计算门控。',S('hc_pre.py',132,155)),
+    op('sinkhorn','Sinkhorn combination','计算 HC 路由与组合权重。',S('hc_pre.py',159,255)),
+    op('mix','Input mix','根据门控和组合权重形成 Attention 输入。',S('hc_pre.py',258,285))
+  ],[['input','rms','HC input'],['input','linear','HC input'],['input','mix','HC input'],['rms','gate','RMS branch'],['linear','gate','linear branch'],['gate','mix','pre gate'],['rms','sinkhorn','RMS branch'],['linear','sinkhorn','linear branch']],{input:m('input')},{mixed:m('mix'),post:m('gate'),comb:m('sinkhorn')});
+  const rms=mod('rmsnorm','RMSNorm','本地 token 行的平方和、逆 RMS 与权重缩放。',factSrc('pre'),[
+    op('sum','Row square sum','按行归约平方和。',S('rmsnorm.py',34,48)),
+    op('inv','Inverse RMS','计算归一化系数。',S('rmsnorm.py',49,55)),
+    op('scale','Scale / cast','乘权重并输出 BF16 行。',S('rmsnorm.py',56,60))
+  ],[['sum','inv','row sum'],['inv','scale','inverse RMS']],{input:m('sum')},{normalized:m('scale')});
+  const gather=mod('allgather','AllGather','Put / Notify、等待、读回和 Complete 形成完整 Rank 输入。',factSrc('gather'),[
+    op('put','Put / Notify','将本地 token 行放入各 Rank 接收窗并通知。',S('decode_cp_token_allgather.py',94,118)),
+    op('wait','Wait payload','等待远端 payload 通知。',S('decode_cp_token_allgather.py',121,131)),
+    op('readback','Readback / Notify','读回各 Rank token 行并通知完成。',S('decode_cp_token_allgather.py',136,153)),
+    op('complete','Complete','等待读回确认并回收信号。',S('decode_cp_token_allgather.py',155,182))
+  ],[['put','wait','remote payload','control'],['wait','readback','payload ready','control'],['readback','complete','readback notified','control']],{local:m('put')},{full:m('readback'),done:m('complete','default','control')});
+  const q=mod('q','Q Projection','本地输入生成 Q 和 Indexer query；RoPE 使用本地位置。',factSrc('q'),[
+    op('seed','Q low-rank seed','计算 Q 低秩投影。',S('qkv_proj_rope.py',271,300)),
+    op('norm','Q RMS / quant','归一化并量化 Q 中间结果。',S('qkv_proj_rope.py',309,368)),
+    op('matmul','Q projection','投影至 Q heads。',S('qkv_proj_rope.py',375,420)),
+    op('rope','Q dequant / RoPE','反量化、head 归一化并应用 RoPE。',S('qkv_proj_rope.py',421,553))
+  ],[['seed','norm','low-rank Q'],['norm','matmul','quantized Q'],['matmul','rope','Q heads']],{local:m('seed'),position:m('rope')},{q:m('rope'),qr:m('norm'),qr_scale:m('norm')});
+  const kv=mod('kv','KV Projection','从 AllGather 完整输入投影 KV，归一化并应用 RoPE。',factSrc('kv'),[
+    op('project','KV projection','计算 KV 低秩投影。',S('qkv_proj_rope.py',577,608)),
+    op('norm-rope','KV norm / RoPE','归一化 KV 并应用位置旋转。',S('qkv_proj_rope.py',616,760))
+  ],[['project','norm-rope','KV projection']],{full:m('project'),position:m('norm-rope')},{kv:m('norm-rope')});
+  const write=mod('write','Original KV Writeback','将原始 KV 写入 Original Cache 并返回写入 Task ID。',factSrc('write'),[
+    op('address','Cache slot','按请求和位置定位 Original Cache 槽位。',S(root,321,327)),
+    op('commit','KV cache write','写入原始 KV，产生 ori_cache_write_tid。',S(root,328,334))
+  ],[['address','commit','slot']],{kv:m('commit'),slot:m('address')},{cache:m('commit'),tid:m('commit','default','control')});
+  const main=mod('main','Main Compressor','投影、池化和状态提交分支；归一化、RoPE 后写入 Compressed Cache。',factSrc('main'),[
+    op('projection','Compressor projection','压缩输入投影。',S('decode_compressor_ratio4.py',110,136)),
+    op('pool','Temporal pool','与已有状态合并并池化。',S('decode_compressor_ratio4.py',145,215)),
+    op('commit','State commit','提交池化状态与长度。',S('decode_compressor_ratio4.py',221,233)),
+    op('norm','Compressed norm','归一化压缩 KV。',S('decode_compressor_ratio4.py',235,256)),
+    op('rope','Compressed RoPE','对压缩 K 应用 RoPE。',S('decode_compressor_ratio4.py',258,277)),
+    op('write','Compressed write','写入 Main Compressed KV Cache。',S('decode_compressor_ratio4.py',279,287))
+  ],[['projection','pool','projected KV'],['projection','commit','projection state'],['pool','commit','pooled state','control'],['pool','norm','pooled KV'],['norm','rope','normalized KV'],['rope','write','compressed KV']],{full:m('projection'),state:m('pool'),slot:m('write')},{cache:m('write'),tid:m('write','default','control'),state:m('commit')});
+  const idxcomp=mod('idxcomp','Indexer Compressor','独立的 Indexer KV 压缩、状态提交和 Cache 写入。',factSrc('idxcomp'),[
+    op('projection','Indexer projection','Indexer KV 投影。',S('decode_indexer_compressor.py',115,142)),
+    op('pool','Indexer pool','与已有状态合并并池化。',S('decode_indexer_compressor.py',151,225)),
+    op('commit','Indexer state commit','提交 Indexer 压缩状态。',S('decode_indexer_compressor.py',231,244)),
+    op('norm-rope','Indexer norm / RoPE','归一化并旋转 Indexer K。',S('decode_indexer_compressor.py',246,294)),
+    op('rotate','Indexer layout rotate','转换缓存布局。',S('decode_indexer_compressor.py',296,304)),
+    op('write','Indexer cache write','写入独立 Indexer KV Cache 与 Scale。',S('decode_indexer_compressor.py',306,335),['default'],['cache','scale','tid'])
+  ],[['projection','pool','projected KV'],['projection','commit','projection state'],['pool','commit','pooled state','control'],['pool','norm-rope','pooled KV'],['norm-rope','rotate','rotated K'],['rotate','write','index KV']],{full:m('projection'),state:m('pool'),slot:m('write')},{cache:m('write','cache'),scale:m('write','scale'),tid:m('write','tid','control'),state:m('commit')});
+  const topk=mod('topk','Hierarchical Top-k','逐叶得分、组内归约和 query 归并，选出候选位置。',S('decode_indexer.py',429,622),[
+    op('score','Cache score / weighting','读取 Indexer Cache 与 Scale，计算 query 分数并应用权重。',S('decode_indexer.py',480,597),['query','weight','cache','scale','ready']),
+    op('leaf','Leaf Top-k','对已计算分数执行叶级 Top-k。',S('decode_indexer.py',176,224)),
+    op('group','Group wave Top-k','合并各叶候选。',S('decode_indexer.py',228,312)),
+    op('query-merge','Query merge Top-k','跨组归并 query 候选。',S('decode_indexer.py',316,426))
+  ],[['score','leaf','weighted scores'],['leaf','group','leaf candidates'],['group','query-merge','group candidates']],{query:m('score','query'),weight:m('score','weight'),cache:m('score','cache'),scale:m('score','scale'),ready:m('score','ready','control')},{positions:m('query-merge')});
+  const indexer=mod('indexer','Indexer / Top-k','本地 query 与权重分支汇合后，读取 Indexer Cache 并分层筛选。',factSrc('indexer'),[
+    op('q-proj','Indexer Q projection','从本地 qr 与 qr_scale 生成 Indexer query。',S('decode_indexer.py',651,681),['qr','scale']),
+    op('q-rope','Indexer Q RoPE','对 query 应用 RoPE。',S('decode_indexer.py',682,721)),
+    op('q-rotate','Indexer Q rotate','变换 query 布局。',S('decode_indexer.py',722,759)),
+    op('weight','Weight projection','由本地输入生成 Indexer 权重。',S('decode_indexer.py',761,797)),
+    topk
+  ],[['q-proj','q-rope','query'],['q-rope','q-rotate','rotated query'],['q-rotate','topk','quantized query','data','default','query'],['weight','topk','weights','data','default','weight']],{qr:m('q-proj','qr'),qr_scale:m('q-proj','scale'),local:m('weight'),cache:m('topk','cache'),scale:m('topk','scale'),cache_tid:m('topk','ready','control')},{positions:m('topk','positions')});
+  const A=(start,end)=>S('decode_sparse_attn_csa.py',start,end);
+  const attention=mod('attention','Sparse Attention','候选规划和有效块先行；两路 Cache 填充同一 L1 KV Tile，再计算块级 QK、Softmax 与 PV partial。',factSrc('attention'),[
+    data('window-indices','Window indices','窗口 KV 的页映射和有效位置输入。',A(108,108),['T_DYN','WIN'],'INT32',{symbol:'window_swa_indices',role:'input',storage:'GM',consumers:['plan','window']}),
+    data('position-ids','Position IDs','当前 token 位置用于候选有效性和窗口边界。',A(112,112),['T_DYN',1],'INT32',{symbol:'position_ids',role:'input',storage:'GM',consumers:['plan','window']}),
+    data('cmp-block-table','Compressed block table','将压缩槽位映射到物理 Cache 页。',A(110,110),['B_DYN','CMP_MAX_BLOCKS'],'INT32',{symbol:'cmp_block_table',role:'input',storage:'GM',consumers:['selected']}),
+    op('plan','Candidate planning','校验 Top-k 压缩槽位、生成窗口与压缩位置 bias 及 valid_block_mask。当前 32 个独立的 8-token 向量块与 1,280 标量压缩绑在同一单核 pl.at(CORE_GROUP) 作用域内，导致 71/72 核空转。',A(138,180),['positions','default']),
+    data('cmp-sparse-indices','cmp_sparse_indices','有效压缩槽位，-1 表示无效。',A(139,158),['T_DYN','CMP_TOPK'],'INT32',{symbol:'cmp_sparse_indices',storage:'GM',producer:'plan',consumers:['selected']}),
+    data('valid-block-mask','valid_block_mask','窗口块恒有效；压缩块由候选 mask 决定。当前仅在 sparse_attn_csa 内部消费，未作为输出边传给下游 csa_merge_pack_publish。',A(140,167),['T_DYN','SPARSE_BLOCKS'],'INT32',{symbol:'valid_block_mask',storage:'GM',producer:'plan',consumers:['order','dispatch','invalid-block']}),
+    data('sparse-bias','sparse_bias','有效位置加 0、无效位置加 NEG_INF 的 QK bias。',A(138,180),['T_DYN','PADDED_TOPK'],'FP32',{symbol:'sparse_bias',storage:'GM',producer:'plan',consumers:['score']}),
+    op('order','Valid-first ordering','Pass 1 按 (token, sb) 行主序将非空块写入 qk_order，Pass 2 追加 53–54% 无效块；该入队顺序在下游 24-Lane 步长分配中触发奇偶偏斜（详见 Assignment 视图），先写 SB1–4 再写 SB0 可在不改图拓扑的前提下 bit-exact 消除。',A(182,196)),
+    data('qk-order','qk_order','按有效块优先排列的 token × sparse-block 工作索引队列；本身不区分 SB0 与 CMP 块代价，mod 24 奇偶分配偏斜请在 Assignment 视图查看。',A(141,196),['QK_ITEMS'],'INT32',{symbol:'qk_order',storage:'GM',producer:'order',consumers:['dispatch']}),
+    state('qk-plan-tid','qk_plan_tid','Candidate planning 完成后，qk_pv 才可读取规划结果。',A(143,143),{initial:'规划任务未完成',granularity:'task'}),
+    op('dispatch','qk_pv task','qk_pv 依赖 qk_plan_tid 与 cache_ready_dep；24 个核组按 qk_order 领取有效或无效块。',A(208,224),['ready','plan-tid','order','valid','default'],['tid','default']),
+    op('window','Window KV Read','SB0 滑窗路径：从 Original Cache 按页边界做 2 次连续多行 DMA（拟合 ~7.8–8.4 µs/块）。',A(229,262),['cache','plan','default']),
+    op('selected','Compressed KV Read','SB1–4 压缩路径：对 128 行逐行标量查 cmp_block_table + 单行 Gather（拟合 ~36.9–40.3 µs/块，比 SB0 慢 4.4–5.1×）。',A(263,276),['cache','plan','default']),
+    data('qk-kv','qk_kv','Window 与 Compressed 两条条件路径填充同一个 L1 KV Tile。',A(224,276),['ATTN_K_TILE','HEAD_DIM'],'BF16',{symbol:'qk_kv',storage:'L1',consumers:['qk','pv']}),
+    op('q-view','Q Tile view','从 BF16 Q heads 取 QK_M_TILE 行视图。',A(203,284),['q','default']),
+    data('qk-q-tile','qk_q_tile','Q heads 的 BF16 Tensor View。',A(284,284),['QK_M_TILE','HEAD_DIM'],'BF16',{symbol:'qk_q_tile',role:'input-view',producer:'q-view',consumers:['qk']}),
+    op('qk','QK Matmul','Q Tile 与同一个 KV Tile 转置相乘，得到 FP32 原始分数。',A(285,285)),
+    data('qk-raw','qk_raw','QK Matmul 的 FP32 块分数。',A(285,285),['QK_M_TILE','ATTN_K_TILE'],'FP32',{symbol:'qk_raw',producer:'qk',consumers:['score']}),
+    op('score','Scale + Bias','乘 SOFTMAX_SCALE 后广播加 sparse_bias 当前块。',A(286,289)),
+    data('qk-scores','qk_scores','缩放且加无效位置 bias 的 FP32 块分数。',A(289,289),['QK_M_TILE','ATTN_K_TILE'],'FP32',{symbol:'qk_scores',producer:'score',consumers:['row-max','exp']}),
+    op('row-max','Row Max','逐行求当前块的最大值。',A(290,290)),
+    data('qk-mi','qk_mi','当前块的逐行 softmax 最大值。',A(290,290),['QK_M_TILE',1],'FP32',{symbol:'qk_mi',producer:'row-max',consumers:['exp','partial-write']}),
+    op('exp','Exponential','计算 exp(qk_scores - qk_mi)，尚未除以行和。',A(293,293)),
+    data('qk-exp','qk_exp','块内未归一化 FP32 指数权重。',A(293,293),['QK_M_TILE','ATTN_K_TILE'],'FP32',{symbol:'qk_exp',producer:'exp',consumers:['row-sum','cast']}),
+    op('row-sum','Row Sum','逐行求未归一化指数权重之和。',A(294,294)),
+    data('qk-li','qk_li','当前块的逐行指数和。',A(294,294),['QK_M_TILE',1],'FP32',{symbol:'qk_li',producer:'row-sum',consumers:['partial-write']}),
+    op('cast','BF16 cast','将未归一化指数权重舍入为 BF16。',A(295,295)),
+    data('qk-exp-bf16','qk_exp_bf16','未进行最终归一化的块内指数权重，不是最终 Probability。',A(295,295),['QK_M_TILE','ATTN_K_TILE'],'BF16',{symbol:'qk_exp_bf16',producer:'cast',consumers:['pv']}),
+    op('pv','PV Matmul','BF16 指数权重与同一个 qk_kv 相乘，输出 FP32 块 partial。',A(296,296)),
+    data('qk-oi','qk_oi','PV Matmul 的未合并 FP32 块输出。',A(296,296),['QK_M_TILE','HEAD_DIM'],'FP32',{symbol:'qk_oi',producer:'pv',consumers:['partial-write']}),
+    op('invalid-block','Invalid Block neutral','无效块跳过 QK/PV，但因 valid_block_mask 未传给下游 Merge，AIV 0 仍需为 53–54% 无效块白写 mi=-3e38、li=0、oi=0（84.4–87.1 MiB 写零）。',A(305,313)),
+    op('partial-write','H_TILE partial stores','按 H_TILE 切片写入父图现有 sparse_blk_mi / li / oi；无效块写中性值。',A(297,313),['mi','li','oi','invalid','default'],['mi','li','oi']),
+    op('rope','Inverse RoPE metadata','独立生成后续合并使用的 RoPE 元数据和 rope_tid。',A(315,346))
+  ],[
+    ['window-indices','plan','window validity'],['position-ids','plan','compressed bound'],['plan','cmp-sparse-indices','candidate slots'],['plan','valid-block-mask','block validity'],['plan','sparse-bias','additive bias'],
+    ['valid-block-mask','order','valid first'],['order','qk-order','work ordering'],['order','qk-plan-tid','qk_plan_tid','control'],['qk-plan-tid','dispatch','plan ready','control','default','plan-tid'],['qk-order','dispatch','planned items','data','default','order'],['valid-block-mask','dispatch','validity','data','default','valid'],
+    ['dispatch','window','valid block','control'],['dispatch','selected','valid block','control'],['dispatch','q-view','valid block','control'],['dispatch','invalid-block','invalid block','control'],['valid-block-mask','invalid-block','empty block'],
+    ['window-indices','window','window rows'],['position-ids','window','window length'],['cmp-sparse-indices','selected','selected slots'],['cmp-block-table','selected','physical page'],['window','qk-kv','window rows'],['selected','qk-kv','compressed rows'],
+    ['q-view','qk-q-tile','Q view'],['qk-q-tile','qk','Q Tile'],['qk-kv','qk','shared KV Tile'],['qk','qk-raw','FP32 QK'],['qk-raw','score','raw scores'],['sparse-bias','score','additive bias'],['score','qk-scores','scaled biased scores'],
+    ['qk-scores','row-max','scores'],['row-max','qk-mi','block max'],['qk-scores','exp','scores'],['qk-mi','exp','subtract max'],['exp','qk-exp','unnormalized exp'],['qk-exp','row-sum','exponentials'],['row-sum','qk-li','block sum'],['qk-exp','cast','FP32 exp'],['cast','qk-exp-bf16','BF16 exp'],
+    ['qk-exp-bf16','pv','unnormalized weight'],['qk-kv','pv','same KV Tile'],['pv','qk-oi','FP32 PV'],['qk-mi','partial-write','mi','data','default','mi'],['qk-li','partial-write','li','data','default','li'],['qk-oi','partial-write','oi','data','default','oi'],['invalid-block','partial-write','neutral mi/li/oi','control','default','invalid']
+  ],{q:m('q-view','q'),original:m('window','cache'),compressed:m('selected','cache'),positions:m('plan','positions'),ready:m('dispatch','ready','control')},{mi:m('partial-write','mi'),li:m('partial-write','li'),oi:m('partial-write','oi'),rope:m('rope'),qk_tid:m('dispatch','tid','control'),rope_tid:m('rope','default','control')});
+  // qk_plan and rope_cs remain siblings of the qk_pv SPMD scope. Move the
+  // existing block computation nodes without inventing dependencies.
+  const qkScope=new Set(['dispatch','window','selected','qk-kv','q-view','qk-q-tile','qk','qk-raw','score','qk-scores','row-max','qk-mi','exp','qk-exp','row-sum','qk-li','cast','qk-exp-bf16','pv','qk-oi','invalid-block','partial-write']);
+  const attentionGraph=attention.composite.subgraph;
+  const inside=attentionGraph.nodes.filter(node=>qkScope.has(node.id));
+  const outside=attentionGraph.nodes.filter(node=>!qkScope.has(node.id));
+  const internalEdges=attentionGraph.edges.filter(edge=>qkScope.has(edge.s)&&qkScope.has(edge.t));
+  const outerEdges=attentionGraph.edges.filter(edge=>!qkScope.has(edge.s)&&!qkScope.has(edge.t));
+  const boundaryEdges=attentionGraph.edges.filter(edge=>qkScope.has(edge.s)!==qkScope.has(edge.t));
+  const qkInputs={},qkOutputs={};
+  for(const [name,map] of Object.entries(attention.composite.portMappings.inputs))if(qkScope.has(map.node)){
+    qkInputs[name]=map;attention.composite.portMappings.inputs[name]=m('qk-pv',name,map.relation);
+  }
+  for(const [name,map] of Object.entries(attention.composite.portMappings.outputs))if(qkScope.has(map.node)){
+    qkOutputs[name]=map;attention.composite.portMappings.outputs[name]=m('qk-pv',name,map.relation);
+  }
+  boundaryEdges.forEach((edge,index)=>{
+    if(qkScope.has(edge.t)){
+      const port='boundary-in-'+index;qkInputs[port]=m(edge.t,edge.targetPort,edge.type==='control'?'control':'view');
+      outerEdges.push({...edge,t:'qk-pv',targetPort:port});
+    }else{
+      const port='boundary-out-'+index;qkOutputs[port]=m(edge.s,edge.sourcePort,edge.type==='control'?'control':'view');
+      outerEdges.push({...edge,s:'qk-pv',sourcePort:port});
+    }
+  });
+  for(const node of outside)if(node.type==='data'){
+    if(qkScope.has(node.data.producer))node.data.producer='qk-pv';
+    if(node.data.consumers)node.data.consumers=[...new Set(node.data.consumers.map(id=>qkScope.has(id)?'qk-pv':id))];
+  }
+  const qkPv=mod('qk-pv','qk_pv','一次 pl.spmd(NUM_QK_CORES) 派发；各 SPMD Block 按 qk_order 领取 Work Item，在有效或无效分支写出 partial m/l/o。',A(208,313),inside,[],qkInputs,qkOutputs);
+  qkPv.composite.subgraph.edges=internalEdges;
+  qkPv.provenance=[{kind:'fact',origin:'decode_sparse_attn_csa.py:208–313',fields:[],note:'qk_pv 的派发范围和循环分支由源码确定；Work Item 不等于 Runtime Task。'}];
+  attentionGraph.nodes=[...outside,qkPv];attentionGraph.edges=outerEdges;
+  attention.description='qk_plan 生成候选与 qk_order；qk_pv 在独立 SPMD 范围计算 partial；rope_cs 在该范围外生成合并元数据。算法的 Merge & Normalize 位于下游 csa_merge_pack_publish 任务，与 Pack / Publish 融合。';
+  attention.composite.semantics=attention.description;
+  const publish=mod('publish','Merge / Pack / Publish','同一 csa_merge_pack_publish 任务中对 partial 执行 Merge & Normalize、处理 Sink 与 inverse RoPE、按目标 Rank 打包并 Put / Notify。',factSrc('publish'),[
+    op('merge','Merge statistics','无条件遍历全部 5 个稀疏块合并 m/l/o；因上游未输出 valid_block_mask，盲读回 84.4–87.1 MiB 零值且 66–68% 压缩块循环为无效空算。',S(root,411,427),['mi','li','oi','tid']),
+    op('sink','Sink contribution','加入 Sink 分支。',S(root,429,433)),
+    op('inverse-rope','Inverse RoPE','对合并输出执行 inverse RoPE。',S(root,435,441),['context','rope']),
+    op('cast','Output cast','转换合并结果精度。',S(root,442,444)),
+    op('pack','Pack groups','按目标 O Group 打包。',S(root,445,457)),
+    op('put','Put / Notify','向目标 Rank Put，并发送就绪通知。',S(root,458,477))
+  ],[['merge','sink','merged partial'],['sink','inverse-rope','sink adjusted','data','default','context'],['inverse-rope','cast','restored result'],['cast','pack','cast heads'],['pack','put','group payload']],{mi:m('merge','mi'),li:m('merge','li'),oi:m('merge','oi'),rope:m('inverse-rope','rope'),qk_tid:m('merge','tid','control'),rope_tid:m('inverse-rope','rope','control')},{groups:m('pack'),notified:m('put','default','control')});
+  const a2a=mod('a2a','All-to-All receive','等待 Publish 通知、读回目标 Group，并回收通信信号；不重复 Put。',factSrc('a2a'),[
+    op('wait','Wait notification','等待目标 Group 已发布。',S('decode_o_proj.py',269,285)),
+    op('readback','Group readback','读取本 Rank 拥有的 Group 数据。',S('decode_o_proj.py',287,300)),
+    op('complete','Signal complete','回收完成信号。',S('decode_o_proj.py',301,335))
+  ],[['wait','readback','publish ready','control'],['readback','complete','read complete','control']],{groups:m('readback'),notified:m('wait','default','control')},{owned:m('readback'),done:m('complete','default','control')});
+  const rs=mod('rs','ReduceScatter','同一 o_proj_reduce_scatter 调用中的跨 Rank partial 发布、等待、FP32 累加与完成。',factSrc('rs'),[
+    op('publish','Publish partial','发布部分 O 投影结果。',S('decode_o_proj.py',606,640)),
+    op('wait','Wait partials','等待其他 Rank 的部分结果。',S('decode_o_proj.py',642,647)),
+    op('reduce','FP32 accumulate','将跨 Rank 部分结果累加到目标 token。',S('decode_o_proj.py',648,663)),
+    op('finish','Complete / write','回收信号并写出本地结果。',S('decode_o_proj.py',664,697))
+  ],[['publish','wait','partials sent','control'],['wait','reduce','remote partials','control'],['reduce','finish','reduced local output']],{partial:m('publish')},{reduced:m('finish')});
+  const oproj=mod('oproj','Grouped O Projection / ReduceScatter','单次 o_proj_reduce_scatter 调用：分组 O 投影后发布 partial，并跨 Rank 归约。',factSrc('oproj'),[
+    op('view','Group view','整理接收的 O Group。',S('decode_o_proj.py',474,503)),
+    op('low-rank','Low-rank O','计算低秩中间结果。',S('decode_o_proj.py',505,522)),
+    op('quant','O quantization','量化 O 投影输入。',S('decode_o_proj.py',524,556)),
+    op('projection','Grouped O matmul','按 O Group 投影。',S('decode_o_proj.py',558,574)),
+    op('dequant','O dequantization','反量化部分投影结果。',S('decode_o_proj.py',576,609)),rs
+  ],[['view','low-rank','owned groups'],['low-rank','quant','low-rank result'],['quant','projection','quantized input'],['projection','dequant','projected partial'],['dequant','rs','partial O','data','default','partial']],{owned:m('view'),receive_done:m('view','default','control')},{reduced:m('rs','reduced')});
+  const post=mod('post','HC Post','把归约后的 Attention 输出与 HC 残差、组合分支汇合。',factSrc('post'),[
+    op('weight','Post weight','计算 HC post 权重贡献。',S('hc_post.py',56,59)),
+    op('accumulate','Residual / combination','累加残差与组合分支。',S('hc_post.py',60,66),['reduced','comb','post','residual']),
+    op('store','Output store','写出 HC Post 结果。',S('hc_post.py',68,69))
+  ],[['weight','accumulate','post contribution','data','default','post'],['accumulate','store','final result']],{reduced:m('accumulate','reduced'),post:m('weight'),comb:m('accumulate','comb'),residual:m('accumulate','residual')},{output:m('store')});
+  const nodes=[
+    data('hc-input','HC input / residual','本地 HC 输入，既供 HC Pre 也供 HC Post 残差分支。',S(root,153,153),['T_DYN','HC_MULT','D'],'FP32',{symbol:'x_hc',storage:'GM',role:'input',consumers:['hc-pre']}),
+    hc,rms,
+    data('local','x_normed_t','本地归一化 token 行；Q 和 Indexer query 读取本地行。',S(root,273,275),['T_DYN','D'],'BF16',{symbol:'x_normed_t',storage:'GM',producer:'rmsnorm',consumers:['allgather','q']}),
+    gather,
+    data('full','x_normed_full','AllGather 后的完整 Rank token 行；KV 与两路 Compressor 读取。',S(root,279,289),['KV_T_DYN','D'],'BF16',{symbol:'x_normed_full',storage:'GM',producer:'allgather',consumers:['kv']}),
+    q,
+    data('q-tensor','Q heads','本地 Q heads，供 Sparse Attention 使用。',S(root,221,221),['T_DYN','H','HEAD_DIM'],'BF16',{symbol:'q',storage:'GM',producer:'q'}),
+    data('qr-tensor','Indexer qr','本地 Q 低秩量化结果，供 Indexer query 投影。',S(root,292,292),['T_DYN','Q_LORA'],'INT8',{symbol:'qr',storage:'GM',producer:'q'}),
+    data('qr-scale','Indexer qr_scale','qr 对应的反量化 scale。',S(root,293,293),['T_DYN',1],'FP32',{symbol:'qr_scale',storage:'GM',producer:'q'}),
+    kv,
+    data('kv-full','kv_full','完整输入投影的 KV，供 Original KV Writeback。',S(root,291,291),['KV_T_DYN','HEAD_DIM'],'BF16',{symbol:'kv_full',storage:'GM',producer:'kv'}),
+    write,
+    state('original','Original KV Cache','当前调用写入 Original KV；Sparse Attention 读取窗口，内容跨 Decode Step 保留。',S(root,186,186),{dtype:'BF16',shape:['ORI_BLOCK_NUM_DYN','BLOCK_SIZE',1,'HEAD_DIM'],storage:'GM',feedback:'跨 Decode Step 保留历史 KV，当前调用写入新槽位。'}),
+    main,
+    state('main-state','Main compressor state','当前调用提交池化状态，下次 Decode Step 继续读取。',S(root,174,175),{dtype:'FP32',shape:['MAIN_STATE_BLOCK_NUM_DYN','MAIN_STATE_BLOCK_SIZE','MAIN_STATE_DIM'],storage:'GM',feedback:'下一 Decode Step 的 Main Compressor 读取更新后的状态。'}),
+    state('compressed','Compressed KV Cache','当前调用写入压缩 KV；Sparse Attention 读取候选，内容跨 Decode Step 保留。',S(root,187,187),{dtype:'BF16',shape:['CMP_BLOCK_NUM_DYN','BLOCK_SIZE',1,'HEAD_DIM'],storage:'GM',feedback:'跨 Decode Step 保留历史压缩 KV，当前调用写入新槽位。'}),
+    idxcomp,
+    state('idx-state','Indexer compressor state','当前调用提交 Indexer 压缩状态，下次 Decode Step 继续读取。',S(root,184,185),{dtype:'FP32',shape:['INNER_STATE_BLOCK_NUM_DYN','INNER_STATE_BLOCK_SIZE','INNER_STATE_DIM'],storage:'GM',feedback:'下一 Decode Step 的 Indexer Compressor 读取更新后的状态。'}),
+    state('indexcache','Indexer KV Cache','当前调用写入 Indexer INT8 KV，Indexer 读取候选，内容跨 Decode Step 保留。',S(root,189,189),{dtype:'INT8',shape:['IDX_CACHE_BLOCK_NUM_DYN','BLOCK_SIZE',1,'IDX_HEAD_DIM'],storage:'GM',feedback:'跨 Decode Step 保留历史 Indexer KV。'}),
+    state('indexscale','Indexer KV Scale Cache','与 Indexer INT8 KV 配套的 FP32 Scale，当前调用写入并跨 Step 保留。',S(root,190,190),{dtype:'FP32',shape:['IDX_CACHE_BLOCK_NUM_DYN','BLOCK_SIZE',1,1],storage:'GM',feedback:'与 Indexer KV 同步保留和读取。'}),
+    indexer,
+    data('topk-positions','Top-k positions','Indexer 归并后的压缩候选位置，供 Sparse Attention 规划。',S(root,223,223),['T_DYN','IDX_TOPK'],'INT32',{symbol:'idx_topk',storage:'GM',producer:'indexer'}),
+    state('ready','cache_ready_dep','当前调用仅汇合 Original KV Writeback 与 Main Compressor 写入 Task ID。',S(root,361,361),{initial:'当前调用尚未汇合写入 Task ID',granularity:'task'}),
+    attention,
+    data('partial-mi','Attention partial max','稀疏块 softmax 最大值统计。',S('decode_sparse_attn_csa.py',204,204),['T_DYN*(H//H_TILE)*SPARSE_BLOCKS*H_TILE',1],'FP32',{symbol:'sparse_blk_mi',storage:'GM',producer:'attention'}),
+    data('partial-li','Attention partial sum','稀疏块 softmax 归一化和。',S('decode_sparse_attn_csa.py',205,205),['T_DYN*(H//H_TILE)*SPARSE_BLOCKS*H_TILE',1],'FP32',{symbol:'sparse_blk_li',storage:'GM',producer:'attention'}),
+    data('partial-oi','Attention partial output','稀疏块 PV 的未合并 FP32 输出。',S('decode_sparse_attn_csa.py',206,206),['T_DYN*(H//H_TILE)*SPARSE_BLOCKS*H_TILE','HEAD_DIM'],'FP32',{symbol:'sparse_blk_oi',storage:'GM',producer:'attention'}),
+    publish,
+    data('groups','Packed O Groups','按目标 O Group 打包的本地发送缓冲区；Publish 已执行 Put / Notify。',S(root,395,395),['O_GROUPS*LOCAL_T_PAD','O_GROUP_IN'],'BF16',{symbol:'attention_grouped',storage:'GM',producer:'publish',consumers:['a2a']}),
+    a2a,
+    data('owned-groups','Owned O Groups','目标 Rank 完成 Wait / Readback 后拥有的 O Groups。',S(root,295,295),['ATTENTION_WINDOW_ROWS','O_GROUP_IN'],'BF16',{symbol:'attention_local_flat',storage:'GM',producer:'a2a'}),
+    oproj,
+    data('reduced','Reduced attention output','O Projection 的跨 Rank partial 已累加到 token owner。',S(root,296,296),['T_DYN','D'],'BF16',{symbol:'attn_out',storage:'GM',producer:'oproj',consumers:['post']}),
+    post,
+    data('final-output','Final HC output','HC Post 写出的本地输出。',S(root,206,206),['T_DYN','HC_MULT','D'],'FP32',{symbol:'x_out',storage:'GM',role:'output',producer:'post'})
+  ];
+  const L=[
+    ['hc-input','hc-pre','HC input','data','default','input'],['hc-input','post','HC residual','data','default','residual'],
+    ['hc-pre','rmsnorm','HC mixed input','data','mixed','input'],['rmsnorm','local','x_normed_t','data','normalized'],
+    ['local','allgather','local rows','data','default','local'],['allgather','full','x_normed_full','data','full'],
+    ['local','q','local Q','data','default','local'],['full','kv','gathered KV','data','default','full'],['full','main','gathered compressor input','data','default','full'],['full','idxcomp','gathered index input','data','default','full'],
+    ['q','q-tensor','Q heads','data','q'],['q','qr-tensor','qr','data','qr'],['q','qr-scale','qr_scale','data','qr_scale'],
+    ['kv','kv-full','KV values','data','kv'],['kv-full','write','Original KV write input','data','default','kv'],
+    ['write','original','Original cache current write','state','cache'],['main','compressed','Compressed cache current write','state','cache'],['idxcomp','indexcache','Indexer KV current write','state','cache'],['idxcomp','indexscale','Indexer Scale current write','state','scale'],
+    ['main','main-state','Main state current commit','state','state'],['main-state','main','Main state next Decode Step','feedback','default','state'],
+    ['idxcomp','idx-state','Indexer state current commit','state','state'],['idx-state','idxcomp','Indexer state next Decode Step','feedback','default','state'],
+    ['write','ready','ori_cache_write_tid','control','tid'],['main','ready','cmp_cache_write_tid','control','tid'],
+    ['qr-tensor','indexer','local qr','data','default','qr'],['qr-scale','indexer','qr_scale','data','default','qr_scale'],['local','indexer','local weights','data','default','local'],
+    ['indexcache','indexer','Indexer KV read','state','default','cache'],['indexscale','indexer','Indexer Scale read','state','default','scale'],['idxcomp','indexer','idx_cache_write_tid','control','tid','cache_tid'],
+    ['indexer','topk-positions','Top-k positions','data','positions'],
+    ['q-tensor','attention','Q read','data','default','q'],['original','attention','Original window read','state','default','original'],['compressed','attention','Compressed candidate read','state','default','compressed'],['topk-positions','attention','Top-k positions','data','default','positions'],['ready','attention','cache_ready_dep','control','default','ready'],
+    ['attention','partial-mi','partial mi','data','mi'],['attention','partial-li','partial li','data','li'],['attention','partial-oi','partial oi','data','oi'],
+    ['partial-mi','publish','partial max read','data','default','mi'],['partial-li','publish','partial sum read','data','default','li'],['partial-oi','publish','partial output read','data','default','oi'],
+    ['attention','publish','RoPE metadata','data','rope','rope'],['attention','publish','qk_tid','control','qk_tid','qk_tid'],['attention','publish','attn_rope_tid','control','rope_tid','rope_tid'],
+    ['publish','groups','Packed O Groups','data','groups'],['groups','a2a','跨 Rank Put → Readback','data','default','groups'],['publish','a2a','跨 Rank Notify → Wait','control','notified','notified'],
+    ['a2a','owned-groups','Owned O Groups','data','owned'],['owned-groups','oproj','O Group input','data','default','owned'],['a2a','oproj','receive complete','control','done','receive_done'],
+    ['oproj','reduced','ReduceScatter result','data','reduced'],['reduced','post','reduced local output','data','default','reduced'],
+    ['hc-pre','post','HC post weight','data','post','post'],['hc-pre','post','HC combination','data','comb','comb'],['post','final-output','x_out','data','output']
+  ];
+  const edges=L.map(x=>E(...x));
+  edges.filter(e=>e.s==='groups'&&e.t==='a2a').forEach(e=>{e.communication='cross-rank Put / Readback';});
+  edges.filter(e=>e.s==='publish'&&e.t==='a2a').forEach(e=>{e.communication='cross-rank Notify / Wait';});
+  const stages=[
+    ['input','Input Preparation',['hc-input','hc-pre','rmsnorm','local','allgather','full','q','q-tensor','qr-tensor','qr-scale','kv','kv-full'],'pre'],
+    ['cache','KV & Index Preparation',['write','original','main','main-state','compressed','idxcomp','idx-state','indexcache','indexscale','indexer','topk-positions','ready'],'write'],
+    ['sparse','Sparse Attention',['attention','partial-mi','partial-li','partial-oi'],'attention'],
+    ['redistribute','Attention Output Redistribution',['publish','groups','a2a','owned-groups'],'publish'],
+    ['output','Output Projection',['oproj','reduced','post','final-output'],'oproj']
+  ];
+  const owner=Object.fromEntries(stages.flatMap(([id,,members])=>members.map(member=>[member,id])));
+  const stageNodes=stages.map(([id,name,members,key])=>{
+    const inner=edges.filter(e=>owner[e.s]===id&&owner[e.t]===id), inbound=edges.filter(e=>owner[e.t]===id&&owner[e.s]!==id),outbound=edges.filter(e=>owner[e.s]===id&&owner[e.t]!==id);
+    const pin=(e,side)=>`${side}:${e.id}`;
+    const ins=Object.fromEntries(inbound.map(e=>[pin(e,'t'),m(e.t,e.targetPort,e.type==='control'?'control':'view')]));
+    const outs=Object.fromEntries(outbound.map(e=>[pin(e,'s'),m(e.s,e.sourcePort,e.type==='control'?'control':'view')]));
+    const n=mod(id,name,'计算语义分组；不表示严格串行或单个执行 scope。',factSrc(key),members.map(member=>nodes.find(n=>n.id===member)),[],ins,outs);
+    n.w=260;n.h=76;
+    n.composite.category='stage';n.composite.subgraph={schemaVersion:2,id:id+'-modules',nodes:members.map(member=>nodes.find(n=>n.id===member)),edges:inner,groups:[]};
+    return n;
+  });
+  const cross=edges.filter(e=>owner[e.s]!==owner[e.t]).map(e=>({...e,id:'stage:'+e.id,s:owner[e.s],t:owner[e.t],sourcePort:`s:${e.id}`,targetPort:`t:${e.id}`}));
+  global.PTO_CSA_SEMANTIC_GRAPH={schemaVersion:2,id:'csa-compute',sourceFiles:Object.fromEntries(Object.entries(ranges).map(([file,lineCount])=>[file,{lineCount}])),constants:{H:{value:64,line:39},WIN:{value:128,line:44},IDX_TOPK:{value:512,line:46},QK_M_TILE:{value:32,line:65},ATTN_K_TILE:{value:128,line:66},NUM_QK_CORES:{value:24,line:67},SPARSE_BLOCKS:{value:5,line:79},HEAD_DIM:{value:512,line:40},H_TILE:{value:16,line:64}},runtimeDims:['T_DYN','KV_T_DYN'],nodes:stageNodes,edges:cross,groups:[]};
+  global.PTO_SEMANTIC_COMPUTATION_GRAPH.validate(global.PTO_CSA_SEMANTIC_GRAPH);
+})(window);
+
+return opened=>window.PTO_SEMANTIC_COMPUTATION_GRAPH.materialize(window.PTO_CSA_SEMANTIC_GRAPH,opened,
+ {flowLayout:true,overviewLayout:false,compactGlyphs:true,rootLayerGap:32,childLayerGap:32,branchEdgeLabels:true,centerRows:true});
+})({});
+
+</script></head><body><div class="top-actions" aria-label="页面工具"><button type="button" class="icon-button" data-liquid-glass="icon" id="theme-mode" aria-label="切换浅色模式" aria-pressed="false"><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><button type="button" class="icon-button" data-liquid-glass="icon" id="help" aria-label="图例与说明" aria-expanded="false" aria-controls="info-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor" stroke="none"/></svg></button></div><aside id="info-panel" class="info-panel" role="dialog" aria-label="图例与说明" data-liquid-glass="panel" hidden><header><h2>图例与说明</h2><button id="info-close" class="icon-button" aria-label="关闭说明">×</button></header><h3>当前观察</h3><p>层栈看模型结构；Token 表检查位置；Rank / Worker 看执行资源与当前层缓存归属。</p><h3>颜色</h3><p>蓝色：当前执行位置与缓存切片。灰色：可读历史 KV。浅灰：临时检查的位置。激活 Tensor 和缓存保留各自图元颜色。</p><h3>运行数据</h3><p>Qwen 使用 TP2 采集；DeepSeek采集文件名标记TP1/DP16。配套源码config.py默认TP4/DP4/EP16，MoE可用--ep覆盖；本次运行EP未在trace直接记录；按DSpark源码EP=ranks推断为16。上层一个Serving Worker管理16个chip执行端；图中Rank为逻辑编号，不绑定物理设备ID。Lingqu面板沿用training-demo的硬件布局模板；槽位用于组织视图，不是本次采集的实测设备放置。立方体复用结构分区，不表示实测容量或字节占比。Worker ID 与物理 Rank 的对应关系尚未记录。层序播放用于架构浏览，调用时间不分摊为层耗时。</p><h3>架构与位置</h3><p id="model-source">43 层与 SWA 128 位置窗口来自本地 Flash 配置。DeepSeek 采集使用8192个Prompt位置；Decode请求归属与位置明细未记录。</p><a href="https://huggingface.co/Qwen/Qwen3-14B/blob/main/config.json" target="_blank" rel="noopener">Qwen3-14B 官方配置 ↗</a><h3>操作</h3><p>拖拽平移，滚轮缩放。右下角控制当前可见画布；打开浮层不重置视野。</p><a href="inference-layer-stack-before-ablation.html" target="_blank">查看消融前版本 ↗</a></aside><main>
 <header class="compact-header"><h1>Layer Atlas</h1><div class="model-control"><select id="model-select" aria-label="切换模型" data-tooltip="切换模型架构与 KV 缓存"><option value="deepseek" selected>DeepSeek V4 Flash · 43 层</option><option value="v41">DeepSeek V4.1-Flash · 40 层</option><option value="qwen">Qwen3-14B · 40 层</option></select><a id="v41-entry" hidden data-preview-entry href="inference-layer-stack-v41.html">V4.1</a></div></header>
 <div class="view-dial" aria-label="模型视角">
 <button type="button" id="cycle-view" aria-label="当前视角 2.5D，点击切换 Side" data-tooltip="点击轮切：2.5D → Front → Side">
@@ -724,7 +3553,7 @@ window.INFERENCE_TRACE_DATA.run.provenanceFile=URL.createObjectURL(new Blob(["{\
 <div id="hover-preview" class="hover-preview" hidden></div>
 <div class="workspace-split"><section class="atlas-pane"><div class="view"><svg id="scene" viewBox="-352 -210 2220 1260" role="group" aria-label="DeepSeek V4 模型层栈"><g id="guides" aria-hidden="true"></g><g id="planes"></g><g id="request-links"></g><g id="request-cache" aria-label="各层 KV 缓存"></g><g id="annotation"></g><g id="side-rms" aria-hidden="true" pointer-events="none"></g><g id="flow-ports"></g></svg></div>
 
-</section></div><section id="inference-front" hidden><nav class="architecture-nav" aria-label="层内图导航"><button id="architecture-model" data-tooltip="返回模型层栈，保留当前视野">Model</button><span>›</span><span id="architecture-layer"></span><button id="architecture-prev" class="icon-button" data-tooltip="上一层" aria-label="上一层"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button id="architecture-next" class="icon-button" data-tooltip="下一层" aria-label="下一层"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button id="architecture-close" class="icon-button" data-tooltip="关闭层内图" aria-label="关闭层内图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></nav><svg id="front-graph" viewBox="0 0 800 700" width="100%" height="100%" role="group" aria-label="层内计算图"></svg></section>
+</section></div><section id="inference-front" hidden><nav class="architecture-nav" aria-label="层内图导航"><button id="architecture-model" data-tooltip="返回模型层栈，保留当前视野">Model</button><span>›</span><span id="architecture-layer"></span><button id="architecture-fold-csa" hidden>收起 CSA</button><button id="architecture-prev" class="icon-button" data-tooltip="上一层" aria-label="上一层"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button id="architecture-next" class="icon-button" data-tooltip="下一层" aria-label="下一层"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button id="architecture-close" class="icon-button" data-tooltip="关闭层内图" aria-label="关闭层内图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></nav><svg id="front-graph" viewBox="0 0 800 700" width="100%" height="100%" role="group" aria-label="层内计算图"></svg></section>
 <button id="rank-return" hidden data-tooltip="返回层栈，保留视野">返回层栈 ↗</button><aside id="kv-memory" aria-label="Rank 内存与 KV 存储"><div id="kv-memory-graphic"></div><output id="kv-memory-status" aria-live="polite"></output><button id="kv-inspect-clear" type="button" hidden data-tooltip="取消缓存检查，保留播放位置">取消检查</button></aside>
 <section id="token-workspace" aria-labelledby="token-title" hidden>
  <div id="observation-resize" role="separator" aria-label="调整观察面板高度" aria-orientation="horizontal" tabindex="0" data-tooltip="上下拖动调整高度；方向键微调；双击恢复默认高度"><span></span></div>
@@ -1673,6 +4502,7 @@ function selectRequest(index,layer=selected){
 }
 
 let playback=null;
+function csaDetailOpen(){return viewIndex===1 && modelId==='deepseek' && !atlasV41Page && kinds[ratios[selected]]==='CSA' && FlashFront.csaOpen();}
 function syncPlayback(){
  document.body.classList.toggle('atlas-playing',playback!==null);
  const label=playback===null?'播放完整请求':'暂停播放';
@@ -1692,12 +4522,21 @@ function togglePlayback(){
  function advance(now){
   lastTick??=now;
   const layered=isLayerStep(requestIndex);
-  if(now-lastTick>=(layered?(selected===lastLayer?700:65):850)){
+  const cursor=selected;
+  if(now-lastTick>=(layered?(cursor===lastLayer?700:65):850)){
    lastTick=now;
-   if(layered&&selected<lastLayer)choose(selected+1,false);
+   if(layered&&cursor<lastLayer){
+    const follow=viewIndex===1 && modelId==='deepseek' && !atlasV41Page && get('front-graph').querySelector('[data-hybrid-bounds]');
+    choose(cursor+1,false);
+    if(follow && ratios[cursor]!==ratios[selected]){
+      fitFrontGraph(true,get('front-graph').querySelector('[data-hybrid-bounds]')?.getBBox());
+      updateViewportReadout();
+    }
+   }
    else if(requestIndex<requestSteps.length-1){
     const next=requestIndex+1;
-    selectRequest(next,isLayerStep(next)?0:lastLayer);
+    const nextLayer=isLayerStep(next)?0:lastLayer;
+    selectRequest(next,nextLayer);
    }else{pausePlayback();return;}
   }
   playback=requestAnimationFrame(advance);
@@ -1860,7 +4699,7 @@ let frontDrag=null,rankGraphReturnCamera=null;
 
 function setFrontZoom(scale,anchor){
  const box=frontGraph.viewBox.baseVal;
- const next=Math.max(viewportMinZoom(),Math.min(3,scale));
+ const next=Math.max(viewportMinZoom(),Math.min(csaDetailOpen()?20:3,scale));
  const center=anchor??{x:box.x+box.width/2,y:box.y+box.height/2};
  const ratio=frontZoom/next;
  const x=center.x+(box.x-center.x)*ratio;
@@ -1870,17 +4709,20 @@ function setFrontZoom(scale,anchor){
 }
 function viewportMinZoom(){return (servingAtlas369?.active()||eplbAtlasOverlay?.active()) ? .05 : .5;}
 function boundSceneZoom(scale){return Math.max(viewportMinZoom(),Math.min((servingAtlas369?.active()||eplbAtlasOverlay?.active())?8:4,scale));}
-function fitFrontGraph(apply=true){
+function fitFrontGraph(apply=true,scope){
  const rect=frontGraph.getBoundingClientRect();if(!rect.width||!rect.height)return;
  const token=get('token-workspace');
  const safe=rankGraphOpen()?{left:12,top:12,right:12,bottom:12}:{left:innerWidth<=600?20:70,top:140,right:innerWidth<=600?30:innerWidth<=1000?210:330,bottom:(token.hidden?0:token.getBoundingClientRect().height)+(innerWidth<=600?150:100)};
  const availableWidth=Math.max(100,rect.width-safe.left-safe.right),availableHeight=Math.max(100,rect.height-safe.top-safe.bottom);
- const bounds=atlasV41Page?frontGraph.querySelector('.layer-architecture-frame rect').getBBox():{x:-10,y:-30,width:isQwen()&&paExpanded&&executionSelection.task!==null?taskGraphLayout().width+20:870,height:isQwen()&&paExpanded&&executionSelection.task!==null?taskGraphLayout().height+40:paDetailActive()?2170:750};
- const scale=(atlasV41Page ? .96 : .75)*Math.min(availableWidth/bounds.width,availableHeight/bounds.height);
+ const bounds=scope??((!isQwen()||frontGraph.querySelector("[data-csa-back]"))?frontGraph.querySelector('.layer-architecture-frame rect').getBBox():{x:-10,y:-30,width:isQwen()&&paExpanded&&executionSelection.task!==null?taskGraphLayout().width+20:870,height:isQwen()&&paExpanded&&executionSelection.task!==null?taskGraphLayout().height+40:paDetailActive()?2170:750});
+ const csaDetail=scope && frontGraph.querySelector('[data-csa-explorer]');
+ const scale=csaDetail ? .96*availableWidth/bounds.width
+   : (!isQwen() ? .96 : .75)*Math.min(availableWidth/bounds.width,availableHeight/bounds.height);
  if(!apply)return rect.width/scale;
  frontBaseWidth=rect.width/scale;frontBaseHeight=rect.height/scale;frontZoom=1;
- const cx=bounds.x+bounds.width/2;
- const cy=bounds.y+bounds.height/2-(safe.top+availableHeight/2-rect.height/2)/(scale*frontZoom);
+ const cx=bounds.x+bounds.width/2-(scope?(safe.left+availableWidth/2-rect.width/2)/scale:0);
+ const cy=csaDetail ? bounds.y+(rect.height/2-safe.top)/scale
+   : bounds.y+bounds.height/2-(safe.top+availableHeight/2-rect.height/2)/(scale*frontZoom);
  const width=frontBaseWidth/frontZoom,height=frontBaseHeight/frontZoom;
  frontGraph.setAttribute('viewBox',`${cx-width/2} ${cy-height/2} ${width} ${height}`);
 }
@@ -2070,11 +4912,11 @@ const api={tokens,rankBoard,data,memory,node,edge,wrap,render};if(typeof module!
 
 window.VisualSystem=globalThis.VisualSystem;
 
-function appendResidualGlyph(parent,x,y,width,height,label,hc=false){
+function appendResidualGlyph(parent,x,y,width,height,label){
  const group=el('g',{'data-tooltip':label,tabindex:0});
  group.style.setProperty('--residual-fill','var(--bg)');
  group.style.setProperty('--residual-ink','var(--ink)');
- group.innerHTML=window.PtoOpGlyph.renderResidual({variant:hc?'hc-merge':'add',cx:x+width/2,cy:y+height/2,diameter:height});
+ group.innerHTML=window.PtoOpGlyph.renderResidual({variant:'add',cx:x+width/2,cy:y+height/2,diameter:height});
  parent.append(group);return group;
 }
 function appendGlyph(parent,x,y,width,height,label,role){
@@ -2094,10 +4936,17 @@ const observationSizeObserver=new ResizeObserver(()=>{const panel=get('token-wor
 let servingAtlas369, eplbAtlasOverlay;
 function renderArchitectureDetail(){
  get('architecture-layer').textContent='L'+selected+' · '+model.decoder+' · '+kinds[ratios[selected]];
+ get('architecture-fold-csa').hidden=!get('front-graph').querySelector('[data-csa-explorer]');
  get('architecture-prev').disabled=selected===0;
  get('architecture-next').disabled=selected===lastLayer;
 
 }
+get('architecture-fold-csa').onclick=event=>{
+ const root=get('front-graph').querySelector('[data-node-id="attention"][aria-expanded="true"]');
+ if(!root)return;
+ root.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+ if(event.detail===0)get('front-graph').querySelector('[data-node-id="attention"]')?.focus({preventScroll:true});
+};
 get('architecture-close').onclick=()=>get('architecture-model').click();
 get('architecture-prev').onclick=()=>choose(selected-1);
 get('architecture-next').onclick=()=>choose(selected+1);
@@ -2105,6 +4954,15 @@ get('architecture-next').onclick=()=>choose(selected+1);
 get('architecture-model').onclick=()=>closeArchitecture();
 
 get('inference-front').addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();get('architecture-model').click();}});
+
+function csaControl(node,label,activate){
+ node.setAttribute('role','button');node.setAttribute('tabindex','0');
+ node.setAttribute('aria-label',label);node.dataset.tooltip=label;node.classList.add('pa-expand');
+ node.addEventListener('click',activate);
+ node.addEventListener('keydown',event=>{
+  if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();activate(event);}
+ });
+}
 function renderFront(kind) {
  if(isQwen()&&paExpanded&&executionSelection.task!==null){renderTaskGraph();return;}
  const svg=get('front-graph');
@@ -2112,7 +4970,7 @@ function renderFront(kind) {
  svg.innerHTML='<defs><marker id="front-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8" fill="#999"/></marker></defs>';
  const frame=el('g',{'data-node-id':'layer-frame',class:'layer-architecture-frame','pointer-events':'none'});
  frame.append(el('rect',{x:0,y:-20,width:850,height:paDetailActive()?2150:730,fill:'var(--plane)',stroke:'var(--line)','stroke-width':1.5}));svg.append(frame);
- svg.append(el('text',{x:18,y:7,fill:'var(--muted)','font-size':13,'pointer-events':'none'},'L'+selected+' · '+model.decoder));
+ svg.append(el('text',{'data-layer-heading':'',x:18,y:7,fill:'var(--muted)','font-size':13,'pointer-events':'none'},'L'+selected+' · '+model.decoder));
  const close=el('g',{id:'layer-frame-close',role:'button',tabindex:0,'aria-label':rankGraphOpen()?'关闭左侧计算图':'收回当前层，返回 2.5D','data-tooltip':rankGraphOpen()?'关闭左侧计算图':'返回 2.5D 层栈',class:'layer-frame-close'});
  close.append(el('rect',{x:804,y:-14,width:38,height:38,rx:19,fill:'transparent'}),el('path',{d:'M817 -1l12 12M829 -1l-12 12',fill:'none',stroke:'var(--ink)','stroke-width':1.5,'pointer-events':'none'}));
  close.addEventListener('click',()=>closeArchitecture(0));close.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();closeArchitecture(0);}});svg.append(close);
@@ -2122,7 +4980,7 @@ function renderFront(kind) {
  }));
  const glyph=(id,x,y,w,h,label,role)=>{
   let group;
-  if(role==='add'||role==='hcmerge')group=appendResidualGlyph(svg,x,y,w,h,label,role==='hcmerge');
+  if(role==='add'||role==='hcmerge')group=appendResidualGlyph(svg,x,y,w,h,label);
   else group=appendGlyph(svg,x,y,w,h,label,role);
   group.dataset.nodeId=id;
   if(role==='cache'){
@@ -2138,6 +4996,7 @@ function renderFront(kind) {
   }
   return group;
  };
+
  if(atlasV41Page){V41Atlas.front(svg,selected);servingAtlas369?.annotateFront(svg);renderArchitectureDetail();return;}
  const moduleFrame=(x,y,width,height,label)=>{
   const group=el('g',{class:'module-frame','pointer-events':'none'});
@@ -2243,66 +5102,7 @@ function renderFront(kind) {
   const mlp=svg.querySelector('[data-node-id="mlp"]');mlp.dataset.tooltip='Dense SwiGLU · intermediate 17408';mlp.setAttribute('tabindex','0');
   renderArchitectureDetail();return;
  }
- moduleFrame(30,90,760,344,'Attention 子层 · HC');moduleFrame(30,438,760,175,'FFN 子层 · HC');
- // Grouped from Design/architecture/deepseek_v4_flash_csa/model_architecture.json.
- const nodes=[
-  [(phase==='prefill'?'Prompt · 8192':'Decode · 1')+' × 4 × 4096','activation'],
-  ['Attention · HC Pre','mix'],
-  ['Attention · RMSNorm','norm'],
-  ['Query Projection / RoPE','linear'],
-  [kind+' Attention · '+(phase==='prefill'?'Prefill':'Decode'),'attention'],
-  ['Output Projection','linear'],
-  ['Attention · HC Post / 残差合并','hcmerge'],
-  ['FFN · HC Pre / RMSNorm','mix'],
-  [(selected<3?'Hash Router':'Router')+' / MoE','router'],
-  ['FFN · HC Post / 残差合并','hcmerge'],
-  ['Hidden Out · T × 4 × 4096','activation']
- ];
- const ids=['input','pre','norm','query','attention','output','post','ffnpre','moe','ffnpost','hidden'];
- const interfaces=['HC hidden state','x_mixed','归一化 hidden state','Query','Attention output','投影 output','HC Attention state','FFN hidden state','MoE output','HC hidden state'];
- // HC residual streams bypass each sublayer; post/comb are HC Pre outputs,
- // not an ordinary scalar Add. Verified decode_swa.py:182,377; moe.py:545,561.
- const residual=(d,label,x,y,attention=false)=>{
-  const path=el('path',{d,fill:'none',stroke:'var(--muted)','stroke-width':1.7,'marker-end':'url(#front-arrow)'});
-  path.append(el('title',{},label));svg.append(path);
-  const note=el('text',{x,y,fill:'var(--muted)','font-size':11,transform:`rotate(-90 ${x} ${y})`},label);
-  if(attention){path.dataset.s369Attention='';note.dataset.s369Attention='';}
-  svg.append(note);
- };
- residual('M135 61H50V409H271','HC 残差 · 4 streams',42,330,true);
- residual('M290 428V438H66V583H271','FFN 残差 · 4 streams',58,565);
- const hcParams=(d,attention=false)=>svg.append(el('path',{d,fill:'none',stroke:'var(--muted)','stroke-dasharray':'3 3','marker-end':'url(#front-arrow)',...(attention?{'data-s369-attention':''}:{})}));
- hcParams('M135 119H110V409H271',true);
- hcParams('M135 467H110V583H271');
- svg.append(el('text',{x:105,y:265,fill:'var(--muted)','font-size':10,transform:'rotate(-90 105 265)','data-s369-attention':''},'post / comb'));
- nodes.forEach(([label,role],i)=>{
-  const y=42+i*58;
-  if(i)edge('M290 '+(y-20)+'V'+y,ids[i-1],ids[i],interfaces[i-1]);
-  glyph(ids[i],135,y,310,38,label,role);
- });
-
- // Branch at the normalized input. Cache access links represent read/write.
- edge('M445 177H477V116H510','norm','kvproj','KV 分支输入');
- glyph('kvproj',510,97,250,38,'KV Projection / RoPE','linear');
- edge('M635 135V159','kvproj','raw','本步 KV');
- glyph('raw',510,159,250,38,'SWA · KV cache','cache');
- edge('M510 178H495V286H445','raw','attention','SWA 可见 KV');
- if(kind!=='SWA'){
-  const ratio=kind==='CSA'?4:128;
-  edge('M477 177V222H510','norm','compressor','压缩分支输入');
-  glyph('compressor',510,203,250,38,'KV Compressor · '+ratio+':1','compress');
-  edge('M635 241V263','compressor','compressed','压缩 KV 条目');
-  glyph('compressed',510,263,250,38,kind+' · 压缩 KV','cache');
-  edge('M510 282H481V298H445','compressed','attention','可见压缩 KV');
- }
- if(kind==='CSA'){
-  edge('M445 233H462V347H510','query','indexer','检索 Query');
-  glyph('indexer',510,328,250,38,'Lightning Indexer / Top-K','topk');
-  edge('M510 347H473V308H445','indexer','attention','Top-K 压缩位置');
- }
- // Keep the expert branches grouped in this layer view.
- const moe=svg.querySelector('[data-node-id="moe"]');
- moe.dataset.tooltip='MoE · Top-6 路由专家 + 1 共享专家';moe.setAttribute('tabindex','0');
+ FlashFront.draw(svg,kind,glyph);
  servingAtlas369?.annotateFront(svg);
  eplbAtlasOverlay?.annotateFront(svg);
  renderArchitectureDetail();
@@ -2347,7 +5147,7 @@ function render() {
   wire('M72 22H48V167H159');wire('M181 189V201H54V307H159');
   nodes.forEach(([id,y,name,role],i)=>{
    if(i)wire('M181 '+(nodes[i-1][1]+44)+'V'+y);
-   const glyph=role==='add'||role==='hcmerge'?appendResidualGlyph(face,72,y,218,44,name,role==='hcmerge'):appendGlyph(face,72,y,218,44,name,role);
+   const glyph=role==='add'||role==='hcmerge'?appendResidualGlyph(face,72,y,218,44,name):appendGlyph(face,72,y,218,44,name,role);
    glyph.dataset.nodeId=id;
    glyph.addEventListener('click',event=>{event.stopPropagation();choose(l);if(servingAtlas369?.active()!=='reuse')openArchitecture();});
   });
@@ -3583,7 +6383,7 @@ async function closeArchitecture(nextView=returnView,focusTarget=get('open-front
  if(rankGraphOpen()){setRankGraphOpen(false);return;}
  resetExecutionTask();
  if(cameraTransition||viewIndex!==1)return;
- pausePlayback();lockCamera(true);
+ pausePlayback();renderRequest();lockCamera(true);
  document.body.classList.add('camera-return');
  for(const l of layers)groups[l].style.opacity='0';
  const source=captureShared(groups[selected]);await morphShared(source,true);
@@ -3628,12 +6428,13 @@ buildRequestButtons();
 function renderRequest(){
  const step=requestSteps[requestIndex];
  const layered=isLayerStep(requestIndex);
- requestAxis.value=requestIndex*stageStride+(layered?selected:requestIndex===0?0:requestIndex===requestSteps.length-1?lastLayer:Math.floor(lastLayer/2));
- requestAxis.setAttribute('aria-valuetext',step.label+(layered?' · L'+selected:''));
- get('request-status').textContent=(layered?step.label+' · L'+selected+'　':'')+step.status;
+ const cursor=selected;
+ requestAxis.value=requestIndex*stageStride+(layered?cursor:requestIndex===0?0:requestIndex===requestSteps.length-1?lastLayer:Math.floor(lastLayer/2));
+ requestAxis.setAttribute('aria-valuetext',step.label+(layered?' · L'+cursor:''));
+ get('request-status').textContent=(layered?step.label+' · L'+cursor+'　':'')+step.status;
  requestAxis.style.setProperty('--played',100*requestAxis.value/Number(requestAxis.max)+'%');
  stepButtons.forEach((button,index)=>{
-  button.textContent=requestSteps[index].label+(index===requestIndex&&layered?' · L'+selected:'');
+  button.textContent=requestSteps[index].label+(index===requestIndex&&layered?' · L'+cursor:'');
   if(index===requestIndex)button.setAttribute('aria-current','step');
   else button.removeAttribute('aria-current');
  });
@@ -3892,6 +6693,7 @@ if(window.ServingAtlas369){
  servingAtlas369=window.ServingAtlas369.mount(atlasHost={
   capture:()=>({...captureSceneState(),rankGraph:rankGraphOpen(),inline:document.body.classList.contains('request-inspecting')}),
   available:()=>!isQwen(),
+  supportsFrontExperiments:atlasV41Page,
   ensureAvailable(){
    if(isQwen()){get('model-select').value='deepseek';get('model-select').onchange();}
   },

@@ -347,23 +347,24 @@
 
       if (!isOpen) return;
       moe.dataset.eplbMarked = '';
-      const x = narrow ? 128 : 870;
-      const y = narrow ? 715 : 340;
+      const frame = graph.querySelector('.layer-architecture-frame rect').getBBox();
+      const x = frame.x+frame.width+40;
+      const y = m.y+m.height/2-64;
       const g = group(graph, x, y);
       const startX = m.x + m.width - x;
       const startY = m.y + m.height / 2 - y;
       line(
         g,
-        narrow ? `M${startX} ${startY}H365V-15H-10V64H0` : `M${startX} ${startY}H-24V64H0`,
+        `M${startX} ${startY}H-24V64H0`,
         'eplb-wire eplb-selected-wire'
       );
       renderPanel(g);
       focus = {
         x: 12,
-        y: 22,
-        width: 1325,
+        y: y-120,
+        width: x+440,
         height: 890,
-        narrow: {x: 18, y: 40, width: 560, height: 1230}
+        narrow: {x:x-30, y:y-90, width:500, height:720}
       };
     }
 
