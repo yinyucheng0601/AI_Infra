@@ -5,7 +5,7 @@
 <title>Layer Stack · 模型推理</title>
 
 
-<link rel="stylesheet" href="inference-controls/liquid-glass.css"><link rel="stylesheet" href="inference-layer-stack.css?v=484e1a3d22b8"><!-- SHARED_HARDWARE_CSS_START --><style>/* Source Pattern rules, scoped to the physical scene. Host overrides follow. */
+<link rel="stylesheet" href="inference-controls/liquid-glass.css"><link rel="stylesheet" href="inference-layer-stack.css?v=pass-subject-1"><!-- SHARED_HARDWARE_CSS_START --><style>/* Source Pattern rules, scoped to the physical scene. Host overrides follow. */
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-sp{fill: #151515; stroke: #444444; stroke-width: calc(1.5px / var(--zk, 1)); vector-effect: non-scaling-stroke;}
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-sp.is-on{stroke: #5C5C5C;}
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-splabel{font-size: 11px; fill: #E8E8E8;}
@@ -549,6 +549,13 @@ const FlashFront = (() => {
       row(attention?'pre':'ffnpre','HC Pre · 4→1','mix');
       row(attention?'norm':'ffnnorm','RMSNorm '+(attention?'1':'2'),'norm');
       row(key,attention?kind+' Attention':'DeepSeekMoE',attention?'attention':'router',attention?'Attention':'DeepSeekMoE');
+      if(attention && kind==='CSA'){
+        const insetHeight=window.appendLayerTimingInline?.(svg,center,y) || 0;
+        if(insetHeight){
+          line(`M${center} ${previous+h} V${y-4}`);
+          y+=insetHeight+12;previous=y-h-8;
+        }
+      }
       if(expanded.has(key)){
         if(attention && kind!=='SWA'){
           hcaAttention();
@@ -860,21 +867,30 @@ function mount(root,data,options={}){
   }
   showPanel=true;help=false;render();sync();
   // Consumers must resolve physical placement separately; no inferred lane/worker identity.
-  root.dispatchEvent(new CustomEvent('trace-evidence-selection',{bubbles:true,detail:{eventId:r.id,objectRef:{scope:E.scope,id:r.id},start:r.start,end:r.end,observedWorkerId:r.track==='runtime'?r.args.worker_id??null:null,runId:r.args.run_id??null,dispatchId:r.args.dispatch_id??null,evidence:'observed-host-runtime',physicalMappingVerified:false,networkPath:null,moeCommunication:null,layerProgress:null}}));
+  root.dispatchEvent(new CustomEvent('trace-evidence-selection',{bubbles:true,detail:{eventId:r.id,objectRef:{scope:E.scope,id:r.id},start:r.start,end:r.end,observedWorkerId:r.track==='runtime'?r.args.worker_id??null:null,runId:r.args.run_id??null,dispatchId:r.args.dispatch_id??null,evidence:data.eventTracks?'synthetic':'observed-host-runtime',physicalMappingVerified:false,networkPath:null,moeCommunication:null,layerProgress:null}}));
  }
  function recordTip(r){return r.name+'\n'+ms(r.start)+' → '+ms(r.end)+' · '+ms(r.end-r.start)+'\nPID '+r.pid+' · TID '+r.tid+'\n'+Object.entries(r.args).filter(([k])=>['run_id','dispatch_id','worker_id','step_id','inv','batch_size','actual_batch','new_tokens'].includes(k)).map(([k,v])=>k+'='+v).join(' · ');}
- function mark(r,y,h,X,parent=svg,value,focusFill,segment){
+ function mark(r,y,h,X,parent=svg,value,focusFill,segment,ink){
   if(r.end<range[0]||r.start>range[1])return;
-  const state=related.get(r.id),fill=r.id===selected?'#e5df91':state==='temporal-candidate'?'#c09257':state?'#d4ce87':focusFill||'#858585';
+  const state=related.get(r.id),fill=r.id===selected?(ink?'#f4ef57':'#e5df91'):state==='temporal-candidate'?'#c09257':state?'#d4ce87':focusFill||'#858585';
   const x=X(Math.max(r.start,range[0])),w=Math.max(.7,X(Math.min(r.end,range[1]))-x);
   const task=!segment&&['scheduler','executor','orchestration','runtime','bind','runner'].includes(r.track);
   if(task){const thin=1.4*740/Math.max(1,$('.stage').clientHeight,options.minCanvasHeight||0);y+=(h-thin)/2;h=thin;}
   const group=node(parent,'g',{'data-event':r.id,tabindex:0,role:'button','aria-label':r.name+' '+ms(r.end-r.start)});
   node(group,'rect',{x,y:y-3,width:Math.max(3,w),height:h+6,fill:'transparent'});
-  node(group,'rect',{x,y,width:segment?Math.max(.7,w-2):w,height:h,rx:0,fill,opacity:selected&&!state?'.4':'1','pointer-events':'none'});
+  node(group,'rect',{x,y,width:segment?Math.max(.7,w-2):w,height:h,rx:0,fill,opacity:selected&&!state&&!ink?'.4':'1','pointer-events':'none'});
   if(segment&&w>=42){
-   const count=Math.floor((w-14)/7),label=segment.length>count?segment.slice(0,count-1)+'…':segment;
-   text(group,x+6,y+h*.68,label,'path-segment-label').setAttribute('pointer-events','none');
+   const availableWidth=w-14,barHeight=h*canvasScaleY;
+   const label=text(group,x+6,0,segment,'path-segment-label');
+   label.setAttribute('pointer-events','none');
+   if(ink)label.style.fill=state?'#111':ink;
+   let count=segment.length;
+   while(count && label.getComputedTextLength()>availableWidth){
+    label.textContent=segment.slice(0,--count)+'…';
+   }
+   const bounds=label.getBBox();
+   if(!count || bounds.height>barHeight-2)label.remove();
+   else label.setAttribute('y',y*canvasScaleY+(barHeight-bounds.height)/2-bounds.y);
   }
   control(group,()=>value||recordTip(r),onTransient);
   onTransient(group,'click',e=>{e.stopPropagation();chooseEvent(r);});
@@ -889,6 +905,13 @@ function mount(root,data,options={}){
   const close=document.createElement('button');close.className='panel-close';close.textContent='×';close.setAttribute('aria-label','关闭证据');onTransient(close,'click',()=>{showPanel=false;panel.hidden=true;hideTip();$('[data-inspect]').focus();});control(close,'关闭证据并保留视角与选择',onTransient);panel.append(close);
   const h=document.createElement('h2');panel.append(h);
   const para=value=>{const p=document.createElement('p');p.textContent=value;panel.append(p);};
+  if(data.eventTracks){
+   const r=byId.get(selected);
+   h.textContent=r?r.name:data.run.title;
+   para(data.run.sourceNote);
+   if(r){panel.dataset.eventId=r.id;para(recordTip(r));const pre=document.createElement('pre');pre.textContent=JSON.stringify(r.args,null,2);panel.append(pre);}
+   return;
+  }
   if(help){h.textContent='Trace 证据与操作';
    for(const s of ['Overview 显示完整采集，Step Detail 单独放大一组调用；两者均保持真实线性时间。滚轮缩放、拖动画布平移，底部 Overview 可定位时间。','Serving：Request Lifecycle 使用请求 ID 配对的起始与流式结束；Actual Batch Size 使用实际采集字段；Token Output 为服务端 new_tokens，不是客户端送达时间。','Host：Scheduler 属于 API 进程；Executor / WorkerProcess 属于共享服务 Worker 进程；Per-worker Runtime 使用 node.* 的 worker_id。chip child PID 序号不等于 worker_id。','Device Runner Execution：Host 侧 chip.run.runner_run 调用窗，不能据此计算芯片有效利用率或算子执行时长。','选中为浅黄填充。字段匹配 / 同线程嵌套为浅黄关联，跨层时间候选为棕橙色。Entry / Completion Skew 为时间差异，不自动判定异常。','Critical-path Impact 尚无因果证据；只展示观测尾差与末端 lane，不能把相关性解释为收益估算。','Deployment × Lingqu 接口只发送观测到的 Runtime worker_id；没有物理映射时不高亮硬件。网络路径、MoE 通信、模型 Layer 进度不由这份 Trace 驱动。'])para(s);
    const a=document.createElement('a');a.href=data.run.provenanceFile;a.textContent='数据来源与指纹';panel.append(a);control(a,'查看采集指纹和关联依据',onTransient);return;
@@ -911,6 +934,21 @@ function mount(root,data,options={}){
   const W=width,H=740,pathHeight=65;canvasScaleY=Math.max(1,height-pathHeight)/H;svg.setAttribute('viewBox','0 0 '+W+' '+height);svg.setAttribute('preserveAspectRatio','xMinYMin meet');
   const left=W<800?142:172,right=W-18,X=t=>left+(t-range[0])/(range[1]-range[0])*(right-left);
   const defs=node(svg,'defs'),clip=node(defs,'clipPath',{id:clipId});node(clip,'rect',{x:left,y:0,width:right-left,height:H});
+  const s=data.steps[stepIndex];
+  if(data.eventTracks){
+   svg.setAttribute('aria-label',data.run.title);
+   const plot=node(svg,'g',{'clip-path':'url(#'+clipId+')'});
+   data.eventTracks.forEach(({id,label,color,ink},i)=>{
+    const y=45+i*76;
+    const barHeight=Math.max(34,18/canvasScaleY);
+    text(svg,18,y+24,label,'layer');
+    node(plot,'line',{x1:left,x2:right,y1:y+barHeight,y2:y+barHeight,stroke:'#555',opacity:.4});
+    for(const r of records.filter(event=>event.track===id))mark(r,y,barHeight,X,plot,recordTip(r),color,r.name,ink);
+   });
+   for(let i=0;i<=5;i++){const t=range[0]+i*(range[1]-range[0])/5;
+    const tick=text(svg,X(t),690,t.toFixed(2)+' ms','sublabel');if(i===5)tick.setAttribute('text-anchor','end');
+   }
+  }else{
   const pathTrack=node(svg,'g',{'data-track':'critical-path'});
   const pathPlot=node(pathTrack,'g',{'clip-path':'url(#'+clipId+')'});
   const steps=mode==='detail'?[data.steps[stepIndex]]:data.steps;
@@ -986,13 +1024,15 @@ function mount(root,data,options={}){
    if(lane<0||bind.end===runner.start||runner.start<range[0]||bind.end>range[1])continue;
    node(plot,'line',{x1:X(bind.end),x2:X(runner.start),y1:410+lane*7,y2:576.5+lane*8,stroke:focusColor,'stroke-dasharray':'3 4',opacity:.7,'pointer-events':'none'});
   }
-  const s=data.steps[stepIndex],d=diagnostic(s);
+  const d=diagnostic(s);
   text(lanes,left,732,s.id+' · Entry Skew '+ms(d.entry)+'   Completion Skew '+ms(d.completion),'sublabel').setAttribute('style','fill:#e5a352');
   const span=range[1]-range[0],unit=Math.pow(10,Math.floor(Math.log10(span/6))),tick=Math.max(.001,Math.ceil(span/6/unit)*unit);
   for(let t=Math.ceil(range[0]/tick)*tick;t<=range[1];t+=tick){const x=X(t);node(svg,'line',{x1:x,x2:x,y1:697,y2:702,stroke:'#777'});text(lanes,x,713,mode==='detail'?(t-s.absoluteStart).toFixed(2)+' ms':t>=1000?(t/1000).toFixed(2)+' s':t.toFixed(tick<1?2:0)+' ms');}
+  }
+  const visibleSpan=range[1]-range[0];
   navigation.update({index:stepIndex,range});
   root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-  picker.value=s.id;stepSelector.sync();$('.view-note').textContent=(mode==='overview'?'完整采集':'相对调用起点')+' · '+ms(span);
+  picker.value=s.id;stepSelector.sync();$('.view-note').textContent=(mode==='overview'?'完整采集':'相对调用起点')+' · '+ms(visibleSpan);
   renderPanel();
  }
  function view(next){mode=next;range=mode==='overview'?[...full]:stepRange(data.steps[stepIndex]);sync();render();}
@@ -3580,14 +3620,25 @@ return opened=>window.PTO_SEMANTIC_COMPUTATION_GRAPH.materialize(window.PTO_CSA_
 <header class="lingqu-heading"><h2 id="lingqu-title">Lingqu</h2><output id="lingqu-stage-status" aria-live="polite"></output><button id="lingqu-close" class="icon-button" aria-label="收起 Lingqu 面板">×</button></header>
 <div id="lingqu-canvas"><svg id="lingqu-scene" viewBox="0 0 2240 850" role="group" aria-label="Rank 与 NPU 映射"></svg></div></section>
 <section id="trace-workspace" hidden aria-labelledby="trace-title"><div id="trace-resize" role="separator" aria-label="调整 Traceview 高度" aria-orientation="horizontal" tabindex="0"><span></span></div><header class="lingqu-heading"><h2 id="trace-title">Traceview</h2><output id="trace-status" aria-live="polite"></output><button id="trace-close" class="icon-button" aria-label="收起 Traceview">×</button></header><div id="trace-root"></div></section>
+<section id="pass-workspace" hidden aria-labelledby="pass-title">
+<div id="pass-resize" role="separator" aria-label="调整 Pass 编译高度" aria-orientation="horizontal" tabindex="0"><span></span></div>
+<header class="lingqu-heading"><h2 id="pass-title">Pass 编译 · QK-PV</h2><button type="button" id="pass-prev" class="icon-button" aria-label="上一个 Pass">‹</button><output id="pass-current" aria-live="polite"></output><button type="button" id="pass-next" class="icon-button" aria-label="下一个 Pass">›</button><button id="pass-close" class="icon-button" aria-label="收起 Pass 编译">×</button></header>
+<div id="pass-subject" data-callable="qk_pv" data-csa-node-ref="sparse/attention/qk-pv"></div>
+</section>
 <div class="inference-bottom-bar">
-<div class="observation-dock" role="group" data-liquid-glass="control" aria-label="计算与观察">
-<button id="scene-selector" type="button" aria-expanded="false" aria-controls="scene-options" data-tooltip="选择要打开的观察场景">场景<svg class="observation-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
-<div id="scene-options" role="group" aria-label="可用场景">
+<div class="observation-dock" role="group" aria-label="计算与观察">
+<button id="view-selector" class="dock-selector" data-liquid-glass="control" type="button" aria-expanded="false" aria-controls="view-options" data-tooltip="选择要打开的观察视图">视图<svg class="observation-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+<div id="view-options" class="dock-options" hidden data-liquid-glass="panel" role="group" aria-label="可用视图">
 <button id="graph-entry" type="button" aria-controls="inference-front" aria-expanded="false" data-tooltip="查看当前层的算子、数据流与缓存关系"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="5" height="6" rx="1.2"/><rect x="16" y="3" width="5" height="6" rx="1.2"/><rect x="16" y="15" width="5" height="6" rx="1.2"/><path d="M8 12h4m0-6v12m0-12h4m-4 12h4"/></svg><span>计算图</span></button>
 <button type="button" class="icon-button observation-toggle" id="token-mode" aria-label="展开或收起底部 Token / Task 观察区" data-tooltip="追踪 Token 的 KV 缓存位置，以及 Task 如何生成并分配到 Block" aria-expanded="false" aria-controls="token-workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 13h18"/><path d="M7 16.5h3m4 0h3"/></svg><span>Token / Task</span><svg class="observation-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
 <button type="button" id="lingqu-mode" class="icon-button observation-toggle" aria-label="展开或收起 Lingqu 硬件面板" data-tooltip="检查 Rank 与 NPU 的对应关系，定位派发落到哪些设备" aria-expanded="false" aria-controls="lingqu-workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span>Lingqu</span></button>
 <button id="trace-mode" class="icon-button observation-toggle" aria-label="展开或收起 Traceview" data-tooltip="沿时间轴定位 Serving 请求、调用阶段与原始执行事件" aria-expanded="false" aria-controls="trace-workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M8 12h12M4 18h14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Traceview</span></button>
+<button id="pass-mode" class="icon-button observation-toggle" aria-controls="pass-workspace" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-5 6 5 6m10-12 5 6-5 6m-4-15-2 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Pass 编译</span></button>
+</div>
+<button id="scene-selector" class="dock-selector" data-liquid-glass="control" type="button" aria-expanded="false" aria-controls="scene-options" data-tooltip="选择要打开的观察场景">场景<svg class="observation-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+<div id="scene-options" class="dock-options" hidden data-liquid-glass="panel" role="group" aria-label="可用场景">
+<button id="issue-tags" type="button" aria-pressed="true" data-tooltip="显示已有 Issue 的调查入口"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v6m0-10v1"/></svg><span>Issue 标签</span></button>
+<button id="layer-timing" aria-pressed="false" type="button" class="icon-button observation-toggle" aria-expanded="false" aria-controls="layer-timing-bars" data-tooltip="比较 Decode 全部 43 层的耗时"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 16v-4m4 4V5m4 11V9m4 7v-5"/></svg><span>耗时分析</span></button>
 </div>
 </div>
 <section class="request-progress" aria-label="完整请求进度">
@@ -4606,6 +4657,7 @@ function paintGeometry(){
  const occluded=labelIsOccluded(l);label.setAttribute('opacity',occluded?'.28':'1');label.classList.toggle('occluded',occluded);
  }
 
+ window.positionLayerTimingBars?.();
 }
 function animateGeometry(time){
  const dt=lastFrameTime?Math.min(40,time-lastFrameTime):16.7;lastFrameTime=time;
@@ -4668,12 +4720,13 @@ function applyView(index){
  if(rankPrimary&&!isQwen()){setRankView(index);return;}
  if(cameraTransition)return;
  if(index===1&&viewIndex!==1){openArchitecture();return;}
- if(viewIndex===1&&index!==1){closeArchitecture(index);return;}
+ if(viewIndex===1&&index!==1){closeArchitecture(index,get('cycle-view'),index===2);return;}
  setViewInstant(index);
 }
 function setViewInstant(index){
  if(index===1&&viewIndex!==1)architectureCamera=get('scene').getAttribute('viewBox');
  viewIndex=index;const v=viewPresets[viewIndex];
+ if(index!==1){for(const node of [...groups,...labels])node.style.removeProperty("opacity");}
  document.body.classList.toggle('front-view',v.name==='Front');
  syncFrontVisibility();
  projectionX=v.px;projectionY=v.py;layerStepY=v.stepY;
@@ -4932,7 +4985,7 @@ function appendGlyph(parent,x,y,width,height,label,role){
 }
 
 // Layer navigation does not create a second input/output inspector.
-const observationSizeObserver=new ResizeObserver(()=>{const panel=get('token-workspace'),hardware=get('lingqu-workspace'),trace=get('trace-workspace');document.documentElement.style.setProperty('--token-clearance',Math.max(panel.hidden?0:panel.getBoundingClientRect().height,hardware.hidden?0:hardware.getBoundingClientRect().height,trace.hidden?0:trace.getBoundingClientRect().height)+'px');if(!panel.hidden&&isQwen())renderExecutionWorkspace();});observationSizeObserver.observe(get('token-workspace'));observationSizeObserver.observe(get('lingqu-workspace'));observationSizeObserver.observe(get('trace-workspace'));
+const observationSizeObserver=new ResizeObserver(()=>{const panel=get('token-workspace'),hardware=get('lingqu-workspace'),trace=get('trace-workspace'),pass=get('pass-workspace');document.documentElement.style.setProperty('--token-clearance',Math.max(panel.hidden?0:panel.getBoundingClientRect().height,hardware.hidden?0:hardware.getBoundingClientRect().height,trace.hidden?0:trace.getBoundingClientRect().height,pass.hidden?0:pass.getBoundingClientRect().height)+'px');if(!panel.hidden&&isQwen())renderExecutionWorkspace();});observationSizeObserver.observe(get('token-workspace'));observationSizeObserver.observe(get('lingqu-workspace'));observationSizeObserver.observe(get('trace-workspace'));observationSizeObserver.observe(get('pass-workspace'));
 let servingAtlas369, eplbAtlasOverlay;
 function renderArchitectureDetail(){
  get('architecture-layer').textContent='L'+selected+' · '+model.decoder+' · '+kinds[ratios[selected]];
@@ -4973,7 +5026,8 @@ function renderFront(kind) {
  svg.append(el('text',{'data-layer-heading':'',x:18,y:7,fill:'var(--muted)','font-size':13,'pointer-events':'none'},'L'+selected+' · '+model.decoder));
  const close=el('g',{id:'layer-frame-close',role:'button',tabindex:0,'aria-label':rankGraphOpen()?'关闭左侧计算图':'收回当前层，返回 2.5D','data-tooltip':rankGraphOpen()?'关闭左侧计算图':'返回 2.5D 层栈',class:'layer-frame-close'});
  close.append(el('rect',{x:804,y:-14,width:38,height:38,rx:19,fill:'transparent'}),el('path',{d:'M817 -1l12 12M829 -1l-12 12',fill:'none',stroke:'var(--ink)','stroke-width':1.5,'pointer-events':'none'}));
- close.addEventListener('click',()=>closeArchitecture(0));close.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();closeArchitecture(0);}});svg.append(close);
+ close.addEventListener('click',()=>closeArchitecture(svg.dataset.timingFront ? 2 : 0));close.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();closeArchitecture(svg.dataset.timingFront ? 2 : 0);}});svg.append(close);
+ delete svg.dataset.timingFront;
  const edge=(d,source,target)=>svg.append(el('path',{
   d,fill:'none',stroke:'#999','marker-end':'url(#front-arrow)',
   ...(source&&target?{'data-source-node':source,'data-target-node':target}:{})
@@ -5105,6 +5159,7 @@ function renderFront(kind) {
  FlashFront.draw(svg,kind,glyph);
  servingAtlas369?.annotateFront(svg);
  eplbAtlasOverlay?.annotateFront(svg);
+ window.tintLayerTimingFront?.(svg);
  renderArchitectureDetail();
 
 }
@@ -5471,14 +5526,18 @@ function returnRankOverview(){
  updateViewportReadout();
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&rankPrimary&&rankDetail&&get('info-panel').hidden){e.preventDefault();returnRankOverview();}});
+const minRankZoom = 0.5;
 function zoomRank(factor){
  const svg=get('parallel-rank-scene');if(!svg)return;
- const b=svg.viewBox.baseVal,r=1/factor,cx=b.x+b.width/2,cy=b.y+b.height/2;
- svg.setAttribute('viewBox',`${cx-b.width*r/2} ${cy-b.height*r/2} ${b.width*r} ${b.height*r}`);rankSceneZoom*=factor;
+ const next=Math.max(minRankZoom,rankSceneZoom*factor);
+ if(next===rankSceneZoom)return;
+ const b=svg.viewBox.baseVal,r=rankSceneZoom/next,cx=b.x+b.width/2,cy=b.y+b.height/2;
+ svg.setAttribute('viewBox',`${cx-b.width*r/2} ${cy-b.height*r/2} ${b.width*r} ${b.height*r}`);rankSceneZoom=next;
 }
 function renderParallelRankScene(){
  syncRankDial();
- const target=get('kv-memory-graphic'),key=[rankViewIndex,rankDetail,selectedRank,document.documentElement.dataset.theme].join('/');
+ const timing=window.rankTimingSample?.();
+ const target=get('kv-memory-graphic'),key=[!!timing,rankViewIndex,rankDetail,selectedRank,document.documentElement.dataset.theme].join('/');
  get('kv-memory-status').textContent='Rank '+selectedRank+' · L'+selected+' · KV 随本分区请求维护；专家按 EP 分片';
  if(key===rankSceneKey&&get('parallel-rank-scene')){syncRankRuntime();return;}
  rankSceneKey=key;target.replaceChildren();rankSceneZoom=1;
@@ -5486,15 +5545,15 @@ function renderParallelRankScene(){
  const ink='var(--ink)',muted='var(--muted)';
  const title=(x,y,t,size=18)=>el('text',{x,y,fill:ink,'font-size':size},t);
  const activate=(g,id)=>{g.dataset.rankId=id;g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-pressed',String(selectedRank===id));g.dataset.tooltip='Rank '+id+' · DP'+id+' / TP1 · EP组0';g.onclick=()=>focusRank(id,g);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focusRank(id,g);}};};
- svg.append(title(30,30,rankDetail?'':'同一组 16 Rank · Attention：TP1 / DP16 · MoE：EP16'));
+ svg.append(title(30,30,timing?'L36 CSA · TP8':rankDetail?'':'同一组 16 Rank · Attention：TP1 / DP16 · MoE：EP16'));
  {
   const coords=[],original=sourceRankRenderer(rankViews[rankViewIndex],selectedRank);
   const world=el('g',{}),links=el('g',{'data-rank-links':rankRelation});world.append(links);
-  for(const id of (rankDetail?[selectedRank]:Array.from({length:16},(_,i)=>i))){
+  for(const id of (rankDetail?[selectedRank]:Array.from({length:timing?.length ?? 16},(_,i)=>i))){
    const [x,y]=rankDetail?[537,325]:original.position(id),group=el('g',{transform:`translate(${x} ${y}) scale(.36) translate(-440 0)`});
-   group.innerHTML=original.draw(id);group.insertBefore(el('g',{'data-rank-live':id}),group.querySelector('.rank-band-name'));group.querySelectorAll('title').forEach(n=>n.remove());if(rankDetail)group.querySelectorAll('.rank-band-name').forEach(n=>n.remove());group.querySelectorAll('.rank-wall-label text,.rank-external-label text').forEach((n,i)=>{if(i===1)n.textContent='Attention TP1 · DP '+id+' · EP '+id;});activate(group,id);world.append(group);coords.push(original.anchor(id));
+   group.innerHTML=original.draw(id);group.insertBefore(el('g',{'data-rank-live':id}),group.querySelector('.rank-band-name'));group.querySelectorAll('title').forEach(n=>n.remove());if(rankDetail)group.querySelectorAll('.rank-band-name').forEach(n=>n.remove());group.querySelectorAll('.rank-wall-label text,.rank-external-label text').forEach((n,i)=>{if(i===1)n.textContent=timing?'TP '+id:'Attention TP1 · DP '+id+' · EP '+id;});activate(group,id);world.append(group);coords.push(original.anchor(id));
   }
-  if(rankDetail){
+  if(rankDetail && !timing){
    // Adapter labels only: source geometry remains unchanged. Band heights are
    // layout units, not captured byte allocation; no capacity values are shown.
    const detail=el('g',{'data-rank-content':selectedRank});
@@ -5509,12 +5568,16 @@ function renderParallelRankScene(){
    detail.append(el('text',{x:736,y:lastLabelY+30,fill:muted,'font-size':9,'data-rank-runtime':''}));
    world.append(detail);
   }
-  svg.append(world);target.append(svg);const b=world.getBBox();svg.setAttribute('viewBox',`${b.x-170} ${b.y-230} ${b.width+340} ${b.height+460}`);
+  svg.append(world);target.append(svg);
+  if(timing)world.querySelectorAll('[data-rank-id]').forEach(group=>window.labelRankTiming(group,Number(group.dataset.rankId)));
+  if(timing && rankDetail && selectedRank===4)window.appendRankInvestigation(world);
+  const b=world.getBBox();svg.setAttribute('viewBox',`${b.x-170} ${b.y-230} ${b.width+340} ${b.height+460}`);
+  if(timing)svg.setAttribute('viewBox',`${b.x-70} ${b.y-100} ${b.width+140} ${b.height+165}`);
   svg.firstElementChild.setAttribute('x',b.x);svg.firstElementChild.setAttribute('y',b.y-50);
  }
  if(!svg.isConnected)target.append(svg);
  syncRankRuntime();
- svg.onwheel=e=>{e.preventDefault();zoomRank(e.deltaY<0?1.1:1/1.1);updateViewportReadout();};
+ svg.onwheel=e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?svg.clientHeight:1);zoomRank(Math.exp(-Math.max(-160,Math.min(160,delta))*.0015));updateViewportReadout();};
  svg.onpointerdown=e=>{
   if(e.button!==0)return;const start={x:e.clientX,y:e.clientY,b:svg.getAttribute('viewBox').split(' ').map(Number)};let moved=false;
   const move=v=>{const dx=v.clientX-start.x,dy=v.clientY-start.y;if(!moved&&Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.setPointerCapture(e.pointerId);}const r=svg.getBoundingClientRect();svg.setAttribute('viewBox',`${start.b[0]-dx*start.b[2]/r.width} ${start.b[1]-dy*start.b[3]/r.height} ${start.b[2]} ${start.b[3]}`);};
@@ -5563,7 +5626,7 @@ function renderLingquPanel(){
  svg.dataset.request=requestIndex;svg.dataset.layer=selected;
 }
 // Invocation selection does not imply a physical rank or per-layer timestamp.
-let traceView=null,traceSyncing=false,traceStageKey=null;
+let traceData=null,traceView=null,traceSyncing=false,traceStageKey=null;
 function traceStageGroups(index){
  const step=dsRequestSteps[index];if(!step?.profile)return [];
  const ordinal=dsRequestSteps.slice(0,index+1).filter(s=>s.phase===step.phase).length;
@@ -5571,21 +5634,46 @@ function traceStageGroups(index){
 }
 function traceIndexForGroup(id){return dsRequestSteps.findIndex((s,i)=>traceStageGroups(i).some(g=>g.id===id));}
 function syncTracePanel(){
- if(!traceView||traceSyncing||isQwen()||get('trace-workspace').hidden||traceStageKey===requestIndex)return;
+ if(traceData?.eventTracks||!traceView||traceSyncing||isQwen()||get('trace-workspace').hidden||traceStageKey===requestIndex)return;
  traceStageKey=requestIndex;const groups=traceStageGroups(requestIndex);traceSyncing=true;
  try{if(groups.length){traceView.setStep(groups[0].id);traceView.setRange([Math.max(0,groups[0].absoluteStart-2),groups.at(-1).absoluteEnd+2]);}get('trace-status').textContent=groups.length?requestSteps[requestIndex].label+' · '+groups.map(g=>g.id).join(' / '):'采集结束';}finally{traceSyncing=false;}
 }
-function setTracePanel(open){
- open=!!open&&!isQwen();get('trace-workspace').hidden=!open;get('trace-mode').setAttribute('aria-expanded',String(open));if(!open)return;
- for(const id of ['token','lingqu']){get(id+'-workspace').hidden=true;get(id+'-mode').setAttribute('aria-expanded','false');}
- if(!traceView){traceSyncing=true;traceView=TraceEvidenceView.mount(get('trace-root'),INFERENCE_TRACE_DATA,{syncHash:false,minCanvasHeight:740,onContextChange:state=>{
- if(traceSyncing)return;const index=traceIndexForGroup(state.step);if(index>=0&&index!==requestIndex){traceSyncing=true;traceStageKey=index;try{selectRequest(index,selected);}finally{traceSyncing=false;}}get('trace-status').textContent=state.step;
- }});traceSyncing=false;}syncTracePanel();
+function setPassPanel(open){
+ if(open){
+  setTracePanel(false);
+  for(const id of ['token','lingqu']){
+   get(id+'-workspace').hidden=true;
+   get(id+'-mode').setAttribute('aria-expanded','false');
+  }
+ }
+ get('pass-workspace').hidden=!open;
+ get('pass-mode').setAttribute('aria-expanded',String(open));
+ if(!open)return;
+ const subject=get('pass-subject');
+ if(!get('pass-subject-script')){
+  const script=document.createElement('script');
+  script.id='pass-subject-script';script.src='pass-view/subject.min.js?v=qkpv-subject-ub-inline-3';
+  subject.textContent='正在加载编译图…';
+  script.onerror=()=>{subject.textContent='编译图加载失败，重新打开可重试';script.remove();};
+  document.body.append(script);
+ }
 }
-get('trace-mode').onclick=()=>setTracePanel(get('trace-workspace').hidden);
+get('pass-mode').onclick=()=>setPassPanel(get('pass-workspace').hidden);
+get('pass-close').onclick=()=>{setPassPanel(false);get('view-selector').focus();};
+function setTracePanel(open,data=INFERENCE_TRACE_DATA){
+ if(!get('pass-workspace').hidden)setPassPanel(false);
+ open=!!open&&!isQwen();get('trace-workspace').hidden=!open;get('trace-mode').setAttribute('aria-expanded',String(open));
+ if(traceView && (traceData!==data || (!open && traceData?.eventTracks))){traceView.destroy();traceView=null;traceData=null;traceStageKey=null;}
+ if(!open)return;
+ for(const id of ['token','lingqu']){get(id+'-workspace').hidden=true;get(id+'-mode').setAttribute('aria-expanded','false');}
+ if(!traceView){traceData=data;traceSyncing=true;traceView=TraceEvidenceView.mount(get('trace-root'),data,{syncHash:false,minCanvasHeight:data.eventTracks?260:740,onContextChange:state=>{
+ if(traceSyncing||traceData?.eventTracks)return;const index=traceIndexForGroup(state.step);if(index>=0&&index!==requestIndex){traceSyncing=true;traceStageKey=index;try{selectRequest(index,selected);}finally{traceSyncing=false;}}get('trace-status').textContent=state.step;
+ }});traceSyncing=false;}if(data.eventTracks)get('trace-status').textContent='Decode Step 384 · L36 · R0 / R4 · QK-PV';else syncTracePanel();
+}
+get('trace-mode').onclick=()=>setTracePanel(get('trace-workspace').hidden,window.layerTimingTraceData?.()||INFERENCE_TRACE_DATA);
 get('trace-close').onclick=()=>{setTracePanel(false);get('trace-mode').focus();};
 get('trace-root').addEventListener('trace-evidence-selection',event=>{
- if(traceSyncing)return;const record=INFERENCE_TRACE_DATA.evidence.records.find(r=>r.id===event.detail.eventId);
+ if(traceSyncing||traceData?.eventTracks)return;const record=INFERENCE_TRACE_DATA.evidence.records.find(r=>r.id===event.detail.eventId);
  const exact=dsRequestSteps.findIndex(s=>s.profile&&record&&Math.abs(s.profile.startUs/1000-record.start)<.002&&Math.abs((s.profile.startUs+s.profile.durationUs)/1000-record.end)<.002);
  const direct=INFERENCE_TRACE_DATA.steps.filter(g=>g.rawEventIds.includes(event.detail.eventId));
  const related=new Set(traceView.getState().related.map(pair=>pair[0]));const candidates=INFERENCE_TRACE_DATA.steps.filter(g=>g.rawEventIds.some(id=>related.has(id)));
@@ -5596,8 +5684,14 @@ get('trace-root').addEventListener('trace-evidence-selection',event=>{
  get('trace-status').textContent=traceView.getState().step+' · '+event.detail.eventId+(event.detail.observedWorkerId!==null?' · Worker '+event.detail.observedWorkerId:'');
 });
 function resizeTrace(height){get('trace-workspace').style.setProperty('--trace-height',Math.max(260,Math.min(innerHeight-170,height))+'px');}
-get('trace-resize').onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();const h=e.currentTarget,y=e.clientY,height=get('trace-workspace').getBoundingClientRect().height;h.setPointerCapture(e.pointerId);const move=e=>resizeTrace(height+y-e.clientY),done=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',done);h.removeEventListener('pointercancel',done);};h.addEventListener('pointermove',move);h.addEventListener('pointerup',done);h.addEventListener('pointercancel',done);};
-get('trace-resize').onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();resizeTrace(get('trace-workspace').getBoundingClientRect().height+(e.key==='ArrowUp'?20:-20));}};
+function bindWorkspaceResize(handle,workspace,resize){
+handle.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();const h=e.currentTarget,y=e.clientY,height=workspace.getBoundingClientRect().height;h.setPointerCapture(e.pointerId);const move=e=>resize(height+y-e.clientY),done=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',done);h.removeEventListener('pointercancel',done);};h.addEventListener('pointermove',move);h.addEventListener('pointerup',done);h.addEventListener('pointercancel',done);};
+handle.onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();resize(workspace.getBoundingClientRect().height+(e.key==='ArrowUp'?20:-20));}};
+}
+bindWorkspaceResize(get('trace-resize'),get('trace-workspace'),resizeTrace);
+bindWorkspaceResize(get('pass-resize'),get('pass-workspace'),height=>{
+ get('pass-workspace').style.height=Math.max(260,Math.min(innerHeight-170,height))+'px';
+});
 
 function setLingquPanel(open){
  get('lingqu-workspace').hidden=!open;get('lingqu-mode').setAttribute('aria-expanded',String(open));
@@ -5614,6 +5708,7 @@ get('lingqu-resize').onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e
 
 function syncRankRuntime(){
  const svg=get('parallel-rank-scene');if(!svg)return;
+ if(window.rankTimingSample?.()){get('kv-memory-status').textContent='L36 · Decode · TP8';return;}
  const renderer=sourceRankRenderer(rankViews[rankViewIndex],selectedRank);
  svg.querySelectorAll('[data-rank-live]').forEach(g=>{g.innerHTML=renderer.live(Number(g.dataset.rankLive));g.dataset.layer=selected;g.dataset.position=positions[phase];});
  const runtime=svg.querySelector('[data-rank-runtime]');
@@ -6379,11 +6474,19 @@ async function openArchitecture(){
  document.querySelectorAll('#dial-cube path').forEach((p,i)=>p.setAttribute('d',viewPresets[1].cube[i]));
  await morphShared(source);lockCamera(false);get('layer-frame-close')?.focus();
 }
-async function closeArchitecture(nextView=returnView,focusTarget=get('open-front')){
+async function closeArchitecture(nextView=returnView,focusTarget=get('open-front'),direct=false){
  if(rankGraphOpen()){setRankGraphOpen(false);return;}
  resetExecutionTask();
  if(cameraTransition||viewIndex!==1)return;
- pausePlayback();renderRequest();lockCamera(true);
+ pausePlayback();renderRequest();
+ if(direct){
+  document.body.classList.remove('request-inspecting');
+  get('request-links').style.opacity='';
+  setViewInstant(nextView);
+  if(nextView===returnView && architectureCamera)zoomScene.setAttribute('viewBox',architectureCamera);
+  focusTarget.focus();return;
+ }
+ lockCamera(true);
  document.body.classList.add('camera-return');
  for(const l of layers)groups[l].style.opacity='0';
  const source=captureShared(groups[selected]);await morphShared(source,true);
@@ -6544,44 +6647,7 @@ function stripNativeTips(root){
 }
 stripNativeTips(document.body);
 new MutationObserver(records=>{for(const record of records){if(record.type==='attributes')stripNativeTips(record.target);else for(const node of record.addedNodes)stripNativeTips(node);}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['title']});
-const sceneSelector=get('scene-selector');
-const sceneOptions=get('scene-options');
-const compactScenes=matchMedia('(max-width: 1220px)');
-function closeSceneSelector(restoreFocus=false){
- sceneSelector.setAttribute('aria-expanded','false');
- if(restoreFocus)sceneSelector.focus();
-}
-sceneSelector.onclick=()=>{
- if(sceneSelector.getAttribute('aria-expanded')==='true'){closeSceneSelector();return;}
- sceneSelector.setAttribute('aria-expanded','true');
- sceneOptions.querySelector('button:not([hidden])')?.focus();
-};
-sceneOptions.addEventListener('click',event=>{
- if(compactScenes.matches&&event.target.closest('button'))closeSceneSelector(sceneOptions.contains(document.activeElement));
-});
-document.addEventListener('pointerdown',event=>{
- if(!event.target.closest('.observation-dock'))closeSceneSelector();
-});
-document.querySelector('.observation-dock').addEventListener('keydown',event=>{
- if(event.key==='Escape'&&sceneSelector.getAttribute('aria-expanded')==='true'){
-  event.preventDefault();event.stopPropagation();closeSceneSelector(true);
- }
-});
-function syncSceneOptions(){
- const dock=sceneSelector.parentElement;
- if(compactScenes.matches){
-  dock.removeAttribute('data-liquid-glass');
-  sceneSelector.setAttribute('data-liquid-glass','control');
-  sceneOptions.setAttribute('data-liquid-glass','panel');
- }else{
-  sceneSelector.removeAttribute('data-liquid-glass');
-  sceneOptions.removeAttribute('data-liquid-glass');
-  dock.setAttribute('data-liquid-glass','control');
- }
- closeSceneSelector();
-}
-compactScenes.addEventListener('change',syncSceneOptions);
-syncSceneOptions();
+
 
 const tip=document.createElement('div');tip.id='ui-tooltip';tip.role='tooltip';tip.hidden=true;document.body.append(tip);
 function showTip(event){
@@ -6634,7 +6700,8 @@ function captureSceneState(){
   view:viewIndex,returnView,architectureCamera,returnProjection,rankPrimary,rank:selectedRank,rankView:rankViewIndex,rankDetail,rankOverviewCamera,rankOverviewZoom,
   cameras:{scene:get('scene').getAttribute('viewBox'),front:get('front-graph').getAttribute('viewBox'),rank:get('parallel-rank-scene')?.getAttribute('viewBox')},
   zoom:{scene:sceneZoom,front:frontZoom,rank:rankSceneZoom,frontBaseWidth,frontBaseHeight},playing:playback!==null,
-  trace:!get('trace-workspace').hidden,traceHeight:get('trace-workspace').style.getPropertyValue('--trace-height'),traceState:traceView?.getState(),lingqu:!get('lingqu-workspace').hidden,lingquHeight:get('lingqu-workspace').style.getPropertyValue('--lingqu-height'),panel:!get('token-workspace').hidden,panelHeight:get('token-workspace').style.getPropertyValue('--observation-height'),
+  pass:!get('pass-workspace').hidden,passHeight:get('pass-workspace').style.height,
+  trace:!traceData?.eventTracks&&!get('trace-workspace').hidden,traceHeight:get('trace-workspace').style.getPropertyValue('--trace-height'),traceState:traceView?.getState(),lingqu:!get('lingqu-workspace').hidden,lingquHeight:get('lingqu-workspace').style.getPropertyValue('--lingqu-height'),panel:!get('token-workspace').hidden,panelHeight:get('token-workspace').style.getPropertyValue('--observation-height'),
   observationMode,paExpanded,executionSelection:{...executionSelection},mappingTask,taskReturnCamera,paReturnCamera,
   inspectedToken,inspectedRange,cacheFocus};
 }
@@ -6658,18 +6725,35 @@ function restoreSceneState(state){
  inspectedToken=state.inspectedToken??null;inspectedRange=Array.isArray(state.inspectedRange)?state.inspectedRange:null;cacheFocus=state.cacheFocus??null;
  get('token-workspace').hidden=!state.panel;get('token-mode').setAttribute('aria-expanded',String(!!state.panel));
  get('lingqu-workspace').hidden=!state.lingqu;get('lingqu-mode').setAttribute('aria-expanded',String(!!state.lingqu));if(state.lingqu)get('token-workspace').hidden=true;if(state.lingquHeight)get('lingqu-workspace').style.setProperty('--lingqu-height',state.lingquHeight);
+ if(state.pass){setPassPanel(true);if(state.passHeight)get('pass-workspace').style.height=state.passHeight;}
  if(state.trace){setTracePanel(true);if(state.traceHeight)resizeTrace(parseFloat(state.traceHeight));if(state.traceState){traceSyncing=true;try{traceView.setStep(state.traceState.step);if(state.traceState.selected)traceView.selectEvent(state.traceState.selected);traceView.setRange(state.traceState.range);}finally{traceSyncing=false;}}}
   if(state.panelHeight)resizeObservationPanel(parseFloat(state.panelHeight));
  setViewInstant(integer(state.view,2));returnView=integer(state.returnView,2);architectureCamera=state.architectureCamera||architectureCamera;
  const back=viewPresets[returnView];returnProjection=state.returnProjection?.positions?.length===layers.length?state.returnProjection:{px:back.px,py:back.py,stepY:back.stepY,positions:layers.map(l=>({x:170+l*layerStepX,y:365-l*back.stepY}))};
  selectedRank=integer(state.rank,isQwen()?1:15);rankViewIndex=integer(state.rankView,3);rankDetail=!!state.rankDetail;rankOverviewCamera=state.rankOverviewCamera||null;rankOverviewZoom=Number(state.rankOverviewZoom)||1;
+ if(rankOverviewZoom<minRankZoom){rankOverviewCamera=null;rankOverviewZoom=1;}
  setRankPrimary(!!state.rankPrimary,false);render();
  const restoreCameras=()=>{
+  const savedRankZoom=Number(state.zoom?.rank);
+  rankSceneZoom=1;
   for(const [key,id] of [['scene','scene'],['front','front-graph'],['rank','parallel-rank-scene']]){
    const box=state.cameras?.[key],numbers=typeof box==='string'?box.trim().split(/\s+/).map(Number):[];
-   if(numbers.length===4&&numbers.every(Number.isFinite)&&numbers[2]>0&&numbers[3]>0)get(id)?.setAttribute('viewBox',box);
+   if(numbers.length!==4||!numbers.every(Number.isFinite)||numbers[2]<=0||numbers[3]<=0)continue;
+   if(key==='rank'){
+    const svg=get(id);
+    if(!svg||!Number.isFinite(savedRankZoom)||savedRankZoom<minRankZoom)continue;
+    const [x,y,w,h]=numbers;
+    const visible=Array.from(svg.querySelectorAll('[data-rank-id]')).some(group=>{
+     const bounds=group.getBBox(),m=group.transform.baseVal.consolidate().matrix;
+     const left=bounds.x*m.a+m.e,top=bounds.y*m.d+m.f;
+     return left<x+w&&top<y+h&&left+bounds.width*m.a>x&&top+bounds.height*m.d>y;
+    });
+    if(!visible||w>svg.viewBox.baseVal.width/minRankZoom*1.01)continue;
+    rankSceneZoom=savedRankZoom;
+   }
+   get(id)?.setAttribute('viewBox',box);
   }
-  frontBaseWidth=Number(state.zoom?.frontBaseWidth)||frontWidth;frontBaseHeight=Number(state.zoom?.frontBaseHeight)||frontHeight;sceneZoom=Number(state.zoom?.scene)||1;frontZoom=Number(state.zoom?.front)||1;rankSceneZoom=Number(state.zoom?.rank)||1;
+  frontBaseWidth=Number(state.zoom?.frontBaseWidth)||frontWidth;frontBaseHeight=Number(state.zoom?.frontBaseHeight)||frontHeight;sceneZoom=Number(state.zoom?.scene)||1;frontZoom=Number(state.zoom?.front)||1;
   updateViewportReadout();restoringScene=false;if(state.playing&&!document.hidden)togglePlayback();
  };
  requestAnimationFrame(()=>requestAnimationFrame(restoreCameras));return true;
@@ -6760,4 +6844,4 @@ for(const type of ['click','input','change','pointerup','keyup','wheel'])documen
 window.addEventListener('beforeunload',()=>saveSceneState());
 window.addEventListener('pagehide',()=>saveSceneState());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSceneState(true);},true);
-</script><script src="inference-controls/liquid-glass.js"></script></body></html>
+</script><script src="layer-timing.js?v=default-timing-iso-1"></script><script src="inference-controls/liquid-glass.js"></script></body></html>

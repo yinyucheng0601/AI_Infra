@@ -71,21 +71,30 @@ function mount(root,data,options={}){
   }
   showPanel=true;help=false;render();sync();
   // Consumers must resolve physical placement separately; no inferred lane/worker identity.
-  root.dispatchEvent(new CustomEvent('trace-evidence-selection',{bubbles:true,detail:{eventId:r.id,objectRef:{scope:E.scope,id:r.id},start:r.start,end:r.end,observedWorkerId:r.track==='runtime'?r.args.worker_id??null:null,runId:r.args.run_id??null,dispatchId:r.args.dispatch_id??null,evidence:'observed-host-runtime',physicalMappingVerified:false,networkPath:null,moeCommunication:null,layerProgress:null}}));
+  root.dispatchEvent(new CustomEvent('trace-evidence-selection',{bubbles:true,detail:{eventId:r.id,objectRef:{scope:E.scope,id:r.id},start:r.start,end:r.end,observedWorkerId:r.track==='runtime'?r.args.worker_id??null:null,runId:r.args.run_id??null,dispatchId:r.args.dispatch_id??null,evidence:data.eventTracks?'synthetic':'observed-host-runtime',physicalMappingVerified:false,networkPath:null,moeCommunication:null,layerProgress:null}}));
  }
  function recordTip(r){return r.name+'\n'+ms(r.start)+' → '+ms(r.end)+' · '+ms(r.end-r.start)+'\nPID '+r.pid+' · TID '+r.tid+'\n'+Object.entries(r.args).filter(([k])=>['run_id','dispatch_id','worker_id','step_id','inv','batch_size','actual_batch','new_tokens'].includes(k)).map(([k,v])=>k+'='+v).join(' · ');}
- function mark(r,y,h,X,parent=svg,value,focusFill,segment){
+ function mark(r,y,h,X,parent=svg,value,focusFill,segment,ink){
   if(r.end<range[0]||r.start>range[1])return;
-  const state=related.get(r.id),fill=r.id===selected?'#e5df91':state==='temporal-candidate'?'#c09257':state?'#d4ce87':focusFill||'#858585';
+  const state=related.get(r.id),fill=r.id===selected?(ink?'#f4ef57':'#e5df91'):state==='temporal-candidate'?'#c09257':state?'#d4ce87':focusFill||'#858585';
   const x=X(Math.max(r.start,range[0])),w=Math.max(.7,X(Math.min(r.end,range[1]))-x);
   const task=!segment&&['scheduler','executor','orchestration','runtime','bind','runner'].includes(r.track);
   if(task){const thin=1.4*740/Math.max(1,$('.stage').clientHeight,options.minCanvasHeight||0);y+=(h-thin)/2;h=thin;}
   const group=node(parent,'g',{'data-event':r.id,tabindex:0,role:'button','aria-label':r.name+' '+ms(r.end-r.start)});
   node(group,'rect',{x,y:y-3,width:Math.max(3,w),height:h+6,fill:'transparent'});
-  node(group,'rect',{x,y,width:segment?Math.max(.7,w-2):w,height:h,rx:0,fill,opacity:selected&&!state?'.4':'1','pointer-events':'none'});
+  node(group,'rect',{x,y,width:segment?Math.max(.7,w-2):w,height:h,rx:0,fill,opacity:selected&&!state&&!ink?'.4':'1','pointer-events':'none'});
   if(segment&&w>=42){
-   const count=Math.floor((w-14)/7),label=segment.length>count?segment.slice(0,count-1)+'…':segment;
-   text(group,x+6,y+h*.68,label,'path-segment-label').setAttribute('pointer-events','none');
+   const availableWidth=w-14,barHeight=h*canvasScaleY;
+   const label=text(group,x+6,0,segment,'path-segment-label');
+   label.setAttribute('pointer-events','none');
+   if(ink)label.style.fill=state?'#111':ink;
+   let count=segment.length;
+   while(count && label.getComputedTextLength()>availableWidth){
+    label.textContent=segment.slice(0,--count)+'…';
+   }
+   const bounds=label.getBBox();
+   if(!count || bounds.height>barHeight-2)label.remove();
+   else label.setAttribute('y',y*canvasScaleY+(barHeight-bounds.height)/2-bounds.y);
   }
   control(group,()=>value||recordTip(r),onTransient);
   onTransient(group,'click',e=>{e.stopPropagation();chooseEvent(r);});
@@ -100,6 +109,13 @@ function mount(root,data,options={}){
   const close=document.createElement('button');close.className='panel-close';close.textContent='×';close.setAttribute('aria-label','关闭证据');onTransient(close,'click',()=>{showPanel=false;panel.hidden=true;hideTip();$('[data-inspect]').focus();});control(close,'关闭证据并保留视角与选择',onTransient);panel.append(close);
   const h=document.createElement('h2');panel.append(h);
   const para=value=>{const p=document.createElement('p');p.textContent=value;panel.append(p);};
+  if(data.eventTracks){
+   const r=byId.get(selected);
+   h.textContent=r?r.name:data.run.title;
+   para(data.run.sourceNote);
+   if(r){panel.dataset.eventId=r.id;para(recordTip(r));const pre=document.createElement('pre');pre.textContent=JSON.stringify(r.args,null,2);panel.append(pre);}
+   return;
+  }
   if(help){h.textContent='Trace 证据与操作';
    for(const s of ['Overview 显示完整采集，Step Detail 单独放大一组调用；两者均保持真实线性时间。滚轮缩放、拖动画布平移，底部 Overview 可定位时间。','Serving：Request Lifecycle 使用请求 ID 配对的起始与流式结束；Actual Batch Size 使用实际采集字段；Token Output 为服务端 new_tokens，不是客户端送达时间。','Host：Scheduler 属于 API 进程；Executor / WorkerProcess 属于共享服务 Worker 进程；Per-worker Runtime 使用 node.* 的 worker_id。chip child PID 序号不等于 worker_id。','Device Runner Execution：Host 侧 chip.run.runner_run 调用窗，不能据此计算芯片有效利用率或算子执行时长。','选中为浅黄填充。字段匹配 / 同线程嵌套为浅黄关联，跨层时间候选为棕橙色。Entry / Completion Skew 为时间差异，不自动判定异常。','Critical-path Impact 尚无因果证据；只展示观测尾差与末端 lane，不能把相关性解释为收益估算。','Deployment × Lingqu 接口只发送观测到的 Runtime worker_id；没有物理映射时不高亮硬件。网络路径、MoE 通信、模型 Layer 进度不由这份 Trace 驱动。'])para(s);
    const a=document.createElement('a');a.href=data.run.provenanceFile;a.textContent='数据来源与指纹';panel.append(a);control(a,'查看采集指纹和关联依据',onTransient);return;
@@ -122,6 +138,21 @@ function mount(root,data,options={}){
   const W=width,H=740,pathHeight=65;canvasScaleY=Math.max(1,height-pathHeight)/H;svg.setAttribute('viewBox','0 0 '+W+' '+height);svg.setAttribute('preserveAspectRatio','xMinYMin meet');
   const left=W<800?142:172,right=W-18,X=t=>left+(t-range[0])/(range[1]-range[0])*(right-left);
   const defs=node(svg,'defs'),clip=node(defs,'clipPath',{id:clipId});node(clip,'rect',{x:left,y:0,width:right-left,height:H});
+  const s=data.steps[stepIndex];
+  if(data.eventTracks){
+   svg.setAttribute('aria-label',data.run.title);
+   const plot=node(svg,'g',{'clip-path':'url(#'+clipId+')'});
+   data.eventTracks.forEach(({id,label,color,ink},i)=>{
+    const y=45+i*76;
+    const barHeight=Math.max(34,18/canvasScaleY);
+    text(svg,18,y+24,label,'layer');
+    node(plot,'line',{x1:left,x2:right,y1:y+barHeight,y2:y+barHeight,stroke:'#555',opacity:.4});
+    for(const r of records.filter(event=>event.track===id))mark(r,y,barHeight,X,plot,recordTip(r),color,r.name,ink);
+   });
+   for(let i=0;i<=5;i++){const t=range[0]+i*(range[1]-range[0])/5;
+    const tick=text(svg,X(t),690,t.toFixed(2)+' ms','sublabel');if(i===5)tick.setAttribute('text-anchor','end');
+   }
+  }else{
   const pathTrack=node(svg,'g',{'data-track':'critical-path'});
   const pathPlot=node(pathTrack,'g',{'clip-path':'url(#'+clipId+')'});
   const steps=mode==='detail'?[data.steps[stepIndex]]:data.steps;
@@ -197,13 +228,15 @@ function mount(root,data,options={}){
    if(lane<0||bind.end===runner.start||runner.start<range[0]||bind.end>range[1])continue;
    node(plot,'line',{x1:X(bind.end),x2:X(runner.start),y1:410+lane*7,y2:576.5+lane*8,stroke:focusColor,'stroke-dasharray':'3 4',opacity:.7,'pointer-events':'none'});
   }
-  const s=data.steps[stepIndex],d=diagnostic(s);
+  const d=diagnostic(s);
   text(lanes,left,732,s.id+' · Entry Skew '+ms(d.entry)+'   Completion Skew '+ms(d.completion),'sublabel').setAttribute('style','fill:#e5a352');
   const span=range[1]-range[0],unit=Math.pow(10,Math.floor(Math.log10(span/6))),tick=Math.max(.001,Math.ceil(span/6/unit)*unit);
   for(let t=Math.ceil(range[0]/tick)*tick;t<=range[1];t+=tick){const x=X(t);node(svg,'line',{x1:x,x2:x,y1:697,y2:702,stroke:'#777'});text(lanes,x,713,mode==='detail'?(t-s.absoluteStart).toFixed(2)+' ms':t>=1000?(t/1000).toFixed(2)+' s':t.toFixed(tick<1?2:0)+' ms');}
+  }
+  const visibleSpan=range[1]-range[0];
   navigation.update({index:stepIndex,range});
   root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-  picker.value=s.id;stepSelector.sync();$('.view-note').textContent=(mode==='overview'?'完整采集':'相对调用起点')+' · '+ms(span);
+  picker.value=s.id;stepSelector.sync();$('.view-note').textContent=(mode==='overview'?'完整采集':'相对调用起点')+' · '+ms(visibleSpan);
   renderPanel();
  }
  function view(next){mode=next;range=mode==='overview'?[...full]:stepRange(data.steps[stepIndex]);sync();render();}

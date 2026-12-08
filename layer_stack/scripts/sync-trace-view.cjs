@@ -7,8 +7,11 @@ let js='(function(){const previous=window.SWIMLANE_DATA;\n'+fs.readFileSync(path
 const provenance=fs.readFileSync(path.join(pattern,'critical-path-swimlane/trace-provenance.json'),'utf8');
 js+='\nwindow.INFERENCE_TRACE_DATA.run.provenanceFile=URL.createObjectURL(new Blob(['+JSON.stringify(provenance)+'],{type:"application/json"}));';
 const styles=css.map(f=>fs.readFileSync(path.join(pattern,f),'utf8')).join('\n');
-const target=path.join(root,'layer_stack/inference-layer-stack.html');let html=fs.readFileSync(target,'utf8');
+const target=path.join(root,'layer_stack/inference-layer-stack.html');
 const block='<!-- TRACEVIEW_SHARED_START --><style>'+styles+'</style><script>'+js.replace(/<\/script/gi,'<\\/script')+'</script><!-- TRACEVIEW_SHARED_END -->';
-html=html.replace(/<!-- TRACEVIEW_SHARED_START -->[\s\S]*?<!-- TRACEVIEW_SHARED_END -->/,'');html=html.replace('</head>',block+'\n</head>');fs.writeFileSync(target,html);
+for(const file of [target,path.join(root,'layer_stack/inference-layer-stack-csa.html')]){
+ const source=fs.readFileSync(file,'utf8');
+ fs.writeFileSync(file,source.replace(/<!-- TRACEVIEW_SHARED_START -->[\s\S]*?<!-- TRACEVIEW_SHARED_END -->/,()=>block));
+}
 fs.writeFileSync(path.join(root,'layer_stack/trace-view-sources.json'),JSON.stringify({files:[...files,...css,'critical-path-swimlane/trace-provenance.json'].map(file=>({file:'ai-infra-research/patterns/'+file,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(pattern,file))).digest('hex')}))},null,2)+'\n');
 console.log('Embedded canonical Traceview renderer and data');
