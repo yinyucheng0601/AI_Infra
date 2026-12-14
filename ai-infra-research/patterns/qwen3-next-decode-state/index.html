@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen3-Next · 两步 Decode 状态图</title>
+<style>
+/* Liquid glass v2; host owns layout, radius, positioning and interaction. */
+[data-liquid-glass]{--glass-ink:#eee;--glass-fill:rgb(255 255 255 / 5%);color:var(--glass-ink);border:0}
+[data-theme=light] [data-liquid-glass]{--glass-ink:#252525;--glass-fill:transparent}
+[data-liquid-glass=control],[data-liquid-glass=icon]{background:var(--glass-fill);box-shadow:0 7px 20px rgb(0 0 0 / 8%);isolation:isolate}
+.liquid-b-shine{position:absolute!important;inset:0;display:block;pointer-events:none;border-radius:inherit;z-index:-1}
+[data-liquid-glass=control] :is(button:not([aria-pressed=true]),select,[data-liquid-readout]){color:var(--glass-ink);text-shadow:none}
+[data-liquid-glass=panel]{background:rgb(44 44 44 / 86%);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 16px 48px rgb(0 0 0 / 18%),0 3px 10px rgb(0 0 0 / 8%)}
+[data-theme=light] [data-liquid-glass=panel]{background:rgb(255 255 255 / 74%);box-shadow:0 16px 48px rgb(0 0 0 / 10%),0 3px 10px rgb(0 0 0 / 5%)}
+[data-liquid-glass=panel] :is(p,legend,[data-liquid-muted]){color:var(--glass-ink);opacity:.7}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ [data-liquid-glass]{background:#242424}
+ [data-theme=light] [data-liquid-glass]{background:#f3f3f3}
+}
+
+*{box-sizing:border-box}body{margin:0;background-color:#101010;color:#f3f3f3;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",Arial,sans-serif;overflow:hidden}
+header,footer,nav,.row,.zoom,.toolbar{display:flex;align-items:center;gap:9px}
+header,footer{position:fixed;left:22px;right:22px;justify-content:space-between;pointer-events:none;z-index:3}
+header{top:18px}footer{bottom:17px}header>*,footer>*{pointer-events:auto}h1{font-size:21px;letter-spacing:-.035em;margin:0;font-weight:600}
+.sub{font-size:13px;color:#bcbcbc;white-space:nowrap}button,select{cursor:pointer;color:inherit;border:0;background:transparent;border-radius:40px;min-width:34px;padding:0 12px;height:34px;white-space:nowrap;font:inherit;font-size:13px}
+button:hover,select:hover,.item:hover{background-color:#ffffff18}button:disabled{cursor:default;opacity:.34}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #bbeb85;outline-offset:2px}
+nav,.zoom{position:relative;border-radius:30px;padding:5px;gap:1px}nav span,.zoom span{padding:0 5px;text-align:center;font:13px Menlo,monospace;min-width:52px}
+nav i,.zoom i{height:15px;margin:0 4px;background:#ffffff2e;width:1px}
+#info{position:relative;border-radius:50%;width:43px;height:43px;padding:0;display:grid;place-content:center}
+.icon{font-size:21px;line-height:1;padding:0}.icon svg{display:block;margin:auto}
+#stage{position:absolute;inset:0;overflow:hidden;background-image:radial-gradient(circle at 1px 1px,#292929 .85px,transparent 1px);background-size:40px 40px;background-position:20px 20px}
+#chart{width:100%;height:100%;cursor:grab;touch-action:none;user-select:none}#chart:active{cursor:grabbing}#chart [data-key]{cursor:pointer;outline:none}#chart [data-key]:hover{filter:brightness(1.22)}
+#chart [data-key]:focus-visible text{text-decoration:underline}#chart [data-key]:focus-visible{filter:brightness(1.6)}
+#chart .active-op{--op-glyph-fill:#fff;--op-glyph-ink:#101010}#chart .related-op{--op-glyph-fill:#bdbdbd;--op-glyph-ink:#101010}#chart .num{font-family:Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+#chart .selected .ai-role-outline,#chart .selected .data-tile{fill:#fff;stroke:none;fill-opacity:1}
+#status{font-size:13px;color:#d8d8d8;line-height:1.7}#help{color:#999;font-size:12px;line-height:1.7}
+#tip{position:fixed;background:#f5f5f5;color:#111;padding:8px 12px;font-size:13px;max-width:320px;pointer-events:none;border-radius:9px;z-index:20}
+aside{position:absolute;right:14px;top:78px;bottom:74px;width:min(465px,43vw);border-radius:20px;overflow:hidden;z-index:5}
+aside .row,dialog .row{padding:15px 18px 14px 23px;justify-content:space-between}
+h2{font-size:18px;font-weight:550;margin:0}h3{font-size:14px;font-weight:500;color:#eee;margin:20px 0 10px}
+article{overflow:auto;height:calc(100% - 64px);padding:0 23px 22px}
+p{line-height:1.7;margin:4px 0 13px}pre{font:12px/1.8 Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;border-radius:11px;background:#131313;color:#c9c9c9}pre b{font-weight:500;color:#bcf48a}pre.code{white-space:pre-wrap;overflow-wrap:anywhere;padding:11px 0;tab-size:2}pre.code .rowline{display:grid;grid-template-columns:47px minmax(0,1fr);padding-right:10px}pre.code code{font:inherit;min-width:0}pre.code small{color:#999;font:inherit;font-size:11px;text-align:right;padding-right:12px;user-select:none}pre.code b{background:#31402b}
+a{color:#bfee9d;text-decoration:none}dialog{padding:4px;width:min(620px,92vw);border:0;border-radius:22px;background:#242424;color:#eee}dialog::backdrop{background:#0009}
+textarea{width:100%;height:220px;font:13px/1.7 Menlo,monospace;color:white;background:#131313;border:0;border-radius:10px;padding:13px}section{padding:0 21px 18px}#apply{color:#111;background:#eee;padding:0 18px}#error{color:#ffc188}
+@media(max-width:985px){header,footer{left:12px;right:12px}.sub,#help{display:none}h1{font-size:17px}#status{max-width:65vw;font-size:12px}}
+@media(max-width:720px){header{align-items:start;flex-direction:column;top:9px;gap:6px}.toolbar{gap:3px;max-width:100%;overflow:auto}nav{padding:3px}nav button{font-size:12px;padding:0 7px}nav .icon{font-size:18px}footer{bottom:6px;align-items:start;flex-direction:column-reverse;gap:3px}#status{max-width:95vw}aside{top:auto;bottom:6px;left:6px;width:auto;height:47%}}
+:root {
+  --icon-swap-dur: 250ms;
+  --icon-swap-blur: 2px;
+  --icon-swap-start-scale: 0.25;
+  --icon-swap-ease: ease-in-out;
+}
+
+.t-icon-swap {
+  position: relative;
+  display: inline-grid;
+}
+.t-icon-swap .t-icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity   var(--icon-swap-dur) var(--icon-swap-ease),
+    filter    var(--icon-swap-dur) var(--icon-swap-ease),
+    transform var(--icon-swap-dur) var(--icon-swap-ease);
+  /* No will-change: it would freeze each icon's raster at its 0.25 start
+     scale, so a large icon scales up blurry and pixelated. */
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="b"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="a"] {
+  opacity: 0;
+  filter: blur(var(--icon-swap-blur));
+  transform: scale(var(--icon-swap-start-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-icon-swap .t-icon { transition: none !important; }
+}
+
+footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(345px,35vw) minmax(0,1fr);gap:20px}
+.zoom{justify-self:end}.footnote{min-width:0}
+#player{position:relative;display:flex;align-items:center;justify-content:space-between;border-radius:32px;padding:6px 9px 6px 6px;gap:1px;height:50px}
+#player button{display:grid;place-items:center;padding:0;min-width:30px}
+#player button>svg{stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#player #play{border-radius:50%;background:#f5f5f5;height:38px;width:38px;min-width:38px;margin-right:4px}
+#play:hover{background:#fff;transform:scale(1.05)}
+#player #speed{font:13px Menlo,monospace;min-width:45px}
+#player #restart{margin-left:2px}
+.t-icon{display:grid;place-items:center}
+#scrub{height:32px;flex:1;position:relative;--progress:0%;margin:0 8px;isolation:isolate}
+#rail,#marks{position:absolute;top:calc(50% - 1.5px);height:3px;left:0;right:0}
+#rail{background:linear-gradient(to right,var(--hue,#cdf795) var(--progress),#666 var(--progress));border-radius:8px}
+#marks i,#rail:after{position:absolute;top:50%;width:6px;height:6px;transform:translate(-50%,-50%);border-radius:100%;background:#999}
+#marks i.past{background:var(--hue,#cdf795)}
+#rail:after{content:'';left:var(--progress);width:11px;height:11px;background:white;z-index:1}
+#seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;margin:0}
+#scrub:focus-within #rail{height:5px;margin-top:-1px}
+#scrub:focus-within #rail:after{width:15px;height:15px}
+#beat,#story,#help,#status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#caption,body.in-motion #status,body.in-motion #help{display:none}
+body.in-motion #caption{display:block}
+#beat{color:var(--hue,#b6ed80);font-weight:600;font-size:13px;line-height:1.7;font-variant-numeric:tabular-nums}
+#story{font-size:14px;line-height:1.7;color:#f5f5f5}
+#chart .effects{pointer-events:none}
+@media(max-width:1160px){
+  footer{grid-template-columns:minmax(0,1fr) minmax(315px,34vw) auto;gap:12px}
+  #story{font-size:13px}#help{display:none}
+  #status{white-space:normal}
+}
+@media(max-width:875px){
+  footer{grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;bottom:10px}
+  .footnote{grid-column:1 / -1;min-height:41px;display:grid;align-items:center}
+  #player{width:100%;max-width:500px}
+  #status,#story{max-width:95vw}
+  aside{bottom:114px}
+}
+@media(max-width:550px){
+  footer{display:flex;flex-direction:column;align-items:stretch}
+  .zoom{position:absolute;right:0;bottom:106px;transform-origin:bottom right;transform:scale(.8)}
+  #story{white-space:normal;line-height:1.5}
+  aside{bottom:115px;height:41%}
+}
+@media(prefers-reduced-motion:reduce){#play:hover{transform:none}}
+
+.finish-prompt{display:none}
+.at-end .finish-prompt{display:inline}
+.at-end .before-end{display:none}
+.at-end #beat{color:#b6ed80}
+.at-end #chart [data-key^="w:2:"]:hover rect{fill:white}
+.at-end #chart [data-key^="w:2:"]:hover text{fill:black}
+@media (prefers-reduced-motion:no-preference){
+ #viewport{transition:transform .32s cubic-bezier(.2,.76,.2,1)}
+ #next-card:not([hidden]){animation:land .36s .05s cubic-bezier(.18,.82,.28,1) both}
+ .next-action svg{transition:transform .2s ease-out}
+ #next-card:hover .next-action svg{transform:translateX(3px)}
+ @keyframes land{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+}
+
+/* A single, screen-sized hit target below the data, outside the zoomable SVG. */
+#next-card{
+  position:absolute;inset-inline:0;margin-inline:auto;bottom:calc(100% + 12px);
+  width:min(660px,100%);height:auto;min-height:88px;padding:16px 20px;
+  border-radius:21px;color:#f5f5f5;background:#303030;
+  white-space:normal;text-align:left;gap:17px;align-items:center;
+  grid-template-columns:auto minmax(0,1fr) auto;
+}
+#next-card:not([hidden]){display:grid}
+#next-card:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#next-card:hover{background:#393939}
+#next-symbol{width:55px;height:55px;display:grid;place-items:center;background:#454545;border-radius:15px;color:#eee}
+.next-copy{display:flex;flex-direction:column;gap:5px}
+#next-title{font-weight:650;font-size:18px;letter-spacing:-.025em;line-height:1.4}
+#next-description{color:#bdbdbd;font-size:13px;line-height:1.5}
+.next-action{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:30px;min-height:38px;
+  padding:0 15px 0 17px;background:#f1f1f1;color:#161616;font-size:13px;font-weight:500;white-space:nowrap}
+.next-action svg{width:16px;height:16px}
+.at-end aside{bottom:186px}
+@media(max-width:875px){
+  #next-card{width:min(590px,100%);min-height:78px;padding:12px 15px;gap:12px}
+  #next-title{font-size:16px}
+  .at-end aside{bottom:211px}
+}
+@media(max-width:550px){
+  #next-card{grid-template-columns:minmax(0,1fr) auto;gap:9px;min-height:76px;padding:12px;border-radius:15px}
+  #next-symbol{display:none}
+  #next-title{font-size:14px}
+  #next-description{font-size:12px}
+  .next-action{padding:0 11px;gap:4px;font-size:12px;min-height:38px}
+  .next-action svg{width:14px}
+  .at-end .zoom{bottom:calc(100% + 126px)}
+}
+
+
+</style></head><body>
+<main id="stage"><svg id="chart" xmlns="http://www.w3.org/2000/svg" aria-label="Qwen3-Next · 两步 Decode 状态图">
+<defs><marker id="arrow" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs><g id="viewport"><g id="world"></g></g></svg></main>
+<header><div class="row"><h1></h1><span class="sub"></span></div><div class="toolbar"><nav data-liquid-glass="control"></nav><button id="info" data-liquid-glass="icon" aria-label="查看依据"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><path d="M12 11v7M12 6v2"/></svg></button></div></header>
+<footer>
+<button type="button" id="next-card" data-key="continue" aria-labelledby="next-title next-label" aria-describedby="next-description" hidden>
+  <span id="next-symbol" aria-hidden="true"></span>
+  <span class="next-copy"><strong id="next-title"></strong><span id="next-description"></span></span>
+  <span class="next-action"><span id="next-label"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H17M11 4L17 10L11 16"/></svg></span>
+</button>
+<div class="footnote"><div id="status" aria-live="polite"></div><div id="help"></div><div id="caption" aria-live="polite"><div id="beat"></div><div id="story"></div></div></div>
+<div id="player" data-liquid-glass="control" role="group" aria-label="动画回放">
+  <button id="play" aria-label="播放" data-tip="播放 · 空格键"><span class="t-icon-swap" data-state="a" aria-hidden="true">
+    <span class="t-icon" data-icon="a"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M5 3Q5 1 7 2L18 9Q19 10 18 11L7 18Q5 19 5 17Z"/></svg></span>
+    <span class="t-icon" data-icon="b"><svg width="18" height="18" viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1"/><rect x="12" y="3" width="4" height="14" rx="1"/></svg></span>
+  </span></button>
+  <button id="prevBeat" aria-label="上个阶段" data-tip="上个阶段 · ["><svg width="15" height="15" viewBox="0 0 16 16"><path d="M3 2V14M13 3L6 8L13 13Z"/></svg></button>
+  <div id="scrub"><div id="rail"></div><div id="marks"></div><input id="seek" aria-label="动画进度" type="range" min="0" max="1000" step="1" value="0"></div>
+  <button id="nextBeat" aria-label="下个阶段" data-tip="下个阶段 · ]"><svg width="15" height="15" viewBox="0 0 16 16"><path d="M13 2V14M3 3L10 8L3 13Z"/></svg></button>
+  <button id="speed" data-tip="切换播放速度" aria-label="切换播放速度">1×</button>
+  <button id="restart" aria-label="从头播放" data-tip="从头播放 · R"><svg width="17" height="17" viewBox="0 0 20 20"><path d="M3 8A7.2 7.2 0 1 1 4.4 14M3 3V8H8"/></svg></button>
+</div><div class="zoom" data-liquid-glass="control"></div></footer>
+<aside data-liquid-glass="panel" hidden><div class="row"><h2></h2><button class="icon" id="close" aria-label="关闭详情" data-tip="返回画布 · Esc">×</button></div><article></article></aside>
+<dialog><div class="row"><h2>导入生成序列</h2><button class="icon" aria-label="取消导入" onclick="this.closest('dialog').close()">×</button></div><section></section></dialog>
+<div id="tip" hidden></div>
+<script>/*
+MIT License
+
+Copyright (c) 2026 Riz Roze
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+/* Liquid Glass Controls v2.0.0 — classic script, no build step. */
+(() => {
+"use strict";
+if (window.LiquidGlassControls) return;
+/*
+MIT License
+
+Copyright (c) 2026 Riz Roze
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/**
+ * Liquid Glass — Real optical refraction for the web.
+ *
+ * Uses Canvas 2D to generate displacement maps fed into SVG feDisplacementMap
+ * filters. Three separate passes (one per RGB channel) with slightly different
+ * scale values create chromatic aberration at the edges.
+ *
+ * Chromium only. Safari/Firefox fall back to regular backdrop-filter: blur().
+ *
+ * @see https://github.com/rizzytoday/liquid-glass
+ * @license MIT
+ */
+
+// Screen-space slab approximation. Separate transmitted face and compressed
+// sidewall rays; both sample the live DOM backdrop. No WebGL or fixed tint.
+function renderB(el,v,id,r){
+ const w=Math.round(el.clientWidth),h=Math.round(el.clientHeight),ss=3;
+ const W=w*ss,H=h*ss,scale=Math.max(128,h*1.5),c=document.createElement('canvas');c.width=W;c.height=H;
+ const ctx=c.getContext('2d'),face=ctx.createImageData(W,H),rim=ctx.createImageData(W,H),mask=ctx.createImageData(W,H),light=ctx.createImageData(W,H);
+ const bezel=Math.min(h*.44,v.bezel*h/74),rimWidth=v.rimWidth*Math.sqrt(h/74),depth=v.depth*h/74;
+ const faceGain=.23+1.15*Math.min(1,Math.pow(74/h,4));
+ // Focus changes both the radial highlight width and its angular concentration.
+ // Keep the approved default (28) as the width reference.
+ const focus=Math.max(0,Math.min(100,v.power));
+ const spread=Math.exp((28-focus)/45);
+ const angularPower=.45+8*Math.pow(focus/100,1.5);
+ // Do not encode a small face displacement against the much larger rim range:
+ // the previous shared 285px range quantized face offsets to >1 CSS pixel.
+ const faceScale=Math.max(8,Math.ceil(depth*(v.strength/60)*faceGain*2.5));
+ for(let py=0;py<H;py++)for(let px=0;px<W;px++){
+  const x=(px+.5)/ss,y=(py+.5)/ss,i=(py*W+px)*4,d=-sdf(x,y,w,h,r),e=.15;
+  let gx=sdf(x+e,y,w,h,r)-sdf(x-e,y,w,h,r),gy=sdf(x,y+e,w,h,r)-sdf(x,y-e,w,h,r),n=Math.hypot(gx,gy)||1;gx/=n;gy/=n;
+  let dx=0,dy=0,nx=0,ny=0,nz=1;
+  if(d>0&&d<bezel){
+   const t=d/bezel,q=1-t,slope=Math.pow(q,3)/Math.pow(Math.max(.0001,1-q**4),.75);
+   nz=1/Math.sqrt(1+slope*slope);nx=gx*slope*nz;ny=gy*slope*nz;
+   const eta=1/v.ior,f=eta*nz-Math.sqrt(1-eta*eta*(1-nz*nz)),tz=-eta+f*nz;
+   const height=depth*(.28+.72*Math.pow(1-q**4,.25));
+   const travel=height/Math.max(.1,-tz)*(v.strength/60)*faceGain;
+   // feDisplacementMap is an inverse lookup (output -> source), not a forward
+   // motion vector. Sample outward to contract the transmitted image at bevels.
+   const entry=Math.min(1,d/2),fade=entry*entry*(3-2*entry);
+   dx=-f*nx*travel*fade;dy=-f*ny*travel*fade;
+  }
+  function encode(img,a,b,range=scale){img.data.set([Math.round(127.5+a/range*255),Math.round(127.5+b/range*255),128,255],i)}
+  encode(face,dx,dy,faceScale);
+  const t=Math.max(0,Math.min(1,d/Math.max(1,rimWidth)));
+  // The rim transports an interior strip to the narrow thickness band.
+  const reach=Math.max(0,h*.45-d*.8);
+  encode(rim,-gx*reach,-gy*reach);
+  const aa=Math.min(1,Math.max(0,d*ss+.5));
+  // Reserve the outer ~0.8 CSS px for the air/glass highlight. The coloured
+  // thickness starts underneath it, rather than painting over the silhouette.
+  const colourD=d-.85,colourGate=Math.max(0,Math.min(1,colourD*2));
+  const band=(Math.exp(-Math.pow((colourD-rimWidth*.43)/(rimWidth*.36),2))+.16*Math.exp(-Math.pow((colourD-rimWidth*1.15)/(rimWidth*.30),2)))*aa*colourGate;
+  mask.data.set([255,255,255,Math.round(255*Math.min(1,band)*v.rim/100)],i);
+  const facing=-gx*.56-gy*.83;
+  // A nearby upper-left area light also varies with position. Normal-only
+  // lighting makes every pixel along a straight top edge equally bright.
+  // Broad softbox rather than a very close point light: keep a readable top
+  // highlight across long toolbars, with a gentle 1 -> 0.33 horizontal falloff.
+  const lightFalloff=Math.exp(-1.1*Math.pow(x/w,.9)-.35*y/h);
+  const edge=Math.exp(-Math.pow((d-.48)/(.44*Math.sqrt(spread)),2));
+  const bevel=Math.exp(-Math.pow((d-rimWidth*.88)/(rimWidth*.65*spread),2));
+  const soft=Math.exp(-Math.pow((d-rimWidth*1.4)/(rimWidth*1.6*spread),2));
+  const directional=Math.pow(Math.max(0,facing),angularPower);
+  const returnLight=Math.pow(Math.max(0,gx*.62+gy*.78),angularPower);
+  const innerReflection=Math.exp(-Math.pow((d-rimWidth*1.7)/(rimWidth*1.2*spread),2));
+  // No constant rim term: the highlight must disappear away from the light,
+  // otherwise the entire silhouette becomes a white UI border in dark mode.
+  const outerWhite=edge*1.2*Math.pow(Math.max(0,facing),Math.max(2,angularPower))*v.shine*lightFalloff;
+  const primaryReflection=(bevel*.24*directional+soft*.07*directional)*lightFalloff;
+  // Lower-right environment reflection has its own footprint; it must not be
+  // attenuated a second time by the upper-left key light's distance field.
+  const returnFalloff=Math.exp(-Math.pow((x/w-.91)/.30,2));
+  const returnCore=Math.exp(-Math.pow((d-rimWidth*.90)/(rimWidth*.32*spread),2));
+  const returnHalo=Math.exp(-Math.pow((d-rimWidth*1.25)/(rimWidth*.50*spread),2));
+  const secondaryReflection=(returnCore*.45+returnHalo*.12)*returnLight*returnFalloff;
+  const innerWhite=(primaryReflection+secondaryReflection)*v.shine*(h<100?.65:1);
+  const white=outerWhite+innerWhite;
+  const innerShade=Math.exp(-Math.pow((d-h*.085)/(h*.045),2))*.025*Math.max(0,facing);
+  const dark=Math.exp(-Math.pow((d-rimWidth*.8)/.75,2))*(.012+.04*Math.max(0,-facing))+innerShade;
+  const a=Math.max(white,dark)*aa;
+  const tone=white>=dark?255:35;
+  light.data.set([tone,tone,tone,Math.round(Math.min(1,a)*255)],i);
+ }
+ function url(img){ctx.putImageData(img,0,0);return c.toDataURL()}
+ const fURL=url(face),rURL=url(rim),mURL=url(mask),lURL=url(light);
+ el.querySelector('.liquid-b-shine').style.backgroundImage=`url(${lURL})`;
+ el.querySelector('.liquid-b-shine').style.backgroundSize='100% 100%';
+ let svg=document.getElementById(id+'-svg');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id=id+'-svg';svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none';document.body.append(svg)}
+ const img=(u,result)=>`<feImage href="${u}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="${result}"/>`;
+ svg.innerHTML=`<filter id="${id}" color-interpolation-filters="sRGB" x="-30%" y="-100%" width="160%" height="300%">${img(fURL,'rawFaceMap')}<feGaussianBlur in="rawFaceMap" stdDeviation=".35" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="${v.strength===0?0:faceScale}" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="${0.22}" result="face"/><feMorphology in="SourceGraphic" operator="erode" radius="2" result="rimChroma"/><feGaussianBlur in="rimChroma" stdDeviation="1" result="rimBackdrop"/>${img(rURL,'rimMap')}<feDisplacementMap in="rimBackdrop" in2="rimMap" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="sideSample"/><feColorMatrix in="sideSample" type="saturate" values="1.3" result="rimColor"/>${img(mURL,'mask')}<feComposite in="rimColor" in2="mask" operator="in" result="side"/><feComposite in="side" in2="face" operator="over"/></filter>`;
+ const filter=/Chrome/.test(navigator.userAgent)?`url(#${id}) blur(${v.blur}px)`:`blur(${v.blur}px)`;el.style.backdropFilter=filter;el.style.webkitBackdropFilter=filter;
+}
+
+
+function sdf(x,y,w,h,r){let qx=Math.abs(x-w/2)-(w/2-r),qy=Math.abs(y-h/2)-(h/2-r);return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r}
+let slabId=0;
+function createLiquidGlass(element,options){
+ if(element.dataset.liquidGlass==='panel')return {destroy(){}};
+ const id='liquid-slab-'+(++slabId),shine=document.createElement('span');
+ shine.className='liquid-b-shine';shine.setAttribute('aria-hidden','true');element.append(shine);
+ let raf=0;
+ const render=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>renderB(element,activeSettings(),id,options.borderRadius));};
+ const resize=new ResizeObserver(render);resize.observe(element);render();
+ return {destroy(){resize.disconnect();cancelAnimationFrame(raf);shine.remove();document.getElementById(id+'-svg')?.remove();}};
+}
+
+const presets=Object.freeze({
+ control:Object.freeze({}),
+ panel:Object.freeze({}),
+ icon:Object.freeze({})
+});
+const selector='[data-liquid-glass]:not(.ub-warning)';
+const instances=new Map();
+const defaults={strength:100,bezel:36,shine:2.2,power:28,depth:37,blur:1,rim:95,rimWidth:2.75,ior:1.5};
+const limits={strength:[0,100],bezel:[2,36],shine:[0,6],power:[0,100],depth:[0,48],blur:[0,20],rim:[0,100],rimWidth:[1,6],ior:[1,1.8]};
+let tuning={...defaults};
+let darkShine=.8;
+try{const saved=JSON.parse(localStorage.getItem('liquid-glass-controls-dark-shine'));if(Number.isFinite(saved))darkShine=Math.max(0,Math.min(6,saved));}catch{}
+function activeSettings(){return {...tuning,...(document.documentElement.dataset.theme!=='light'?{shine:darkShine}:{})};}
+function normalize(values){for(const key of Object.keys(defaults))if(Number.isFinite(values?.[key]))tuning[key]=Math.max(limits[key][0],Math.min(limits[key][1],values[key]));}
+try{normalize(JSON.parse(localStorage.getItem('liquid-glass-controls-v2')));}catch{}
+const properties=['backdrop-filter','-webkit-backdrop-filter','background'];
+let observer=null,frame=0,started=false;
+function restore(element,record){
+ record.glass.destroy();
+ for(const [name,value,priority] of record.styles){
+  if(value)element.style.setProperty(name,value,priority);else element.style.removeProperty(name);
+ }
+}
+function remove(element){const record=instances.get(element);if(record){instances.delete(element);restore(element,record);}}
+function refresh(){
+ if(!started)return;
+ const candidates=new Set(document.querySelectorAll(selector));
+ for(const element of instances.keys())if(!candidates.has(element))remove(element);
+ for(const element of candidates){
+  const preset=element.getAttribute('data-liquid-glass');
+  const rect=element.getBoundingClientRect(),css=getComputedStyle(element);
+  const visible=rect.width>0&&rect.height>0&&css.visibility!=='hidden';
+  const radius=Math.min(parseFloat(css.borderTopLeftRadius)||0,rect.width/2,rect.height/2);
+  const record=instances.get(element);
+  if(record&&(!visible||record.preset!==preset||record.radius!==radius))remove(element);
+  if(!visible||!presets[preset]||instances.has(element))continue;
+  const styles=properties.map(name=>[name,element.style.getPropertyValue(name),element.style.getPropertyPriority(name)]);
+  const glass=createLiquidGlass(element,{...presets[preset],borderRadius:radius});
+  instances.set(element,{glass,styles,preset,radius});
+ }
+}
+function schedule(){if(!started||frame)return;frame=requestAnimationFrame(()=>{frame=0;refresh();});}
+function start(){
+ if(started)return;started=true;
+ observer=new MutationObserver(records=>{if(records.some(r=>r.attributeName==='data-theme')){for(const element of [...instances.keys()])remove(element);window.dispatchEvent(new Event('glass-theme-change'));}schedule();});
+ observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-theme','data-liquid-glass','hidden','class','style']});
+ window.addEventListener('resize',schedule);
+ refresh();
+}
+function disconnect(){
+ started=false;if(observer)observer.disconnect();observer=null;
+ cancelAnimationFrame(frame);frame=0;window.removeEventListener('resize',schedule);
+ for(const element of instances.keys())remove(element);
+}
+window.LiquidGlassControls=Object.freeze({
+ version:'2.0.0',
+ init(element,preset='control'){
+  if(!presets[preset])throw new Error('Unknown liquid glass preset: '+preset);
+  element.setAttribute('data-liquid-glass',preset);start();refresh();return element;
+ },
+ destroy(element){element.removeAttribute('data-liquid-glass');remove(element);},
+ getSettings(){return activeSettings();},
+ configure(values){const next={...values};if(document.documentElement.dataset.theme!=='light'){if(Number.isFinite(next.shine))darkShine=Math.max(0,Math.min(6,next.shine));delete next.shine;}normalize(next);try{localStorage.setItem('liquid-glass-controls-dark-shine',JSON.stringify(darkShine));localStorage.setItem("liquid-glass-controls-v2",JSON.stringify(tuning));}catch{}for(const element of [...instances.keys()])remove(element);schedule();},
+ refresh,start,disconnect
+});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+window.addEventListener('pagehide',disconnect);
+window.addEventListener('pageshow',start);
+})();
+
+window.PtoOpIcons = [
+  {
+    "id": "add",
+    "name": "Residual Add",
+    "description": "残差相加",
+    "path": "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M7 12h10 M12 7v10"
+  },
+  {
+    "id": "matmul",
+    "name": "MatMul",
+    "description": "矩阵乘法",
+    "path": "M3 4h4M3 4v16h4M21 4h-4M21 4v16h-4M8 7h3v3H8zM14 7h3v3h-3zM8 14h3v3H8zM14 14h3v3h-3z"
+  },
+  {
+    "id": "linear",
+    "name": "Linear Projection",
+    "description": "线性投影",
+    "path": "M4 6v12M20 4v16M7 8l10-2M7 12h10M7 16l10 2"
+  },
+  {
+    "id": "norm",
+    "name": "RMSNorm",
+    "description": "归一化",
+    "path": "M4 6h16M7 12h10M9 18h6"
+  },
+  {
+    "id": "embedding",
+    "name": "Embedding",
+    "description": "嵌入查表",
+    "path": "M4 4h9v16H4zM4 9h9M4 15h9M16 12h5M19 10l2 2-2 2"
+  },
+  {
+    "id": "attention",
+    "name": "Attention",
+    "description": "注意力计算",
+    "path": "M4 5h5v5H4zM15 5h5v5h-5zM9 16h6v5H9zM6 10l6 6M18 10l-6 6"
+  },
+  {
+    "id": "rope",
+    "name": "RoPE",
+    "description": "旋转位置编码",
+    "path": "M5 8a8 8 0 0 1 14 0M19 4v4h-4M19 16a8 8 0 0 1-14 0M5 20v-4h4"
+  },
+  {
+    "id": "compress",
+    "name": "Compress",
+    "description": "压缩聚合",
+    "path": "M4 4l7 7M4 20l7-7M20 4l-7 7M20 20l-7-7M4 8V4h4M16 4h4v4M4 16v4h4M16 20h4v-4"
+  },
+  {
+    "id": "expand",
+    "name": "Expand",
+    "description": "展开广播",
+    "path": "M10 10L4 4M14 10l6-6M10 14l-6 6M14 14l6 6M4 8V4h4M16 4h4v4M4 16v4h4M16 20h4v-4"
+  },
+  {
+    "id": "mix",
+    "name": "HC Mix",
+    "description": "流间混合",
+    "path": "M4 6h3l10 12h3M4 18h3L17 6h3M4 12h16"
+  },
+  {
+    "id": "gate",
+    "name": "Gate / Multiply",
+    "description": "门控乘法",
+    "path": "M3 7h6M3 17h6M9 5v14h4a7 7 0 0 0 0-14H9M20 12h3"
+  },
+  {
+    "id": "activation",
+    "name": "SiLU",
+    "description": "激活函数",
+    "path": "M4 19h16M5 19V4M5 16c8 4 7-8 14-12"
+  },
+  {
+    "id": "softmax",
+    "name": "Softmax",
+    "description": "归一化概率",
+    "path": "M5 20v-5M12 20V5M19 20v-9M3 3h18"
+  },
+  {
+    "id": "topk",
+    "name": "Top-K",
+    "description": "候选选择",
+    "path": "M4 5h16M4 10h12M4 15h8M15 17l3 3 4-6"
+  },
+  {
+    "id": "router",
+    "name": "Router / MoE",
+    "description": "专家路由",
+    "path": "M4 12h7M11 12l5-7h4M11 12h9M11 12l5 7h4"
+  },
+  {
+    "id": "concat",
+    "name": "Concat",
+    "description": "拼接",
+    "path": "M3 5h6v5H3zM15 5h6v5h-6zM6 10v4h12v-4M12 14v6M8 20h8"
+  },
+  {
+    "id": "split",
+    "name": "Split",
+    "description": "分支拆分",
+    "path": "M12 3v7M5 20v-5l7-5 7 5v5M3 18l2 2 2-2M17 18l2 2 2-2"
+  },
+  {
+    "id": "reshape",
+    "name": "Reshape",
+    "description": "形状变换",
+    "path": "M4 4h10v7H4zM10 15h10v5H10zM18 5h3v7M3 14v6h4"
+  },
+  {
+    "id": "transpose",
+    "name": "Transpose",
+    "description": "维度交换",
+    "path": "M4 7h15M16 4l3 3-3 3M7 20V5M4 8l3-3 3 3"
+  },
+  {
+    "id": "reduce",
+    "name": "Reduce / Pool",
+    "description": "规约汇聚",
+    "path": "M4 4l8 8 8-8M4 10l8 8 8-8M12 18v3"
+  },
+  {
+    "id": "cache",
+    "name": "KV Read / Write",
+    "description": "状态读写",
+    "path": "M5 4h14v16H5zM5 8h14M9 12h6M9 16h6"
+  },
+  {
+    "id": "conv",
+    "name": "Conv / Patch",
+    "description": "卷积与分块",
+    "path": "M4 4h16v16H4zM4 10h16M10 4v16M14 14h6M14 14v6"
+  },
+  {
+    "id": "exchange",
+    "name": "All-to-All",
+    "description": "通信交换",
+    "path": "M3 8h17M16 4l4 4-4 4M21 16H4M8 12l-4 4 4 4"
+  },
+  {
+    "id": "sample",
+    "name": "Sampling",
+    "description": "采样选择",
+    "path": "M5 5h2M11 5h2M17 5h2M5 11h2M17 11h2M5 17h2M11 17h2M17 17h2M10 10l6 3-3 1-1 3z"
+  }
+];
+
+window.PtoOpIconFor = function(label){
+ const rules=[['add',/residual.*(add|merge)|add shared/i],['embedding',/embedding|lookup|engram|hash/i],['attention',/attention|sdpa/i],['topk',/top.?k|candidate|filter|sort/i],['router',/router|routed|expert|moe/i],['compress',/compress/i],['expand',/expand/i],['mix',/hc pre|mix|sinkhorn/i],['norm',/norm/i],['rope',/rope/i],['concat',/concat|merge/i],['softmax',/softmax/i],['gate',/gate|weight/i],['activation',/silu|swiglu|gelu|relu|softplus|clamp/i],['reduce',/reduce|mean|pool|sum/i],['conv',/patch|conv/i],['reshape',/unfold|pad|resize/i],['sample',/sample|sampling|draft input/i],['cache',/kv|cache|mask/i],['linear',/projection|linear|head|aligner/i]];
+ const id=rules.find(([,r])=>r.test(label))?.[0]||'linear';return window.PtoOpIcons.find(i=>i.id===id);
+};
+
+(function (root) {
+  const escape = value => String(value).replace(/[&<>"']/g, char =>
+    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
+
+  function drawCapsule({id, category, label, x = 0, y = 0, width, height, compact = false, theme = 'dark'}, detail = 1) {
+    const icon = root.PtoOpIcons?.find(entry => entry.id === category);
+    if (!icon || category === 'add') {
+      throw new TypeError(`OP ${id}: unsupported capsule category "${category}"`);
+    }
+    if (![x, y, width, height].every(Number.isFinite) || height <= 0 || width <= height) {
+      throw new RangeError(`OP ${id}: expected finite coordinates and width > height > 0`);
+    }
+
+    const fill = theme === 'light' ? '#d5d5d5' : '#505050';
+    const ink = theme === 'light' ? '#161616' : '#eee';
+    const center = height / 2;
+    const iconSize = height * 15 / 32;
+    const badgeX = center + (width / 2 - center) * (1 - detail);
+    const iconStart = center - iconSize / 2;
+    const textX = width / 2;
+    return `<g data-object="${escape(id)}" data-kind="op" data-op-category="${escape(category)}" transform="translate(${x} ${y})">
+  <rect data-op-surface="capsule" width="${width}" height="${height}" rx="${center}" fill="var(--op-glyph-fill, ${fill})" stroke="none"/>
+${compact ? '' : `  <circle data-op-surface="badge" cx="${badgeX}" cy="${center}" r="${height * 11 / 32}" fill="#101010" stroke="none"/>
+  <path d="${escape(icon.path)}" transform="translate(${badgeX - iconSize / 2} ${iconStart}) scale(${iconSize / 24})" fill="none" stroke="#eee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`}
+  ${detail < 1 ? `<svg x="${badgeX + center}" width="${Math.max(0, width - badgeX - center)}" height="${height}" overflow="hidden" aria-hidden="true">` : ''}<text x="${detail < 1 ? textX - badgeX - center : textX}"${detail < 1 ? ` opacity="${detail}"` : ''} y="${center}" fill="var(--op-glyph-ink, ${ink})" font-size="${height * (compact ? 5 / 8 : 5 / 16)}" font-weight="${compact ? 650 : 500}" text-anchor="middle" dominant-baseline="middle">${escape(label)}</text>${detail < 1 ? '</svg>' : ''}
+</g>`;
+  }
+
+  // Run after mounting in the visible SVG, so wrapping uses the active font.
+  function layoutArchitectureOp(glyph, {projection = false, controlInset = 0} = {}) {
+    const surface = glyph.querySelector('[data-op-surface="capsule"]');
+    const label = glyph.querySelector('text');
+    const badge = glyph.querySelector('[data-op-surface="badge"]');
+    const w = Number(surface.getAttribute('width')), h = Number(surface.getAttribute('height'));
+    const ns = glyph.namespaceURI;
+    if (projection) {
+      const slant=h * Math.tan(Math.PI / 12);
+      const body=document.createElementNS(ns,'path');
+      body.dataset.opSurface='projection';
+      const radius=2, side=Math.hypot(slant,h);
+      const upper=radius*h/(side+slant), lower=radius*(side+slant)/h;
+      const dx=slant/side, dy=h/side;
+      const arc='A '+radius+' '+radius+' 0 0 1 ';
+      body.setAttribute('d',[
+        'M '+upper+' 0', 'H '+(w-upper), arc+(w+dx*upper)+' '+(dy*upper),
+        'L '+(w+slant-dx*lower)+' '+(h-dy*lower), arc+(w+slant-lower)+' '+h,
+        'H '+(-slant+lower), arc+(-slant+dx*lower)+' '+(h-dy*lower),
+        'L '+(-dx*upper)+' '+(dy*upper), arc+upper+' 0', 'Z'
+      ].join(' '));
+      body.setAttribute('fill', surface.getAttribute('fill'));
+      body.setAttribute('stroke', 'none');
+      surface.replaceWith(body);
+    }
+    const inset = badge ? Number(badge.getAttribute('cx')) + Number(badge.getAttribute('r')) + 5 : 5;
+    const available = w - 2 * Math.max(inset, controlInset);
+    const title = label.textContent;
+    if (label.getComputedTextLength() <= available) return;
+    const words = title.split(/\s+/);
+    const splits = [];
+    for (let i = 1; i < words.length; i++) {
+      const lines = [words.slice(0,i).join(' '), words.slice(i).join(' ')];
+      const lengths = lines.map(line => {
+        label.textContent = line;
+        return label.getComputedTextLength();
+      });
+      splits.push({lines, width: Math.max(...lengths)});
+    }
+    const best = splits.sort((a,b) => a.width - b.width)[0];
+    label.textContent = title;
+    if (!best || best.width > available) throw new RangeError('Increase the architecture column width for '+title);
+    const leading = Number(label.getAttribute('font-size')) + 2;
+    label.replaceChildren(...best.lines.map((line,i) => {
+      const span = document.createElementNS(ns,'tspan');
+      span.setAttribute('x',w/2);
+      span.setAttribute('y',h/2+(i-.5)*leading);
+      span.textContent = line;
+      return span;
+    }));
+  }
+
+  function render(options) {
+    return drawCapsule(options);
+  }
+
+  // x and y locate the fully expanded box in canvas coordinates.
+  function renderZoom(options) {
+    const {x = 0, y = 0, width, height, scale, compactAt = .38, fullAt = .60} = options;
+    if (![scale, compactAt, fullAt, x, y, width, height].every(Number.isFinite)
+        || scale <= 0 || compactAt <= 0 || fullAt <= compactAt || height <= 0 || width < 2 * height) {
+      throw new RangeError('OP zoom requires positive ordered scales and full width >= 2 × height');
+    }
+    const t = Math.max(0, Math.min(1, (scale - compactAt) / (fullAt - compactAt)));
+    const detail = t * t * (3 - 2 * t);
+    const currentWidth = 2 * height + (width - 2 * height) * detail;
+    const left = x + (width - currentWidth) / 2;
+    const bounds = {x: left, y, width: currentWidth, height};
+    const cy = y + height / 2;
+    return {
+      detail, bounds,
+      ports: {left: {x: left, y: cy}, right: {x: left + currentWidth, y: cy}},
+      svg: drawCapsule({...options, ...bounds, compact: false}, detail),
+    };
+  }
+
+  function renderResidual({variant, cx, cy, diameter}) {
+    const symbols = {add: 'M4 12h16M12 4v16', 'hc-merge': root.PtoOpIcons?.find(icon => icon.id === 'mix')?.path};
+    if (!Object.hasOwn(symbols, variant) || !symbols[variant]) {
+      throw new TypeError(`Unsupported residual variant "${variant}"`);
+    }
+    if (![cx, cy, diameter].every(Number.isFinite) || diameter <= 0) {
+      throw new RangeError('Residual glyph requires finite coordinates and a positive diameter');
+    }
+    const scale = diameter / 48;
+    return `<g class="residual-glyph" data-residual-variant="${variant}" transform="translate(${cx} ${cy}) scale(${scale})">
+  <circle class="residual-circle" r="24" fill="var(--residual-fill, #111)" stroke="var(--residual-ring, #ddd)" stroke-width="${Math.max(1.2, diameter * 1.6 / 38) / scale}"/>
+  <path class="add-mark" d="${escape(symbols[variant])}" transform="translate(-12 -12)" fill="none" stroke="var(--residual-ink, #eee)" stroke-width="${Math.max(1, diameter / 24) / scale}" pointer-events="none"/>
+</g>`;
+  }
+
+  root.PtoOpGlyph = {render, renderZoom, renderResidual, layoutArchitectureOp};
+})(typeof window === 'undefined' ? globalThis : window);
+
+/* Filled Tensor role glyph for AI Infra. Grid cells express role, independent of shape. */
+(function(root){
+'use strict';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=4,cell=12,gap=2,pitch=cell+gap;
+function minHeight(rows){return 2*pad+rows*pitch-gap;}
+function dataTiles(w,h,color,variant){
+ const cols=Math.floor((w-2*pad+gap)/pitch);
+ const rows=Math.floor((h-2*pad+gap)/pitch);
+ const dx=cols>1?(w-2*pad-cell)/(cols-1):0;
+ const dy=rows>1?(h-2*pad-cell)/(rows-1):0;
+ const left=cols>1?pad:(w-cell)/2;
+ const top=rows>1?pad:(h-cell)/2;
+ let tiles='';
+ for(let row=0;row<rows;row++){
+  for(let col=0;col<cols;col++){
+   if(variant==='kv-cache'){
+    tiles+=`<circle cx="${left+col*dx+cell/2}" cy="${top+row*dy+cell/2}" r="${cell/2}" fill="${color}"/>`;
+    continue;
+   }
+   tiles+=`<rect class="data-tile" x="${left+col*dx}" y="${top+row*dy}" width="${cell}" height="${cell}" fill="${color}"/>`;
+  }
+ }
+ return `<g pointer-events="none">${tiles}</g>`;
+}
+function render({variant,id,label,metadata='',color,width=280,height=metadata?64:35}){
+ if(variant!=='tensor'&&variant!=='kv-cache')throw new TypeError(`Unknown tensor glyph variant: ${variant}`);
+ if(!id||typeof label!=='string'||!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)||![width,height].every(n=>Number.isFinite(n)&&n>=20)){
+  throw new TypeError(`Invalid tensor glyph parameters for ${id}`);
+ }
+ const w=width,h=height;
+ const fit=(value,size)=>Math.min(size,(w-24)/Math.max(1,[...String(value)].reduce((n,c)=>n+(c.charCodeAt(0)>255?1:.56),0)));
+ const text=(value,y,size)=>`<text x="${w/2}" y="${y}" text-anchor="middle" style="fill:#080b0b;font-weight:600;font-size:${fit(value,size)}px">${esc(value)}</text>`;
+ return `<svg class="ai-role-tensor" data-tensor-variant="${variant}" style="--data-role:${color}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" width="${w}" height="${h}" role="img" aria-label="${esc([label,metadata].filter(Boolean).join(' · '))}"><g data-object="${esc(id)}"><rect class="ai-role-outline" x=".6" y=".6" width="${w-1.2}" height="${h-1.2}" rx="6" fill="${color}" fill-opacity=".75" stroke="${color}" stroke-width="1.2"/>${dataTiles(w,h,color,variant)}${text(label,metadata?h/2-3:h/2+5,15)}${metadata?text(metadata,h/2+14,12):''}</g></svg>`;
+}
+root.PtoTensorRoleGlyph=Object.freeze({render,minHeight});
+})(typeof window==='undefined'?globalThis:window);
+</script>
+<script>
+const D={"cfg": {"architectures": ["Qwen3NextForCausalLM"], "attention_dropout": 0.0, "bos_token_id": 151643, "decoder_sparse_step": 1, "eos_token_id": 151645, "full_attention_interval": 4, "head_dim": 256, "hidden_act": "silu", "hidden_size": 2048, "initializer_range": 0.02, "intermediate_size": 5120, "linear_conv_kernel_dim": 4, "linear_key_head_dim": 128, "linear_num_key_heads": 16, "linear_num_value_heads": 32, "linear_value_head_dim": 128, "max_position_embeddings": 262144, "mlp_only_layers": [], "model_type": "qwen3_next", "moe_intermediate_size": 512, "norm_topk_prob": true, "num_attention_heads": 16, "num_experts": 512, "num_experts_per_tok": 10, "num_hidden_layers": 48, "num_key_value_heads": 2, "output_router_logits": false, "partial_rotary_factor": 0.25, "rms_norm_eps": 1e-06, "rope_scaling": null, "rope_theta": 10000000, "router_aux_loss_coef": 0.001, "shared_expert_intermediate_size": 512, "tie_word_embeddings": false, "torch_dtype": "bfloat16", "transformers_version": "4.57.0.dev0", "use_cache": true, "use_sliding_window": false, "vocab_size": 151936}, "edges": {"conv": {"id": "qnext/layer/2/attn/t/conv_write->qnext/layer/2/attn/t1/conv_read:same conv slot · t to t+1", "source": "qnext/layer/2/attn/t/conv_write", "target": "qnext/layer/2/attn/t1/conv_read", "tensor": {"name": "same conv slot · t to t+1", "shape": "[B,8192,4]"}, "semanticEdgeType": "state", "provenance": [{"source_id": "cache_utils.py", "path": "sources/cache_utils.py", "line_start": 1646, "line_end": 1659, "symbol": "Cache.get_conv_state · same layer and slot", "evidence": "source"}], "temporalCarry": "conv"}, "recurrent": {"id": "qnext/layer/2/attn/t/recurrent_write->qnext/layer/2/attn/t1/recurrent_read:same recurrent slot · t to t+1", "source": "qnext/layer/2/attn/t/recurrent_write", "target": "qnext/layer/2/attn/t1/recurrent_read", "tensor": {"name": "same recurrent slot · t to t+1", "shape": "[B,32,128,128]"}, "semanticEdgeType": "state", "provenance": [{"source_id": "cache_utils.py", "path": "sources/cache_utils.py", "line_start": 1683, "line_end": 1694, "symbol": "Cache.get_recurrent_state · same layer and slot", "evidence": "source"}], "temporalCarry": "recurrent"}}, "code": {"conv": [{"file": "modeling_qwen3_next.py", "start": 327, "lines": ["    _, hidden_size, seq_len = hidden_states.shape", "    state_len = conv_state.shape[-1]", "", "    hidden_states_new = torch.cat([conv_state, hidden_states], dim=-1).to(weight.dtype)", "    conv_state.copy_(hidden_states_new[:, :, -state_len:])", "    out = F.conv1d(hidden_states_new, weight.unsqueeze(1), bias, padding=0, groups=hidden_size)", "    out = out[:, :, -seq_len:]", "    if activation is not None:", "        out = ACT2FN[activation](out)", "    return out.to(hidden_states.dtype)"]}, {"file": "modeling_qwen3_next.py", "start": 396, "lines": ["    seq_len = hidden_states.shape[-1]", "    conv_state = cache.get_conv_state(layer_idx, state_idx=state_idx) if cache is not None else None", "    weight = conv1d.weight.squeeze(1)", "", "    # Single-token cached decode: the fused per-step kernel updates the conv state in-place.", "    if conv_state is not None and seq_len == 1 and not cache.is_recording_past(layer_idx):", "        return causal_conv1d_update(hidden_states, conv_state, weight, conv1d.bias, activation=activation)"]}, {"file": "modeling_qwen3_next.py", "start": 740, "lines": ["", "        mixed_qkv = torch.cat((query, key, value), dim=-1)", "        mixed_qkv = mixed_qkv.transpose(1, 2)", "", "        mixed_qkv = causal_conv1d_forward(", "            self.conv1d,", "            mixed_qkv,", "            cache,", "            self.layer_idx,", "            activation=self.activation,", "            **kwargs,", "        )"]}, {"file": "cache_utils.py", "start": 1646, "lines": ["    def get_conv_state(self, layer_idx: int, state_idx: int = 0) -> torch.Tensor | None:", "        \"\"\"Returns the conv state `state_idx` for the layer `layer_idx`, or None if the layer is not initialized.", "        Raises if the layer is not a linear attention layer.\"\"\"", "        layer = self.layers[layer_idx]", "        if not isinstance(layer, LinearAttentionCacheLayerMixin):", "            raise ValueError(", "                f\"Cannot get conv state for non linear attention layer {layer_idx} of type {type(layer).__name__}.\"", "            )", "        # After __init__ and before the first update, the conv_state is None, so this branch is redundant. But after a", "        # reset, the conv_state is still a tensor, only zeroed. To have consistent behavior where returning None means", "        # there is no previous state, we need this branch.", "        if layer.has_previous_state[state_idx]:", "            return layer.conv_states[state_idx]", "        return None"]}], "recurrent": [{"file": "modeling_qwen3_next.py", "start": 611, "lines": ["", "    # Loop over each token and update the recurrent state", "    for i in range(sequence_length):", "        q_t, k_t, v_t = query[:, :, i], key[:, :, i], value[:, :, i]", "        # Decay the recurrent state", "        decay_t = decay[:, :, i].exp()[..., None, None]", "        last_recurrent_state = last_recurrent_state * decay_t", "        # Update the recurrent state with the current token", "        beta_t = beta[:, :, i].unsqueeze(-1)", "        kv_mem = (last_recurrent_state * k_t.unsqueeze(-1)).sum(dim=-2)", "        delta = (v_t - kv_mem) * beta_t", "        last_recurrent_state = last_recurrent_state + k_t.unsqueeze(-1) * delta.unsqueeze(-2)", "        # And use it to compute the attention output for the current token", "        core_attn_out[:, :, i] = (last_recurrent_state * q_t.unsqueeze(-1)).sum(dim=-2)"]}, {"file": "modeling_qwen3_next.py", "start": 842, "lines": ["        # Update cache", "        if cache is not None:", "            cache.update_recurrent_state(last_recurrent_state, self.layer_idx)"]}, {"file": "modeling_qwen3_next.py", "start": 729, "lines": ["        seq_len = hidden_states.shape[1]", "        # Retrieve the recurrent state if there is a cache. It may be None if the layer is not initialized.", "        if cache is not None:", "            recurrent_state = cache.get_recurrent_state(self.layer_idx, state_idx=0)", "        else:", "            recurrent_state = None"]}, {"file": "modeling_qwen3_next.py", "start": 766, "lines": ["", "        beta = b.sigmoid()", "        # If the model is loaded in fp16, without the .float() here, A might be -inf", "        g = -self.A_log.float().exp() * F.softplus(a.float() + self.dt_bias)", "", "        if recurrent_state is not None and seq_len == 1:", "            core_attn_out, last_recurrent_state = torch_recurrent_gated_delta_rule(", "                query,", "                key,", "                value,", "                g=g,", "                beta=beta,", "                initial_state=recurrent_state,", "                output_final_state=cache is not None,", "                use_qk_l2norm_in_kernel=True,", "                cu_seqlens=kwargs.pop(\"cu_seq_lens_q\", None),", "                **kwargs,"]}, {"file": "cache_utils.py", "start": 1683, "lines": ["    def get_recurrent_state(self, layer_idx: int, state_idx: int = 0) -> torch.Tensor | None:", "        \"\"\"Returns the recurrent state `state_idx` for the layer `layer_idx`, or None if the layer is not initialized.", "        Raises an error if the layer is not a linear attention layer.\"\"\"", "        layer = self.layers[layer_idx]", "        if not isinstance(layer, LinearAttentionCacheLayerMixin):", "            raise ValueError(", "                f\"Cannot get recurrent state for non linear attention layer {layer_idx} of type {type(layer).__name__}.\"", "            )", "        # Same as in `get_conv_state`: this is needed so that returning None means there is no previous state.", "        if layer.has_previous_state[state_idx]:", "            return layer.recurrent_states[state_idx]", "        return None"]}], "projection": [{"file": "modeling_qwen3_next.py", "start": 735, "lines": ["", "        projected_states_qkvz = self.in_proj_qkvz(hidden_states)", "        projected_states_ba = self.in_proj_ba(hidden_states)", "        query, key, value, z, b, a = self.fix_query_key_value_ordering(projected_states_qkvz, projected_states_ba)", "        query, key, value = (x.reshape(x.shape[0], x.shape[1], -1) for x in (query, key, value))", "", "        mixed_qkv = torch.cat((query, key, value), dim=-1)", "        mixed_qkv = mixed_qkv.transpose(1, 2)", "", "        mixed_qkv = causal_conv1d_forward(", "            self.conv1d,", "            mixed_qkv,", "            cache,", "            self.layer_idx,", "            activation=self.activation,", "            **kwargs,", "        )"]}, {"file": "modeling_qwen3_next.py", "start": 754, "lines": ["        query, key, value = torch.split(", "            mixed_qkv,", "            [", "                self.key_dim,", "                self.key_dim,", "                self.value_dim,", "            ],", "            dim=-1,", "        )", "        query = query.reshape(query.shape[0], query.shape[1], -1, self.head_k_dim)", "        key = key.reshape(key.shape[0], key.shape[1], -1, self.head_k_dim)", "        value = value.reshape(value.shape[0], value.shape[1], -1, self.head_v_dim)", "", "        beta = b.sigmoid()", "        # If the model is loaded in fp16, without the .float() here, A might be -inf"]}], "kv": [{"file": "cache_utils.py", "start": 131, "lines": ["        \"\"\"", "        # Lazy initialization", "        if not self.is_initialized:", "            self.lazy_initialization(key_states, value_states)", "", "        self.keys = torch.cat([self.keys, key_states], dim=-2)", "        self.values = torch.cat([self.values, value_states], dim=-2)", "        return self.keys, self.values"]}, {"file": "modeling_qwen3_next.py", "start": 275, "lines": ["        query_states = self.q_norm(query_states.view(hidden_shape)).transpose(1, 2)", "        key_states = self.k_norm(self.k_proj(hidden_states).view(hidden_shape)).transpose(1, 2)", "        value_states = self.v_proj(hidden_states).view(hidden_shape).transpose(1, 2)", "", "        cos, sin = position_embeddings", "        query_states, key_states = apply_rotary_pos_emb(query_states, key_states, cos, sin)", "", "        if cache is not None:", "            key_states, value_states = cache.update(key_states, value_states, self.layer_idx, kwargs=kwargs)", "", "        attention_interface: Callable = ALL_ATTENTION_FUNCTIONS.get_interface(", "            self.config._attn_implementation, eager_attention_forward", "        )", "", "        attn_output, attn_weights = attention_interface(", "            self,", "            query_states,", "            key_states,", "            value_states,", "            attention_mask,", "            dropout=0.0 if not self.training else self.attention_dropout,", "            scaling=self.scaling,", "            **kwargs,", "        )"]}], "attn": [{"file": "modeling_qwen3_next.py", "start": 270, "lines": ["        query_states, gate = torch.chunk(", "            self.q_proj(hidden_states).view(*input_shape, -1, self.head_dim * 2), 2, dim=-1", "        )", "        gate = gate.reshape(*input_shape, -1)", "", "        query_states = self.q_norm(query_states.view(hidden_shape)).transpose(1, 2)", "        key_states = self.k_norm(self.k_proj(hidden_states).view(hidden_shape)).transpose(1, 2)", "        value_states = self.v_proj(hidden_states).view(hidden_shape).transpose(1, 2)", "", "        cos, sin = position_embeddings", "        query_states, key_states = apply_rotary_pos_emb(query_states, key_states, cos, sin)", "", "        if cache is not None:", "            key_states, value_states = cache.update(key_states, value_states, self.layer_idx, kwargs=kwargs)", "", "        attention_interface: Callable = ALL_ATTENTION_FUNCTIONS.get_interface(", "            self.config._attn_implementation, eager_attention_forward", "        )", "", "        attn_output, attn_weights = attention_interface(", "            self,", "            query_states,", "            key_states,", "            value_states,", "            attention_mask,", "            dropout=0.0 if not self.training else self.attention_dropout,", "            scaling=self.scaling,", "            **kwargs,", "        )", "", "        attn_output = attn_output.reshape(*input_shape, -1).contiguous()", "        attn_output = attn_output * torch.sigmoid(gate)", ""]}, {"file": "cache_utils.py", "start": 131, "lines": ["        \"\"\"", "        # Lazy initialization", "        if not self.is_initialized:", "            self.lazy_initialization(key_states, value_states)", "", "        self.keys = torch.cat([self.keys, key_states], dim=-2)", "        self.values = torch.cat([self.values, value_states], dim=-2)", "        return self.keys, self.values"]}], "layer": [{"file": "configuration_qwen3_next.py", "start": 126, "lines": ["        if self.layer_types is None:", "            interval_pattern = kwargs.pop(\"full_attention_interval\", 4)", "            self.layer_types = [", "                \"linear_attention\" if bool((i + 1) % interval_pattern) else \"full_attention\"", "                for i in range(self.num_hidden_layers)", "            ]"]}, {"file": "modeling_qwen3_next.py", "start": 962, "lines": ["        # token mixer", "        self.block_type = config.layer_types[layer_idx]", "        if self.block_type == \"linear_attention\":", "            self.linear_attn = Qwen3NextGatedDeltaNet(config, layer_idx)", "        elif self.block_type == \"full_attention\":", "            self.self_attn = Qwen3NextAttention(config, layer_idx)", "", "        if (layer_idx not in config.mlp_only_layers) and (", "            config.num_experts > 0 and (layer_idx + 1) % config.decoder_sparse_step == 0", "        ):", "            self.mlp = Qwen3NextSparseMoeBlock(config)", "        else:"]}, {"file": "modeling_qwen3_next.py", "start": 994, "lines": ["        if self.block_type == \"linear_attention\":", "            hidden_states = self.linear_attn(", "                hidden_states=hidden_states,", "                cache=cache,", "                attention_mask=attention_mask,", "                **kwargs,", "            )", "        elif self.block_type == \"full_attention\":", "            # Self Attention", "            hidden_states, _ = self.self_attn(", "                hidden_states=hidden_states,", "                attention_mask=attention_mask,", "                position_ids=position_ids,", "                cache=cache,", "                position_embeddings=position_embeddings,", "                **kwargs,", "            )", "", "        hidden_states = residual + hidden_states", "", "        # Fully Connected", "        residual = hidden_states", "        hidden_states = self.post_attention_layernorm(hidden_states)", "        hidden_states = self.mlp(hidden_states)", "        # For the MoE layers, we need to unpack", "        if isinstance(hidden_states, tuple):", "            hidden_states, _ = hidden_states", "        hidden_states = residual + hidden_states", ""]}]}, "revision": "a7ed3bdcb2ae0ac614efcfc84360a7591bca99a7"},$=s=>document.querySelector(s),svg=$('#chart'),world=$('#world'),aside=$('aside'),tip=$('#tip'),dialog=$('dialog')
+const W='#f5f5f5',G='#adadad',K='#101010',A='#b6ed80',P='#c6aff9',B='#ffb683',C='#90ccff',mint='#87dbc1'
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const el=(q,t)=>$(q).textContent=t, range=n=>Array.from({length:n},(_,i)=>i)
+const txt=(x,y,s,size=15,c=W,align='start',weight=450,mono=false)=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${align}" font-size="${size}" font-weight="${weight}" class="${mono?'num':''}">${esc(s)}</text>`
+const ct=(x,y,s,size=15,c=W,b=500,mono=false)=>txt(x,y,s,size,c,'middle',b,mono)
+const rect=(x,y,w,h,c,r=5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+const hit=(key,hint,s,classes='')=>`<g role="button" tabindex="0" data-key="${key}" class="${classes}" data-tip="${esc(hint)}" aria-label="${esc(hint)}">${s}</g>`
+const path=(d,c='#939393',w=1.35,arrow=true,dash='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none" ${arrow?'marker-end="url(#arrow)"':''} stroke-dasharray="${dash||'none'}"/>`
+const line=(x,y,u,v,...args)=>path(`M${x} ${y}L${u} ${v}`,...args)
+const btn=(id,label,tip,icon=false)=>`<button id="${id}" aria-label="${tip}" data-tip="${tip}" class="${icon?'icon':''}">${label}</button>`
+const op=(id,x,y,category,label,width=192,height=44)=>PtoOpGlyph.render({id,x:x-width/2,y:y-height/2,category,label,width,height})
+const tensor=(id,x,y,label,metadata,color,width=202,height=60,variant='tensor')=>`<g transform="translate(${x-width/2} ${y-height/2})">${PtoTensorRoleGlyph.render({id,width,height,label,metadata,color,variant})}</g>`
+const toggle=(key,x,y,open,hint)=>hit(key,(open?'收起':'展开')+hint,dot(x,y,12,'#ffffff20')+ct(x,y+5,open?'−':'+',17,W))
+const bar=btn('back','‹','前一步 · ←',true)+'<span id="read"></span>'+btn('next','›','后一步 · →',true)
+$('.zoom').innerHTML=btn('out','−','缩小',true)+'<span id="scale"></span>'+btn('in','+','放大',true)+'<i></i>'+btn('fit','适配整图','恢复画布视野 · F')
+let viewportScale=1,viewportX=0,viewportY=0
+let H=720,width=1340,cam={x:0,y:0,z:1},previous=null,grab=null,moved=false,selected=null
+function transform(){
+  world.setAttribute('transform',`translate(${cam.x} ${cam.y}) scale(${cam.z})`)
+  el('#scale',Math.round(cam.z*viewportScale*100)+'%')
+}
+function fit(){
+  const right=!aside.hidden&&innerWidth>720?aside.offsetWidth+23:0
+  const top=$('header').getBoundingClientRect().bottom+13,bottom=(!aside.hidden&&innerWidth<=720?aside:$('footer')).getBoundingClientRect().top-12
+  const w=innerWidth-right,h=bottom-top,z=Math.max(.18,Math.min((w-40)/width,h/H,1.5))
+  cam={x:(w-width*z)/2,y:top+(h-H*z)/2,z};transform()
+}
+function zoom(d,x=(innerWidth-(aside.hidden?0:aside.offsetWidth))/2,y=innerHeight/2){
+  x=(x-viewportX)/viewportScale;y=(y-viewportY)/viewportScale
+  const z=Math.min(4,Math.max(.18,cam.z*d)),a=z/cam.z
+  cam={x:x+(cam.x-x)*a,y:y+(cam.y-y)*a,z};transform()
+}
+let player
+function draw(reframe=false,insidePlayback=false){
+  tip.hidden=true
+  const old=H
+  world.innerHTML=scene()
+  if(!aside.hidden){details();$('article').scrollTop=0}
+  if(old!==H)previous=null
+  if(reframe||old!==H)fit()
+  if(!insidePlayback)player?.reset()
+}
+function inspect(key){
+  if(aside.hidden)previous={...cam}
+  selected=key;aside.hidden=false;draw(true)
+}
+function closePanel(){
+  if(aside.hidden)return
+  aside.hidden=true;selected=null;draw()
+  if(previous){cam=previous;previous=null;transform()}else fit()
+}
+$('#close').onclick=closePanel
+$('#out').onclick=()=>zoom(.82);$('#in').onclick=()=>zoom(1.22);$('#fit').onclick=fit
+window.addEventListener('resize',()=>{previous=null;fit();reserveCardSpace()})
+svg.onwheel=e=>{e.preventDefault();tip.hidden=true;zoom(Math.exp(-e.deltaY*.00165),e.clientX,e.clientY)}
+svg.onpointerdown=e=>{if(e.button===0){grab={x:e.clientX,y:e.clientY,...{cx:cam.x,cy:cam.y}};moved=false}}
+svg.onpointermove=e=>{
+  if(!grab)return
+  const dx=e.clientX-grab.x,dy=e.clientY-grab.y
+  if(!moved&&Math.hypot(dx,dy)<4)return
+  svg.setPointerCapture(e.pointerId);moved=true;tip.hidden=true;cam.x=grab.cx+dx/viewportScale;cam.y=grab.cy+dy/viewportScale;transform()
+}
+window.onpointerup=window.onpointercancel=()=>grab=null
+svg.onclick=e=>{if(moved){moved=false;return}let a=e.target.closest('[data-key]');if(a)act(a.dataset.key)}
+svg.onkeydown=e=>{
+  const a=e.target.closest('[data-key]')
+  if(a&&['Enter',' '].includes(e.key)){e.preventDefault();const key=a.dataset.key;act(key);world.querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true})}
+}
+document.onkeydown=e=>{
+  if(dialog.open||e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented)return
+  if(e.target.id==='seek'&&e.key.startsWith('Arrow'))return
+  if(player?.key(e))return
+  if(e.key==='Escape'){closePanel();tip.hidden=true}
+  if(e.key==='f'||e.key==='F')fit()
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+}
+for(const ev of ['mouseover','focusin'])document.addEventListener(ev,e=>{
+  const target=e.target.closest('[data-tip]');if(!target||dialog.open||grab)return
+  let b=target.getBoundingClientRect();tip.textContent=target.dataset.tip;tip.hidden=false
+  tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-9,b.x+b.width/2-tip.offsetWidth/2))+'px'
+  tip.style.top=(b.bottom+tip.offsetHeight+12>innerHeight?Math.max(6,b.top-tip.offsetHeight-8):b.bottom+8)+'px'
+})
+for(const ev of ['mouseout','focusout','scroll'])document.addEventListener(ev,()=>tip.hidden=true,true)
+el('h1','Qwen3-Next')
+el('.sub','80B A3B   ·   两步 Decode 状态图')
+$('nav').innerHTML=btn('reset','回到 t','恢复 L2、L3 与初始位置')+btn('evict','定位移出','跳到所选位置离开卷积窗口的那一步')+'<i></i>'+bar+'<i></i>'+btn('source','源码','查看当前对象的读写代码')
+$('#info').dataset.tip='查看层配置、来源和推演条件'
+el('#help','点击位置追踪去留，点击算子查看源码　·　横向为状态读写，纵向为层内计算')
+let geometry, playbackBase=null
+let step=0,origin=0,layer=2,role='conv',linear=true,full=true,expanded=false,matrixColumn=1
+const t=i=>i===0?'t':i<0?'t−'+(-i):'t+'+i
+const nextFull=()=>layer-layer%4+3
+const slot=(p,i)=>p>i?'待写入':i-p>3?'已移出':'槽 '+(3-i+p)
+const trace=(p,i)=>p>i+1?'待写入':p===i+1?'下一步追加':'两步都保留'
+const states=[140,670,1200],ops=[405,935]
+const tab=(x,y,i)=>hit('jump:'+i,'以 '+t(i)+' 为第一步',rect(x-95,y-21,190,36,'transparent',18)+ct(x,y+3,'Decode  '+t(i),18,W,610))
+function locator(){
+  let s=hit('src:layer','查看 48 层的排列规则',txt(17,25,'Decoder',17,W,'start',600)+txt(97,25,'× 48',15,G))
+  for(const i of range(D.cfg.num_hidden_layers)){
+    const f=i%4===3,x=162+Math.floor(i/4)*85+i%4*19,on=i===layer||i===nextFull()
+    const h=f?i-1:i
+    s+=hit('layer:'+i,'L'+i+' · '+(f?'Full Attention':'Gated DeltaNet')+'，展开 L'+h+' 与 L'+(h-h%4+3),
+      rect(x,on?1:5,17,on?38:30,on?W:f?'#30495b':'#314237',4)+ct(x+8.5,24,i,10.5,on?K:f?C:A,on?700:450))
+  }
+  return s+dot(1198,12,4,A)+txt(1211,16,'Gated DeltaNet',12.5,G)+dot(1198,31,4,C)+txt(1211,35,'Full Attention',12.5,G)
+}
+function scene(){
+  const a=step,b=step+1,F=nextFull(),add=expanded?156:0
+  const y0=100,conv=232,rec=348+add,out=431+add,lBottom=linear?475+add:164
+  const yf=lBottom+14,proj=yf+56,kv=yf+139,attn=yf+219
+  const end=full?attn+41:yf+64
+  H=end+8
+  const anchor=playbackBase??a,cacheStart=anchor-Math.min(5,6-Math.max(0,Math.min(4,999-anchor,origin+3-anchor)))
+  geometry={conv,rec,out,proj,kv,attn,yf,anchor,cacheStart}
+  el('#read',t(a)+' → '+t(b));$('#back').disabled=step<=-1;$('#next').disabled=step>=999
+  $('#evict').disabled=origin+3>999||origin+3< -1
+  el('#status',role==='recurrent'?'L'+layer+'   ·   S('+t(a-1+matrixColumn)+')    '+['由 '+t(a)+' 读取',t(a)+' 写回，'+t(b)+' 读取',t(b)+' 写回，供下一步读取'][matrixColumn]+'　　固定形状 [B, 32, 128, 128]':
+    '追踪 '+t(origin)+'　　L'+layer+' 窗口   '+slot(origin,a)+' → '+slot(origin,b)+'　　L'+F+' K/V   '+trace(origin,a)+'　　窗口在 '+t(origin+4)+' 移出')
+  let frame=locator(),links='',nodes=''
+  frame+=rect(5,y0,1330,lBottom-y0,'#1d1d1d',17)+rect(5,yf,1330,end-yf,'#1d1d1d',17)
+  frame+=rect(543,52,254,end-52,'#ffffff09',14)
+  frame+=ct(140,81,'步前  ·  '+t(a-1),15,G)+ct(670,81,t(a)+' 写回  →  '+t(b)+' 读取',16,W,600)+ct(1200,81,'步后  ·  '+t(b),15,G)
+  nodes+=hit('fold:linear','切换 Gated DeltaNet 层的详细结构',txt(26,y0+30,'L'+layer,17,A,'start',650)+txt(78,y0+30,'Gated DeltaNet',17,W,'start',550))+toggle('fold:linear',1303,y0+25,linear,' L'+layer)
+  nodes+=hit('fold:full','切换 Full Attention 层的详细结构',txt(26,yf+30,'L'+F,17,C,'start',650)+txt(78,yf+30,'Full Attention',17,W,'start',550))+toggle('fold:full',1303,yf+25,full,' L'+F)
+  function carry(y,w,col){
+    for(const j of [0,1]){
+      let x=ops[j]
+      links+=line(states[j]+w/2,y,x-100,y,col,1.55)+line(x+100,y,states[j+1]-w/2,y,col,1.55)
+    }
+  }
+  for(let j=0;j<2;j++){
+    const x=ops[j],i=a+j
+    nodes+=tab(x,78,i)
+    const opNode=(key,y,kind,label,w=200,h=44)=>{
+      const id='src:'+key+':'+i+':'+kind
+      const state=selected===id?'active-op':selected?.startsWith('src:'+key+':')?'related-op':''
+      return hit(id,'查看 '+t(i)+' · '+label+' 源码',op(key+i+kind,x,y,kind,label,w,h),state)
+    }
+    const down=(from,to)=>line(x,from,x,to,'#b1b1b1')
+    if(linear){
+      frame+=rect(x-125,y0+12,250,lBottom-y0-24,'#282828',12)
+      nodes+=opNode('projection',147,'linear','QKVZ · BA 投影')
+      links+=down(169,conv-22)+(expanded?'':down(conv+22,326))
+      nodes+=ct(x-28,195,'QKV',12,G)+opNode('conv',conv,'conv','Causal Conv1d')
+      nodes+=ct(x-43,288,expanded?'K′  V′':'Q′  K′  V′',13,G)
+      // Decay and gate come from BA before the convolution.
+      const branch=`M${x+100} 147 h7 q10 0 10 10`
+      if(expanded){
+        links+=path(branch+` V401 q0 10 -10 10 h-11`,'#aaa',1.25,true,'4 4')
+        links+=line(x+117,346,x+96,346,'#aaa',1.25,true,'4 4')
+        links+=path(`M${x} 254 V295 q0 9 -9 9 H${x-96} q-9 0 -9 9 V402 q0 9 9 9`,'#aaa')
+        nodes+=ct(x+103,334,'g',12,G)+ct(x+104,400,'β',12,G)
+      }else{
+        links+=path(branch+` V293 q0 10 -10 10 H${x+57} q-10 0 -10 10 V326`,'#aaa',1.25,true,'4 4')
+        nodes+=ct(x+98,288,'g, β',12,G)
+      }
+      if(expanded){
+        frame+=rect(x-110,309,220,229,'#151515',11)
+        nodes+=opNode('recurrent',346,'gate','H = exp(g) · S旧',192,40)+opNode('recurrent',411,'mix','δ = β (v − Hᵀk)',192,40)+opNode('recurrent',rec,'matmul','S新 = H + kδᵀ',200,42)
+        links+=down(366,391)+down(431,rec-21)
+        links+=path(`M${x} 378 H${x+98} q9 0 9 9 V449 q0 9 -9 9 H${x+60} q-9 0 -9 9 V${rec-21}`,'#777',1.15)
+        nodes+=ct(x+67,451,'H',12,G)
+        // In this projection the previous matrix is fed to the decay, not the update output.
+        links+=path(`M${states[j]+101} ${rec} H${x-131} q12 0 12 -12 V358 q0 -12 12 -12 H${x-96}`,P,1.5)
+        links+=line(x+100,rec,states[j+1]-101,rec,P,1.55)
+        nodes+=toggle('detail',x+83,311,true,'递推公式')
+      }else{
+        nodes+=opNode('recurrent',rec,'mix','Gated Delta Rule')+toggle('detail',x+80,rec,false,'递推公式')
+      }
+      links+=down(rec+22,out-20)
+      nodes+=ct(x-42,rec+49,'S新ᵀ q′',12,G)+opNode('layer',out,'linear','输出投影 · MoE',200,40)
+    }else nodes+=opNode('layer',132,'mix','L'+layer+' · 两项状态',200,40)
+    const gap=F-layer-1,from=linear?out+20:152,to=full?proj-22:yf+12
+    links+=down(from,to)
+    if(gap)nodes+=hit('src:layer','中间层保持独立状态。查看层次结构',rect(x-74,lBottom-8,148,28,'#393939',14)+ct(x,lBottom+11,'L'+(layer+1)+(gap>1?' – L'+(F-1):'')+' · 省略',13))
+    if(full){
+      frame+=rect(x-125,yf+12,250,end-yf-24,'#282828',12)
+      nodes+=opNode('attn',proj,'rope','QKV 投影 · RoPE')+opNode('kv',kv,'cache','追加 K / V')+opNode('attn',attn,'attention','GQA  ·  16 Q / 2 KV')
+      links+=down(proj+22,kv-22)+down(kv+22,attn-22)
+      links+=path(`M${x+100} ${proj} h7 q10 0 10 10 V${attn-10} q0 10 -10 10 h-7`,'#999',1.25,true,'4 4')
+      nodes+=ct(x-26,proj+44,'K, V',12,G)+ct(x+94,kv+44,'Q',13,G)+ct(x-42,kv+44,'完整 K, V',12,G)
+    }else nodes+=opNode('attn',yf+32,'attention','L'+F+' · K / V',200,40)
+  }
+  if(linear){
+    carry(conv,202,'#9bb787')
+    if(!expanded)carry(rec,202,'#aa99cb')
+  }else nodes+=ct(670,138,'卷积窗口  ·  递推矩阵',15,G)
+  if(full)carry(kv,202,'#89acca')
+  else nodes+=ct(670,yf+38,'K / V 沿序列轴追加',15,G)
+  for(let j=0;j<3;j++){
+    const x=states[j],i=a-1+j
+    if(linear){
+      nodes+=hit('src:conv','核对卷积窗口的更新代码',ct(x,conv-44,'卷积窗口   [B, 8192, 4]',14,A,550))
+      nodes+=`<defs><clipPath id="slots${j}"><rect x="${x-101}" y="${conv-24}" width="202" height="48" rx="6"/></clipPath></defs><g clip-path="url(#slots${j})">`
+      for(let k=0;k<4;k++){
+        const p=i-3+k,on=role!=='recurrent'&&p===origin,xx=x-101+51.5*k
+        nodes+=hit('w:'+j+':'+p,'追踪 '+t(p)+' · 槽 '+k+'，在 '+t(p+4)+' 移出',
+          rect(xx,conv-24,47.5,48,on?W:k===3&&j?A:'#3d5437',6)+ct(xx+23.75,conv+5,t(p),Math.abs(p)>99?11:14,on||k===3&&j?K:'#daf2c6',600), 'slot')
+      }
+      nodes+='</g>'
+      const action=j?'移出 '+t(i-4)+'    ·    写入 '+t(i):'槽 0 → 3    旧 → 新'
+      nodes+=j===2&&role!=='recurrent'?'<g class="before-end">'+ct(x,conv+48,action,13,G)+'</g><g class="finish-prompt">'+ct(x,conv+48,'选任一格，跟踪它何时移出',14,A,600)+'</g>':ct(x,conv+48,action,13,G)
+      const on=role==='recurrent'&&j===matrixColumn
+      nodes+=hit('matrix:'+i,'跟踪 S('+t(i)+') 的递推读写，展开更新式',
+        tensor('S'+i,x,rec,'S('+t(i)+')','[B, 32, 128, 128]',on?'#ffffff':role==='recurrent'?'#c6c6c6':P),on?'selected':'')
+      nodes+=ct(x,rec+54,j?'更新同一形状':'递推矩阵',14,P)
+    }
+    if(full){
+      nodes+=hit('src:kv','查看 K / V 的追加维度',ct(x,kv-50,'K / V    [B, 2, S, 256] × 2',14,C,550))
+      let start=cacheStart
+      nodes+=rect(x-101,kv-31,202,62,'#263747',7)+ct(x-87,kv-6,'K',13,C)+ct(x-87,kv+20,'V',13,C)
+      const pts=['…',...range(i-start+1).map(d=>d+start)]
+      for(let k=0;k<pts.length;k++){
+        let p=pts[k],hidden=k===0,on=role!=='recurrent'&&(hidden?origin<start:p===origin)
+        let xx=x-66+19.1*k
+        let glyph=rect(xx-8.7,kv-26,17.4,52,on?W:'transparent',4)
+        for(const yy of [kv-13,kv+13])glyph+=hidden?ct(xx,yy+3,'…',13,on?K:G):dot(xx,yy,6.7,on?K:p===i&&j?C:'#6499c6')
+        nodes+=hit(hidden&&!on?'src:kv':'k:'+j+':'+(hidden?origin:p),
+          hidden&&!on?'更早的缓存位置，点击核对序列轴':('追踪 '+t(hidden?origin:p)+' 的 K / V'),glyph)
+      }
+      nodes+=ct(x,kv+56,j||a>anchor?'S₀ + '+(a-anchor+j)+'    ·    追加 '+t(i):'S₀    ·    起始长度',13,G)
+    }
+  }
+  if(linear){
+    if(full&&role!=='recurrent')nodes+='<g class="finish-prompt">'+ct(1200,kv+91,'K / V 仍保留 '+t(origin),15,C,600)+'</g>'
+  }
+  return frame+cue('wires',links)+nodes
+}
+
+function act(key){
+  const [kind,v,p]=key.split(':')
+  if(kind==='continue'&&!linear){linear=true;draw(true);if(!motionPref.matches)player.start(true);return}
+  if(kind==='continue'||(kind==='w'&&+v===2&&document.body.classList.contains('at-end')&&role!=='recurrent')){
+    if(kind==='continue'&&role==='recurrent'){inspect('src:recurrent');return}
+    if(step===999){$('#reset').click();return}
+    origin=kind==='w'?+p:step-2
+    role='conv';step++
+    if(!aside.hidden)selected='src:conv'
+    draw()
+    if(!motionPref.matches)player.start(true)
+    return
+  }
+  if(kind==='src'){role=v;matrixColumn=1;inspect(key);return}
+  if(kind==='fold'){if(v==='linear')linear=!linear;else full=!full}
+  if(kind==='layer'){let i=+v;layer=i%4===3?i-1:i;linear=full=true}
+  if(kind==='jump')step=Math.min(999,+v)
+  if(kind==='detail'){role='recurrent';matrixColumn=1;expanded=!expanded}
+  if(kind==='matrix'){role='recurrent';matrixColumn=+v-step+1;expanded=true}
+  if(kind==='w'||kind==='k'){origin=+p;role=kind==='w'?'conv':'kv'}
+  if(!aside.hidden)selected='src:'+role
+  draw()
+  if(!motionPref.matches&&aside.hidden){
+    if(kind==='matrix'||(kind==='detail'&&expanded)){
+      player.seek(player.cues[matrixColumn===2?(full?4:3):1][0]);player.start()
+    }else if(kind==='k'||kind==='w')tracePosition()
+  }
+}
+function move(d){const before=step;step=Math.min(999,Math.max(-1,step+d));if(!aside.hidden)selected='src:'+role;draw();if(step!==before&&!motionPref.matches)manualShift(step-before)}
+$('#reset').onclick=()=>{closePanel();linear=full=true;expanded=false;step=origin=0;layer=2;role='conv';matrixColumn=1;draw(true)}
+$('#evict').onclick=()=>{step=origin+3;role='conv';linear=full=true;if(!aside.hidden)selected='src:conv';draw()}
+$('#source').onclick=()=>inspect('src:'+role)
+$('#info').onclick=()=>inspect('src:layer')
+function details(){
+  const [,key,n]=selected.split(':'),f=nextFull()
+  const name={layer:'Decoder · 层布局',conv:'卷积窗口',recurrent:'递推矩阵',kv:'K / V 缓存',projection:'QKVZ 和 BA 投影',attn:'Full Attention'}
+  el('aside h2',(key==='layer'?'':'L'+(['attn','kv'].includes(key)?f:layer)+'  ·  ')+name[key]+(n!=null?'  /  '+t(+n):''))
+  const explain={
+    layer:'48 层按三层 Gated DeltaNet、一层 Full Attention 排列。当前展开 L'+layer+' 和 L'+f+' 的状态路径。各层缓存独立，纵向省略归一化、残差和部分投影。',
+    conv:'每步把新 QKV 拼到末端，只留下最后 4 个位置。图中每格对应 8192 个通道。'+t(origin)+' 在 '+t(origin+4)+' 被移出卷积窗口。',
+    recurrent:'S 是每个值头独立更新的 K × V 矩阵。先衰减，再用当前键和值修正，最后用查询读出。无法从矩阵中按位置取回某个 Token。',
+    kv:'K 和 V 各有 2 个头，头维为 256。两个缓存沿倒数第二维追加。白色标记按位置对齐，L'+layer+' 与 L'+f+' 保存的数值各自独立。S₀ 表示本次追踪开始前的缓存长度。',
+    projection:'Q、K 各 16 × 128，V 为 32 × 128。拼接得到 8192 个通道。门控和衰减参数由另一支投影 BA 产生。',
+    attn:'Q 和 K 先经过旋转位置编码，随后 K、V 写入缓存。16 个查询头共享 2 组 K、V。当前查询读取含新位置的完整缓存。'}
+  let s='<p>'+explain[key]+'</p>'
+  if(key==='recurrent')s+='<pre>H = exp(g) · S旧\nδ = β · (v − Hᵀ k)\nS新 = H + k δᵀ\n输出 = S新ᵀ q</pre>'
+  if(layer===2&&D.edges[key])s+='<p>图中 L2 的跨步依赖</p><pre>'+D.edges[key].source+'\n → '+D.edges[key].target+'</pre>'
+  s+='<p>Transformers '+D.revision.slice(0,10)+' · 按源码推演，假设已初始化缓存，连续单 Token 解码且未开启回滚记录。</p>'
+  const hi=[330,331,332,401,402,732,736,737,743,769,615,616,619,620,621,623,844,136,137,282,129,964,966,290]
+  for(const block of D.code[key]){
+    const indent=Math.min(...block.lines.filter(s=>s.trim()).map(s=>s.match(/^ */)[0].length))
+    s+='<h3>'+block.file+' · '+block.start+'–'+(block.start+block.lines.length-1)+'</h3><pre class="code">'+block.lines.map((l,i)=>{
+      const a=block.start+i,tag=hi.includes(a)?'b':'span'
+      return '<'+tag+' class="rowline"><small>'+a+'</small><code>'+esc(l.slice(indent))+'</code></'+tag+'>'
+    }).join('')+'</pre>'
+  }
+  $('article').innerHTML=s
+}
+
+// Each frame is a pure projection of a presentation clock. Source timestamps are never fabricated.
+const motionPref=matchMedia('(prefers-reduced-motion: reduce)')
+const clamp01=u=>Math.max(0,Math.min(1,u))
+function tween(now,from,to){const z=clamp01((now-from)/(to-from));return z*z*(3-2*z)}
+const span=(time,start,end,feather=.25)=>tween(time,start-feather,start)*(1-tween(time,end,end+feather))
+const cue=(id,markup)=>'<g data-cue="'+id+'">'+markup+'</g>'
+const one=key=>world.querySelector('[data-key="'+key+'"]')
+const many=selector=>Array.from(world.querySelectorAll(selector))
+const tone=(g,amount)=>{if(g)g.style.opacity=amount>.999?'':clamp01(amount).toFixed(3)}
+const shift=(g,dx=0,dy=0)=>{if(g)g.style.transform=(dx||dy)?'translate('+dx+'px,'+dy+'px)':''}
+function light(g,n,color=W){
+  if(!g)return
+  const c=g.style
+  if(n<.005){c.removeProperty('--op-glyph-fill');c.removeProperty('--op-glyph-ink');return}
+  c.setProperty('--op-glyph-fill',`color-mix(in srgb, ${color} ${n*100}%, #505050)`)
+  c.setProperty('--op-glyph-ink',n>.47?K:W)
+}
+function overlay(host=world){
+  const layer=document.createElementNS(svg.namespaceURI,'g')
+  layer.setAttribute('class','effects');layer.setAttribute('aria-hidden','true');host.append(layer)
+  return layer
+}
+function track(node){
+  if(typeof node==='string'){
+    const d=node;node=document.createElementNS(svg.namespaceURI,'path');node.setAttribute('d',d)
+  }
+  const length=node.getTotalLength(),d=node.getAttribute('d')
+  return (u,c=W,label='',tail=62,size=4.6)=>{
+    if(u<=0||u>=1||motionPref.matches)return ''
+    const dist=u*length,head=node.getPointAtLength(dist),len=Math.min(dist,tail)
+    const a=tween(u,0,.07)*(1-tween(u,.93,1))
+    let mark=''
+    for(let j=1;j<=3;j++){
+      const dash=len*j/3
+      mark+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${4.1-j*.6}" stroke-linecap="round" opacity="${1-j*.23}" stroke-dasharray="${dash} ${length+5}" stroke-dashoffset="${dash-dist}"/>`
+    }
+    if(label){
+      const w=Math.max(39,String(label).length*8.3+19)
+      mark+=rect(head.x-w/2,head.y-13,w,26,c,13)+ct(head.x,head.y+4.6,label,13.5,K,650,true)
+    }else mark+=dot(head.x,head.y,size*2.25,c+'32')+dot(head.x,head.y,size,c)
+    return `<g opacity="${a}">${mark}</g>`
+  }
+}
+// Sweep actual cells in the tensor glyph. Only the write operation is encoded, never a value.
+function tensorSweep(node){
+  const cells=[...node.querySelectorAll('.data-tile')],w=+node.querySelector('svg').getAttribute('width')
+  const columns=cells.map(el=>[el,(+el.getAttribute('x')+6)/w])
+  let dirty=false
+  return u=>{
+    if(!(u>0&&u<1)||motionPref.matches){
+      if(dirty)for(const [el] of columns)el.style.removeProperty('fill')
+      dirty=false;return
+    }
+    dirty=true
+    for(const [el,x] of columns){
+      const v=Math.max(0,1-Math.abs(x-(u*1.38-.19))/.22)
+      el.style.fill=v>0?`color-mix(in srgb, white ${v*95}%, ${el.getAttribute('fill')})`:''
+    }
+  }
+}
+const card=$('#next-card')
+card.onclick=()=>act('continue')
+function reserveCardSpace(){
+  const top=$('header').getBoundingClientRect().bottom+13
+  const bottom=$('footer').getBoundingClientRect().top-12
+  const available=bottom-top
+  const h=card.hidden?0:card.offsetHeight+12
+  const slack=Math.max(0,(available-H*cam.z)/2)
+  viewportScale=card.hidden?1:Math.max(.35,Math.min(1,(available-h)/Math.max(1,available-2*slack)))
+  viewportX=(innerWidth-(!aside.hidden&&innerWidth>720?aside.offsetWidth+23:0))*(1-viewportScale)/2
+  viewportY=(top+available/2)*(1-viewportScale)-h/2
+  $('#viewport').style.transform=`translate(${viewportX}px,${viewportY}px) scale(${viewportScale})`
+  transform()
+}
+function showCard(show){
+  if(show===!card.hidden)return
+  if(show){
+    tip.hidden=true
+    const next=D.history?nextComparison():nextTrace()
+    el('#next-title',next.question);el('#next-description',next.hint);el('#next-label',next.action)
+    const icon=D.history
+      ?'<path d="M5 9h7c10 0 10 20 20 20h6M5 29h7c10 0 10-20 20-20h6"/><circle cx="5" cy="9" r="3"/><circle cx="5" cy="29" r="3"/><path d="M34 5l4 4-4 4M34 25l4 4-4 4"/>'
+      :'<rect x="3" y="7" width="6" height="14" rx="2" stroke-dasharray="2 3"/><rect x="13" y="7" width="6" height="14" rx="2"/><rect x="23" y="7" width="6" height="14" rx="2"/><rect x="33" y="7" width="6" height="14" rx="2" fill="currentColor"/><path d="M32 30H10m5-5-5 5 5 5"/>'
+    $('#next-symbol').innerHTML='<svg width="42" height="40" viewBox="0 0 42 40" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">'+icon+'</svg>'
+  }
+  card.hidden=!show
+  reserveCardSpace()
+}
+function transport(){
+  const play=$('#play'),progress=$('#seek'),rail=$('#scrub'),rate=$('#speed')
+  const speeds=[1,1.5,2,.5,.75]
+  let speed=0,film,at=0,last=0,request=0,active=false,phase=-1,primed=false,autoTimer=0
+  function updateControls(){
+    const label=active?'暂停':at>=film.end?'重播':'播放'
+    $('.t-icon-swap').dataset.state=active?'b':'a'
+    play.dataset.tip=label+' · 空格键';play.setAttribute('aria-label',label)
+    $('#player').dataset.state=active?'playing':at===film.end?'ended':primed?'paused':'ready'
+  }
+  function pause(){
+    active=false;clearTimeout(autoTimer);cancelAnimationFrame(request);request=0
+    updateControls()
+  }
+  function reset(){
+    clearTimeout(autoTimer);cancelAnimationFrame(request)
+    active=primed=false;phase=-1;at=0
+    film=makeMovie()
+    document.body.classList.remove('in-motion','at-end')
+    showCard(false)
+    document.body.style.removeProperty('--hue')
+    progress.value=0;progress.setAttribute('aria-valuetext','准备播放')
+    rail.style.setProperty('--progress','0%')
+    $('#marks').innerHTML=film.cues.map(([s])=>`<i style="left:${s/film.end*100}%"></i>`).join('')
+    updateControls()
+  }
+  function paint(sec){
+    primed=true;at=sec>film.end-.000001?film.end:Math.max(0,sec)
+    const p=film.cues.findLastIndex(([s])=>s<=at)
+    const [start,title,description,color]=film.cues[p]
+    if(p!==phase){
+      phase=p
+      document.body.classList.add('in-motion')
+      document.body.style.setProperty('--hue',color)
+      el('#beat',`${String(p+1).padStart(2,'0')} / ${String(film.cues.length).padStart(2,'0')}　${title}`)
+      el('#story',description)
+      progress.setAttribute('aria-valuetext',title+'，'+description)
+      Array.from($('#marks').children).forEach((n,i)=>n.classList.toggle('past',i<=p))
+    }
+    document.body.classList.toggle('at-end',at>=film.end)
+    film.frame(motionPref.matches&&at!==film.end?start+((film.cues[p+1]?.[0]??film.end)-start)*.76:at)
+    if(at>=film.end){
+      const ending=closingNote()
+      el('#beat',ending[0]);el('#story',ending[1]);phase=-1
+    }
+    showCard(at>=film.end)
+    rail.style.setProperty('--progress',at/film.end*100+'%');progress.value=Math.round(at/film.end*1000)
+  }
+  function tick(now){
+    if(!active)return
+    const dt=Math.max(0,Math.min(120,now-last))
+    last=now;paint(at+dt/1000*speeds[speed])
+    if(at>=film.end)pause()
+    else request=requestAnimationFrame(tick)
+  }
+  function start(restart=false){
+    if(dialog.open)return
+    for(const animation of world.getAnimations({subtree:true}))animation.cancel()
+    pause()
+    tip.hidden=true
+    if(restart||at>=film.end)at=0
+    active=true;last=performance.now()
+    paint(at);updateControls()
+    request=requestAnimationFrame(tick)
+  }
+  function seek(sec){pause();paint(sec);updateControls()}
+  function jump(dir){
+    let p=film.cues.findLastIndex(([n])=>n<=at+.001)
+    if(dir<0&&at>=film.end)p++
+    seek(film.cues[Math.max(0,p+dir)]?.[0]??film.end)
+  }
+  play.onclick=()=>active?pause():start()
+  $('#prevBeat').onclick=()=>jump(-1)
+  $('#nextBeat').onclick=()=>jump(1)
+  $('#restart').onclick=()=>start(true)
+  progress.onpointerdown=pause
+  progress.oninput=()=>seek(progress.valueAsNumber*film.end/1000)
+  rate.onclick=()=>{speed=(speed+1)%speeds.length;rate.textContent=speeds[speed]+'×'}
+  function key(e){
+    if(e.code==='Space'&&(!e.target.closest('button,[data-key]')||e.target===play||e.target.closest('#player'))){play.click()}
+    else if(e.key==='['||e.key===']')jump(e.key==='['?-1:1)
+    else if(e.key.toLowerCase()==='r')start(true)
+    else if(e.key==='Escape'&&aside.hidden&&primed){pause();draw()}
+    else return false
+    e.preventDefault();return true
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+  motionPref.addEventListener('change',()=>{pause();draw()})
+  $('#import')?.addEventListener('click',pause)
+  reset()
+  if(!motionPref.matches){
+    const autoplay=()=>{if(!document.hidden&&!primed)autoTimer=setTimeout(()=>start(),800)}
+    if(document.hidden)document.addEventListener('visibilitychange',autoplay,{once:true})
+    else autoplay()
+  }
+  return {key,reset,start,pause,seek,get duration(){return film.end},get time(){return at},get cues(){return film.cues}}
+}
+
+// Use the actual rendered state columns for both manual movement and playback.
+function stateColumn(j){
+  const slots=many('[data-key^="w:'+j+':"]')
+  const kv=many('[data-key^="k:'+j+':"]')
+  const matrix=one('matrix:'+(step+j-1))
+  const sweep=matrix?tensorSweep(matrix):()=>{}
+  const shiftWindow=(u,dir=1)=>{
+    for(const [k,slotNode] of slots.entries()){
+      const fresh=k===(dir>0?3:0)
+      shift(slotNode,51.5*dir*(1-u))
+      tone(slotNode,fresh?tween(u,.18,.95):1)
+    }
+  }
+  const shiftKeys=(u,dir=1)=>{
+    for(const [k,g] of kv.entries()){
+      const fresh=k===(dir>0?kv.length-1:0)
+      shift(g,19.1*dir*(1-u));tone(g,fresh?tween(u,.18,.97):1)
+    }
+  }
+  return {slots,kv,matrix,sweep,shiftWindow,shiftKeys}
+}
+function manualShift(dir){
+  for(const j of [0,1,2]){
+    const {slots,kv,matrix}=stateColumn(j)
+    const glide=(node,distance,enter)=>node.animate([
+      {transform:'translateX('+distance*dir+'px)',opacity:enter?0:1},
+      {transform:'translateX(0px)',opacity:1}],{duration:430,easing:'cubic-bezier(.22,.8,.23,1)'})
+    slots.forEach((g,k)=>glide(g,51.5,k===(dir>0?3:0)))
+    kv.forEach((g,k)=>glide(g,19.1,k===(dir>0?kv.length-1:0)))
+    if(matrix)matrix.animate([{opacity:.55},{opacity:1}],{duration:340})
+  }
+}
+function makeMovie(){
+  const start=step,L='L'+layer,F='L'+nextFull(),focus=origin
+  const {conv,rec,out,proj,kv,attn}=geometry
+  const cues=[]
+  const addCue=(a,title,message,col)=>cues.push([a,title,message,col])
+  const convTime=linear?2.1:0,recTime=linear?(expanded?3.55:2.1):0
+  const fullTime=full?2.2:0,period=convTime+recTime+fullTime||1.85
+  for(let j=0;j<2;j++){
+    const i=start+j,b=period*j
+    if(linear){
+      addCue(b,t(i)+'   ·   '+L+' 卷积窗口',t(i-4)+' 移出，保留三个位置，'+t(i)+' 写入槽 3。',A)
+      addCue(b+convTime,t(i)+'   ·   '+L+' 递推矩阵',expanded?'先衰减旧矩阵，再计算修正量 δ，写回 S('+t(i)+')。':'读取 S('+t(i-1)+')，更新为 S('+t(i)+')，形状不变。',P)
+    }
+    if(full)addCue(b+convTime+recTime,t(i)+'   ·   '+F+' 追加 K / V','在 K 和 V 末端写入 '+t(i)+'，查询读取完整缓存。',C)
+    if(!linear&&!full)addCue(b,t(i)+'   ·   Decoder',L+' 输出继续传给后面的层。展开层可查看状态更新。',W)
+  }
+  const endSteps=2*period
+  const more=linear&&role!=='recurrent'?Math.max(0,Math.min(4,999-start,focus+3-start)):0
+  const slide=1.22
+  if(more)addCue(endSteps,'跟踪 '+t(focus)+'   ·   继续解码','每解码一个位置，卷积窗口中的 '+t(focus)+' 向左移动一格。',A)
+  const finish=endSteps+more*slide
+  const dropped=linear&&role!=='recurrent'&&start+more+1>=focus+4
+  const tail=dropped?t(focus)+' 已在 '+t(focus+4)+' 移出卷积窗口'+(full?'，K/V 仍保留这个位置。':'。'):
+    role==='recurrent'&&linear?'两次写回共用同一形状，序列长度不会增加矩阵维度。':
+      linear&&full?'卷积窗口保持四个位置，K 和 V 各追加两个位置。':
+        full?'两步中 K 和 V 的序列轴各增长 2。':linear?'窗口保留最新四个位置，递推矩阵形状不变。':'展开层查看卷积窗口、递推矩阵和 K/V 的读写。'
+  addCue(finish,'写回完成',tail,dropped?C:W)
+  const end=+(finish+1.85).toFixed(4)
+  let fx,columns,travel,ends,opsByStep,staticNodes
+  function syncGraph(s){
+    if(step!==s||geometry.anchor!==start){
+      step=s;playbackBase=start
+      try{draw(false,true)}finally{playbackBase=null}
+      fx=null
+    }
+    if(fx)return
+    fx=overlay()
+    columns=[0,1,2].map(stateColumn)
+    opsByStep=[0,1].map(j=>many('[data-key^="src:"]').filter(node=>node.dataset.key.split(':')[2]===String(step+j)))
+    ends=many('[data-cue="wires"] path').map(node=>({
+      p:node.getPointAtLength(0),q:node.getPointAtLength(node.getTotalLength()),draw:track(node)
+    }))
+    travel=(x,y,u,color,label='',tail=47)=>ends.find(edge=>Math.abs(edge.p.x-x)<1&&Math.abs(edge.p.y-y)<1)?.draw(u,color,label,tail)||''
+    staticNodes=many('[data-key^="jump:"]')
+  }
+  syncGraph(start)
+  function ghost(j,p,u,opacity=1){
+    if(!linear||u>=1||motionPref.matches)return ''
+    const mark=p===focus&&role!=='recurrent',x=states[j]-101-51.5*u
+    const y=conv-24
+    return `<g clip-path="url(#slots${j})" opacity="${opacity*(1-tween(u,.18,.99))}">`+rect(x,y,47.5,48,mark?W:'#3d5437',6)+ct(x+23.75,y+29,t(p),13,mark?K:A,600)+'</g>'
+  }
+  function replay(s){
+    syncGraph(start)
+    let ink=''
+    const intro=tween(s,0,.52),release=tween(s,endSteps-.4,endSteps)
+    const dim=(g,intensity)=>tone(g,1-(1-intensity)*intro*(1-release))
+    for(const [j,col] of columns.entries()){
+      const a=period*(j-1),b=period*j
+      const active=(offset,len)=>Math.max(span(s,a+offset,a+offset+len,.48),span(s,b+offset,b+offset+len,.48))
+      const u=tween(s,a+1.05,a+1.95)
+      col.shiftWindow(1);col.shiftKeys(1)
+      const windowIntensity=.38+.62*active(0,convTime)
+      if(j>0&&u<1&&!motionPref.matches){
+        const pending=.16+.84*tween(s,a+.65,a+1.2)
+        col.shiftWindow(u)
+        col.slots.forEach((g,k)=>tone(g,pending*(k===3?tween(u,.18,.95):1)))
+        ink+=ghost(j,step+j-5,u,pending)
+      }else for(const g of col.slots)dim(g,windowIntensity)
+      dim(col.matrix,.34+.66*active(convTime,recTime))
+      col.sweep(j?tween(s,a+convTime+recTime-1.11,a+convTime+recTime-.28):0)
+      const update=tween(s,a+convTime+recTime+1.02,a+convTime+recTime+1.67)
+      col.kv.forEach((g,k)=>{
+        const last=j>0&&k===col.kv.length-1
+        dim(g,(.37+.63*active(convTime+recTime,fullTime))*(last?.16+.84*update:1))
+        if(last&&!motionPref.matches)shift(g,0,-8*(1-update))
+      })
+    }
+    for(const j of [0,1]){
+      const now=s-period*j,x=ops[j],from=states[j]+101,i=start+j
+      
+      const active=span(now,0,period-.25,.36)
+      dim(staticNodes[j],.43+.57*active)
+      function send(a,b,x0,y0,color,label='',trail){
+        const v=tween(now,a,b)
+        if(v>0&&v<1)ink+=travel(x0,y0,v,color,label,trail)
+      }
+      const times=linear||full?{
+        projection:[.08,.58,A],conv:[.67,1.3,A],
+        recurrent:[convTime+.34,convTime+recTime-.83,P],
+        layer:linear?[convTime+recTime-.48,convTime+recTime-.12,W]:[0,.16,W],
+        kv:[convTime+recTime+.67,convTime+recTime+1.25,C],
+        attn:[convTime+recTime+.05,convTime+recTime+.47,C]
+      }:{layer:[.03,.65,W],attn:[1,1.54,C]}
+      for(const node of opsByStep[j]){
+        const [,key,,kind]=node.dataset.key.split(':')
+        let [on,off,c]=times[key]
+        if(key==='attn'&&kind==='attention'&&full){on=period-.54;off=period-.12}
+        if(key==='recurrent'&&expanded){
+          const idx=['gate','mix','matmul'].indexOf(kind)
+          on=convTime+.41+.82*idx;off=on+.46
+        }
+        const glow=span(now,on,off,.27)
+        dim(node,.34+.29*active+.37*glow)
+        light(node,glow,c)
+      }
+      if(linear){
+        send(.29,.81,x,169,A)
+        send(.16,.86,from,conv,A)
+        send(1.05,1.67,x+100,conv,A)
+        send(1.66,convTime+(expanded?1.28:.57),x,254,P)
+        send(1.32,convTime+.56,x+100,147,P)
+        send(convTime-.02,convTime+.63,from,rec,P)
+        if(expanded){
+          send(convTime+.78,convTime+1.32,x,366,P)
+          send(convTime+.96,convTime+2.2,x,378,P)
+          send(convTime+1.52,convTime+2.19,x,431,P)
+        }
+        const done=convTime+recTime
+        send(done-1.12,done-.45,x+100,rec,P)
+        send(done-.94,done-.35,x,rec+22,P)
+      }
+      const k=convTime+recTime
+      send(linear?k-.34:0,linear?k+.25:full?.4:1.23,x,linear?out+20:152,W)
+      if(full){
+        send(k+.36,k+.85,x,proj+22,C)
+        send(k+.22,k+.87,from,kv,C)
+        send(k+.47,k+1.9,x+100,proj,C)
+        send(k+1,k+1.51,x+100,kv,C)
+        send(k+1.19,k+1.86,x,kv+22,C)
+      }
+    }
+    fx.innerHTML=ink
+  }
+  function follow(s){
+    const elapsed=(s-endSteps)/slide
+    const jumps=Math.min(more,Math.max(0,Math.floor(elapsed)+1))
+    const u=motionPref.matches?1:tween(elapsed-jumps+1,.09,.87)
+    syncGraph(start+jumps)
+    let ink=''
+    for(const [j,col] of columns.entries()){
+      col.shiftWindow(u);col.sweep(u)
+      const fresh=col.kv.at(-1)
+      if(fresh){shift(fresh,0,-8*(1-u));tone(fresh,tween(u,.05,.86))}
+      ink+=ghost(j,step+j-5,u)
+    }
+    fx.innerHTML=ink
+  }
+  return {end,cues,frame(s){
+    if(s<endSteps||!more)replay(s)
+    else follow(s)
+  }}
+}
+
+function tracePosition(){
+  for(const j of [0,1,2]){
+    for(const type of ['w','k']){
+      const cell=one(type+':'+j+':'+origin)
+      if(!cell)continue
+      cell.animate([{opacity:.4,transform:'scale(.85)'},{opacity:1,transform:'scale(1.055)',offset:.66},{opacity:1,transform:'scale(1)'}],{delay:j*155,duration:415,easing:'ease-out'})
+      cell.style.transformBox='fill-box';cell.style.transformOrigin='center'
+    }
+  }
+}
+
+function nextTrace(){
+  if(!linear)return {question:'卷积窗口如何更新？',action:'展开 L'+layer,hint:'对照连续两步中的窗口读写。'}
+  if(role==='recurrent')return {question:'哪一行写回了新矩阵？', action:'核对递推源码',hint:'查看 '+t(step)+' 和 '+t(step+1)+' 之间的状态更新与写回。'}
+  if(step>=999)return {question:'已到当前追踪范围末尾',action:'回到 t',hint:'恢复默认位置'}
+  return {question:full?'换个位置，K/V 还会保留吗？':'下一个位置能保留多久？',action:'继续追踪 '+t(step-2),hint:'从 '+t(step-2)+' 开始，看看它在 '+t(step+2)+' 移出窗口时的状态。'}
+}
+function closingNote(){
+  if(!linear)return ['回放完成','点击 L'+layer+' 展开卷积窗口和递推矩阵。']
+  if(role==='recurrent')return ['同一形状  ·  连续写回','矩阵随每一步更新。对照代码查看衰减、修正和写回。']
+  const removed=step+1>=origin+4
+  return [(removed?t(origin)+' 在 '+t(origin+4)+' 移出窗口':t(origin)+' 仍在窗口中')+(full?'   ·   K/V 仍保留':''),'在右侧窗口点任意一格，接着追踪这个位置。']
+}
+
+$('#back').onclick=()=>move(-1);$('#next').onclick=()=>move(1)
+draw(true)
+player=transport()
+</script></body></html>

@@ -73,7 +73,8 @@ def validate(data):
     for a in assets:
         assert all(i in ids and i != a['id'] for i in a['related']), 'unknown or self-related id'
     resolver = ROOT / 'methods/ai-infra-visualization/scripts/resolve_template.py'
-    run_path(str(resolver))['registrations'](ROOT, data)
+    # Validate even the historical registrations hidden from Skill recommendations.
+    run_path(str(resolver))['registrations'](ROOT, data, include_unlisted=True)
     return len(assets)
 
 

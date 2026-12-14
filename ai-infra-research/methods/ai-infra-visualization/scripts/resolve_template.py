@@ -1,4 +1,4 @@
-"""Resolve registered Pattern templates from the AI Infra asset checkout."""
+"""Resolve templates whose instances appear in the active AI Infra Pattern catalog."""
 import argparse
 import json
 from pathlib import Path
@@ -25,11 +25,33 @@ def catalog_instance(library, asset, examples):
     return {"assetId": asset["id"], "catalogEntry": str(catalog_entry), "entry": str(entry)}
 
 
-def registrations(library, catalog=None):
+def catalog_entries(library, assets):
+    """Map exact runnable paths to their cards, including grouped entries and Markdown redirects."""
+    entries = {}
+    for asset in assets:
+        primary = resolve_file(library, library, asset.get("templateEntry", asset["content"]))
+        entries[primary] = {"assetId": asset["id"], "label": asset["title"]}
+        for item in asset.get("entries", []):
+            path = resolve_file(library, library, item["content"])
+            entries[path] = {
+                "assetId": asset["id"], "label": item["label"],
+                "description": item["description"], "params": item.get("params", {}),
+            }
+    return entries
+
+
+def registrations(library, catalog=None, *, include_unlisted=False):
+    """The catalog validator also checks archived metadata and non-catalog test fixtures."""
     if catalog is None:
         catalog = json.loads((library / "catalog/assets.json").read_text())
+    assets = [asset for asset in catalog["assets"]
+              if include_unlisted or asset.get("status") in ("reviewed", "validated")]
+    aliases = {}
+    for asset in assets:
+        if "templateRef" in asset:
+            aliases.setdefault(asset["templateRef"], []).append(asset)
     templates = {}
-    for asset in catalog["assets"]:
+    for asset in assets:
         if "templateManifest" not in asset:
             continue
         manifest_path = resolve_file(library, library, asset["templateManifest"])
@@ -45,18 +67,24 @@ def registrations(library, catalog=None):
             raise ValueError(f"Contract differs from catalog: {template_id}")
         entry = resolve_file(library, base, template.get("entry") or manifest["entry"])
         binding = resolve_file(library, base, template["binding"])
-        examples = [
-            {
+        listed = catalog_entries(library, [asset, *aliases.get(template_id, [])])
+        examples = []
+        for instance in template["instances"]:
+            # A manifest may include experiments absent from a checkout of the curated demos.
+            card = listed.get((base / instance["entry"]).resolve())
+            if not card and not include_unlisted:
+                continue
+            examples.append({
+                **(card or {}),
                 "entry": str(resolve_file(library, base, instance["entry"])),
                 "data": str(resolve_file(library, base, instance["data"])),
-            }
-            for instance in template["instances"]
-        ]
+            })
         for instance in examples:
             if not Path(instance["entry"]).suffix == ".html":
                 raise ValueError(f"Expected a browser entry: {instance['entry']}")
         if entry.suffix != ".html" or not examples or not template["input"]:
             raise ValueError(f"Missing browser entry, input or runnable example: {template_id}")
+        bound = {example["entry"] for example in examples}
         templates[template_id] = {
             "id": template_id,
             "assetId": asset["id"],
@@ -66,9 +94,12 @@ def registrations(library, catalog=None):
             "input": template["input"],
             "binding": str(binding),
             "instances": examples,
+            # Some cards also link to independent demos with their own launch parameters.
+            "referencePages": [dict(card, entry=str(path)) for path, card in listed.items()
+                               if str(path) not in bound],
             "catalogInstances": [catalog_instance(library, asset, examples)],
         }
-    for asset in catalog["assets"]:
+    for asset in assets:
         if "templateRef" not in asset:
             if "templateEntry" in asset and "templateManifest" not in asset:
                 raise ValueError(f"templateEntry requires a template registration: {asset['id']}")
@@ -94,7 +125,7 @@ def resolve_asset(templates, asset_id):
                     "entry": entry,
                     "selectedInstance": {**example, **instance},
                 }
-    raise ValueError(f"Pattern has no registered template: {asset_id}")
+    raise ValueError(f"No active catalog template for asset: {asset_id}")
 
 
 def main():

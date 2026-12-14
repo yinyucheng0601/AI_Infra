@@ -1,6 +1,8 @@
 # 全域 Pattern 路由与验收
 
-这是当前库的选型索引，不是固定白名单。每次检索 catalog/assets.json 的 type=pattern，并按任务检查相关 Knowledge 与项目已有实现；目录变化后以真实入口为准。入口可能是跳转页或 Markdown 说明，须继续找到实际页面及脚本。先复用完整交互 Pattern，再接入图元。没有新的浏览器验收时，只记录源码检查，不声称页面视觉已复验。
+以 `catalog/assets.json` 的当前 Pattern 条目和具体入口为选型依据。优先查正式目录，再按任务检查相关 Knowledge 与项目实现。入口可能是跳转页或 Markdown 说明，须继续找到实际页面及脚本。没有新的浏览器验收时，只记录已做的检查。
+
+设计参考限于 `reviewed` 或 `validated` 的卡片及其收录页面。核对使用的具体版本与状态，用户明确否决的内容排除在外。同模板的试跑页、归档页、测试截图可用于技术核查或复盘。用户指定此类页面为修改目标时仍在原入口工作。目录收录、脚本通过、用户对新版本的验收分别记录。
 
 先按用户要完成的判断选候选家族，再用登记解析实际入口。组合 Pattern 时用有证据的稳定对象 ID 保持选择上下文。每条跨视图关系都须有对应数据；新的浏览器验收以实际操作记录为准。
 
@@ -17,7 +19,8 @@ rtk python3 ai-infra-research/methods/ai-infra-visualization/scripts/resolve_tem
 
 - 读解析结果的 `contract` 和 `manifest`，以返回路径为准。契约可能叫 `template.md` 或 `TEMPLATE.md`。
 - 指定 Pattern 时先打开 `selectedInstance.entry`，其 `data` 是这个实例的登记数据。此时顶层 `assetId` 和 `entry` 同样指向所选实例，`familyAssetId` 和 `familyEntry` 保留模板登记条目与通用入口。`catalogEntry` 可能是说明页，`entry` 可能转发到原宿主。
-- 同一目录卡片含多个演示时，用 `instances[].entry` 和 `instances[].data` 选择具体变体，例如 Fused Add RMSNorm、LogSumExp Case 06 或 Qwen3-Next。只有单独登记的目录条目出现在 `catalogInstances`。
+- 按家族查询时，顶层 `entry` 是通用入口。按 `instances[].assetId` 和 `label` 选择同时在模板清单和当前目录登记的页面，成对使用其 `entry` 和 `data`。例如 Qwen3-14B、Fused Add RMSNorm、LogSumExp Case 06 是卡片子入口。`catalogInstances` 只列独立卡片。
+- `referencePages` 列出同卡片下另行收录、未绑定本模板的页面。打开具体页面时保留 `params` 查询参数。例如 `--asset training-graph` 的「推理 DS V4 Pro」可参考 Decode 压缩状态，数据接入要核对该页实现，不能套用训练模板的绑定接口。
 - 按 `input`、`binding` 和契约中的参数接入本次证据。在工作记录交接所选家族/实例、输入及来源、绑定参数、必需操作和实际验证结果。绑定资产、兼容扩展或新建 Pattern 的决定来自真实入口和必需关系。缺 checkout 时列出需要的资产与可继续核查的范围。
 - 把第二例检验的变化写具体。两个 Rank、两层、两种部件各自覆盖不同维度。一并核对原实例与本次实例的定位、证据、返回。CP-01 当前的方案切换在会话内验收，刷新会回到融合基线。
 
@@ -53,9 +56,8 @@ rtk python3 ai-infra-research/methods/ai-infra-visualization/scripts/resolve_tem
 | 家族 ID | 要判断的关系与实际调用 |
 |---|---|
 | `llm-model-architecture` | 用 `model_architecture_graph.v1` 从整网进入代表层、展开并追源码。按[大模型架构图](#大模型架构图)核对绑定与扩展。 |
-| `layer-atlas-selection` | PanGu 层叠视图 → 层内 Query、输入或输出。使用 `layer`、`observation=query\|in\|out`，可用 `reference=openpangu-92b` 接入独立结构证据。 |
 | `paged-attention-task-graph` | 单 Task 的 QK、Softmax、PV 与分页边界。用 `task`、`seq` 进入计算图，按页宽和每 Stack 页数重算次数。物理页需另有映射。 |
-| `inference-invocation-layer-stack` | 从两次实测调用到模型层与 PA 场景。使用 `model=qwen&invocation=<id>&layer=<n>`。整网调用来自实测，KV 分页的逻辑场景有独立来源。要生成渐进式推理讲解时，可用此实例核对请求、层和 KV，再按训练图契约的「换模型与换流程」声明推理阶段及跨步动效。 |
+| `inference-invocation-layer-stack` | 按实测调用定位模型层与 PA 场景。使用 `model=qwen&invocation=<id>&layer=<n>`。调用范围看实际采集，模板中的两条路径是验收样例。KV 逻辑分页有独立来源。跨步状态交接另查同一请求、层、槽位、有效版本和中途覆盖。渐进式讲解按训练图契约的「换模型与换流程」声明阶段和动效。 |
 
 ### 并行与硬件
 
@@ -96,8 +98,18 @@ rtk python3 ai-infra-research/methods/ai-infra-visualization/scripts/resolve_tem
 
 先从源码和配置取得主输入/输出、主干、代表层、Attention/FFN、Norm、残差/HC Merge、缓存与附加分支，记录层重复、条件和证据缺口。核对同角色的生产者、消费者与关键操作，先试现有模板的映射；只有发现缺口时才检查兼容扩展。只有源码时仍交付可核对的结构范围，未知层数、参数或部署状态如实标注。
 
-Gemma 2 已可直接绑定。Qwen3-Next 从 `llm-model-architecture` 的 `instances` 选择 `model-architecture-qwen3-next/index.html`，入口可传 `?layer=2&view=layer`。在「更多」打开「L2 · 两步状态交接」，再切换两步，沿显式 carry 边分别追踪 Conv Window 与 Recurrent Matrix。这里的 `tokenStep` 是模型绑定中的 scope 字段。L3 可核查独立 KV。扩展后回归 DeepSeek V4.1 与 PanGu。
+以 Qwen3-14B 为例，在 `llm-model-architecture` 的 `instances` 中按标签找到具体页面，从整网选 L24，展开 Attention 和 SwiGLU，定位 K RMSNorm 的源码并返回原层。换模型时重新检查必需分支、状态和旁路，只有数据契约和代表操作都适用才直接绑定。
+
+已有 workbench 时先沿页面实际加载的 iframe、模型配置、数据入口和 scope 定位整网；逐项核对模型版本、层号和 Prefill/Decode。单独提取主体时保留对象 ID、父子层次、边和展开行为。DeepSeek V4 Flash 的 csa.html 是局部 Decode 计算图，入口挂在对应 CSA Attention 内。切换阶段须明确，HCA 层禁止挂跨层 CSA 快捷节点。
+
+Flash 的 L0 可展开代表层，显示两段 HC Pre、Norm、核心模块、HC Post 和残差 Add。Hybrid Attention 和 DeepSeekMoE 初始折叠。L1 展开模型结构，L2 展开局部计算。其他模型由其真实结构决定。普通算子保留短名，阶段、层范围等上下文只在需要处出现。
+
+按当前可见子树先排节点，再算 frame 与端口。用相邻可见轮廓测净距，同链等距；frame 标题、分支和汇合另留空间。CSA/HCA 分栏，同一分支按行高排布。四流 residual 占独立走线区，包含最外侧线宽，避开所有祖先和子 frame 标题。总览保留左右呼吸空间，展开时 fit 当前模块。定稿 Flash 的参考值为同列 330 × 56、展开分支净距 26、L0 frame 水平居中放宽到实测包围宽的两倍。
+
+验收须在实际本地 HTTP 入口依次打开 L0、L1、L2，点击节点自身的加号并折回，在桌面与窄窗口核对可见框、线和文字。比较最长标签、梯形按钮、四流汇合、两列边距与部分折叠后的净距。记录实际入口和状态；页面能加载或 DOM 出现加号只证明部分结果。
 
 选能区分模型实际结构的代表层，自行生成验收。走整网 → 选层 → 展开 → 核对源码 → 返回，同条件检查参考里适用的布局和交互。只围绕输入文件里某个局部函数生成选择器，无法通过整网架构图验收。
 
 同类模型能复用整网、选层和源证据的结构时绑定资产。任务若要求两个独立模型同屏、沿同角色关系跨图定位，并同时核查各自源码，先查是否有跨图联动实现。单图投影和单对象 Inspector 没有对应的操作。新建组合 Pattern 可继续复用各自的模型资产、稳定 ID 与正式图元。
+
+有逐步播放和阶段跳转两类操作时，按 [双层播放条的组件来源与联动检查](../../design-spatial-systems-ui/references/style-guide.md#78-时间轴与序列导航)接入对应工作台。以当前步骤 ID 同步游标、阶段、主体和证据。

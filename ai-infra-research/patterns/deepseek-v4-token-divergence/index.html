@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>DeepSeek V4 · 首个 Token 分叉</title>
+<style>
+/* Liquid glass v2; host owns layout, radius, positioning and interaction. */
+[data-liquid-glass]{--glass-ink:#eee;--glass-fill:rgb(255 255 255 / 5%);color:var(--glass-ink);border:0}
+[data-theme=light] [data-liquid-glass]{--glass-ink:#252525;--glass-fill:transparent}
+[data-liquid-glass=control],[data-liquid-glass=icon]{background:var(--glass-fill);box-shadow:0 7px 20px rgb(0 0 0 / 8%);isolation:isolate}
+.liquid-b-shine{position:absolute!important;inset:0;display:block;pointer-events:none;border-radius:inherit;z-index:-1}
+[data-liquid-glass=control] :is(button:not([aria-pressed=true]),select,[data-liquid-readout]){color:var(--glass-ink);text-shadow:none}
+[data-liquid-glass=panel]{background:rgb(44 44 44 / 86%);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 16px 48px rgb(0 0 0 / 18%),0 3px 10px rgb(0 0 0 / 8%)}
+[data-theme=light] [data-liquid-glass=panel]{background:rgb(255 255 255 / 74%);box-shadow:0 16px 48px rgb(0 0 0 / 10%),0 3px 10px rgb(0 0 0 / 5%)}
+[data-liquid-glass=panel] :is(p,legend,[data-liquid-muted]){color:var(--glass-ink);opacity:.7}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ [data-liquid-glass]{background:#242424}
+ [data-theme=light] [data-liquid-glass]{background:#f3f3f3}
+}
+
+*{box-sizing:border-box}body{margin:0;background-color:#101010;color:#f3f3f3;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",Arial,sans-serif;overflow:hidden}
+header,footer,nav,.row,.zoom,.toolbar{display:flex;align-items:center;gap:9px}
+header,footer{position:fixed;left:22px;right:22px;justify-content:space-between;pointer-events:none;z-index:3}
+header{top:18px}footer{bottom:17px}header>*,footer>*{pointer-events:auto}h1{font-size:21px;letter-spacing:-.035em;margin:0;font-weight:600}
+.sub{font-size:13px;color:#bcbcbc;white-space:nowrap}button,select{cursor:pointer;color:inherit;border:0;background:transparent;border-radius:40px;min-width:34px;padding:0 12px;height:34px;white-space:nowrap;font:inherit;font-size:13px}
+button:hover,select:hover,.item:hover{background-color:#ffffff18}button:disabled{cursor:default;opacity:.34}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #bbeb85;outline-offset:2px}
+nav,.zoom{position:relative;border-radius:30px;padding:5px;gap:1px}nav span,.zoom span{padding:0 5px;text-align:center;font:13px Menlo,monospace;min-width:52px}
+nav i,.zoom i{height:15px;margin:0 4px;background:#ffffff2e;width:1px}
+#info{position:relative;border-radius:50%;width:43px;height:43px;padding:0;display:grid;place-content:center}
+.icon{font-size:21px;line-height:1;padding:0}.icon svg{display:block;margin:auto}
+#stage{position:absolute;inset:0;overflow:hidden;background-image:radial-gradient(circle at 1px 1px,#292929 .85px,transparent 1px);background-size:40px 40px;background-position:20px 20px}
+#chart{width:100%;height:100%;cursor:grab;touch-action:none;user-select:none}#chart:active{cursor:grabbing}#chart [data-key]{cursor:pointer;outline:none}#chart [data-key]:hover{filter:brightness(1.22)}
+#chart [data-key]:focus-visible text{text-decoration:underline}#chart [data-key]:focus-visible{filter:brightness(1.6)}
+#chart .active-op{--op-glyph-fill:#fff;--op-glyph-ink:#101010}#chart .related-op{--op-glyph-fill:#bdbdbd;--op-glyph-ink:#101010}#chart .num{font-family:Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+#chart .selected .ai-role-outline,#chart .selected .data-tile{fill:#fff;stroke:none;fill-opacity:1}
+#status{font-size:13px;color:#d8d8d8;line-height:1.7}#help{color:#999;font-size:12px;line-height:1.7}
+#tip{position:fixed;background:#f5f5f5;color:#111;padding:8px 12px;font-size:13px;max-width:320px;pointer-events:none;border-radius:9px;z-index:20}
+aside{position:absolute;right:14px;top:78px;bottom:74px;width:min(465px,43vw);border-radius:20px;overflow:hidden;z-index:5}
+aside .row,dialog .row{padding:15px 18px 14px 23px;justify-content:space-between}
+h2{font-size:18px;font-weight:550;margin:0}h3{font-size:14px;font-weight:500;color:#eee;margin:20px 0 10px}
+article{overflow:auto;height:calc(100% - 64px);padding:0 23px 22px}
+p{line-height:1.7;margin:4px 0 13px}pre{font:12px/1.8 Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;border-radius:11px;background:#131313;color:#c9c9c9}pre b{font-weight:500;color:#bcf48a}pre.code{white-space:pre-wrap;overflow-wrap:anywhere;padding:11px 0;tab-size:2}pre.code .rowline{display:grid;grid-template-columns:47px minmax(0,1fr);padding-right:10px}pre.code code{font:inherit;min-width:0}pre.code small{color:#999;font:inherit;font-size:11px;text-align:right;padding-right:12px;user-select:none}pre.code b{background:#31402b}
+a{color:#bfee9d;text-decoration:none}dialog{padding:4px;width:min(620px,92vw);border:0;border-radius:22px;background:#242424;color:#eee}dialog::backdrop{background:#0009}
+textarea{width:100%;height:220px;font:13px/1.7 Menlo,monospace;color:white;background:#131313;border:0;border-radius:10px;padding:13px}section{padding:0 21px 18px}#apply{color:#111;background:#eee;padding:0 18px}#error{color:#ffc188}
+@media(max-width:985px){header,footer{left:12px;right:12px}.sub,#help{display:none}h1{font-size:17px}#status{max-width:65vw;font-size:12px}}
+@media(max-width:720px){header{align-items:start;flex-direction:column;top:9px;gap:6px}.toolbar{gap:3px;max-width:100%;overflow:auto}nav{padding:3px}nav button{font-size:12px;padding:0 7px}nav .icon{font-size:18px}footer{bottom:6px;align-items:start;flex-direction:column-reverse;gap:3px}#status{max-width:95vw}aside{top:auto;bottom:6px;left:6px;width:auto;height:47%}}
+:root {
+  --icon-swap-dur: 250ms;
+  --icon-swap-blur: 2px;
+  --icon-swap-start-scale: 0.25;
+  --icon-swap-ease: ease-in-out;
+}
+
+.t-icon-swap {
+  position: relative;
+  display: inline-grid;
+}
+.t-icon-swap .t-icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity   var(--icon-swap-dur) var(--icon-swap-ease),
+    filter    var(--icon-swap-dur) var(--icon-swap-ease),
+    transform var(--icon-swap-dur) var(--icon-swap-ease);
+  /* No will-change: it would freeze each icon's raster at its 0.25 start
+     scale, so a large icon scales up blurry and pixelated. */
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="b"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="a"] {
+  opacity: 0;
+  filter: blur(var(--icon-swap-blur));
+  transform: scale(var(--icon-swap-start-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-icon-swap .t-icon { transition: none !important; }
+}
+
+footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(345px,35vw) minmax(0,1fr);gap:20px}
+.zoom{justify-self:end}.footnote{min-width:0}
+#player{position:relative;display:flex;align-items:center;justify-content:space-between;border-radius:32px;padding:6px 9px 6px 6px;gap:1px;height:50px}
+#player button{display:grid;place-items:center;padding:0;min-width:30px}
+#player button>svg{stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#player #play{border-radius:50%;background:#f5f5f5;height:38px;width:38px;min-width:38px;margin-right:4px}
+#play:hover{background:#fff;transform:scale(1.05)}
+#player #speed{font:13px Menlo,monospace;min-width:45px}
+#player #restart{margin-left:2px}
+.t-icon{display:grid;place-items:center}
+#scrub{height:32px;flex:1;position:relative;--progress:0%;margin:0 8px;isolation:isolate}
+#rail,#marks{position:absolute;top:calc(50% - 1.5px);height:3px;left:0;right:0}
+#rail{background:linear-gradient(to right,var(--hue,#cdf795) var(--progress),#666 var(--progress));border-radius:8px}
+#marks i,#rail:after{position:absolute;top:50%;width:6px;height:6px;transform:translate(-50%,-50%);border-radius:100%;background:#999}
+#marks i.past{background:var(--hue,#cdf795)}
+#rail:after{content:'';left:var(--progress);width:11px;height:11px;background:white;z-index:1}
+#seek{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;margin:0}
+#scrub:focus-within #rail{height:5px;margin-top:-1px}
+#scrub:focus-within #rail:after{width:15px;height:15px}
+#beat,#story,#help,#status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#caption,body.in-motion #status,body.in-motion #help{display:none}
+body.in-motion #caption{display:block}
+#beat{color:var(--hue,#b6ed80);font-weight:600;font-size:13px;line-height:1.7;font-variant-numeric:tabular-nums}
+#story{font-size:14px;line-height:1.7;color:#f5f5f5}
+#chart .effects{pointer-events:none}
+@media(max-width:1160px){
+  footer{grid-template-columns:minmax(0,1fr) minmax(315px,34vw) auto;gap:12px}
+  #story{font-size:13px}#help{display:none}
+  #status{white-space:normal}
+}
+@media(max-width:875px){
+  footer{grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;bottom:10px}
+  .footnote{grid-column:1 / -1;min-height:41px;display:grid;align-items:center}
+  #player{width:100%;max-width:500px}
+  #status,#story{max-width:95vw}
+  aside{bottom:114px}
+}
+@media(max-width:550px){
+  footer{display:flex;flex-direction:column;align-items:stretch}
+  .zoom{position:absolute;right:0;bottom:106px;transform-origin:bottom right;transform:scale(.8)}
+  #story{white-space:normal;line-height:1.5}
+  aside{bottom:115px;height:41%}
+}
+@media(prefers-reduced-motion:reduce){#play:hover{transform:none}}
+
+.finish-prompt{display:none}
+.at-end .finish-prompt{display:inline}
+.at-end .before-end{display:none}
+.at-end #beat{color:#b6ed80}
+.at-end #chart [data-key^="w:2:"]:hover rect{fill:white}
+.at-end #chart [data-key^="w:2:"]:hover text{fill:black}
+@media (prefers-reduced-motion:no-preference){
+ #viewport{transition:transform .32s cubic-bezier(.2,.76,.2,1)}
+ #next-card:not([hidden]){animation:land .36s .05s cubic-bezier(.18,.82,.28,1) both}
+ .next-action svg{transition:transform .2s ease-out}
+ #next-card:hover .next-action svg{transform:translateX(3px)}
+ @keyframes land{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+}
+
+/* A single, screen-sized hit target below the data, outside the zoomable SVG. */
+#next-card{
+  position:absolute;inset-inline:0;margin-inline:auto;bottom:calc(100% + 12px);
+  width:min(660px,100%);height:auto;min-height:88px;padding:16px 20px;
+  border-radius:21px;color:#f5f5f5;background:#303030;
+  white-space:normal;text-align:left;gap:17px;align-items:center;
+  grid-template-columns:auto minmax(0,1fr) auto;
+}
+#next-card:not([hidden]){display:grid}
+#next-card:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#next-card:hover{background:#393939}
+#next-symbol{width:55px;height:55px;display:grid;place-items:center;background:#454545;border-radius:15px;color:#eee}
+.next-copy{display:flex;flex-direction:column;gap:5px}
+#next-title{font-weight:650;font-size:18px;letter-spacing:-.025em;line-height:1.4}
+#next-description{color:#bdbdbd;font-size:13px;line-height:1.5}
+.next-action{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:30px;min-height:38px;
+  padding:0 15px 0 17px;background:#f1f1f1;color:#161616;font-size:13px;font-weight:500;white-space:nowrap}
+.next-action svg{width:16px;height:16px}
+.at-end aside{bottom:186px}
+@media(max-width:875px){
+  #next-card{width:min(590px,100%);min-height:78px;padding:12px 15px;gap:12px}
+  #next-title{font-size:16px}
+  .at-end aside{bottom:211px}
+}
+@media(max-width:550px){
+  #next-card{grid-template-columns:minmax(0,1fr) auto;gap:9px;min-height:76px;padding:12px;border-radius:15px}
+  #next-symbol{display:none}
+  #next-title{font-size:14px}
+  #next-description{font-size:12px}
+  .next-action{padding:0 11px;gap:4px;font-size:12px;min-height:38px}
+  .next-action svg{width:14px}
+  .at-end .zoom{bottom:calc(100% + 126px)}
+}
+
+
+</style></head><body>
+<main id="stage"><svg id="chart" xmlns="http://www.w3.org/2000/svg" aria-label="DeepSeek V4 · 首个 Token 分叉">
+<defs><marker id="arrow" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs><g id="viewport"><g id="world"></g></g></svg></main>
+<header><div class="row"><h1></h1><span class="sub"></span></div><div class="toolbar"><nav data-liquid-glass="control"></nav><button id="info" data-liquid-glass="icon" aria-label="查看依据"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><path d="M12 11v7M12 6v2"/></svg></button></div></header>
+<footer>
+<button type="button" id="next-card" data-key="continue" aria-labelledby="next-title next-label" aria-describedby="next-description" hidden>
+  <span id="next-symbol" aria-hidden="true"></span>
+  <span class="next-copy"><strong id="next-title"></strong><span id="next-description"></span></span>
+  <span class="next-action"><span id="next-label"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H17M11 4L17 10L11 16"/></svg></span>
+</button>
+<div class="footnote"><div id="status" aria-live="polite"></div><div id="help"></div><div id="caption" aria-live="polite"><div id="beat"></div><div id="story"></div></div></div>
+<div id="player" data-liquid-glass="control" role="group" aria-label="动画回放">
+  <button id="play" aria-label="播放" data-tip="播放 · 空格键"><span class="t-icon-swap" data-state="a" aria-hidden="true">
+    <span class="t-icon" data-icon="a"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M5 3Q5 1 7 2L18 9Q19 10 18 11L7 18Q5 19 5 17Z"/></svg></span>
+    <span class="t-icon" data-icon="b"><svg width="18" height="18" viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1"/><rect x="12" y="3" width="4" height="14" rx="1"/></svg></span>
+  </span></button>
+  <button id="prevBeat" aria-label="上个阶段" data-tip="上个阶段 · ["><svg width="15" height="15" viewBox="0 0 16 16"><path d="M3 2V14M13 3L6 8L13 13Z"/></svg></button>
+  <div id="scrub"><div id="rail"></div><div id="marks"></div><input id="seek" aria-label="动画进度" type="range" min="0" max="1000" step="1" value="0"></div>
+  <button id="nextBeat" aria-label="下个阶段" data-tip="下个阶段 · ]"><svg width="15" height="15" viewBox="0 0 16 16"><path d="M13 2V14M3 3L10 8L3 13Z"/></svg></button>
+  <button id="speed" data-tip="切换播放速度" aria-label="切换播放速度">1×</button>
+  <button id="restart" aria-label="从头播放" data-tip="从头播放 · R"><svg width="17" height="17" viewBox="0 0 20 20"><path d="M3 8A7.2 7.2 0 1 1 4.4 14M3 3V8H8"/></svg></button>
+</div><div class="zoom" data-liquid-glass="control"></div></footer>
+<aside data-liquid-glass="panel" hidden><div class="row"><h2></h2><button class="icon" id="close" aria-label="关闭详情" data-tip="返回画布 · Esc">×</button></div><article></article></aside>
+<dialog><div class="row"><h2>导入生成序列</h2><button class="icon" aria-label="取消导入" onclick="this.closest('dialog').close()">×</button></div><section></section></dialog>
+<div id="tip" hidden></div>
+<script>/*
+MIT License
+
+Copyright (c) 2026 Riz Roze
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+/* Liquid Glass Controls v2.0.0 — classic script, no build step. */
+(() => {
+"use strict";
+if (window.LiquidGlassControls) return;
+/*
+MIT License
+
+Copyright (c) 2026 Riz Roze
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/**
+ * Liquid Glass — Real optical refraction for the web.
+ *
+ * Uses Canvas 2D to generate displacement maps fed into SVG feDisplacementMap
+ * filters. Three separate passes (one per RGB channel) with slightly different
+ * scale values create chromatic aberration at the edges.
+ *
+ * Chromium only. Safari/Firefox fall back to regular backdrop-filter: blur().
+ *
+ * @see https://github.com/rizzytoday/liquid-glass
+ * @license MIT
+ */
+
+// Screen-space slab approximation. Separate transmitted face and compressed
+// sidewall rays; both sample the live DOM backdrop. No WebGL or fixed tint.
+function renderB(el,v,id,r){
+ const w=Math.round(el.clientWidth),h=Math.round(el.clientHeight),ss=3;
+ const W=w*ss,H=h*ss,scale=Math.max(128,h*1.5),c=document.createElement('canvas');c.width=W;c.height=H;
+ const ctx=c.getContext('2d'),face=ctx.createImageData(W,H),rim=ctx.createImageData(W,H),mask=ctx.createImageData(W,H),light=ctx.createImageData(W,H);
+ const bezel=Math.min(h*.44,v.bezel*h/74),rimWidth=v.rimWidth*Math.sqrt(h/74),depth=v.depth*h/74;
+ const faceGain=.23+1.15*Math.min(1,Math.pow(74/h,4));
+ // Focus changes both the radial highlight width and its angular concentration.
+ // Keep the approved default (28) as the width reference.
+ const focus=Math.max(0,Math.min(100,v.power));
+ const spread=Math.exp((28-focus)/45);
+ const angularPower=.45+8*Math.pow(focus/100,1.5);
+ // Do not encode a small face displacement against the much larger rim range:
+ // the previous shared 285px range quantized face offsets to >1 CSS pixel.
+ const faceScale=Math.max(8,Math.ceil(depth*(v.strength/60)*faceGain*2.5));
+ for(let py=0;py<H;py++)for(let px=0;px<W;px++){
+  const x=(px+.5)/ss,y=(py+.5)/ss,i=(py*W+px)*4,d=-sdf(x,y,w,h,r),e=.15;
+  let gx=sdf(x+e,y,w,h,r)-sdf(x-e,y,w,h,r),gy=sdf(x,y+e,w,h,r)-sdf(x,y-e,w,h,r),n=Math.hypot(gx,gy)||1;gx/=n;gy/=n;
+  let dx=0,dy=0,nx=0,ny=0,nz=1;
+  if(d>0&&d<bezel){
+   const t=d/bezel,q=1-t,slope=Math.pow(q,3)/Math.pow(Math.max(.0001,1-q**4),.75);
+   nz=1/Math.sqrt(1+slope*slope);nx=gx*slope*nz;ny=gy*slope*nz;
+   const eta=1/v.ior,f=eta*nz-Math.sqrt(1-eta*eta*(1-nz*nz)),tz=-eta+f*nz;
+   const height=depth*(.28+.72*Math.pow(1-q**4,.25));
+   const travel=height/Math.max(.1,-tz)*(v.strength/60)*faceGain;
+   // feDisplacementMap is an inverse lookup (output -> source), not a forward
+   // motion vector. Sample outward to contract the transmitted image at bevels.
+   const entry=Math.min(1,d/2),fade=entry*entry*(3-2*entry);
+   dx=-f*nx*travel*fade;dy=-f*ny*travel*fade;
+  }
+  function encode(img,a,b,range=scale){img.data.set([Math.round(127.5+a/range*255),Math.round(127.5+b/range*255),128,255],i)}
+  encode(face,dx,dy,faceScale);
+  const t=Math.max(0,Math.min(1,d/Math.max(1,rimWidth)));
+  // The rim transports an interior strip to the narrow thickness band.
+  const reach=Math.max(0,h*.45-d*.8);
+  encode(rim,-gx*reach,-gy*reach);
+  const aa=Math.min(1,Math.max(0,d*ss+.5));
+  // Reserve the outer ~0.8 CSS px for the air/glass highlight. The coloured
+  // thickness starts underneath it, rather than painting over the silhouette.
+  const colourD=d-.85,colourGate=Math.max(0,Math.min(1,colourD*2));
+  const band=(Math.exp(-Math.pow((colourD-rimWidth*.43)/(rimWidth*.36),2))+.16*Math.exp(-Math.pow((colourD-rimWidth*1.15)/(rimWidth*.30),2)))*aa*colourGate;
+  mask.data.set([255,255,255,Math.round(255*Math.min(1,band)*v.rim/100)],i);
+  const facing=-gx*.56-gy*.83;
+  // A nearby upper-left area light also varies with position. Normal-only
+  // lighting makes every pixel along a straight top edge equally bright.
+  // Broad softbox rather than a very close point light: keep a readable top
+  // highlight across long toolbars, with a gentle 1 -> 0.33 horizontal falloff.
+  const lightFalloff=Math.exp(-1.1*Math.pow(x/w,.9)-.35*y/h);
+  const edge=Math.exp(-Math.pow((d-.48)/(.44*Math.sqrt(spread)),2));
+  const bevel=Math.exp(-Math.pow((d-rimWidth*.88)/(rimWidth*.65*spread),2));
+  const soft=Math.exp(-Math.pow((d-rimWidth*1.4)/(rimWidth*1.6*spread),2));
+  const directional=Math.pow(Math.max(0,facing),angularPower);
+  const returnLight=Math.pow(Math.max(0,gx*.62+gy*.78),angularPower);
+  const innerReflection=Math.exp(-Math.pow((d-rimWidth*1.7)/(rimWidth*1.2*spread),2));
+  // No constant rim term: the highlight must disappear away from the light,
+  // otherwise the entire silhouette becomes a white UI border in dark mode.
+  const outerWhite=edge*1.2*Math.pow(Math.max(0,facing),Math.max(2,angularPower))*v.shine*lightFalloff;
+  const primaryReflection=(bevel*.24*directional+soft*.07*directional)*lightFalloff;
+  // Lower-right environment reflection has its own footprint; it must not be
+  // attenuated a second time by the upper-left key light's distance field.
+  const returnFalloff=Math.exp(-Math.pow((x/w-.91)/.30,2));
+  const returnCore=Math.exp(-Math.pow((d-rimWidth*.90)/(rimWidth*.32*spread),2));
+  const returnHalo=Math.exp(-Math.pow((d-rimWidth*1.25)/(rimWidth*.50*spread),2));
+  const secondaryReflection=(returnCore*.45+returnHalo*.12)*returnLight*returnFalloff;
+  const innerWhite=(primaryReflection+secondaryReflection)*v.shine*(h<100?.65:1);
+  const white=outerWhite+innerWhite;
+  const innerShade=Math.exp(-Math.pow((d-h*.085)/(h*.045),2))*.025*Math.max(0,facing);
+  const dark=Math.exp(-Math.pow((d-rimWidth*.8)/.75,2))*(.012+.04*Math.max(0,-facing))+innerShade;
+  const a=Math.max(white,dark)*aa;
+  const tone=white>=dark?255:35;
+  light.data.set([tone,tone,tone,Math.round(Math.min(1,a)*255)],i);
+ }
+ function url(img){ctx.putImageData(img,0,0);return c.toDataURL()}
+ const fURL=url(face),rURL=url(rim),mURL=url(mask),lURL=url(light);
+ el.querySelector('.liquid-b-shine').style.backgroundImage=`url(${lURL})`;
+ el.querySelector('.liquid-b-shine').style.backgroundSize='100% 100%';
+ let svg=document.getElementById(id+'-svg');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id=id+'-svg';svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none';document.body.append(svg)}
+ const img=(u,result)=>`<feImage href="${u}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="${result}"/>`;
+ svg.innerHTML=`<filter id="${id}" color-interpolation-filters="sRGB" x="-30%" y="-100%" width="160%" height="300%">${img(fURL,'rawFaceMap')}<feGaussianBlur in="rawFaceMap" stdDeviation=".35" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="${v.strength===0?0:faceScale}" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="${0.22}" result="face"/><feMorphology in="SourceGraphic" operator="erode" radius="2" result="rimChroma"/><feGaussianBlur in="rimChroma" stdDeviation="1" result="rimBackdrop"/>${img(rURL,'rimMap')}<feDisplacementMap in="rimBackdrop" in2="rimMap" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="sideSample"/><feColorMatrix in="sideSample" type="saturate" values="1.3" result="rimColor"/>${img(mURL,'mask')}<feComposite in="rimColor" in2="mask" operator="in" result="side"/><feComposite in="side" in2="face" operator="over"/></filter>`;
+ const filter=/Chrome/.test(navigator.userAgent)?`url(#${id}) blur(${v.blur}px)`:`blur(${v.blur}px)`;el.style.backdropFilter=filter;el.style.webkitBackdropFilter=filter;
+}
+
+
+function sdf(x,y,w,h,r){let qx=Math.abs(x-w/2)-(w/2-r),qy=Math.abs(y-h/2)-(h/2-r);return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r}
+let slabId=0;
+function createLiquidGlass(element,options){
+ if(element.dataset.liquidGlass==='panel')return {destroy(){}};
+ const id='liquid-slab-'+(++slabId),shine=document.createElement('span');
+ shine.className='liquid-b-shine';shine.setAttribute('aria-hidden','true');element.append(shine);
+ let raf=0;
+ const render=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>renderB(element,activeSettings(),id,options.borderRadius));};
+ const resize=new ResizeObserver(render);resize.observe(element);render();
+ return {destroy(){resize.disconnect();cancelAnimationFrame(raf);shine.remove();document.getElementById(id+'-svg')?.remove();}};
+}
+
+const presets=Object.freeze({
+ control:Object.freeze({}),
+ panel:Object.freeze({}),
+ icon:Object.freeze({})
+});
+const selector='[data-liquid-glass]:not(.ub-warning)';
+const instances=new Map();
+const defaults={strength:100,bezel:36,shine:2.2,power:28,depth:37,blur:1,rim:95,rimWidth:2.75,ior:1.5};
+const limits={strength:[0,100],bezel:[2,36],shine:[0,6],power:[0,100],depth:[0,48],blur:[0,20],rim:[0,100],rimWidth:[1,6],ior:[1,1.8]};
+let tuning={...defaults};
+let darkShine=.8;
+try{const saved=JSON.parse(localStorage.getItem('liquid-glass-controls-dark-shine'));if(Number.isFinite(saved))darkShine=Math.max(0,Math.min(6,saved));}catch{}
+function activeSettings(){return {...tuning,...(document.documentElement.dataset.theme!=='light'?{shine:darkShine}:{})};}
+function normalize(values){for(const key of Object.keys(defaults))if(Number.isFinite(values?.[key]))tuning[key]=Math.max(limits[key][0],Math.min(limits[key][1],values[key]));}
+try{normalize(JSON.parse(localStorage.getItem('liquid-glass-controls-v2')));}catch{}
+const properties=['backdrop-filter','-webkit-backdrop-filter','background'];
+let observer=null,frame=0,started=false;
+function restore(element,record){
+ record.glass.destroy();
+ for(const [name,value,priority] of record.styles){
+  if(value)element.style.setProperty(name,value,priority);else element.style.removeProperty(name);
+ }
+}
+function remove(element){const record=instances.get(element);if(record){instances.delete(element);restore(element,record);}}
+function refresh(){
+ if(!started)return;
+ const candidates=new Set(document.querySelectorAll(selector));
+ for(const element of instances.keys())if(!candidates.has(element))remove(element);
+ for(const element of candidates){
+  const preset=element.getAttribute('data-liquid-glass');
+  const rect=element.getBoundingClientRect(),css=getComputedStyle(element);
+  const visible=rect.width>0&&rect.height>0&&css.visibility!=='hidden';
+  const radius=Math.min(parseFloat(css.borderTopLeftRadius)||0,rect.width/2,rect.height/2);
+  const record=instances.get(element);
+  if(record&&(!visible||record.preset!==preset||record.radius!==radius))remove(element);
+  if(!visible||!presets[preset]||instances.has(element))continue;
+  const styles=properties.map(name=>[name,element.style.getPropertyValue(name),element.style.getPropertyPriority(name)]);
+  const glass=createLiquidGlass(element,{...presets[preset],borderRadius:radius});
+  instances.set(element,{glass,styles,preset,radius});
+ }
+}
+function schedule(){if(!started||frame)return;frame=requestAnimationFrame(()=>{frame=0;refresh();});}
+function start(){
+ if(started)return;started=true;
+ observer=new MutationObserver(records=>{if(records.some(r=>r.attributeName==='data-theme')){for(const element of [...instances.keys()])remove(element);window.dispatchEvent(new Event('glass-theme-change'));}schedule();});
+ observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-theme','data-liquid-glass','hidden','class','style']});
+ window.addEventListener('resize',schedule);
+ refresh();
+}
+function disconnect(){
+ started=false;if(observer)observer.disconnect();observer=null;
+ cancelAnimationFrame(frame);frame=0;window.removeEventListener('resize',schedule);
+ for(const element of instances.keys())remove(element);
+}
+window.LiquidGlassControls=Object.freeze({
+ version:'2.0.0',
+ init(element,preset='control'){
+  if(!presets[preset])throw new Error('Unknown liquid glass preset: '+preset);
+  element.setAttribute('data-liquid-glass',preset);start();refresh();return element;
+ },
+ destroy(element){element.removeAttribute('data-liquid-glass');remove(element);},
+ getSettings(){return activeSettings();},
+ configure(values){const next={...values};if(document.documentElement.dataset.theme!=='light'){if(Number.isFinite(next.shine))darkShine=Math.max(0,Math.min(6,next.shine));delete next.shine;}normalize(next);try{localStorage.setItem('liquid-glass-controls-dark-shine',JSON.stringify(darkShine));localStorage.setItem("liquid-glass-controls-v2",JSON.stringify(tuning));}catch{}for(const element of [...instances.keys()])remove(element);schedule();},
+ refresh,start,disconnect
+});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+window.addEventListener('pagehide',disconnect);
+window.addEventListener('pageshow',start);
+})();
+
+window.PtoOpIcons = [
+  {
+    "id": "add",
+    "name": "Residual Add",
+    "description": "残差相加",
+    "path": "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M7 12h10 M12 7v10"
+  },
+  {
+    "id": "matmul",
+    "name": "MatMul",
+    "description": "矩阵乘法",
+    "path": "M3 4h4M3 4v16h4M21 4h-4M21 4v16h-4M8 7h3v3H8zM14 7h3v3h-3zM8 14h3v3H8zM14 14h3v3h-3z"
+  },
+  {
+    "id": "linear",
+    "name": "Linear Projection",
+    "description": "线性投影",
+    "path": "M4 6v12M20 4v16M7 8l10-2M7 12h10M7 16l10 2"
+  },
+  {
+    "id": "norm",
+    "name": "RMSNorm",
+    "description": "归一化",
+    "path": "M4 6h16M7 12h10M9 18h6"
+  },
+  {
+    "id": "embedding",
+    "name": "Embedding",
+    "description": "嵌入查表",
+    "path": "M4 4h9v16H4zM4 9h9M4 15h9M16 12h5M19 10l2 2-2 2"
+  },
+  {
+    "id": "attention",
+    "name": "Attention",
+    "description": "注意力计算",
+    "path": "M4 5h5v5H4zM15 5h5v5h-5zM9 16h6v5H9zM6 10l6 6M18 10l-6 6"
+  },
+  {
+    "id": "rope",
+    "name": "RoPE",
+    "description": "旋转位置编码",
+    "path": "M5 8a8 8 0 0 1 14 0M19 4v4h-4M19 16a8 8 0 0 1-14 0M5 20v-4h4"
+  },
+  {
+    "id": "compress",
+    "name": "Compress",
+    "description": "压缩聚合",
+    "path": "M4 4l7 7M4 20l7-7M20 4l-7 7M20 20l-7-7M4 8V4h4M16 4h4v4M4 16v4h4M16 20h4v-4"
+  },
+  {
+    "id": "expand",
+    "name": "Expand",
+    "description": "展开广播",
+    "path": "M10 10L4 4M14 10l6-6M10 14l-6 6M14 14l6 6M4 8V4h4M16 4h4v4M4 16v4h4M16 20h4v-4"
+  },
+  {
+    "id": "mix",
+    "name": "HC Mix",
+    "description": "流间混合",
+    "path": "M4 6h3l10 12h3M4 18h3L17 6h3M4 12h16"
+  },
+  {
+    "id": "gate",
+    "name": "Gate / Multiply",
+    "description": "门控乘法",
+    "path": "M3 7h6M3 17h6M9 5v14h4a7 7 0 0 0 0-14H9M20 12h3"
+  },
+  {
+    "id": "activation",
+    "name": "SiLU",
+    "description": "激活函数",
+    "path": "M4 19h16M5 19V4M5 16c8 4 7-8 14-12"
+  },
+  {
+    "id": "softmax",
+    "name": "Softmax",
+    "description": "归一化概率",
+    "path": "M5 20v-5M12 20V5M19 20v-9M3 3h18"
+  },
+  {
+    "id": "topk",
+    "name": "Top-K",
+    "description": "候选选择",
+    "path": "M4 5h16M4 10h12M4 15h8M15 17l3 3 4-6"
+  },
+  {
+    "id": "router",
+    "name": "Router / MoE",
+    "description": "专家路由",
+    "path": "M4 12h7M11 12l5-7h4M11 12h9M11 12l5 7h4"
+  },
+  {
+    "id": "concat",
+    "name": "Concat",
+    "description": "拼接",
+    "path": "M3 5h6v5H3zM15 5h6v5h-6zM6 10v4h12v-4M12 14v6M8 20h8"
+  },
+  {
+    "id": "split",
+    "name": "Split",
+    "description": "分支拆分",
+    "path": "M12 3v7M5 20v-5l7-5 7 5v5M3 18l2 2 2-2M17 18l2 2 2-2"
+  },
+  {
+    "id": "reshape",
+    "name": "Reshape",
+    "description": "形状变换",
+    "path": "M4 4h10v7H4zM10 15h10v5H10zM18 5h3v7M3 14v6h4"
+  },
+  {
+    "id": "transpose",
+    "name": "Transpose",
+    "description": "维度交换",
+    "path": "M4 7h15M16 4l3 3-3 3M7 20V5M4 8l3-3 3 3"
+  },
+  {
+    "id": "reduce",
+    "name": "Reduce / Pool",
+    "description": "规约汇聚",
+    "path": "M4 4l8 8 8-8M4 10l8 8 8-8M12 18v3"
+  },
+  {
+    "id": "cache",
+    "name": "KV Read / Write",
+    "description": "状态读写",
+    "path": "M5 4h14v16H5zM5 8h14M9 12h6M9 16h6"
+  },
+  {
+    "id": "conv",
+    "name": "Conv / Patch",
+    "description": "卷积与分块",
+    "path": "M4 4h16v16H4zM4 10h16M10 4v16M14 14h6M14 14v6"
+  },
+  {
+    "id": "exchange",
+    "name": "All-to-All",
+    "description": "通信交换",
+    "path": "M3 8h17M16 4l4 4-4 4M21 16H4M8 12l-4 4 4 4"
+  },
+  {
+    "id": "sample",
+    "name": "Sampling",
+    "description": "采样选择",
+    "path": "M5 5h2M11 5h2M17 5h2M5 11h2M17 11h2M5 17h2M11 17h2M17 17h2M10 10l6 3-3 1-1 3z"
+  }
+];
+
+window.PtoOpIconFor = function(label){
+ const rules=[['add',/residual.*(add|merge)|add shared/i],['embedding',/embedding|lookup|engram|hash/i],['attention',/attention|sdpa/i],['topk',/top.?k|candidate|filter|sort/i],['router',/router|routed|expert|moe/i],['compress',/compress/i],['expand',/expand/i],['mix',/hc pre|mix|sinkhorn/i],['norm',/norm/i],['rope',/rope/i],['concat',/concat|merge/i],['softmax',/softmax/i],['gate',/gate|weight/i],['activation',/silu|swiglu|gelu|relu|softplus|clamp/i],['reduce',/reduce|mean|pool|sum/i],['conv',/patch|conv/i],['reshape',/unfold|pad|resize/i],['sample',/sample|sampling|draft input/i],['cache',/kv|cache|mask/i],['linear',/projection|linear|head|aligner/i]];
+ const id=rules.find(([,r])=>r.test(label))?.[0]||'linear';return window.PtoOpIcons.find(i=>i.id===id);
+};
+
+(function (root) {
+  const escape = value => String(value).replace(/[&<>"']/g, char =>
+    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
+
+  function drawCapsule({id, category, label, x = 0, y = 0, width, height, compact = false, theme = 'dark'}, detail = 1) {
+    const icon = root.PtoOpIcons?.find(entry => entry.id === category);
+    if (!icon || category === 'add') {
+      throw new TypeError(`OP ${id}: unsupported capsule category "${category}"`);
+    }
+    if (![x, y, width, height].every(Number.isFinite) || height <= 0 || width <= height) {
+      throw new RangeError(`OP ${id}: expected finite coordinates and width > height > 0`);
+    }
+
+    const fill = theme === 'light' ? '#d5d5d5' : '#505050';
+    const ink = theme === 'light' ? '#161616' : '#eee';
+    const center = height / 2;
+    const iconSize = height * 15 / 32;
+    const badgeX = center + (width / 2 - center) * (1 - detail);
+    const iconStart = center - iconSize / 2;
+    const textX = width / 2;
+    return `<g data-object="${escape(id)}" data-kind="op" data-op-category="${escape(category)}" transform="translate(${x} ${y})">
+  <rect data-op-surface="capsule" width="${width}" height="${height}" rx="${center}" fill="var(--op-glyph-fill, ${fill})" stroke="none"/>
+${compact ? '' : `  <circle data-op-surface="badge" cx="${badgeX}" cy="${center}" r="${height * 11 / 32}" fill="#101010" stroke="none"/>
+  <path d="${escape(icon.path)}" transform="translate(${badgeX - iconSize / 2} ${iconStart}) scale(${iconSize / 24})" fill="none" stroke="#eee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`}
+  ${detail < 1 ? `<svg x="${badgeX + center}" width="${Math.max(0, width - badgeX - center)}" height="${height}" overflow="hidden" aria-hidden="true">` : ''}<text x="${detail < 1 ? textX - badgeX - center : textX}"${detail < 1 ? ` opacity="${detail}"` : ''} y="${center}" fill="var(--op-glyph-ink, ${ink})" font-size="${height * (compact ? 5 / 8 : 5 / 16)}" font-weight="${compact ? 650 : 500}" text-anchor="middle" dominant-baseline="middle">${escape(label)}</text>${detail < 1 ? '</svg>' : ''}
+</g>`;
+  }
+
+  // Run after mounting in the visible SVG, so wrapping uses the active font.
+  function layoutArchitectureOp(glyph, {projection = false, controlInset = 0} = {}) {
+    const surface = glyph.querySelector('[data-op-surface="capsule"]');
+    const label = glyph.querySelector('text');
+    const badge = glyph.querySelector('[data-op-surface="badge"]');
+    const w = Number(surface.getAttribute('width')), h = Number(surface.getAttribute('height'));
+    const ns = glyph.namespaceURI;
+    if (projection) {
+      const slant=h * Math.tan(Math.PI / 12);
+      const body=document.createElementNS(ns,'path');
+      body.dataset.opSurface='projection';
+      const radius=2, side=Math.hypot(slant,h);
+      const upper=radius*h/(side+slant), lower=radius*(side+slant)/h;
+      const dx=slant/side, dy=h/side;
+      const arc='A '+radius+' '+radius+' 0 0 1 ';
+      body.setAttribute('d',[
+        'M '+upper+' 0', 'H '+(w-upper), arc+(w+dx*upper)+' '+(dy*upper),
+        'L '+(w+slant-dx*lower)+' '+(h-dy*lower), arc+(w+slant-lower)+' '+h,
+        'H '+(-slant+lower), arc+(-slant+dx*lower)+' '+(h-dy*lower),
+        'L '+(-dx*upper)+' '+(dy*upper), arc+upper+' 0', 'Z'
+      ].join(' '));
+      body.setAttribute('fill', surface.getAttribute('fill'));
+      body.setAttribute('stroke', 'none');
+      surface.replaceWith(body);
+    }
+    const inset = badge ? Number(badge.getAttribute('cx')) + Number(badge.getAttribute('r')) + 5 : 5;
+    const available = w - 2 * Math.max(inset, controlInset);
+    const title = label.textContent;
+    if (label.getComputedTextLength() <= available) return;
+    const words = title.split(/\s+/);
+    const splits = [];
+    for (let i = 1; i < words.length; i++) {
+      const lines = [words.slice(0,i).join(' '), words.slice(i).join(' ')];
+      const lengths = lines.map(line => {
+        label.textContent = line;
+        return label.getComputedTextLength();
+      });
+      splits.push({lines, width: Math.max(...lengths)});
+    }
+    const best = splits.sort((a,b) => a.width - b.width)[0];
+    label.textContent = title;
+    if (!best || best.width > available) throw new RangeError('Increase the architecture column width for '+title);
+    const leading = Number(label.getAttribute('font-size')) + 2;
+    label.replaceChildren(...best.lines.map((line,i) => {
+      const span = document.createElementNS(ns,'tspan');
+      span.setAttribute('x',w/2);
+      span.setAttribute('y',h/2+(i-.5)*leading);
+      span.textContent = line;
+      return span;
+    }));
+  }
+
+  function render(options) {
+    return drawCapsule(options);
+  }
+
+  // x and y locate the fully expanded box in canvas coordinates.
+  function renderZoom(options) {
+    const {x = 0, y = 0, width, height, scale, compactAt = .38, fullAt = .60} = options;
+    if (![scale, compactAt, fullAt, x, y, width, height].every(Number.isFinite)
+        || scale <= 0 || compactAt <= 0 || fullAt <= compactAt || height <= 0 || width < 2 * height) {
+      throw new RangeError('OP zoom requires positive ordered scales and full width >= 2 × height');
+    }
+    const t = Math.max(0, Math.min(1, (scale - compactAt) / (fullAt - compactAt)));
+    const detail = t * t * (3 - 2 * t);
+    const currentWidth = 2 * height + (width - 2 * height) * detail;
+    const left = x + (width - currentWidth) / 2;
+    const bounds = {x: left, y, width: currentWidth, height};
+    const cy = y + height / 2;
+    return {
+      detail, bounds,
+      ports: {left: {x: left, y: cy}, right: {x: left + currentWidth, y: cy}},
+      svg: drawCapsule({...options, ...bounds, compact: false}, detail),
+    };
+  }
+
+  function renderResidual({variant, cx, cy, diameter}) {
+    const symbols = {add: 'M4 12h16M12 4v16', 'hc-merge': root.PtoOpIcons?.find(icon => icon.id === 'mix')?.path};
+    if (!Object.hasOwn(symbols, variant) || !symbols[variant]) {
+      throw new TypeError(`Unsupported residual variant "${variant}"`);
+    }
+    if (![cx, cy, diameter].every(Number.isFinite) || diameter <= 0) {
+      throw new RangeError('Residual glyph requires finite coordinates and a positive diameter');
+    }
+    const scale = diameter / 48;
+    return `<g class="residual-glyph" data-residual-variant="${variant}" transform="translate(${cx} ${cy}) scale(${scale})">
+  <circle class="residual-circle" r="24" fill="var(--residual-fill, #111)" stroke="var(--residual-ring, #ddd)" stroke-width="${Math.max(1.2, diameter * 1.6 / 38) / scale}"/>
+  <path class="add-mark" d="${escape(symbols[variant])}" transform="translate(-12 -12)" fill="none" stroke="var(--residual-ink, #eee)" stroke-width="${Math.max(1, diameter / 24) / scale}" pointer-events="none"/>
+</g>`;
+  }
+
+  root.PtoOpGlyph = {render, renderZoom, renderResidual, layoutArchitectureOp};
+})(typeof window === 'undefined' ? globalThis : window);
+
+/* Filled Tensor role glyph for AI Infra. Grid cells express role, independent of shape. */
+(function(root){
+'use strict';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=4,cell=12,gap=2,pitch=cell+gap;
+function minHeight(rows){return 2*pad+rows*pitch-gap;}
+function dataTiles(w,h,color,variant){
+ const cols=Math.floor((w-2*pad+gap)/pitch);
+ const rows=Math.floor((h-2*pad+gap)/pitch);
+ const dx=cols>1?(w-2*pad-cell)/(cols-1):0;
+ const dy=rows>1?(h-2*pad-cell)/(rows-1):0;
+ const left=cols>1?pad:(w-cell)/2;
+ const top=rows>1?pad:(h-cell)/2;
+ let tiles='';
+ for(let row=0;row<rows;row++){
+  for(let col=0;col<cols;col++){
+   if(variant==='kv-cache'){
+    tiles+=`<circle cx="${left+col*dx+cell/2}" cy="${top+row*dy+cell/2}" r="${cell/2}" fill="${color}"/>`;
+    continue;
+   }
+   tiles+=`<rect class="data-tile" x="${left+col*dx}" y="${top+row*dy}" width="${cell}" height="${cell}" fill="${color}"/>`;
+  }
+ }
+ return `<g pointer-events="none">${tiles}</g>`;
+}
+function render({variant,id,label,metadata='',color,width=280,height=metadata?64:35}){
+ if(variant!=='tensor'&&variant!=='kv-cache')throw new TypeError(`Unknown tensor glyph variant: ${variant}`);
+ if(!id||typeof label!=='string'||!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)||![width,height].every(n=>Number.isFinite(n)&&n>=20)){
+  throw new TypeError(`Invalid tensor glyph parameters for ${id}`);
+ }
+ const w=width,h=height;
+ const fit=(value,size)=>Math.min(size,(w-24)/Math.max(1,[...String(value)].reduce((n,c)=>n+(c.charCodeAt(0)>255?1:.56),0)));
+ const text=(value,y,size)=>`<text x="${w/2}" y="${y}" text-anchor="middle" style="fill:#080b0b;font-weight:600;font-size:${fit(value,size)}px">${esc(value)}</text>`;
+ return `<svg class="ai-role-tensor" data-tensor-variant="${variant}" style="--data-role:${color}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" width="${w}" height="${h}" role="img" aria-label="${esc([label,metadata].filter(Boolean).join(' · '))}"><g data-object="${esc(id)}"><rect class="ai-role-outline" x=".6" y=".6" width="${w-1.2}" height="${h-1.2}" rx="6" fill="${color}" fill-opacity=".75" stroke="${color}" stroke-width="1.2"/>${dataTiles(w,h,color,variant)}${text(label,metadata?h/2-3:h/2+5,15)}${metadata?text(metadata,h/2+14,12):''}</g></svg>`;
+}
+root.PtoTensorRoleGlyph=Object.freeze({render,minHeight});
+})(typeof window==='undefined'?globalThis:window);
+</script>
+<script>
+const D={"schema": "mtp-divergence.v1", "indexBase": 0, "model": "DeepSeek V4 Flash W8A8", "source": {"issue": "https://github.com/hw-native-sys/pypto-serving/issues/161", "correction": "https://github.com/hw-native-sys/pypto-serving/issues/161#issuecomment-5302373081", "retest": "https://github.com/hw-native-sys/pypto-serving/issues/161#issuecomment-5391624964"}, "scope": {"fixture": "authorization_code_255", "promptTokens": 255, "generatedTokenBudget": 64, "temperature": 0, "topP": 1, "topK": 0, "ignoreEos": true, "draftDepth": 1, "platform": "A2/A3", "devices": [0, 2, 4, 6, 8, 10, 12, 14], "serving": "40ebf9a30b6a17a9f93e95396dffed9554137157", "lib": "aea5bcba2489d6dc183ed35a5a784d8806e7ba4d"}, "history": [{"id": "original", "label": "原始发布", "task": "task_20260815_044128_115197417619", "firstDiff": 21, "source": "issue", "top": null, "draft": null, "acceptedCount": null, "windowId": null, "committedSuffix": null}, {"id": "canonical", "label": "修正发布后", "task": "task_20260815_045502_130087127809", "firstDiff": 48, "source": "issue", "top": {"ar": [[3831, 32.758774], [95, 32.471817], [41653, 29.725901], [37236, 27.758673]], "target": [[95, 32.133121], [3831, 31.175119], [41653, 28.329367], [37236, 26.542364]]}, "draft": null, "acceptedCount": null, "windowId": null, "committedSuffix": null}], "retest": {"id": "retest", "date": "2026-08-24", "task": "task_20260823_211658_241330213585", "source": "retest", "serving": "013cabe853203f906d931089e3113b103fd439a3", "lib": "2cd5f828bd3a54e2d073a7950b5fcfc0806b8bae", "devices": [8, 9, 10, 11, 12, 13, 14, 15], "checks": [{"id": "huawei", "label": "Huawei is", "path": "AR ↔ MTP", "tokens": "equal", "answer": null, "detail": "24 个生成 Token 完全一致。"}, {"id": "math", "label": "2 + 3", "path": "AR ↔ MTP", "tokens": "different", "answer": "5", "detail": "两条路径的 Token 序列不同，均给出正确答案 5。"}, {"id": "auth", "label": "授权码提取", "path": "AR ↔ MTP", "tokens": "different", "answer": "CEDAR-4821", "detail": "两条路径的 Token 序列不同，均返回正确授权码。"}, {"id": "ar-repeat", "label": "AR 自身重复", "path": "AR ↔ AR", "tokens": "different", "answer": null, "detail": "同一授权码请求的两次 AR 序列出现差异。"}, {"id": "mtp-repeat", "label": "MTP 自身重复", "path": "MTP ↔ MTP", "tokens": "different", "answer": null, "detail": "同一授权码请求的 K=1 MTP 序列出现差异。"}]}, "earlier": {"ar": [[7574, 32.450748], [7155, 26.424942], [9575, 24.038696], [12846, 23.189779]], "target": [[7574, 32.571129], [7155, 32.510063], [7408, 26.669779], [12846, 26.376173]]}, "logs": ["AR row0:\ntop_ids    = [3831, 95, 41653, 37236]\ntop_values = [32.758774, 32.471817, 29.725901, 27.758673]\n\nMTP target row0:\ntop_ids    = [95, 3831, 41653, 37236]\ntop_values = [32.133121, 31.175119, 28.329367, 26.542364]", "AR:\ntop_ids    = [7574, 7155, 9575, 12846]\ntop_values = [32.450748, 26.424942, 24.038696, 23.189779]\n\nMTP target row0:\ntop_ids    = [7574, 7155, 7408, 12846]\ntop_values = [32.571129, 32.510063, 26.669779, 26.376173]"], "context": "- A local fix that publishes the canonical committed-window suffix instead of\n  `sampled_ids[:accepted_count]` moves the first visible divergence from index\n  21 to index 48, but does not restore target-logit equivalence.\n- At the remaining divergence, the first 48 generated tokens are identical.\n  AR greedily selects token `3831`, while MTP greedily selects token `95` from\n  the same committed prefix."},$=s=>document.querySelector(s),svg=$('#chart'),world=$('#world'),aside=$('aside'),tip=$('#tip'),dialog=$('dialog')
+const W='#f5f5f5',G='#adadad',K='#101010',A='#b6ed80',P='#c6aff9',B='#ffb683',C='#90ccff',mint='#87dbc1'
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const el=(q,t)=>$(q).textContent=t, range=n=>Array.from({length:n},(_,i)=>i)
+const txt=(x,y,s,size=15,c=W,align='start',weight=450,mono=false)=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${align}" font-size="${size}" font-weight="${weight}" class="${mono?'num':''}">${esc(s)}</text>`
+const ct=(x,y,s,size=15,c=W,b=500,mono=false)=>txt(x,y,s,size,c,'middle',b,mono)
+const rect=(x,y,w,h,c,r=5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+const hit=(key,hint,s,classes='')=>`<g role="button" tabindex="0" data-key="${key}" class="${classes}" data-tip="${esc(hint)}" aria-label="${esc(hint)}">${s}</g>`
+const path=(d,c='#939393',w=1.35,arrow=true,dash='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none" ${arrow?'marker-end="url(#arrow)"':''} stroke-dasharray="${dash||'none'}"/>`
+const line=(x,y,u,v,...args)=>path(`M${x} ${y}L${u} ${v}`,...args)
+const btn=(id,label,tip,icon=false)=>`<button id="${id}" aria-label="${tip}" data-tip="${tip}" class="${icon?'icon':''}">${label}</button>`
+const op=(id,x,y,category,label,width=192,height=44)=>PtoOpGlyph.render({id,x:x-width/2,y:y-height/2,category,label,width,height})
+const tensor=(id,x,y,label,metadata,color,width=202,height=60,variant='tensor')=>`<g transform="translate(${x-width/2} ${y-height/2})">${PtoTensorRoleGlyph.render({id,width,height,label,metadata,color,variant})}</g>`
+const toggle=(key,x,y,open,hint)=>hit(key,(open?'收起':'展开')+hint,dot(x,y,12,'#ffffff20')+ct(x,y+5,open?'−':'+',17,W))
+const bar=btn('back','‹','前一步 · ←',true)+'<span id="read"></span>'+btn('next','›','后一步 · →',true)
+$('.zoom').innerHTML=btn('out','−','缩小',true)+'<span id="scale"></span>'+btn('in','+','放大',true)+'<i></i>'+btn('fit','适配整图','恢复画布视野 · F')
+let viewportScale=1,viewportX=0,viewportY=0
+let H=720,width=1340,cam={x:0,y:0,z:1},previous=null,grab=null,moved=false,selected=null
+function transform(){
+  world.setAttribute('transform',`translate(${cam.x} ${cam.y}) scale(${cam.z})`)
+  el('#scale',Math.round(cam.z*viewportScale*100)+'%')
+}
+function fit(){
+  const right=!aside.hidden&&innerWidth>720?aside.offsetWidth+23:0
+  const top=$('header').getBoundingClientRect().bottom+13,bottom=(!aside.hidden&&innerWidth<=720?aside:$('footer')).getBoundingClientRect().top-12
+  const w=innerWidth-right,h=bottom-top,z=Math.max(.18,Math.min((w-40)/width,h/H,1.5))
+  cam={x:(w-width*z)/2,y:top+(h-H*z)/2,z};transform()
+}
+function zoom(d,x=(innerWidth-(aside.hidden?0:aside.offsetWidth))/2,y=innerHeight/2){
+  x=(x-viewportX)/viewportScale;y=(y-viewportY)/viewportScale
+  const z=Math.min(4,Math.max(.18,cam.z*d)),a=z/cam.z
+  cam={x:x+(cam.x-x)*a,y:y+(cam.y-y)*a,z};transform()
+}
+let player
+function draw(reframe=false,insidePlayback=false){
+  tip.hidden=true
+  const old=H
+  world.innerHTML=scene()
+  if(!aside.hidden){details();$('article').scrollTop=0}
+  if(old!==H)previous=null
+  if(reframe||old!==H)fit()
+  if(!insidePlayback)player?.reset()
+}
+function inspect(key){
+  if(aside.hidden)previous={...cam}
+  selected=key;aside.hidden=false;draw(true)
+}
+function closePanel(){
+  if(aside.hidden)return
+  aside.hidden=true;selected=null;draw()
+  if(previous){cam=previous;previous=null;transform()}else fit()
+}
+$('#close').onclick=closePanel
+$('#out').onclick=()=>zoom(.82);$('#in').onclick=()=>zoom(1.22);$('#fit').onclick=fit
+window.addEventListener('resize',()=>{previous=null;fit();reserveCardSpace()})
+svg.onwheel=e=>{e.preventDefault();tip.hidden=true;zoom(Math.exp(-e.deltaY*.00165),e.clientX,e.clientY)}
+svg.onpointerdown=e=>{if(e.button===0){grab={x:e.clientX,y:e.clientY,...{cx:cam.x,cy:cam.y}};moved=false}}
+svg.onpointermove=e=>{
+  if(!grab)return
+  const dx=e.clientX-grab.x,dy=e.clientY-grab.y
+  if(!moved&&Math.hypot(dx,dy)<4)return
+  svg.setPointerCapture(e.pointerId);moved=true;tip.hidden=true;cam.x=grab.cx+dx/viewportScale;cam.y=grab.cy+dy/viewportScale;transform()
+}
+window.onpointerup=window.onpointercancel=()=>grab=null
+svg.onclick=e=>{if(moved){moved=false;return}let a=e.target.closest('[data-key]');if(a)act(a.dataset.key)}
+svg.onkeydown=e=>{
+  const a=e.target.closest('[data-key]')
+  if(a&&['Enter',' '].includes(e.key)){e.preventDefault();const key=a.dataset.key;act(key);world.querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true})}
+}
+document.onkeydown=e=>{
+  if(dialog.open||e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented)return
+  if(e.target.id==='seek'&&e.key.startsWith('Arrow'))return
+  if(player?.key(e))return
+  if(e.key==='Escape'){closePanel();tip.hidden=true}
+  if(e.key==='f'||e.key==='F')fit()
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+}
+for(const ev of ['mouseover','focusin'])document.addEventListener(ev,e=>{
+  const target=e.target.closest('[data-tip]');if(!target||dialog.open||grab)return
+  let b=target.getBoundingClientRect();tip.textContent=target.dataset.tip;tip.hidden=false
+  tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-9,b.x+b.width/2-tip.offsetWidth/2))+'px'
+  tip.style.top=(b.bottom+tip.offsetHeight+12>innerHeight?Math.max(6,b.top-tip.offsetHeight-8):b.bottom+8)+'px'
+})
+for(const ev of ['mouseout','focusout','scroll'])document.addEventListener(ev,()=>tip.hidden=true,true)
+el('h1','DeepSeek V4')
+el('.sub','Flash W8A8   ·   首个 Token 分叉')
+$('nav').innerHTML=btn('import','导入数据','本地比较两条生成序列和候选分数')+btn('first','定位首差','回到本次记录的第一处不同')+'<i></i>'+bar+'<i></i>'+btn('source','原始记录','核对原始分数和实验范围')
+$('#info').dataset.tip='查看发布修正、复测与版本范围'
+el('#help','点击候选对齐两侧 ID　·　Δ Logit = MTP − AR　·　位置从 0 开始，深灰区间没有逐位记录')
+let r=1,pos=D.history[1].firstDiff,chosen=D.history[1].top.ar[0][0],extra=null,earlier=false,unfold=true
+const runs=()=>extra?[...D.history,extra]:D.history
+const run=()=>runs()[r]
+const scores=()=>earlier?D.earlier:r===2?extra.scores[pos]:pos===run().firstDiff?run().top:null
+const tokenState=(j,i)=>j===2?(extra.ar[i]===extra.target[i]?'same':'diff'):i<runs()[j].firstDiff?'same':i===runs()[j].firstDiff?'diff':'unknown'
+const runName=i=>['Host 修正前','Host 修正后','本地导入'][i]
+const signed=x=>(x>0?'+':'')+(Math.abs(x)<.0005&&x!==0?x.toExponential(2):x.toFixed(3))
+function choose(j,i,prior=false){
+  r=j;pos=i;earlier=prior;unfold=true
+  const top=scores()
+  chosen=prior?top.ar[1][0]:top?.ar[0][0]??null
+  if(!aside.hidden)selected='record'
+}
+function locator(){
+  let s=''
+  runs().forEach((z,j)=>{
+    let n=j===2?z.length:D.scope.generatedTokenBudget,active=r===j&&!earlier
+    const y=19+36*j,start=Math.max(0,Math.min(n-64,(active?pos:z.firstDiff)-32))
+    const hint=runName(j)+' · '+(z.firstDiff<0?'序列相同':'跳到首差 #'+z.firstDiff)
+    s+=hit('run:'+j,hint,rect(22,y-15,168,30,active?W:'#292929',16)+ct(106,y+5,runName(j)+(z.firstDiff<0?'  一致':'  #'+z.firstDiff),14,active?K:G,550))
+    for(let k=0;k<Math.min(n,64);k++){
+      const i=k+start,x=219+k*15.18,st=tokenState(j,i),on=active&&i===pos
+      const glyph=rect(x,y-(on?14:9),12.4,on?28:18,on?W:st==='diff'?B:st==='same'?'#719476':'#303030',2.8)
+      s+=st==='unknown'?glyph:hit('p:'+j+':'+i,runName(j)+' · #'+i+'  '+(st==='same'?'两侧一致':'两侧不同'),glyph)
+    }
+    s+=txt(1314,y+5,j===2?'#'+start+' – #'+(Math.min(n,start+64)-1):'前 '+z.firstDiff+' 位一致',14,active?W:G,'end')
+  })
+  return s
+}
+function margin(top,ref){
+  const l=top.ar,h=top.target,base=l[0][0],other=ref===base?(base!==h[0][0]?h[0][0]:l[1]?.[0]??h[1]?.[0]):ref
+  let s=ct(670,168,'候选分差   ·   Logit',14,G,550)
+  if(other==null)return s+ct(670,240,'候选不足，无法比较分差',16,G)
+  const value=(a,id)=>a.find(d=>d[0]===id)?.[1]
+  const diffs=[l,h].map(a=>value(a,base)-value(a,other))
+  s+=ct(670,201,'ID '+base+'   −   ID '+other,String(base).length+String(other).length>20?14:18,W,600,true)
+  let max=Math.max(...diffs.filter(Number.isFinite).map(Math.abs),.000001)
+  s+=line(685,216,685,293,'#747474',1,false)
+  for(let j=0;j<2;j++){
+    const d=diffs[j],y=236+j*38,c=idColor(top,d<0?other:base)
+    s+=txt(477,y+5,j?'MTP':'AR',13,G)
+    if(!Number.isFinite(d)){s+=txt(849,y+5,'缺少该 ID',13,G,'end');continue}
+    const w=d/max*88
+    s+=cue('margin'+j,rect(685+Math.min(0,w),y-7,Math.abs(w),14,c,3)+txt(w>=0?699+w:671+w,y+5,signed(d),14,c,w>=0?'start':'end',520,true))
+  }
+  return s
+}
+function idColor(top,id){
+  return [A,B,P,C][top.ar.findIndex(d=>d[0]===id)]||'#e5bacd'
+}
+function ranks(top){
+  const [l,h]=[top.ar,top.target],y=k=>360+49*k
+  const color=id=>idColor(top,id)
+  let s=ct(670,325,'同一 Token ID 的 Δ Logit',14,G)
+  for(const [j,a] of [l,h].entries()){
+    const x=j?913:47,xx=x+380
+    s+=txt(x+18,325,'名次',13,G)+txt(x+96,325,'Token ID',13,G)+txt(xx-14,325,'Logit',13,G,'end')
+    a.forEach(([id,v],k)=>{
+      const on=id===chosen,yy=y(k),c=color(id),fs=String(id).length>10?12:18
+      s+=hit('id:'+id+':'+j,'对齐 Token '+id+' · '+(j?'MTP':'AR')+' 第 '+(k+1)+' 名',
+        rect(x,yy-20,380,40,on?W:'#303030',7)+ct(x+30,yy+5,k+1,15,on?K:G,500,true)+dot(x+73,yy,5.5,c)+txt(x+96,yy+6,id,fs,on?K:c,'start',600,true)+
+        txt(xx-14,yy+5,v.toFixed(6),Math.abs(v)>999?13:15,on?K:W,'end',460,true))
+    })
+  }
+  const matches=l.map(([id,v],k)=>({id,k,m:h.findIndex(row=>row[0]===id),v}))
+  for(const {id,k,m,v} of matches.sort((a,b)=>(a.id===chosen)-(b.id===chosen))){
+    const on=id===chosen,c=on?W:color(id),sy=y(k),ey=y(m)
+    if(m<0){s+=txt(454,sy+5,'仅 AR',13,G);continue}
+    const d=`M427 ${sy} H619 C733 ${sy} 710 ${ey} 825 ${ey} H913`
+    const delta=h[m][1]-v
+    s+=hit('id:'+id+':link','ID '+id+' · Δ Logit '+signed(delta),path(d,'transparent',16,false)+path(d,c,on?2.8:1.4,false)+
+      rect(482,sy-14,110,28,on?W:'#212121',14)+ct(537,sy+5,signed(delta),14,on?K:c,550,true))
+  }
+  for(const [k,[id]] of h.entries())if(!l.some(d=>d[0]===id))s+=txt(887,y(k)+5,'仅 MTP',13,G,'end')
+  return s
+}
+function scene(){
+  const z=run(),top=scores(),raw=r===2,current=earlier?'更早一步':('#'+pos)
+  const st=earlier?'same':tokenState(r,pos),same=st==='same',first=pos===z.firstDiff&&!earlier,known=st!=='unknown'
+  const ids=raw?[z.ar[pos],z.target[pos]]:[top?.ar[0][0],top?.target[0][0]]
+  const reveal=top&&unfold,offset=extra?36:0,rows=reveal?Math.max(top.ar.length,top.target.length):0
+  const last=reveal?360+(rows-1)*49:328,greedy=last+73,output=greedy+86
+  H=offset+output+69
+  el('h1',raw?'本地序列':'DeepSeek V4')
+  el('.sub',raw?'AR 与 MTP   ·   首个 Token 分叉':'Flash W8A8   ·   首个 Token 分叉')
+  el('#read',earlier?'未编号':'#'+pos)
+  $('#back').disabled=earlier||pos===0;$('#next').disabled=earlier||pos>=(raw?extra.length:64)-1
+  const verdict=earlier?'首选保持一致':first?'首个分叉':same?'已提交 Token 相同':known?'Token 不同':'位置未记录'
+  const note=raw?'本地序列   ·   AR '+z.ar.length+' / MTP '+z.target.length+'   ·   '+z.count+' 处不同':
+    earlier?'早期对照   ·   原记录未披露位置':('生成位置 '+current+'   ·   '+verdict)
+  el('#status',note+(top?'　　'+(raw?'候选按分数降序排列':'Issue #161    /    greedy · K = 1'):'　　此处没有候选分数'))
+  let s=locator(),base='',wires='',nodes=''
+  const subtitle=earlier?'同一已提交前缀   ·   位置未披露':raw?'位置 '+current+'    ·    '+verdict:
+    (known?'Prompt 255   +   前 '+Math.min(pos,z.firstDiff)+' 个生成 Token 一致    ·    '+current:'位置 '+current+'   ·   无公开记录')
+  const gap=raw?175:205
+  wires+=path(`M${670-gap} 108 H249 q-12 0 -12 12 V190`,'#a5a5a5')+path(`M${670+gap} 108 H1091 q12 0 12 12 V190`,'#a5a5a5')
+  nodes+=hit('record','核对输入、提交历史与生成配置',rect(670-gap,88,gap*2,40,'#323232',20)+ct(670,113,subtitle,15,W,550))
+  for(const j of [0,1]){
+    const x=j?1103:237,bx=x-211
+    base+=rect(bx,138,422,output-83,'#1d1d1d',16)
+    nodes+=txt(bx+20,166,j?'MTP   ·   主模型验证':'AR   ·   单步解码',17,W,'start',600)
+    if(top)nodes+=toggle('fold:'+j,bx+394,161,unfold,'两侧候选')
+    const name=j?'MTP':'AR',ar=j?top?.target:top?.ar
+    nodes+=hit('record','查看 '+name+' 的输入和记录范围',op('decode'+j,x,212,j?'mix':'linear',raw?name+' · 生成序列':j?'Target Verify  ·  S = 2':'Target Decode  ·  S = 1',280,44))
+    wires+=line(x,234,x,252)
+    if(top){
+      nodes+=hit('scores:'+j,'查看 '+name+' 的原始候选分数',tensor('row'+j,x,275,raw?'候选分数':'Logits  ·  row 0','',idColor(top,ar[0][0]),j&&!raw?210:280,46))
+      if(j&&!raw)nodes+=hit('record','S = 2 的第二行没有公布分数，本图只比较 row 0',rect(x+115,252,74,46,'#343434',6)+ct(x+152,272,'row 1',12,G)+ct(x+152,289,'未记录',11,G))
+      wires+=line(x,298,x,reveal?339:greedy-22)
+      if(reveal)wires+=line(x,380+49*(ar.length-1),x,greedy-22)
+    }else{
+      nodes+=rect(x-140,252,280,46,'#2b2b2b',8)+ct(x,280,'没有候选记录',14,G)
+      wires+=line(x,298,x,greedy-22,'#777',1.5,true,'4 5')
+    }
+    nodes+=hit('record','查看决策依据与输出的区别',op('select'+j,x,greedy,'sample',raw?'序列读出':top?'Argmax   ·   Greedy':'返回序列',245,44))
+    wires+=line(x,greedy+22,x,output-30)
+    const value=ids[j]
+    const state=raw&&value==null?'序列结束':value!=null?'Token '+value:!known?'未记录':same?'两侧一致':'ID 未披露'
+    nodes+=hit('record','核对返回的 Token 和候选值',tensor('token'+j,x,output,state,ar&&raw?'候选首位 '+ar[0][0]:raw?'已提交 · '+current:top?'row 0 首选':current,value==null?'#aaaaaa':top?idColor(top,value):ids[0]===value?A:B,280,60))
+  }
+  if(top){
+    nodes+=cue('margins',margin(top,chosen))
+    if(reveal)nodes+=ranks(top)
+    const [i,j]=[top.ar,top.target].map(a=>a.findIndex(d=>d[0]===chosen))
+    nodes+=cue('ranking',ct(670,greedy+1,'ID '+chosen+'   ·   '+(i<0||j<0?'仅在一侧候选中出现':'排名  '+(i+1)+' → '+(j+1)),17,W,550))
+    if(i>=0&&j>=0){
+      const before=top.ar[0][1]-top.ar[i][1],after=top.target[0][1]-top.target[j][1]
+      const lag=v=>v===0?'最高分':'落后 '+v.toFixed(3)
+      nodes+=cue('ranking',ct(670,greedy+26,'AR '+lag(before)+'   /   MTP '+lag(after),13,G))
+    }
+  }else{
+    nodes+=ct(670,216,verdict,20,first?B:W,600)+ct(670,252,raw?'scores 中没有这个位置':'此处没有公开的候选分数',15,G)
+    if(!raw)nodes+=ct(670,282,'仅修正后的 #48 披露了首差分数',14,G)
+    if(!raw&&r===0)nodes+=ct(670,greedy,'修正提交窗口后，首差推迟到 #48',16,W)
+  }
+  const outcome=raw?(same?'返回 ID 一致':'返回 ID 不同'):top?(top.ar[0][0]===top.target[0][0]?'首选保持一致':'首选翻转'):verdict
+  nodes+=cue('outcome',ct(670,output-10,outcome,21,same?A:known?B:G,610))
+  nodes+='<g class="before-end">'
+  if(!raw){
+    const back=earlier||!first||r!==1
+    nodes+=hit(back?'canonical':'earlier',back?'返回修正后首个分叉的位置':'检查同一报告中首选未变的较早一步',
+      rect(535,output+7,270,36,'#333',20)+ct(670,output+30,back?'回到首差 #48  →':'对照首选未变的早期样本  →',14,W))
+  }else nodes+=ct(670,output+24,z.firstDiff<0?'两条序列完全一致':'首差  #'+z.firstDiff,15,G)
+  nodes+='</g>'
+  return s+`<g id="branches" transform="translate(0 ${offset})">`+base+cue("wires",wires)+nodes+'</g>'
+}
+
+
+function act(key){
+  const [k,i,j]=key.split(':')
+  if(k==='continue'){
+    const follow=nextComparison()
+    if(follow.target==='source'){inspect('record');return}
+    if(r===2)choose(2,follow.target)
+    else choose(1,D.history[1].firstDiff,follow.target==='earlier')
+    draw()
+    if(!motionPref.matches)player.start(true)
+    return
+  }
+  if(k==='id'){chosen=+i;if(!aside.hidden)selected='record'}
+  if(k==='run')choose(+i,Math.max(0,runs()[+i].firstDiff))
+  if(k==='p')choose(+i,+j)
+  if(k==='earlier'||k==='canonical')choose(1,D.history[1].firstDiff,k==='earlier')
+  if(k==='fold')unfold=!unfold
+  if(k==='record'||k==='scores'){inspect('record');return}
+  draw()
+  if(!motionPref.matches&&aside.hidden){
+    if(k==='earlier'||k==='canonical')player.start(true)
+    else if(k==='id'&&unfold){player.seek(player.cues[2][0]);player.start()}
+  }
+}
+function move(d){
+  if(earlier)return
+  const last=chosen;choose(r,Math.max(0,Math.min(pos+d,(r===2?extra.length:64)-1)))
+  if(scores()&&[...scores().ar,...scores().target].some(a=>a[0]===last))chosen=last
+  draw()
+}
+$('#first').onclick=()=>{choose(r,Math.max(0,run().firstDiff));draw(true)}
+$('#source').onclick=()=>inspect('record')
+$('#info').onclick=()=>inspect('scope')
+function details(){
+  const z=run(),top=scores()
+  const pre=t=>'<pre>'+esc(t)+'</pre>',p=t=>'<p>'+esc(t)+'</p>',heading=t=>'<h3>'+esc(t)+'</h3>'
+  let text=''
+  if(r===2){
+    el('aside h2','本地导入 · #'+pos)
+    text=p('序列中的实际 ID 和候选第一名分开显示。导入数据未提供采样策略，候选名次按分数排列。')+pre(JSON.stringify({ar:z.ar[pos]??null,target:z.target[pos]??null,firstDiff:z.firstDiff,selected:chosen,top},null,2))
+  }else{
+    el('aside h2',selected==='scope'?'Issue #161 · 实验范围':earlier?'早期对照 · 未披露位置':runName(r)+'  /  #'+pos)
+    if(selected==='record'&&top){
+      let [u,v]=[top.ar,top.target].map(a=>a.find(p=>p[0]===chosen)?.[1])
+      if(u!=null&&v!=null)text+=heading('ID '+chosen+' · 同一候选')+pre('MTP − AR = '+v.toFixed(6)+' − '+u.toFixed(6)+'\n         = '+(v-u).toFixed(6))
+      text+=p(earlier?'7155 上涨 6.085121，仍比 7574 低 0.061066。原文没有提供这一步的位置。':'3831 的分数下降 1.583655，95 下降 0.338696。3831 对 95 的优势从 +0.286957 变为 −0.958002，greedy 首选随之翻转。')
+      text+=heading('原始候选 · row 0')+pre(D.logs[earlier?1:0])
+    }
+    text+=p('这次对照固定输入、提交前缀和采样设置。修正 Host 提交窗口后，首次可见差异从 #21 推迟到 #48。缺少逐步草稿、接受数和中间层输出，无法从这些分数定位出错的算子。')
+    if(!earlier)text+=pre(z.task)
+    text+=heading('报告节选')+pre(D.context)+pre(D.scope.fixture+' · 255 tokens\nServing  '+D.scope.serving+'\nLib      '+D.scope.lib)
+    text+='<a href="'+D.source.issue+'" target="_blank" rel="noopener">Issue #161 ↗</a>　<a href="'+D.source.correction+'" target="_blank" rel="noopener">重复性更正 ↗</a>'
+    text+=heading('独立复测 · '+D.retest.date)+p('复测用了不同版本。AR 与 MTP 各自重复也出现过序列差异。')
+    text+=pre('Serving  '+D.retest.serving+'\nLib      '+D.retest.lib+'\n\n'+D.retest.checks.map(c=>c.label+' · '+c.path+'\n'+c.detail).join('\n\n'))
+    text+='<a href="'+D.source.retest+'" target="_blank" rel="noopener">复测记录 ↗</a>'
+  }
+  $('article').innerHTML=text
+}
+$('#import').onclick=()=>{
+  tip.hidden=true
+  $('section').innerHTML=`<p>粘贴同一输入的两条生成 Token ID 序列，按零基位置对齐。可在 scores 中为各位置附上 1–4 个 [ID, logit]。数据只在本页内存中使用。</p><textarea aria-label="JSON 记录" placeholder='{"ar":[1,2],"target":[1,3],"scores":{"1":{"ar":[[2,4],[3,3]],"target":[[3,4],[2,2]]}}}'></textarea><p id="error" role="alert"></p><button id="apply">导入并比较</button>`
+  dialog.showModal()
+  $('#apply').onclick=()=>{try{
+    const z=JSON.parse($('textarea').value),valid=k=>Number.isSafeInteger(k)&&k>=0
+    if(!z||![z.ar,z.target].every(a=>Array.isArray(a)&&a.every(valid)&&a.length<=100000))throw Error('ar 与 target 必须是非负整数数组，最多 100000 项。')
+    const length=Math.max(z.ar.length,z.target.length)
+    if(!length)throw Error('请输入至少一条非空序列。')
+    const scores=z.scores??{}
+    if(typeof scores!=='object'||Array.isArray(scores))throw Error('scores 需要按位置组织。')
+    for(const [k,rows] of Object.entries(scores)){
+      if(!valid(+k)||String(+k)!==k||+k>=Math.min(z.ar.length,z.target.length))throw Error('候选位置越界。')
+      for(const l of ['ar','target']){
+        const a=rows?.[l]
+        if(!Array.isArray(a)||a.length<1||a.length>4||!a.every(pair=>Array.isArray(pair)&&pair.length===2&&valid(pair[0])&&Number.isFinite(pair[1])&&Math.abs(pair[1])<1e6)||new Set(a.map(t=>t[0])).size!==a.length)throw Error('请检查 #'+k+' 的候选 ID 和分数。')
+        a.sort((a,b)=>b[1]-a[1])
+      }
+    }
+    const mismatches=range(length).filter(i=>z.ar[i]!==z.target[i])
+    extra={ar:z.ar,target:z.target,length,scores,firstDiff:mismatches[0]??-1,count:mismatches.length}
+    choose(2,Math.max(0,extra.firstDiff));dialog.close();draw(true)
+  }catch(e){el('#error',e.message)}}
+}
+
+// Each frame is a pure projection of a presentation clock. Source timestamps are never fabricated.
+const motionPref=matchMedia('(prefers-reduced-motion: reduce)')
+const clamp01=u=>Math.max(0,Math.min(1,u))
+function tween(now,from,to){const z=clamp01((now-from)/(to-from));return z*z*(3-2*z)}
+const span=(time,start,end,feather=.25)=>tween(time,start-feather,start)*(1-tween(time,end,end+feather))
+const cue=(id,markup)=>'<g data-cue="'+id+'">'+markup+'</g>'
+const one=key=>world.querySelector('[data-key="'+key+'"]')
+const many=selector=>Array.from(world.querySelectorAll(selector))
+const tone=(g,amount)=>{if(g)g.style.opacity=amount>.999?'':clamp01(amount).toFixed(3)}
+const shift=(g,dx=0,dy=0)=>{if(g)g.style.transform=(dx||dy)?'translate('+dx+'px,'+dy+'px)':''}
+function light(g,n,color=W){
+  if(!g)return
+  const c=g.style
+  if(n<.005){c.removeProperty('--op-glyph-fill');c.removeProperty('--op-glyph-ink');return}
+  c.setProperty('--op-glyph-fill',`color-mix(in srgb, ${color} ${n*100}%, #505050)`)
+  c.setProperty('--op-glyph-ink',n>.47?K:W)
+}
+function overlay(host=world){
+  const layer=document.createElementNS(svg.namespaceURI,'g')
+  layer.setAttribute('class','effects');layer.setAttribute('aria-hidden','true');host.append(layer)
+  return layer
+}
+function track(node){
+  if(typeof node==='string'){
+    const d=node;node=document.createElementNS(svg.namespaceURI,'path');node.setAttribute('d',d)
+  }
+  const length=node.getTotalLength(),d=node.getAttribute('d')
+  return (u,c=W,label='',tail=62,size=4.6)=>{
+    if(u<=0||u>=1||motionPref.matches)return ''
+    const dist=u*length,head=node.getPointAtLength(dist),len=Math.min(dist,tail)
+    const a=tween(u,0,.07)*(1-tween(u,.93,1))
+    let mark=''
+    for(let j=1;j<=3;j++){
+      const dash=len*j/3
+      mark+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${4.1-j*.6}" stroke-linecap="round" opacity="${1-j*.23}" stroke-dasharray="${dash} ${length+5}" stroke-dashoffset="${dash-dist}"/>`
+    }
+    if(label){
+      const w=Math.max(39,String(label).length*8.3+19)
+      mark+=rect(head.x-w/2,head.y-13,w,26,c,13)+ct(head.x,head.y+4.6,label,13.5,K,650,true)
+    }else mark+=dot(head.x,head.y,size*2.25,c+'32')+dot(head.x,head.y,size,c)
+    return `<g opacity="${a}">${mark}</g>`
+  }
+}
+// Sweep actual cells in the tensor glyph. Only the write operation is encoded, never a value.
+function tensorSweep(node){
+  const cells=[...node.querySelectorAll('.data-tile')],w=+node.querySelector('svg').getAttribute('width')
+  const columns=cells.map(el=>[el,(+el.getAttribute('x')+6)/w])
+  let dirty=false
+  return u=>{
+    if(!(u>0&&u<1)||motionPref.matches){
+      if(dirty)for(const [el] of columns)el.style.removeProperty('fill')
+      dirty=false;return
+    }
+    dirty=true
+    for(const [el,x] of columns){
+      const v=Math.max(0,1-Math.abs(x-(u*1.38-.19))/.22)
+      el.style.fill=v>0?`color-mix(in srgb, white ${v*95}%, ${el.getAttribute('fill')})`:''
+    }
+  }
+}
+const card=$('#next-card')
+card.onclick=()=>act('continue')
+function reserveCardSpace(){
+  const top=$('header').getBoundingClientRect().bottom+13
+  const bottom=$('footer').getBoundingClientRect().top-12
+  const available=bottom-top
+  const h=card.hidden?0:card.offsetHeight+12
+  const slack=Math.max(0,(available-H*cam.z)/2)
+  viewportScale=card.hidden?1:Math.max(.35,Math.min(1,(available-h)/Math.max(1,available-2*slack)))
+  viewportX=(innerWidth-(!aside.hidden&&innerWidth>720?aside.offsetWidth+23:0))*(1-viewportScale)/2
+  viewportY=(top+available/2)*(1-viewportScale)-h/2
+  $('#viewport').style.transform=`translate(${viewportX}px,${viewportY}px) scale(${viewportScale})`
+  transform()
+}
+function showCard(show){
+  if(show===!card.hidden)return
+  if(show){
+    tip.hidden=true
+    const next=D.history?nextComparison():nextTrace()
+    el('#next-title',next.question);el('#next-description',next.hint);el('#next-label',next.action)
+    const icon=D.history
+      ?'<path d="M5 9h7c10 0 10 20 20 20h6M5 29h7c10 0 10-20 20-20h6"/><circle cx="5" cy="9" r="3"/><circle cx="5" cy="29" r="3"/><path d="M34 5l4 4-4 4M34 25l4 4-4 4"/>'
+      :'<rect x="3" y="7" width="6" height="14" rx="2" stroke-dasharray="2 3"/><rect x="13" y="7" width="6" height="14" rx="2"/><rect x="23" y="7" width="6" height="14" rx="2"/><rect x="33" y="7" width="6" height="14" rx="2" fill="currentColor"/><path d="M32 30H10m5-5-5 5 5 5"/>'
+    $('#next-symbol').innerHTML='<svg width="42" height="40" viewBox="0 0 42 40" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">'+icon+'</svg>'
+  }
+  card.hidden=!show
+  reserveCardSpace()
+}
+function transport(){
+  const play=$('#play'),progress=$('#seek'),rail=$('#scrub'),rate=$('#speed')
+  const speeds=[1,1.5,2,.5,.75]
+  let speed=0,film,at=0,last=0,request=0,active=false,phase=-1,primed=false,autoTimer=0
+  function updateControls(){
+    const label=active?'暂停':at>=film.end?'重播':'播放'
+    $('.t-icon-swap').dataset.state=active?'b':'a'
+    play.dataset.tip=label+' · 空格键';play.setAttribute('aria-label',label)
+    $('#player').dataset.state=active?'playing':at===film.end?'ended':primed?'paused':'ready'
+  }
+  function pause(){
+    active=false;clearTimeout(autoTimer);cancelAnimationFrame(request);request=0
+    updateControls()
+  }
+  function reset(){
+    clearTimeout(autoTimer);cancelAnimationFrame(request)
+    active=primed=false;phase=-1;at=0
+    film=makeMovie()
+    document.body.classList.remove('in-motion','at-end')
+    showCard(false)
+    document.body.style.removeProperty('--hue')
+    progress.value=0;progress.setAttribute('aria-valuetext','准备播放')
+    rail.style.setProperty('--progress','0%')
+    $('#marks').innerHTML=film.cues.map(([s])=>`<i style="left:${s/film.end*100}%"></i>`).join('')
+    updateControls()
+  }
+  function paint(sec){
+    primed=true;at=sec>film.end-.000001?film.end:Math.max(0,sec)
+    const p=film.cues.findLastIndex(([s])=>s<=at)
+    const [start,title,description,color]=film.cues[p]
+    if(p!==phase){
+      phase=p
+      document.body.classList.add('in-motion')
+      document.body.style.setProperty('--hue',color)
+      el('#beat',`${String(p+1).padStart(2,'0')} / ${String(film.cues.length).padStart(2,'0')}　${title}`)
+      el('#story',description)
+      progress.setAttribute('aria-valuetext',title+'，'+description)
+      Array.from($('#marks').children).forEach((n,i)=>n.classList.toggle('past',i<=p))
+    }
+    document.body.classList.toggle('at-end',at>=film.end)
+    film.frame(motionPref.matches&&at!==film.end?start+((film.cues[p+1]?.[0]??film.end)-start)*.76:at)
+    if(at>=film.end){
+      const ending=closingNote()
+      el('#beat',ending[0]);el('#story',ending[1]);phase=-1
+    }
+    showCard(at>=film.end)
+    rail.style.setProperty('--progress',at/film.end*100+'%');progress.value=Math.round(at/film.end*1000)
+  }
+  function tick(now){
+    if(!active)return
+    const dt=Math.max(0,Math.min(120,now-last))
+    last=now;paint(at+dt/1000*speeds[speed])
+    if(at>=film.end)pause()
+    else request=requestAnimationFrame(tick)
+  }
+  function start(restart=false){
+    if(dialog.open)return
+    for(const animation of world.getAnimations({subtree:true}))animation.cancel()
+    pause()
+    tip.hidden=true
+    if(restart||at>=film.end)at=0
+    active=true;last=performance.now()
+    paint(at);updateControls()
+    request=requestAnimationFrame(tick)
+  }
+  function seek(sec){pause();paint(sec);updateControls()}
+  function jump(dir){
+    let p=film.cues.findLastIndex(([n])=>n<=at+.001)
+    if(dir<0&&at>=film.end)p++
+    seek(film.cues[Math.max(0,p+dir)]?.[0]??film.end)
+  }
+  play.onclick=()=>active?pause():start()
+  $('#prevBeat').onclick=()=>jump(-1)
+  $('#nextBeat').onclick=()=>jump(1)
+  $('#restart').onclick=()=>start(true)
+  progress.onpointerdown=pause
+  progress.oninput=()=>seek(progress.valueAsNumber*film.end/1000)
+  rate.onclick=()=>{speed=(speed+1)%speeds.length;rate.textContent=speeds[speed]+'×'}
+  function key(e){
+    if(e.code==='Space'&&(!e.target.closest('button,[data-key]')||e.target===play||e.target.closest('#player'))){play.click()}
+    else if(e.key==='['||e.key===']')jump(e.key==='['?-1:1)
+    else if(e.key.toLowerCase()==='r')start(true)
+    else if(e.key==='Escape'&&aside.hidden&&primed){pause();draw()}
+    else return false
+    e.preventDefault();return true
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+  motionPref.addEventListener('change',()=>{pause();draw()})
+  $('#import')?.addEventListener('click',pause)
+  reset()
+  if(!motionPref.matches){
+    const autoplay=()=>{if(!document.hidden&&!primed)autoTimer=setTimeout(()=>start(),800)}
+    if(document.hidden)document.addEventListener('visibilitychange',autoplay,{once:true})
+    else autoplay()
+  }
+  return {key,reset,start,pause,seek,get duration(){return film.end},get time(){return at},get cues(){return film.cues}}
+}
+
+function makeMovie(){
+  const top=scores(),z=run(),raw=r===2,columns=top?[top.ar,top.target]:[]
+  const hasRanks=top&&unfold,paths=many('[data-cue="wires"] path').map(track)
+  const prefix=one('record'),fx=overlay($('#branches')),sweep=overlay()
+  const chosenRows=columns.map(rows=>rows.findIndex(([id])=>id===chosen))
+  const winners=top?columns.map(a=>a[0][0]):[]
+  const outcomes=raw?[z.ar[pos],z.target[pos]]:winners
+  const eq=outcomes[0]===outcomes[1],tokens=outcomes.map(n=>n??'结束')
+  const picked=earlier?'同一前缀，原记录没有标明生成位置。':raw?'按生成位置 #'+pos+' 对齐两条本地序列。':
+    pos===z.firstDiff?'前 '+pos+' 个生成 Token 一致，在 #'+pos+' 首次分叉。':'查看第 '+pos+' 个位置的公开记录。'
+  const scan=earlier?[]:many('[data-key^="p:'+r+':"]').filter(n=>+n.dataset.key.split(':')[2]<=pos)
+  const cells=scan.map(n=>n.querySelector('rect'))
+  const anchors=cells.map(g=>[+g.getAttribute('x')+6.2,+g.getAttribute('y')+ +g.getAttribute('height')/2])
+  if(!top){
+    const cues=[[0,raw?'对齐序列':'定位记录',picked,A],
+      [1.9,raw?'比较输出':'记录范围',raw?'AR '+tokens[0]+'　/　MTP '+tokens[1]+'，此处没有候选分数。':
+        pos===z.firstDiff?'修正前的首差只记录了位置，无法还原各候选排名。':'没有该位置的分数记录，无法还原候选排序。',B]]
+    return {cues,end:4.2,frame(s){
+      prefix.style.opacity=s<2?'1':'.76'
+      scanPrefix(s)
+      for(const j of [0,1])tone(world.querySelector('[data-object="token'+j+'"]'),.35+.65*tween(s,1.55,2.2))
+    }}
+  }
+  const other=chosen===winners[0]?(winners[0]===winners[1]?top.ar[1]?.[0]??top.target[1]?.[0]:winners[1]):chosen
+  const gaps=columns.map(rows=>rows.find(d=>d[0]===winners[0])?.[1]-rows.find(d=>d[0]===other)?.[1])
+  const pair=chosenRows.every(i=>i>=0)
+  const difference=pair?top.target[chosenRows[1]][1]-top.ar[chosenRows[0]][1]:null
+  const gapNote=gaps.every(Number.isFinite)?'ID '+winners[0]+' 对 '+other+' 的分差　'+signed(gaps[0])+' → '+signed(gaps[1]):'另一侧没有给出配对分数，无法计算分差。'
+  const note=pair?'ID '+chosen+' 的分数变化 '+signed(difference)+'，排名 '+(chosenRows[0]+1)+' → '+(chosenRows[1]+1)+'。':'ID '+chosen+' 只出现在一侧的候选中。'
+  const cues=[[0,earlier?'早期对照':'对齐位置',picked,A],
+    [1.85,raw?'读取候选':'比较 row 0',raw?'分别读取两组候选，按各自的分数排序。':'AR 计算一行，MTP 验证两行。只比较各自的第 0 行。',C],
+    [3.8,hasRanks?'按 ID 追踪':'核对名次',note,idColor(top,chosen)],
+    [6.9,'比较分差',gapNote,P],
+    [9.25,raw?'读取返回值':'选择最高分',raw?'实际返回　AR '+tokens[0]+'　/　MTP '+tokens[1]:
+      eq?'两侧都选中 '+tokens[0]+'，候选波动没有改变首选。':'AR 选中 '+tokens[0]+'，MTP 主模型选中 '+tokens[1]+'。',eq?A:B]]
+  const end=12.75
+  const side=[0,1].map(j=>{
+    const start=2+j*(hasRanks?4:3)
+    const get=name=>world.querySelector('[data-object="'+name+j+'"]')
+    const row=one('scores:'+j),token=get('token'),op=get('select')
+    const argmaxY=op.transform.baseVal.getItem(0).matrix.f
+    const x=j?1103:237,edge=j?1304:36,dir=j?-1:1
+    // Curve around the ranking block so the selected first row never appears to come from row four.
+    const route=track(`M${j?1293:47} 360 H${edge} V${argmaxY-22} Q${edge} ${argmaxY-10} ${edge+dir*12} ${argmaxY-10} H${x-dir*11} Q${x} ${argmaxY-10} ${x} ${argmaxY}`)
+    return {row,token,op,decode:get('decode'),rowSweep:tensorSweep(row),outputSweep:tensorSweep(token.parentElement.parentElement.parentElement),
+      rank:columns[j].map(([id])=>one('id:'+id+':'+j)),route,start,color:idColor(top,winners[j])}
+  })
+  const rails=many('[data-key$=":link"]').map(g=>{
+    const id=+g.dataset.key.split(':')[1],trace=track(g.querySelector('path')),index=top.ar.findIndex(t=>t[0]===id)
+    const order=id===chosen?0:1+top.ar.slice(0,index).filter(d=>d[0]!==chosen).length
+    return {g,trace,index,id,order,wire:g.querySelector('path:nth-child(2)'),label:g.querySelector('rect'),number:g.querySelector('text')}
+  })
+  const bars=[0,1].map(j=>world.querySelector('[data-cue="margin'+j+'"]'))
+  const ranking=many('[data-cue="ranking"]'),outcome=world.querySelector('[data-cue="outcome"]')
+  function scanPrefix(s){
+    let markup=''
+    const u=tween(s,.12,1.55)
+    if(cells.length){
+      const p=u*(cells.length-1)
+      for(let j=0;j<cells.length;j++){
+        const lit=1-tween(Math.abs(p-j),0,3.5)
+        tone(cells[j],.29+.71*tween(p-j,-1,0))
+        cells[j].style.fill=lit>.08&&s<1.6?W:''
+        shift(cells[j],0,motionPref.matches?0:-4*lit*(1-tween(s,1.4,1.7)))
+      }
+      const [x,y]=anchors[Math.round(p)]
+      if(!motionPref.matches&&s>0&&s<1.8)markup+=rect(x-6,y+16,12,2,A,1)
+    }
+    sweep.innerHTML=markup
+  }
+  return {end,cues,frame(s){
+    let effects=''
+    const full=tween(s,11.6,12.55)
+    const fade=(el,amount)=>tone(el,amount+(1-amount)*full)
+    scanPrefix(s)
+    fade(prefix,.53+.47*span(s,.1,2.8,.65))
+    fade(world.querySelector('[data-cue="margins"]'),.26+.74*span(s,6.66,9.36,.5))
+    for(let j=0;j<2;j++){
+      const {row,token,op,decode,rowSweep,outputSweep,rank,route,start,color}=side[j]
+      const u=tween(s,6.85+j*.73,7.65+j*.73)
+      const rectBar=bars[j]?.querySelector('rect')
+      if(rectBar){
+        rectBar.setAttribute('transform',`translate(685 0) scale(${u} 1) translate(-685 0)`)
+        tone(bars[j].lastElementChild,tween(u,.54,1))
+      }
+      effects+=paths[j](tween(s,1.28,2.28),W,'',96)
+      fade(decode,.38+.62*span(s,1.9,3.04,.5));light(decode,span(s,2.15,2.78,.34))
+      effects+=paths[start](tween(s,2.6,3.01),color)
+      fade(row,.31+.69*span(s,2.78,4.03,.44));rowSweep(tween(s,2.9,3.68))
+      if(hasRanks)effects+=paths[start+1](tween(s,3.31,3.93),color)
+      rank.forEach((g,i)=>{
+        if(!g)return
+        const reveal=tween(s,3.23+.14*i,3.92+.14*i)
+        const important=columns[j][i][0]===chosen||winners.includes(columns[j][i][0])
+        fade(g,.18+reveal*((important?.82:.53)-.48*(!important?span(s,6.72,11.05,.55):0)))
+        const win=i===0?span(s,9.18,10.6,.35):0
+        if(win>0)g.firstElementChild.style.fill=`color-mix(in srgb, ${color} ${win*100}%, ${g.firstElementChild.getAttribute('fill')})`
+        else g.firstElementChild.style.removeProperty('fill')
+        for(const v of g.querySelectorAll('text'))v.style.fill=win>.43?K:''
+      })
+      if(hasRanks&&!raw){
+        const k=tween(s,9.35,10.53)
+        effects+=route(k,color,k>.065&&k<.96?String(winners[j]):'',95)
+      }else if(!raw)effects+=paths[start+1](tween(s,9.24,10.44),color)
+      light(op,span(s,10.33,10.97,.3),color)
+      fade(op,.26+.74*span(s,9.73,11.6,.44))
+      effects+=paths[start+(hasRanks?3:2)](tween(s,10.82,11.25),color)
+      fade(token,.14+.86*tween(s,10.89,11.48))
+      outputSweep(tween(s,11.03,11.87))
+    }
+    for(const {g,trace,id,order,wire,label,number} of rails){
+      const u=tween(s,3.84+order*.48,5.5+order*.48)
+      const show=tween(u,.41,.77)
+      const c=idColor(top,id)
+      tone(g,.14+.86*tween(s,3.55+order*.48,4.03+order*.48))
+      tone(wire,.25+.75*u)
+      tone(label,show);tone(number,show)
+      effects+=trace(u,c,u>.04&&u<.96?String(id):'',94)
+    }
+    ranking.forEach(n=>fade(n,.27+.73*tween(s,5.12,5.77)))
+    fade(outcome,.12+.88*tween(s,11.1,11.52))
+    fx.innerHTML=effects
+  }}
+}
+
+function nextComparison(){
+  if(r===2){
+    const next=extra.ar.findIndex((id,i)=>i>pos&&id!==extra.target[i])
+    const tail=extra.ar.length<extra.target.length&&pos+1<extra.length?Math.max(extra.ar.length,pos+1):-1
+    const target=next<0?tail:next
+    return target>=0?{question:'后面还有不同的 Token',action:'看下一处差异  #'+target,hint:'定位并回放下一处不同',target}:
+      {question:'核对两侧实际返回的 ID',action:'查看导入记录',hint:'查看本地序列和候选',target:'source'}
+  }
+  if(earlier)return {question:'7155 仍落后 0.061，首选没变',action:'回看 #48',hint:'回到首个分叉，对比 3831 和 95 的分差。',target:'canonical'}
+  if(!scores())return {question:'哪里有完整的候选记录？',action:'跳到 #48 看分数',hint:'回看有原始分数的位置',target:'canonical'}
+  return {question:'分数变化更大，首选就会变吗？',action:'播放对照样本',hint:'看看 ID 7155 上涨 6.085 后，能否超过 7574。',target:'earlier'}
+}
+function closingNote(){
+  if(r===2)return ['本地序列  ·  位置 #'+pos,'两侧有 '+extra.count+' 处不同。点击候选可以单独跟踪它的排名。']
+  if(earlier)return ['首选没变   ·   两边都是 7574','看第一、二名的分差。7155 涨了 6.085，仍未超过 7574。']
+  if(!scores())return ['位置 #'+pos+'   ·   没有候选分数','只能核对序列记录，无法还原这一步的排名。']
+  return ['#48 首选翻转   ·   3831 → 95','3831 对 95 的分差从 +0.287 变成 −0.958。']
+}
+
+$('#back').onclick=()=>move(-1);$('#next').onclick=()=>move(1)
+draw(true)
+player=transport()
+</script></body></html>

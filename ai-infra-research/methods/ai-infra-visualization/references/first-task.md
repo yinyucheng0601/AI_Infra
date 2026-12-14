@@ -30,9 +30,9 @@
 | --- | --- |
 | 精度门槛变更 | 只有一个超差比例和新旧门槛时，直接核对结论与版本即可。若取得参考与实际张量，可评估异常元素的分布和上游映射是否能改变下一步定位。 |
 | 分层缓存恢复 | PR 摘要可交付通过情况和复测条件。要做恢复调查图，先找到可关联的 checkpoint、页身份、owner 和恢复事件，确认图能帮助判断恢复边界。 |
-| DeepSeek V4 AR／MTP 首个 Token 分叉 | 同一已提交前缀上的两组 Top-4 已够用。按位置找分叉，再按 ID 连两侧排名，用户可直接判断差异在主模型选择时已出现。草稿、接受长度和提交窗口继续标为缺失，复测问题指向可验证的目标。 |
+| LogSumExp 的尾组多搬了一列吗？ | 固定 Case 05 的源码与输入可以逐槽核对。把 GM 请求、UB 槽和归约成员对齐，从完整组切到尾组，看出 8 列请求中有 7 列参与归约。要判断设备实际访存仍需运行证据。 |
 
-Unpack、Expand、Scale 的参考价值是选中一个格子即可读取来源、映射或影响范围。新原型沿用这个操作判据，具体界面形式由数据决定。若去掉解释文案和 Agent 流程后，主图无法表达决定所依赖的关系，回到领域证据和选题复核。
+先比较直接答复、表格和图各自替读者省掉哪一步。有可追踪的关系、分布或变化时再设计主图。看[收录案例的画法与取舍](../../observability-design-style/references/visual-decisions.md)，按当前数据选择表达。缺少决定性记录时，明确还能回答的子问题。选题开放且文字已能完整回答时可直接交付结论。
 
 ## 从图回到调查
 
@@ -44,8 +44,4 @@ Unpack、Expand、Scale 的参考价值是选中一个格子即可读取来源�
 
 ## 安装后的第一次运行
 
-<<<<<<<< HEAD:ai-infra-research/methods/ai-infra-visualization/references/first-task.md
 解压组合包，将六个同级 Skill 目录一起安装到支持 Skill 的客户端。重新加载后可用 `$ai-infra-visualization` 加用户问题发起任务。涉及固定 Unpack 或 DeepSeek、交换证据图与离线回归时，按[工程工具](engineering-tools.md)安装所需 Python 依赖并从总入口的工具位置运行。完全通用的工作台原型、原始采集和设备环境按任务另行提供。
-========
-解压组合包，将六个同级 Skill 目录一起安装到支持 Skill 的客户端。重新加载后可用 `$ai-infra-investigation` 加用户问题发起任务。涉及固定 Unpack 或 DeepSeek、交换证据图与离线回归时，按[工程工具](engineering-tools.md)安装所需 Python 依赖并从总入口的工具位置运行。完全通用的工作台原型、原始采集和设备环境按任务另行提供。
->>>>>>>> github/main:ai-infra-research/methods/ai-infra-investigation/references/first-task.md

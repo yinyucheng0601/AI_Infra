@@ -71,12 +71,22 @@ catalog = json.loads((ROOT / "catalog/assets.json").read_text())
 skill = ROOT / "methods/ai-infra-visualization"
 resolver = run_path(str(skill / "scripts/resolve_template.py"))
 templates = resolver["registrations"](ROOT, catalog)
+all_templates = resolver["registrations"](ROOT, catalog, include_unlisted=True)
+active_ids = {a["id"] for a in catalog["assets"] if a["type"] == "pattern"
+              and a["status"] in ("reviewed", "validated")}
+for template in templates.values():
+    assert template["assetId"] in active_ids
+    assert all(i["assetId"] in active_ids for i in template["instances"])
 route_doc = (skill / "references/pattern-routing.md").read_text()
 routed = re.findall(r"^\| `([a-z0-9-]+)` \|", route_doc, re.MULTILINE)
 assert len(routed) == len(set(routed)), "Duplicate Skill template route"
 assert set(routed) == set(templates), {"missing": set(templates) - set(routed), "stale": set(routed) - set(templates)}
 for asset in catalog["assets"]:
     if "templateManifest" not in asset and "templateRef" not in asset:
+        continue
+    if asset["id"] not in active_ids:
+        assert not any(i["assetId"] == asset["id"] for t in templates.values()
+                       for i in t["catalogInstances"]), asset["id"]
         continue
     resolved = resolver["resolve_asset"](templates, asset["id"])
     selected = resolved["selectedInstance"]
@@ -91,6 +101,19 @@ for asset in catalog["assets"]:
     assert resolved["familyEntry"] == templates[resolved["id"]]["entry"], asset["id"]
     assert resolved["familyAssetId"] == templates[resolved["id"]]["assetId"], asset["id"]
     assert Path(selected["data"]).is_file(), asset["id"]
+    family = templates[resolved["id"]]
+    allowed = {(ROOT / e["content"]).resolve() for e in asset.get("entries", [])}
+    allowed.add(Path(selected["entry"]))
+    registered = all_templates[resolved["id"]]
+    expected = {Path(i["entry"]) for i in registered["instances"]} & allowed
+    actual = {Path(i["entry"]) for i in family["instances"] if i["assetId"] == asset["id"]}
+    assert actual == expected, (asset["id"], actual ^ expected)
+    reference_pages = {Path(i["entry"]): i.get("params", {}) for i in family["referencePages"]
+                       if i["assetId"] == asset["id"]}
+    assert reference_pages == {
+        (ROOT / e["content"]).resolve(): e.get("params", {}) for e in asset.get("entries", [])
+        if (ROOT / e["content"]).resolve() not in expected
+    }, asset["id"]
 base = ROOT / "methods/ai-infra-glyphs/assets"
 for item in json.loads((base / "source-manifest.json").read_text())["files"]:
     raw = (base / item["file"]).read_bytes()

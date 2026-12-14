@@ -34,8 +34,9 @@ description: 设计、优化或评审复杂系统可视化界面，采用编辑�
 | 写入 `visualization-plan` 的内容 | 决策依据 |
 |---|---|
 | 成品参考、审阅条件、需要共用的规格 | 记录实际入口和要核对的规则。控件写共享组件或 token，主体写布局和图元依据，局部变体写明适配点。 |
-| 主视图、必须同屏的视图、随选择展开的内容 | 呈现契约与[可视化决策](references/visualization-patterns.md)。明确用户主要操作、需要同时对照的对象及其关系。 |
+| 主视图、必须同屏的视图、随选择展开的内容 | 按呈现契约与[可视化决策](references/visualization-patterns.md)，让要比较的对象共用位置、顺序或尺度。用代表状态检查能否直接读出差异，避免让用户在面板间来回记数。 |
 | 主体安全区、导航和操作落位、证据检查器位置 | [风格规范 §3.1–3.3](references/style-guide.md#3-整体布局)。注明影响落位的项目约束与取舍。 |
+| 播放结束后继续对照、追踪或查证 | 按[片尾行动卡](references/visualization-patterns.md#片尾行动卡)安排停帧、下一步和收起行为，给主体证据与播放控件留出独立空间。 |
 | 总览、聚焦、检查与返回时的空间变化 | [风格规范 §3.4](references/style-guide.md#34-布局状态)与[可视化交付契约](references/visual-delivery-contract.md)。写明触发条件、展开／覆盖／重排的区域、保留或恢复的选择与视角，以及桌面和窄屏的验证动作与预期结果。 |
 
 JSON 计划使用 `layout_decisions`，每条包含 `task_basis`、`rule_refs`、`decision`、`verification`。用这份约定核对候选 Pattern 的挂载方式，确认可否兑现空间安排与状态保留，再将依据交回总 Skill。独立界面任务沿用相同核对方式。发生冲突时，更新约定并记录取舍后再实现。

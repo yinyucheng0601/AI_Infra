@@ -36,7 +36,7 @@ description: 为大模型计算机制制作可挂载的主体画布 Pattern，�
 - 标题、正文、知识递进：读取 [teaching-and-copy.md](references/teaching-and-copy.md)。
 - Attention、FFN、Dense、MoE、普通残差或 mHC：读取 [sublayers.md](references/sublayers.md)。
 - 多卡训练、并行组和通信：读取 [parallelism.md](references/parallelism.md)。切分图例使用 [visual-system.md 的确认色板](references/visual-system.md#并行切分与-moe-图例用户确认)，区分张量填色与切分维度色；EP／MoE 标识沿用橙色。
-- 生成、prefill、decode、KV cache：读取 [inference.md](references/inference.md)。
+- 生成、prefill、decode、KV cache：读取 [inference.md](references/inference.md)。涉及首个 Token 分叉、两步 Decode 或缓存演变时，先核对[比较键和状态身份](references/inference.md#生成分叉与跨步状态)。需要动态讲解时按[从结构到回放](../observability-design-style/references/visual-decisions.md#从结构到回放)安排关键帧，保留来源和下一步可核查的对象。
 - 模型结构与 trace、泳道层级、异常联动：读取 [traceview.md](references/traceview.md)。
 
 ### 用统一图元承载准确语义
@@ -45,9 +45,9 @@ description: 为大模型计算机制制作可挂载的主体画布 Pattern，�
 
 ## 主体画布交付
 
-1. 接收总 Workflow 确定的选型结果与呈现契约，或从用户对画布的要求确定代表任务。保留必需对象、关系、状态与证据。先用真实示例数据走通一条链，再扩展范围。
+1. 接收总 Workflow 的选型结果与呈现契约，或从用户要求确定代表任务。先用真实数据走通一条链。解释跨步变化时，确定前后哪一个对象应保持可辨、哪个值或关系发生变化。确认暂停后能指出变化的位置与依据，再扩展范围。
 2. 实现可挂载主体、输入绑定、正式图元和完成画布任务所需的交互。需要在画布内展开、选择或对照时，沿用稳定对象 ID 与对应证据。视口、缩放和状态交接按宿主契约接入；报告封面、章节导航、正文与报告级 Info 归完整报告路线。
-3. 交付数据入口、画布挂载方式、所需依赖、可运行示例与验收记录。新建可复用 Pattern 时，交给总 Workflow 登记模板契约和实际入口。从示例或宿主重跑约定的读图、选择、联动和证据操作。验收主体的必要状态、端口和边界布局，记录不适用及未验证项。
+3. 交付数据入口、画布挂载方式、所需依赖、可运行示例与验收记录。从示例或宿主重跑约定的读图、选择、联动和证据操作。验收主体的必要状态、端口和边界布局，记录不适用及未验证项。新建可复用 Pattern 时交回模板契约与实际入口，用户确认收录后再纳入设计参考。
 
 ## 完整报告交付
 
