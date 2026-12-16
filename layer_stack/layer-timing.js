@@ -8,6 +8,9 @@
   document.head.append(style);
   style.textContent += `
     body:has(#scene.layer-timing-active) .s369-pins {display:none}
+    .rank-primary:not(.rank-graph-open) :is([data-rank-timing-entry],.s369-pins,.eplb-pins) {display:none}
+    .rank-primary [data-stack-entry] {display:none}
+    #scene[data-view="side"] [data-stack-entry] {transform:translateY(-230px)}
     .timing-strip {display:none}
     #scene[data-view="2.5d"] .timing-strip {display:inline}
     #scene[data-view="front"] #layer-timing-bars {display:none}
@@ -16,9 +19,10 @@
   // Durations transcribed from the supplied Decode example, with the spike assigned to the model’s L36 CSA layer.
   const referenceMs = [1.5, 1.6, 1.5, 4.8, 1.7, 1.6, 1.5, 1.6];
   const exampleMs = [1.5, 1.6, 1.5, 1.7, 1.6];
+  const duration = layer => referenceMs[layer - 33] ?? exampleMs[layer % exampleMs.length];
   const minMs = Math.min(...referenceMs, ...exampleMs);
   const maxMs = Math.max(...referenceMs, ...exampleMs);
-  const spikeLayer = 36;
+  const spikeLayer = 33 + referenceMs.indexOf(maxMs);
   // Match sample attribution to existing architecture objects at their own granularity.
   const readings = [
     ['[data-node-id="attention"]', 4.80, "CSA 分解合计"],
@@ -31,16 +35,21 @@
     [6.2,3.5],[4.1,1.6],[4.2,1.6],[4.2,1.7]];
   let rankTimingOpen = false;
   style.textContent += "body:has(#scene.layer-timing-active) .eplb-pins {display:none}";
-  window.rankTimingSample = () => rankTimingOpen ? rankTimes : null;
+  window.rankTimingSample = () => scenarios ? scenarios.rankSample() : rankTimingOpen ? rankTimes : null;
   window.labelRankTiming = (group, id) => {
     const [csa, qkpv] = rankTimes[id];
     const bounds = group.getBBox();
     const x = bounds.x + bounds.width / 2;
     const y = bounds.y + bounds.height + 14;
     const hot = id === 4;
+    if(hot){
+      const border=group.querySelector(".rank-outer-border");
+      border.style.stroke="var(--timing-critical)";
+      border.style.strokeWidth="7";
+    }
     const label = el("g", {"data-rank-timing":id, transform:`translate(${x} ${y})`,
-      "text-anchor":"middle", "font-size":32, "font-weight":600, fill:hot ? "#171717" : "var(--ink)"});
-    label.append(el("rect",{x:-124,width:248,height:92,rx:12,fill:hot ? "#f36249" : "var(--surface)"}),
+      "text-anchor":"middle", "font-size":32, "font-weight":600, fill:hot ? "#fff" : "var(--ink)"});
+    label.append(el("rect",{x:-124,width:248,height:92,rx:12,fill:hot ? "var(--timing-critical)" : "var(--surface)"}),
       el("text",{y:35},`CSA ${csa.toFixed(1)} ms`),
       el("text",{y:74},`QK-PV ${qkpv.toFixed(1)} ms`));
     group.append(label);
@@ -69,6 +78,7 @@
         for(let j=0;j<intervals.length;j+=2){
           const group=j/2;
           const args={source:'synthetic',rank,layer:36,step_id:384,operator:'QK-PV'};
+          if(rank===4 && name==='Wait' && group===0)args.passTarget='memory.ub';
           if(name==='MTE2'||name==='Cube')args.tiles=group===0?'0–31':'32–63';
           records.push({id:track+'/'+group,track,name:name+(args.tiles?' · T'+args.tiles:''),pid:rank,tid:name,
             start:intervals[j]/1000,end:intervals[j+1]/1000,args});
@@ -83,7 +93,9 @@
       evidence:{scope:'qkpv-synthetic',records,requests:[],links:[]}};
   }
   const qkpvTrace=makeQkpvTrace();
-  window.layerTimingTraceData=()=>origin?qkpvTrace:null;
+  const scenarios = window.createInferenceScenes?.({duration, spikeLayer, rankTimes, qkpvTrace, sizeRankTags, openTiming, close});
+  window.layerTimingTraceData=()=> (scenarios?.cases.hasTrace() || origin && (!scenarios || (scenarios.decodeWindow() && selected===spikeLayer))) ? qkpvTrace : null;
+
   function compareRanks(host,x,y,detail){
     const chart=el("g",{transform:`translate(${x} ${y})`,"data-rank-comparison":detail?"rank":"front",
       role:"group","aria-label":"Decode Step 384 · R0 与 R4 的输入规模及耗时对比"});
@@ -91,7 +103,7 @@
     function text(x,y,value,attrs={}){
       chart.append(el("text",{x,y,fill:"var(--ink)","font-size":12,...attrs},value));
     }
-    const hot="#f36249",base="#999";
+    const hot="var(--timing-critical)",base="#999";
     text(0,15,"QK-PV · Decode Step 384",{"font-size":16,"font-weight":650});
     text(0,39,"R0 = R4    ·    Query Shape 相同    ·    Top-K 512    ·    KV Gather 96 MB    ·    64 tiles");
     const r4Center=391;
@@ -108,29 +120,54 @@
     }
     ["R0","R4","差值"].forEach((v,i)=>text(338+i*65,65,v,{"text-anchor":"end",fill:i===1?hot:"var(--muted)"}));
     text(95,65,"耗时（ms）",{fill:"var(--muted)"});
-    if(!detail)appendRankTag(chart,r4Center-85/2,95);
+    if(!detail)appendRankTag(chart,r4Center,95,true);
     if(detail){
       text(0,237,"优先排查 KV 搬运与同步等待",{"font-size":14,"font-weight":600});
       text(0,257,"活跃与等待指标独立计时，可重叠。",{fill:"var(--muted)"});
-      const traceButton=el("g",{role:"button",tabindex:0,"aria-label":"打开 QK-PV Traceview",transform:"translate(325 221)",style:"cursor:pointer"});
-      traceButton.append(el("rect",{width:145,height:25,rx:12,fill:"var(--surface)"}),
-        el("text",{x:72,y:17,"text-anchor":"middle",fill:"var(--ink)","font-size":12},"查看 Traceview ↗"));
+      const anchor=el("g",{transform:"translate(468 221)","data-trace-entry":""});
+      const traceButton=infoTag("查看 Traceview");
+      traceButton.dataset.align=1;
+      traceButton.onpointerdown=e=>e.stopPropagation();
+      anchor.append(traceButton);
       traceButton.onclick=()=>setTracePanel(true,qkpvTrace);
       traceButton.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();traceButton.onclick();}};
-      chart.append(traceButton);
+      chart.append(anchor);
       chart.append(el("title",{},"PMU 事件定义与计时边界需按芯片、Profiler 和 Trace 确认。"));
     }
   }
-  window.appendLayerTimingInline = (svg,center,y) => {
-    if(!origin || selected!==spikeLayer)return 0;
-    compareRanks(svg,center-238,y,false);
-    return 125;
+  window.appendLayerTimingCallout = (svg,nodeRight,nodeY) => {
+    if(!origin || selected!==spikeLayer || (scenarios && (rankSplit || !scenarios.decodeWindow())))return;
+    const frame=svg.querySelector(".layer-architecture-frame rect");
+    const left=frame.x.baseVal.value+frame.width.baseVal.value+24;
+    const group=el("g",{"data-timing-callout":""});
+    svg.append(group);
+    group.append(el("path",{d:`M${nodeRight} ${nodeY} H${left}`,stroke:"var(--muted)",fill:"none","pointer-events":"none"}),
+      el("circle",{cx:nodeRight,cy:nodeY,r:2.5,fill:"var(--muted)"}),
+      el("rect",{x:left,y:nodeY-66,width:506,height:148,rx:10,fill:"var(--panel)",stroke:"var(--line)"}));
+    compareRanks(group,left+18,nodeY-50,false);
+  };
+  window.appendRankOverviewCallout = world => {
+    const label=world.querySelector('[data-rank-timing="4"]');
+    if(!label)return;
+    const bounds=label.getBBox();
+    const matrix=world.getScreenCTM().inverse().multiply(label.getScreenCTM());
+    const anchor=new DOMPoint(bounds.x+bounds.width/2,bounds.y+bounds.height).matrixTransform(matrix);
+    const x=anchor.x-414,y=anchor.y+30;
+    const panel=el("g",{"data-rank-callout":"4"});
+    world.append(panel);
+    panel.append(el("path",{d:`M${anchor.x} ${anchor.y}V${y}`,stroke:"var(--muted)",fill:"none"}),
+      el("rect",{x,y,width:506,height:292,rx:10,fill:"var(--panel)",stroke:"var(--line)"}));
+    compareRanks(panel,x+18,y+16,true);
   };
   window.appendRankInvestigation = world => {
     const bounds=world.getBBox();
     compareRanks(world,bounds.x+bounds.width+28,bounds.y,true);
   };
   function showRankTiming() {
+    if (scenarios) {
+      if (!rankSplit) toggleRankSplit();
+      return;
+    }
     rankTimingOpen = true;
     rankDetail = false;
     rankOverviewCamera = null;
@@ -139,14 +176,18 @@
     else setRankPrimary(true, false);
     updateViewportReadout();
   }
-  function appendRankTag(parent, x, y) {
-    const tag = el("g", {role:"button", tabindex:0, "aria-label":"查看 Rank 耗时",
-      transform:`translate(${x} ${y})`, "data-tooltip":"比较 TP8的 CSA 与 QK-PV 耗时"});
-    tag.style.cursor = "pointer";
-    tag.append(el("rect",{width:85,height:22,rx:11,fill:"#ff9800"}),
+  function infoTag(label){
+    const tag=el("g",{role:"button",tabindex:0,"aria-label":label});
+    tag.style.cssText="cursor:pointer;font-family:system-ui,sans-serif;letter-spacing:normal";
+    tag.append(el("rect",{width:0,height:22,rx:11,fill:"var(--info-tag-fill)"}),
       el("circle",{cx:12,cy:11,r:7,fill:"#171717"}),
-      el("text",{x:12,y:15,"text-anchor":"middle",fill:"#ff9800","font-size":12},"i"),
-      el("text",{x:24,y:15,fill:"#171717","font-size":12,"font-weight":650},"Rank 耗时"));
+      el("text",{x:12,y:15,"text-anchor":"middle",fill:"var(--info-tag-fill)","font-size":12},"i"),
+      el("text",{x:24,y:15,fill:"#171717","font-size":12,"font-weight":650},label));
+    return tag;
+  }
+  function appendRankTag(parent,x,y,centered=false){
+    const tag=infoTag("查看 Rank 耗时");
+    tag.dataset.tooltip="比较 TP8的 CSA 与 QK-PV 耗时";
     const open = event => {
       event.preventDefault();
       event.stopPropagation();
@@ -160,17 +201,37 @@
     for (; parent !== graph; parent = parent.parentNode) {
       if (parent.hasAttribute("transform")) transforms.unshift(parent.getAttribute("transform"));
     }
-    const anchor = el("g", {transform: transforms.join(" "), "data-rank-timing-entry": ""});
+    const anchor = el("g", {transform: [...transforms,`translate(${x} ${y})`].join(" "), "data-rank-timing-entry": ""});
+    tag.dataset.align=centered ? .5 : 0;
     tag.style.pointerEvents = "all";
     tag.onpointerdown = event => {suppressFrontClick = false; event.stopPropagation();};
     anchor.append(tag);
     graph.append(anchor);
+    sizeRankTags();
   }
+  function sizeRankTags(){
+    for(const anchor of document.querySelectorAll("[data-rank-timing-entry],[data-trace-entry],[data-stack-entry]")){
+      const matrix=anchor.getScreenCTM();
+      const scale=matrix && Math.hypot(matrix.a,matrix.b);
+      if(!scale)continue;
+      const tag=anchor.firstElementChild;
+      const width=Math.ceil(tag.lastElementChild.getComputedTextLength())+32;
+      tag.firstElementChild.setAttribute("width",width);
+      tag.setAttribute("transform",`scale(${1/scale}) translate(${anchor.hasAttribute("data-stack-entry")?22:-width*(Number(tag.dataset.align)||0)} 0)`);
+    }
+  }
+  const tagResize=new ResizeObserver(sizeRankTags);
+  tagResize.observe(scene);
+  new MutationObserver(sizeRankTags).observe(scene,{attributes:true,attributeFilter:["viewBox","data-view"]});
+  tagResize.observe(get("front-graph"));
+  tagResize.observe(get("kv-memory-graphic"));
+  new MutationObserver(sizeRankTags).observe(get("kv-memory-graphic"),{subtree:true,attributes:true,attributeFilter:["viewBox"]});
+  new MutationObserver(sizeRankTags).observe(get("front-graph"),{attributes:true,attributeFilter:["viewBox"]});
   new MutationObserver(() => {
     if (!rankPrimary) rankTimingOpen = false;
   }).observe(document.body, {attributes:true, attributeFilter:["class"]});
   window.tintLayerTimingFront = svg => {
-    if (!origin || selected !== spikeLayer) return;
+    if (!origin || selected !== spikeLayer || (scenarios && !scenarios.decodeWindow())) return;
     svg.dataset.timingFront = "true";
     for (const [selector, ms, name] of readings) {
       const node = svg.querySelector(selector);
@@ -178,7 +239,7 @@
       const surface = node.querySelector('[data-op-surface="capsule"]') ||
         node.querySelector(':scope > rect');
       if (!surface) continue;
-      surface.style.fill = "#f36249";
+      surface.style.fill = "var(--timing-critical)";
       const icon = node.querySelector('[data-op-surface="badge"]');
       if (icon) icon.style.fill = "#d3d3d3";
       if (icon && (name === "CSA 分解合计" || name === "KV Gather")) {
@@ -187,19 +248,19 @@
         badge.append(el("rect", {width: 48, height: 14, rx: 7, fill: "#353535"}),
           el("text", {x: 24, y: 10, "text-anchor": "middle", fill: "#fff", "font-size": 10}, ms.toFixed(2) + " ms"));
         surface.parentNode.append(badge);
-        if (!svg.querySelector('[data-rank-comparison="front"]')) appendRankTag(surface.parentNode,width+8,6);
+        if (!(scenarios && rankSplit) && !svg.querySelector("[data-rank-timing-entry]")) appendRankTag(surface.parentNode,width+8,6);
       }
       if (node.getAttribute("aria-expanded") === "true") surface.style.fillOpacity = "0.16";
-      node.style.setProperty("--op-glyph-ink", "#171717");
+      node.style.setProperty("--op-glyph-ink", "#fff");
       node.dataset.tooltip = [node.dataset.tooltip, name + " · Decode " + ms.toFixed(2) + " ms"].filter(Boolean).join(" · ");
     }
   };
   let origin;
   function close(keepRank = false) {
     if (!origin) return;
-    const previous = origin;
-    if(traceData?.eventTracks)setTracePanel(false);
+
     origin = null;
+    scenarios?.leaveTiming();
     rankTimingOpen = false;
     if (rankPrimary && keepRank !== true) setRankPrimary(false, false);
     scene.classList.remove("layer-timing-active");
@@ -208,9 +269,7 @@
     get("issue-tags").setAttribute("aria-pressed","true");
     overlay.replaceChildren();
     renderFront(kinds[ratios[selected]]);
-    setViewInstant(previous.view);
-    scene.setAttribute("viewBox", previous.camera);
-    sceneZoom = previous.zoom;
+    if (!get("trace-workspace").hidden) renderTraceData(INFERENCE_TRACE_DATA);
     if (rankPrimary) {
       rankOverviewCamera = null;
       renderKVMemory();
@@ -220,12 +279,12 @@
   function draw() {
     overlay.replaceChildren();
     layers.forEach((layer, index) => {
-      const ms = referenceMs[layer - 33] ?? exampleMs[layer % exampleMs.length];
+      const ms = duration(layer);
       const sideWidth = 15;
       const height = ms * 30;
       const mark = el("g", {transform: `translate(${position(layer).x} ${position(layer).y})`, tabindex: 0, role: "button", "aria-label": "L" + layer + "，" + ms + " ms"});
       const heat = (ms - minMs) / (maxMs - minMs);
-      const color = `hsl(${42 - 32 * heat} ${28 + 60 * heat}% ${62 - 4 * heat}%)`;
+      const color = layer === spikeLayer ? "var(--timing-critical)" : scenarios ? "var(--muted)" : `hsl(${42 - 32 * heat} ${28 + 60 * heat}% ${62 - 4 * heat}%)`;
       const bar = el("rect", {x:-sideWidth/2, y:-height-80, width:sideWidth, height, fill: color});
       const label = el("text", {x:0, y:-height-86, fill: "var(--ink)", "font-size": 19, "text-anchor": "middle"});
       label.textContent = ms.toFixed(1);
@@ -242,19 +301,47 @@
       );
       if(layer===spikeLayer)strip.append(el("text",{x:0,y:-height-halfWidth*spatial.py-9,"text-anchor":"middle",fill:"var(--ink)","font-size":22,"font-weight":600},ms.toFixed(1)+" ms"));
       mark.append(strip);
+      if(layer===spikeLayer){
+        const anchor=el("g",{"data-stack-entry":"",transform:`translate(${18*spatial.px} ${18*spatial.py-height-18})`});
+        const tag=infoTag("查看计算图");
+        tag.removeAttribute("role");tag.removeAttribute("tabindex");
+        anchor.append(tag);mark.append(anchor);
+        mark.setAttribute("aria-label","L"+layer+" · "+ms+" ms · 查看计算图");
+      }
+      scenarios?.appendSideMark(mark, layer, ms);
+      if (layer === spikeLayer && scenarios) {
+        const side = mark.querySelector(".timing-side");
+        const entry = el("g",{"data-side-entry":""});
+        const tag = infoTag("查看计算图");
+        tag.removeAttribute("role");
+        tag.removeAttribute("tabindex");
+        tag.removeAttribute("aria-label");
+        entry.append(tag);
+        side.append(entry);
+      }
       mark.style.cursor = "pointer";
-      function choose() {
+      function activateMark(event) {
+        if (scenarios && viewIndex===2) {
+          if (layer === spikeLayer && (layer === selected || event?.target.closest("[data-side-entry]"))) {
+            if (layer !== selected) choose(layer);
+            openArchitecture();
+          }
+          else choose(layer);
+          return;
+        }
         selectRequest(requestIndex, layer);
         draw();
         overlay.querySelectorAll("[role=button]")[index].focus();
         if (layer === spikeLayer) openArchitecture();
       }
-      mark.onclick = choose;
+      mark.onclick = activateMark;
       mark.onkeydown = event => {
-        if (["Enter", " "].includes(event.key)) {event.preventDefault(); choose();}
+        if (["Enter", " "].includes(event.key)) {event.preventDefault(); activateMark();}
       };
       overlay.append(mark);
     });
+    sizeRankTags();
+    scenarios?.syncBarWidths();
   }
   window.positionLayerTimingBars = () => {
     if (!origin) return;
@@ -263,26 +350,29 @@
       mark.setAttribute("transform", `translate(${x} ${y})`);
     }
   };
-  function openTiming(initialView = 2) {
-    if (origin || button.hidden) return;
+  function openTiming(initialView) {
+    if ((origin && !scenarios) || button.hidden) return;
     if(servingAtlas369?.active())servingAtlas369.back();
     if(eplbAtlasOverlay?.active())eplbAtlasOverlay.back();
     pausePlayback();
-    origin = {view: viewIndex, camera: scene.getAttribute("viewBox"), zoom: sceneZoom};
-    if (!rankPrimary) setViewInstant(initialView);
+    origin = true;
+    if (scenarios) scenarios.enterTiming();
+    else if (!rankPrimary && initialView !== undefined) setViewInstant(initialView);
+    if (!get("trace-workspace").hidden) renderTraceData(qkpvTrace);
     scene.classList.add("layer-timing-active");
     button.setAttribute("aria-expanded", "true");
     button.setAttribute("aria-pressed","true");
     get("issue-tags").setAttribute("aria-pressed","false");
     draw();
+    scenarios?.syncTiming();
     if (rankPrimary) showRankTiming();
     renderFront(kinds[ratios[selected]]);
   }
-  button.onclick = () => origin ? close(rankPrimary) : openTiming();
-  document.addEventListener("click", event => {
+  if (!scenarios) button.onclick = () => openTiming();
+  if (!scenarios) document.addEventListener("click", event => {
     if (event.target.closest("#play")) close();
   }, true);
-  get("issue-tags").onclick=()=>{if(origin)close(rankPrimary);};
+  if (!scenarios) get("issue-tags").onclick=()=>{if(origin)close(rankPrimary);};
   const dock=get("scene-selector").closest(".observation-dock");
   const selectors=[get("view-selector"),get("scene-selector")];
   function dismissMenus(){
@@ -299,7 +389,8 @@
       if(open){
         options.hidden=false;
         selector.setAttribute("aria-expanded","true");
-        options.querySelector("button:not([hidden])")?.focus();
+        const current = options.querySelector('button[aria-pressed="true"]:not([hidden]):enabled');
+        (current || options.querySelector("button:not([hidden]):enabled"))?.focus();
       }
     };
     options.addEventListener("click",event=>{
@@ -322,7 +413,10 @@
     if (restoringScene) requestAnimationFrame(applyDefaultScene);
     else {
       if(rankPrimary)setRankPrimary(false,false);
-      openTiming(0);
+      if(scenarios) {
+        const requested=new URLSearchParams(location.search).get("scenario");
+        if(!requested || !scenarios.selectScenario(requested))scenarios.selectScenario("timing");
+      } else openTiming(0);
     }
   }
   model.addEventListener("change", applyDefaultScene);

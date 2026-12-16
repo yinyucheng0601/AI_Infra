@@ -42,25 +42,25 @@
   align-items: center;
   gap: 5px;
   padding: 3px 9px 3px 4px;
-  background: #FF9500;
+  background: var(--info-tag-fill);
   color: #121212;
 }
 .eplb-pins button svg {
   width: 15px;
   height: 15px;
   flex: none;
-  color: #FF9500;
+  color: var(--info-tag-fill);
 }
 .eplb-pins.is-animating button {
   transition: left 280ms cubic-bezier(.22, 1, .36, 1), top 280ms cubic-bezier(.22, 1, .36, 1), background-color 180ms ease;
 }
 
 .eplb-pins button[aria-expanded="true"] {
-  background: #fff;
+  background: var(--info-tag-fill);
   color: #121212;
 }
 .eplb-pins button[aria-expanded="true"] svg {
-  color: #fff;
+  color: var(--info-tag-fill);
 }
 
 .eplb-pins button:hover:not([aria-expanded="true"]),
