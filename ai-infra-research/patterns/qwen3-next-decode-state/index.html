@@ -174,10 +174,54 @@ body.in-motion #caption{display:block}
 }
 
 
+#model-picker{position:relative;z-index:5;flex:none;padding:5px 24px 5px 0;white-space:nowrap}
+#model-switch{position:absolute;inset:0 -5px 0 -8px;width:calc(100% + 13px);height:100%;display:flex;align-items:center;justify-content:end;padding:0 5px}
+#model-switch[aria-expanded=true] svg{transform:rotate(180deg)}
+#model-list{position:absolute;top:calc(100% + 7px);left:-6px;width:226px;padding:5px;background:rgba(38,38,38,.94);backdrop-filter:blur(20px);border-radius:19px;color:#fafafa}
+#model-list a{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:24px;color:inherit;text-decoration:none;font-size:14px;font-weight:550}
+#model-list a:hover,#model-list a:focus-visible{background:#ffffff18}
+#model-list a[aria-current]{background:#f3f3f3;color:#161616}
+#model-list a[aria-current]::after{content:"✓"}
+[data-theme=light] #model-list{background:rgba(242,242,242,.96);color:#161616}
+[data-theme=light] #model-list a:hover{background:#0001}
+[data-theme=light] #model-list a[aria-current]{background:#222;color:white}
+@media(max-width:1080px){header .sub{display:none}}
+@media(max-width:810px){header{align-items:start;flex-direction:column;top:9px;gap:5px}.toolbar{max-width:100%;overflow:auto}}
 </style></head><body>
 <main id="stage"><svg id="chart" xmlns="http://www.w3.org/2000/svg" aria-label="Qwen3-Next · 两步 Decode 状态图">
 <defs><marker id="arrow" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs><g id="viewport"><g id="world"></g></g></svg></main>
-<header><div class="row"><h1></h1><span class="sub"></span></div><div class="toolbar"><nav data-liquid-glass="control"></nav><button id="info" data-liquid-glass="icon" aria-label="查看依据"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><path d="M12 11v7M12 6v2"/></svg></button></div></header>
+<header><div class="row"><div id="model-picker">
+<h1></h1><button id="model-switch" aria-label="切换模型" aria-expanded="false" aria-controls="model-list"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div id="model-list" hidden>
+<a href="../deepseek-v4-flash-decode-state/index.html?v=decode-switch1">DeepSeek-V4-Flash</a>
+<a href="../qwen3-next-decode-state/index.html?v=decode-switch1">Qwen3-Next</a>
+</div></div><span class="sub"></span></div><div class="toolbar"><nav data-liquid-glass="control"></nav><button id="info" data-liquid-glass="icon" aria-label="查看依据"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><path d="M12 11v7M12 6v2"/></svg></button></div></header>
+<script>
+(()=>{
+  const picker=document.getElementById('model-picker'),button=document.getElementById('model-switch')
+  const list=document.getElementById('model-list'),links=Array.from(list.children)
+  const current=links.find(a=>location.pathname.includes('/'+a.getAttribute('href').split('/')[1]+'/'))
+  current?.setAttribute('aria-current','page')
+  function show(open){
+    list.hidden=!open
+    button.setAttribute('aria-expanded',String(open))
+  }
+  button.onclick=()=>show(list.hidden)
+  picker.onkeydown=e=>{
+    e.stopPropagation()
+    if(e.key==='Escape'){show(false);button.focus()}
+    if(['ArrowDown','ArrowUp'].includes(e.key)){
+      e.preventDefault();show(true)
+      const i=links.indexOf(e.target)
+      links[i<0?(e.key==='ArrowDown'?0:links.length-1):(i+(e.key==='ArrowDown'?1:-1)+links.length)%links.length].focus()
+    }
+  }
+  if(current)current.onclick=e=>{e.preventDefault();show(false);button.focus()}
+  document.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))show(false)})
+  document.addEventListener('focusin',e=>{if(!picker.contains(e.target))show(false)})
+  window.addEventListener('pagehide',()=>show(false))
+})()
+</script>
 <footer>
 <button type="button" id="next-card" data-key="continue" aria-labelledby="next-title next-label" aria-describedby="next-description" hidden>
   <span id="next-symbol" aria-hidden="true"></span>

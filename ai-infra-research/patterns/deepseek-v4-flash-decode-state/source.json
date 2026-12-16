@@ -1,0 +1,231 @@
+{
+  "255": [
+    "def get_window_topk_idxs(window_size: int, bsz: int, seqlen: int, start_pos: int):",
+    "    if start_pos >= window_size - 1:",
+    "        start_pos %= window_size",
+    "        matrix = torch.cat([torch.arange(start_pos + 1, window_size),  torch.arange(0, start_pos + 1)], dim=0)",
+    "    elif start_pos > 0:",
+    "        matrix = F.pad(torch.arange(start_pos + 1), (0, window_size - start_pos - 1), value=-1)",
+    "    else:"
+  ],
+  "269": [
+    "def get_compress_topk_idxs(ratio: int, bsz: int, seqlen: int, start_pos: int, offset: int):",
+    "    if start_pos > 0:",
+    "        matrix = torch.arange(0, (start_pos + 1) // ratio) + offset",
+    "    else:"
+  ],
+  "301": [
+    "        # State buffers for decode-phase incremental compression.",
+    "        # With overlap: state[:, :ratio] = overlapping window, state[:, ratio:] = current window.",
+    "        self.register_buffer(\"kv_state\", torch.zeros(args.max_batch_size, coff * compress_ratio, coff * self.head_dim, dtype=torch.float32), persistent=False)",
+    "        self.register_buffer(\"score_state\", torch.full((args.max_batch_size, coff * compress_ratio, coff * self.head_dim), float(\"-inf\"), dtype=torch.float32), persistent=False)"
+  ],
+  "343": [
+    "        else:",
+    "            should_compress = (start_pos + 1) % self.compress_ratio == 0",
+    "            score += self.ape[start_pos % ratio]",
+    "            if overlap:",
+    "                self.kv_state[:bsz, ratio + start_pos % ratio] = kv.squeeze(1)",
+    "                self.score_state[:bsz, ratio + start_pos % ratio] = score.squeeze(1)",
+    "                if should_compress:",
+    "                    kv_state = torch.cat([self.kv_state[:bsz, :ratio, :d], self.kv_state[:bsz, ratio:, d:]], dim=1)",
+    "                    score_state = torch.cat([self.score_state[:bsz, :ratio, :d], self.score_state[:bsz, ratio:, d:]], dim=1)",
+    "                    kv = (kv_state * score_state.softmax(dim=1)).sum(dim=1, keepdim=True)",
+    "                    self.kv_state[:bsz, :ratio] = self.kv_state[:bsz, ratio:]",
+    "                    self.score_state[:bsz, :ratio] = self.score_state[:bsz, ratio:]",
+    "            else:",
+    "                self.kv_state[:bsz, start_pos % ratio] = kv.squeeze(1)",
+    "                self.score_state[:bsz, start_pos % ratio] = score.squeeze(1)",
+    "                if should_compress:",
+    "                    kv = (self.kv_state[:bsz] * self.score_state[:bsz].softmax(dim=1)).sum(dim=1, keepdim=True)"
+  ],
+  "362": [
+    "        kv = self.norm(kv.to(dtype))",
+    "        if start_pos == 0:",
+    "            freqs_cis = self.freqs_cis[:cutoff:ratio]",
+    "        else:",
+    "            freqs_cis = self.freqs_cis[start_pos + 1 - self.compress_ratio].unsqueeze(0)",
+    "        apply_rotary_emb(kv[..., -rd:], freqs_cis)"
+  ],
+  "376": [
+    "            self.kv_cache[:bsz, start_pos // ratio] = kv.squeeze(1)"
+  ],
+  "398": [
+    "        self.compressor = Compressor(args, compress_ratio, self.head_dim, True)",
+    "        self.register_buffer(\"kv_cache\", torch.zeros(args.max_batch_size, args.max_seq_len // compress_ratio, self.head_dim), persistent=False)"
+  ],
+  "411": [
+    "        q = self.wq_b(qr)",
+    "        q = q.unflatten(-1, (self.n_local_heads, self.head_dim))",
+    "        apply_rotary_emb(q[..., -rd:], freqs_cis)",
+    "        q = rotate_activation(q)",
+    "        # use fp4 simulation for q and kv in indexer",
+    "        fp4_act_quant(q, fp4_block_size, True)",
+    "        self.compressor(x, start_pos)",
+    "        weights = self.weights_proj(x) * (self.softmax_scale * self.n_heads ** -0.5)"
+  ],
+  "420": [
+    "        index_score = torch.einsum(\"bshd,btd->bsht\", q, self.kv_cache[:bsz, :end_pos // ratio])",
+    "        index_score = (index_score.relu_() * weights.unsqueeze(-1)).sum(dim=2)",
+    "        if world_size > 1:",
+    "            dist.all_reduce(index_score)"
+  ],
+  "427": [
+    "        topk_idxs = index_score.topk(min(self.index_topk, end_pos // ratio), dim=-1)[1]",
+    "        if start_pos == 0:",
+    "            mask = topk_idxs >= torch.arange(1, seqlen + 1).unsqueeze(1) // ratio",
+    "            topk_idxs = torch.where(mask, -1, topk_idxs + offset)",
+    "        else:",
+    "            topk_idxs += offset",
+    "        return topk_idxs"
+  ],
+  "453": [
+    "        self.compress_ratio = args.compress_ratios[layer_id]"
+  ],
+  "466": [
+    "        if self.compress_ratio:",
+    "            self.compressor = Compressor(args, self.compress_ratio, self.head_dim)",
+    "            if self.compress_ratio == 4:",
+    "                self.indexer = Indexer(args, self.compress_ratio)",
+    "            else:",
+    "                self.indexer = None",
+    "",
+    "        kv_cache_size = args.window_size + (args.max_seq_len // self.compress_ratio if self.compress_ratio else 0)",
+    "        self.register_buffer(\"kv_cache\", torch.zeros(args.max_batch_size, kv_cache_size, self.head_dim), persistent=False)"
+  ],
+  "490": [
+    "        if self.compress_ratio and self.compressor.kv_cache is None:",
+    "            self.compressor.kv_cache = self.kv_cache[:, win:]",
+    "            self.compressor.freqs_cis = self.freqs_cis"
+  ],
+  "496": [
+    "        qr = q = self.q_norm(self.wq_a(x))",
+    "        q = self.wq_b(q).unflatten(-1, (self.n_local_heads, self.head_dim))",
+    "        q *= torch.rsqrt(q.square().mean(-1, keepdim=True) + self.eps)",
+    "        apply_rotary_emb(q[..., -rd:], freqs_cis)",
+    "",
+    "        # win kv & topk_idxs",
+    "        kv = self.wkv(x)",
+    "        kv = self.kv_norm(kv)",
+    "        apply_rotary_emb(kv[..., -rd:], freqs_cis)"
+  ],
+  "507": [
+    "        topk_idxs = get_window_topk_idxs(win, bsz, seqlen, start_pos)",
+    "        if self.compress_ratio:",
+    "            offset = kv.size(1) if start_pos == 0 else win",
+    "            if self.indexer is not None:",
+    "                compress_topk_idxs = self.indexer(x, qr, start_pos, offset)",
+    "            else:",
+    "                compress_topk_idxs = get_compress_topk_idxs(ratio, bsz, seqlen, start_pos, offset)",
+    "            topk_idxs = torch.cat([topk_idxs, compress_topk_idxs], dim=-1)",
+    "        topk_idxs = topk_idxs.int()"
+  ],
+  "530": [
+    "            self.kv_cache[:bsz, start_pos % win] = kv.squeeze(1)",
+    "            if self.compress_ratio:",
+    "                self.compressor(x, start_pos)",
+    "            o = sparse_attn(q, self.kv_cache[:bsz], self.attn_sink, topk_idxs, self.softmax_scale)",
+    "        apply_rotary_emb(o[..., -rd:], freqs_cis, True)"
+  ],
+  "541": [
+    "        o = torch.einsum(\"bsgd,grd->bsgr\", o, wo_a)",
+    "        x = self.wo_b(o.flatten(2))",
+    "        return x"
+  ],
+  "571": [
+    "            scores = F.softplus(scores).sqrt()",
+    "        original_scores = scores",
+    "        # Bias shifts scores for expert selection (topk) but does not affect routing weights.",
+    "        if self.bias is not None:",
+    "            scores = scores + self.bias",
+    "        if self.hash:",
+    "            indices = self.tid2eid[input_ids]",
+    "        else:",
+    "            indices = scores.topk(self.topk, dim=-1)[1]",
+    "        weights = original_scores.gather(1, indices)",
+    "        if self.score_func != \"softmax\":",
+    "            weights /= weights.sum(dim=-1, keepdim=True)",
+    "        weights *= self.route_scale",
+    "        return weights, indices"
+  ],
+  "626": [
+    "        assert args.n_shared_experts == 1",
+    "        self.shared_experts = Expert(args.dim, args.moe_inter_dim, swiglu_limit=args.swiglu_limit)"
+  ],
+  "640": [
+    "            y[idx] += expert(x[idx], weights[idx, top, None])",
+    "        if world_size > 1:",
+    "            dist.all_reduce(y)",
+    "        y += self.shared_experts(x)",
+    "        return y.type_as(x).view(shape)"
+  ],
+  "678": [
+    "        mixes = F.linear(x, hc_fn) * rsqrt",
+    "        pre, post, comb = hc_split_sinkhorn(mixes, hc_scale, hc_base, self.hc_mult, self.hc_sinkhorn_iters, self.hc_eps)",
+    "        y = torch.sum(pre.unsqueeze(-1) * x.view(shape), dim=2)",
+    "        return y.to(dtype), post, comb",
+    "",
+    "    def hc_post(self, x: torch.Tensor, residual: torch.Tensor, post: torch.Tensor, comb: torch.Tensor):",
+    "        # x: [b,s,d], residual: [b,s,hc,d], post: [b,s,hc], comb: [b,s,hc,hc], y: [b,s,hc,d]",
+    "        y = post.unsqueeze(-1) * x.unsqueeze(-2) + torch.sum(comb.unsqueeze(-1) * residual.unsqueeze(-2), dim=2)",
+    "        return y.type_as(x)"
+  ],
+  "689": [
+    "        residual = x",
+    "        x, post, comb = self.hc_pre(x, self.hc_attn_fn, self.hc_attn_scale, self.hc_attn_base)",
+    "        x = self.attn_norm(x)",
+    "        x = self.attn(x, start_pos)",
+    "        x = self.hc_post(x, residual, post, comb)",
+    "",
+    "        residual = x",
+    "        x, post, comb = self.hc_pre(x, self.hc_ffn_fn, self.hc_ffn_scale, self.hc_ffn_base)",
+    "        x = self.ffn_norm(x)",
+    "        x = self.ffn(x, input_ids)",
+    "        x = self.hc_post(x, residual, post, comb)",
+    "        return x",
+    "",
+    "",
+    "class ParallelHead(nn.Module):",
+    ""
+  ],
+  "717": [
+    "",
+    "    def forward(self, x: torch.Tensor, hc_fn: torch.Tensor, hc_scale: torch.Tensor, hc_base: torch.Tensor, norm: RMSNorm):",
+    "        # x: [b,s,hc,d]",
+    "        x = self.hc_head(x, hc_fn, hc_scale, hc_base)",
+    "        logits = self.get_logits(norm(x))",
+    "        if world_size > 1:",
+    "            all_logits = [torch.empty_like(logits) for _ in range(world_size)]",
+    "            dist.all_gather(all_logits, logits)",
+    "            logits = torch.cat(all_logits, dim=-1)",
+    "        return logits",
+    "",
+    "    def hc_head(self, x: torch.Tensor, hc_fn: torch.Tensor, hc_scale: torch.Tensor, hc_base: torch.Tensor):",
+    "        shape, dtype = x.size(), x.dtype",
+    "        x = x.flatten(2).float()",
+    "        rsqrt = torch.rsqrt(x.square().mean(-1, keepdim=True) + self.norm_eps)",
+    "        mixes = F.linear(x, hc_fn) * rsqrt",
+    "        pre = torch.sigmoid(mixes * hc_scale + hc_base) + self.hc_eps",
+    "        y = torch.sum(pre.unsqueeze(-1) * x.view(shape), dim=2)",
+    "        return y.to(dtype)"
+  ],
+  "785": [
+    "        for layer_id in range(args.n_layers):",
+    "            self.layers.append(Block(layer_id, args))",
+    "        self.norm = RMSNorm(args.dim, self.norm_eps)",
+    "        self.head = ParallelHead(args.vocab_size, args.dim, self.norm_eps, self.hc_eps)",
+    "        self.mtp = torch.nn.ModuleList()",
+    "        for layer_id in range(args.n_mtp_layers):",
+    "            self.mtp.append(MTPBlock(args.n_layers + layer_id, args))"
+  ],
+  "803": [
+    "        h = self.embed(input_ids)",
+    "        # Expand to hc_mult copies for Hyper-Connections",
+    "        h = h.unsqueeze(2).repeat(1, 1, self.hc_mult, 1)",
+    "        for layer in self.layers:",
+    "            h = layer(h, start_pos, input_ids)",
+    "        logits = self.head(h, self.hc_head_fn, self.hc_head_scale, self.hc_head_base, self.norm)",
+    "        return logits",
+    ""
+  ]
+}

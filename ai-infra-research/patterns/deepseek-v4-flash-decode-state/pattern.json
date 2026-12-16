@@ -1,0 +1,14 @@
+{
+  "id": "deepseek-v4-flash-decode-state",
+  "entry": "index.html",
+  "usageContract": "TEMPLATE.md",
+  "template": {
+    "id": "decode-state",
+    "input": "Config and source revision, one request prefix, two zero-based positions, layer IDs, position lineage and read / write events. Synthetic observations must be identified separately.",
+    "binding": "state.js",
+    "instances": [
+      {"entry": "index.html", "data": "config.json"},
+      {"entry": "../qwen3-next-decode-state/index.html", "data": "../qwen3-next-decode-state/index.html"}
+    ]
+  }
+}

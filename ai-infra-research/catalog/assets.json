@@ -127,27 +127,89 @@
       ],
       "status": "reviewed",
       "visibility": "public",
-      "publicationReview": "2026-12-14 用户确认收录并授权发布。",
+      "publicationReview": "2026-12-16 用户授权发布双模型切换与两步 Decode 状态图。",
       "content": "patterns/qwen3-next-decode-state/index.html",
       "cover": "patterns/qwen3-next-decode-state/cover.png",
       "sources": [
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/qwen3-next-decode-state/index.html",
-          "sha256": "2cc8f4b542e7fe0c7836643deb27e0ecdf9e56cfd3c9242e09b2776f1a158733",
+          "sha256": "86a8576accd0047954511140f0f7d855d22b48a0006c7d017f52031bd5be72d6",
           "url": null,
           "revision": null
         }
       ],
       "validation": [
-        "1440 × 900 本地回放与片尾续查已验证。"
+        "1440 × 900 本地回放与片尾续查已验证。",
+        "Chrome 1440 与 390 像素宽度下双向切换、键盘与播放已验证。"
       ],
       "related": [
         "ai-infra-visualization",
         "llm-compute-diagrams"
       ],
-      "reviewedAt": "2026-12-14",
-      "author": "Yucheng"
+      "reviewedAt": "2026-12-16",
+      "author": "Yucheng",
+      "templateRef": "decode-state"
+    },
+    {
+      "id": "deepseek-v4-flash-decode-state",
+      "title": "DeepSeek-V4-Flash · 两步 Decode 状态图",
+      "type": "pattern",
+      "form": "交互 Pattern",
+      "summary": "沿同一历史位置对照 SWA、CSA 和 HCA 的窗口覆盖、重叠压缩与稀疏读取。",
+      "designValue": "按层和位置追溯同一份持久状态的写回和下一步读取。",
+      "outline": [
+        "环形窗口",
+        "压缩组来源",
+        "Indexer 选择"
+      ],
+      "domains": [
+        "AI Infra",
+        "Inference",
+        "Visualization"
+      ],
+      "topics": [
+        "inference",
+        "visual",
+        "experience"
+      ],
+      "media": [
+        "web"
+      ],
+      "status": "reviewed",
+      "visibility": "public",
+      "content": "patterns/deepseek-v4-flash-decode-state/index.html",
+      "cover": "patterns/deepseek-v4-flash-decode-state/cover.png",
+      "templateManifest": "patterns/deepseek-v4-flash-decode-state/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/deepseek-v4-flash-decode-state/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/deepseek-v4-flash-decode-state/scene.js"
+        ]
+      },
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/deepseek-v4-flash-decode-state/index.html",
+          "sha256": "2c610454af08b2fb50a7432f84da258f9c4e9c6df27886ea5b1bec06b6168260",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "validation": [
+        "verify.cjs 核查 43 层及三组边界。分数与路由为模拟，未接入实测 Trace。",
+        "Chrome 1440 与 390 像素宽度下双向切换、键盘与播放已验证。"
+      ],
+      "related": [
+        "qwen3-next-decode-state",
+        "ai-infra-visualization",
+        "llm-compute-diagrams"
+      ],
+      "reviewedAt": "2026-12-16",
+      "author": "Yucheng",
+      "publicationReview": "2026-12-16 用户授权发布双模型切换与两步 Decode 状态图。"
     },
     {
       "id": "training-graph",
