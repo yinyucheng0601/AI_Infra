@@ -1,0 +1,78 @@
+body,main,.atlas-pane .view{background:#080909}
+.atlas-pane .view{
+ background:radial-gradient(ellipse at 48% 45%,#16190d 0%,#0e100a 26%,#080908 59%,#060706 100%);
+}
+#slabs,.atlas-pane .view #scene,.atlas-pane .view #scene[data-view="side"]{
+ position:absolute;inset:0;width:100%;height:100%;transform:none;background:transparent;
+}
+#slabs{pointer-events:none}
+#scene,#scene .plane{touch-action:none;user-select:none}
+#scene{cursor:grab}
+#scene.panning,#scene.panning .plane{cursor:grabbing}
+.front-view #slabs,.front-view #stack-display,.side-view #stack-display{display:none}
+#stack-display{
+ position:fixed;right:28px;bottom:28px;z-index:12;display:flex;gap:3px;padding:4px;
+ border-radius:999px;background:#20211f;
+}
+#stack-display button{font:13px system-ui;color:#afafac;background:transparent;border:none;border-radius:999px;padding:9px 16px;cursor:pointer}
+#stack-display button:hover{background:#393b36;color:#fff}
+#stack-display button[aria-pressed=true]{background:#e5e7dc;color:#0b0c07}
+#stack-display button:focus-visible{background:#cef850;color:#10110c}
+#scene .plane .outline{stroke:none;fill:#242622}
+#scene .plane.chosen .outline{fill:#d0ef56}
+.webgl #scene .plane .outline{fill:transparent}
+#scene .plane:focus-visible{outline:none}
+#scene .plane:focus-visible .outline{fill:rgba(231,255,140,.36)}
+#scene .serial,#scene .face-title,#scene .warning-dot{pointer-events:none}
+#scene .serial{font:500 36px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-1px;text-anchor:middle}
+#scene .face-title{font:500 21px ui-monospace,monospace;fill:#16180f}
+#scene .plane:not(.chosen) .face-title,#scene .layer-rms-value,#scene:not([data-view=side]) #annotation,
+#scene[data-view=side] :is(.serial,.face-title),#scene[data-display=detail] .chosen .serial,
+#scene:not([data-display=all]):not([data-view=side]) .ground-rail{display:none}
+#scene .warning-dot{display:none;fill:#ff634c}
+#scene .plane.has-anomaly .warning-dot{display:block}
+#scene .plane.has-anomaly .face-title{transform:translateX(24px)}
+#scene[data-display=detail] .plane.chosen .stack-edge{stroke:#9a9b95}
+.webgl #scene[data-display=detail] .plane.chosen .face-title{fill:#efefef}
+#scene .plane.chosen .stack-face{font-family:system-ui}
+#scene:not([data-display=detail]) .chosen .stack-edge{stroke:#313524}
+#scene:not([data-display=detail]) .chosen .serial{transform:translateY(9px)}
+#scene:not([data-display=detail]) .chosen .face-title{transform:translateY(-5px)}
+#scene:not([data-display=detail]) .chosen.has-anomaly .face-title{transform:translate(24px,-5px)}
+#scene .external-layer-number{stroke:none}
+#scene .plane:not(.chosen) [data-matrix]{display:none}
+#scene[data-view=side] .plane .warning-dot{transform:scaleX(6)}
+.hover-preview{border:none;border-radius:14px;background:#242525}
+.identity .identity-actions button{border:none;border-radius:999px;background:#232421;padding:9px 15px}
+.identity .identity-actions button:hover{background:#41443a}
+.identity .identity-actions #jump-alert{background:#441f1b}
+body:not(.front-view) .view:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 410px 430px at 2% 13%,rgba(6,7,6,.98) 0%,rgba(6,7,6,.90) 48%,transparent 100%);
+}
+body:not(.front-view) .bottom{padding:12px 16px;border-radius:24px;background:rgba(17,18,17,.94)}
+@media(max-width:960px){
+ #stack-display{right:14px;bottom:18px}
+ #stack-display button{padding-inline:11px}
+}
+@media(max-width:760px){
+ #stack-display{bottom:106px;right:14px}
+ body:not(.front-view) .view:after{background:linear-gradient(#080908 0%,rgba(8,9,8,.84) 19%,transparent 42%)}
+ body:not(.front-view) .compact-header ~ .atlas-toolbar ~ .identity{top:120px;left:14px}
+ body:not(.front-view) .identity h2{font-size:32px;margin-bottom:6px}
+ body:not(.front-view) .identity h3{font-size:14px;margin-bottom:3px}
+ body:not(.front-view) .identity button{margin-top:6px}
+}
+
+@media(max-width:760px){
+ body:not(.front-view) .sampling-note{display:none}
+ .layer-button:nth-child(9n + 1):not([aria-pressed=true]):not(:first-child) .layer-number{display:none}
+ #scene .face-title{font-size:30px}
+ .view-dial{top:118px}
+}
+@media(max-height:840px) and (min-width:761px){
+ .atlas-toolbar{top:32px}
+ .identity h2{font-size:44px;margin-bottom:10px}
+ .identity h3{margin-bottom:12px}
+}
+.front-view:has(.atlas-front-layout) .view-dial{visibility:visible}

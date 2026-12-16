@@ -1962,7 +1962,8 @@
       ],
       "type": "pattern",
       "media": [
-        "web"
+        "web",
+        "3d"
       ],
       "status": "archived",
       "visibility": "internal",
@@ -1973,7 +1974,14 @@
           "url": null,
           "path": "layer_stack/pangu-layer-stack_2.html",
           "revision": null,
-          "sha256": "c6010856c4cba8069b7920046a63b0aae031c2b8fb81e7993c5d4f5d0ee7acbb"
+          "sha256": "99f70691f86d0e692527487c22513f0e27f9aa4000314211805fad149a2139cd"
+        },
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "layer_stack/pangu-layer-stack-3d.html",
+          "revision": null,
+          "sha256": "3fe8cbde416c628c9399046ba9ef0e9e648ce27dc8a276bf111317ca2c6a456d"
         }
       ],
       "validation": [
@@ -1990,7 +1998,19 @@
       ],
       "author": "Yucheng",
       "templateRef": "layer-atlas-selection",
-      "templateEntry": "patterns/pangu-layer-atlas/atlas-2.html"
+      "templateEntry": "patterns/pangu-layer-atlas/atlas-2.html",
+      "entries": [
+        {
+          "label": "原版",
+          "description": "查看 49 层堆叠、训练路径与层内计算图",
+          "content": "patterns/pangu-layer-atlas/atlas-2.html"
+        },
+        {
+          "label": "3D 版",
+          "description": "从 L28 查看 3D 层叠、邻层联动与计算图",
+          "content": "patterns/pangu-layer-atlas/atlas-3d.html"
+        }
+      ]
     },
     {
       "id": "pangu-layer-atlas",
