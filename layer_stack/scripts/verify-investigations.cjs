@@ -24,7 +24,11 @@ const assert=require("node:assert/strict");
       trace:get("trace-workspace").hidden,play:get("play").disabled,axis:requestAxis.disabled
     }));
     await p.goto(url);
-    await p.waitForSelector(".timing-compare");
+    const verifyDefault=async()=>{
+      await p.waitForSelector('#issue-tags[aria-pressed="true"]',{state:"attached"});
+      assert(await p.evaluate(()=>!rankSplit && !rankPrimary && viewIndex===0 && !document.body.dataset.scenario));
+    };
+    await verifyDefault();
     for(const source of ["stack","rank","split"]){
       for(const [id,count] of Object.entries(counts)){
         await scene("issue-tags");
@@ -169,7 +173,7 @@ const assert=require("node:assert/strict");
     await p.selectOption("#model-select","qwen");
     assert.equal(await p.locator("[data-case-metric],[data-expert-layout]").count(),0);
     await p.selectOption("#model-select","deepseek");
-    assert.equal((await read()).scenario,"timing");
+    await verifyDefault();
     await p.goto(url+"&scenario=rank-tail");
     await p.waitForSelector('[data-event="R4/Wait/0"]');
     await p.goto(url+"&experiment=eplb");

@@ -829,8 +829,8 @@ body.rank-split #kv-memory{
  padding:0 24px;box-sizing:border-box;z-index:3;
 }
 .rank-split #rank-tools:not([hidden]){position:static;order:1;justify-content:flex-end;margin-top:8px}
-.rank-split #kv-memory-graphic{flex:1;min-height:0;overflow:auto}
-.rank-split #parallel-rank-scene{height:100%;overflow:hidden;touch-action:none;cursor:grab}
+.rank-split #kv-memory-graphic{flex:1;min-height:0;overflow:visible}
+.rank-split #parallel-rank-scene{height:100%;overflow:visible;touch-action:none;cursor:grab}
 .rank-split #parallel-rank-scene:active{cursor:grabbing}
 @media(max-width:760px){
  body.rank-split :is(#scene,#inference-front){width:100%;height:var(--stack-share,50%)}
@@ -988,4 +988,14 @@ body.outside-decode #layer-timing-bars,body.outside-decode .architecture-scope,b
  .investigation .request-progress {grid-column:1/-1;grid-row:1}
  .investigation.rank-split .view-dial {transform:scale(.52)}
  .investigation.rank-split #architecture-layer {max-width:74px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
+
+/* Fit uses the inner box. Only the actual split boundary stops the Rank world. */
+body.rank-split #kv-memory:has(#parallel-rank-scene) {
+ clip-path:inset(-100dvh 0 -100dvh 0);
+}
+.rank-split :is(#rank-title,.rank-timing-heading,#kv-memory-status) {z-index:1}
+.rank-split #kv-memory-status {pointer-events:none}
+@media(max-width:760px){
+ body.rank-split #kv-memory:has(#parallel-rank-scene) {clip-path:inset(0 0 -100dvh 0)}
 }

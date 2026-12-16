@@ -5,7 +5,7 @@
 <title>Layer Stack · 模型推理</title>
 
 
-<link rel="stylesheet" href="inference-controls/liquid-glass.css"><link rel="stylesheet" href="inference-layer-stack.css?v=case-3"><!-- SHARED_HARDWARE_CSS_START --><style>/* Source Pattern rules, scoped to the physical scene. Host overrides follow. */
+<link rel="stylesheet" href="inference-controls/liquid-glass.css"><link rel="stylesheet" href="inference-layer-stack.css?v=case-4"><!-- SHARED_HARDWARE_CSS_START --><style>/* Source Pattern rules, scoped to the physical scene. Host overrides follow. */
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-sp{fill: #151515; stroke: #444444; stroke-width: calc(1.5px / var(--zk, 1)); vector-effect: non-scaling-stroke;}
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-sp.is-on{stroke: #5C5C5C;}
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-splabel{font-size: 11px; fill: #E8E8E8;}
@@ -5713,7 +5713,7 @@ function renderParallelRankScene(){
  svg.onwheel=e=>{e.stopPropagation();e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?svg.clientHeight:1);zoomRank(Math.exp(-Math.max(-160,Math.min(160,delta))*.0015));updateViewportReadout();};
  svg.onpointerdown=e=>{
   if(e.button!==0)return;const start={x:e.clientX,y:e.clientY,b:svg.getAttribute('viewBox').split(' ').map(Number)};let moved=false;
-  const move=v=>{const dx=v.clientX-start.x,dy=v.clientY-start.y;if(!moved&&Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.setPointerCapture(e.pointerId);}const r=svg.getBoundingClientRect();svg.setAttribute('viewBox',`${start.b[0]-dx*start.b[2]/r.width} ${start.b[1]-dy*start.b[3]/r.height} ${start.b[2]} ${start.b[3]}`);};
+  const move=v=>{const dx=v.clientX-start.x,dy=v.clientY-start.y;if(!moved&&Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.setPointerCapture(e.pointerId);}const scale=svg.getScreenCTM().a;svg.setAttribute('viewBox',`${start.b[0]-dx/scale} ${start.b[1]-dy/scale} ${start.b[2]} ${start.b[3]}`);};
   const done=()=>{svg.removeEventListener('pointermove',move);svg.removeEventListener('pointerup',done);if(moved)svg.addEventListener('click',e=>e.stopPropagation(),{once:true,capture:true});};svg.addEventListener('pointermove',move);svg.addEventListener('pointerup',done);
  };
 }
@@ -7025,4 +7025,4 @@ for(const type of ['click','input','change','pointerup','keyup','wheel'])documen
 window.addEventListener('beforeunload',()=>saveSceneState());
 window.addEventListener('pagehide',()=>saveSceneState());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSceneState(true);},true);
-</script><script src="inference-samples.js"></script><script src="inference-investigations.js?v=case-3"></script><script src="inference-scenarios.js?v=case-3"></script><script src="layer-timing.js?v=case-3"></script><script src="inference-controls/liquid-glass.js"></script></body></html>
+</script><script src="inference-samples.js"></script><script src="inference-investigations.js?v=case-3"></script><script src="inference-scenarios.js?v=case-3"></script><script src="layer-timing.js?v=case-4"></script><script src="inference-controls/liquid-glass.js"></script></body></html>

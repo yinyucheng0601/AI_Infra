@@ -415,7 +415,7 @@
       if(rankPrimary)setRankPrimary(false,false);
       if(scenarios) {
         const requested=new URLSearchParams(location.search).get("scenario");
-        if(!requested || !scenarios.selectScenario(requested))scenarios.selectScenario("timing");
+        if(!requested || !scenarios.selectScenario(requested))scenarios.selectScenario("issues");
       } else openTiming(0);
     }
   }

@@ -115,13 +115,15 @@ const assert = require("node:assert/strict");
         return (Math.abs(m.querySelector("path").getBBox().y)*ms/h).toFixed(2);
       }));
       assert.deepEqual(ticks,medians);
-      assert(await page.locator("#kv-memory-graphic").evaluate(n => n.scrollHeight <= n.clientHeight+1));
+      assert(await page.locator("#kv-memory-graphic").evaluate(n => getComputedStyle(n).overflow === "visible"));
       assert(await page.locator(".timing-reading").evaluateAll(nodes => nodes.every(n => {
         const r = n.getBoundingClientRect(), pane = document.getElementById("scene").getBoundingClientRect();
         return r.top >= pane.top && r.right <= pane.right && r.bottom <= pane.bottom;
       })));
     }
-    await page.goto(process.env.ATLAS_URL || "http://127.0.0.1:8916/layer_stack/inference-layer-stack.html");
+    const timingURL = new URL(process.env.ATLAS_URL || "http://127.0.0.1:8916/layer_stack/inference-layer-stack.html");
+    timingURL.searchParams.set("scenario","timing");
+    await page.goto(timingURL.href);
     await page.waitForSelector("#parallel-rank-scene [data-rank-timing]");
     await verifyPreset();
     await verifyMenu();
