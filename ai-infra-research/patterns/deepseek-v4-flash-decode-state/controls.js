@@ -3,7 +3,8 @@ const limit=4095
 el('h1','DeepSeek-V4-Flash')
 el('.sub','两步 Decode 状态图')
 $('#scenes').innerHTML=cases.map(([p,name])=>btn('case'+p,name,name+' · '+p+' → '+(p+1))).join('')
-$('nav').innerHTML=btn('front-back','返回对照','返回双层对照')+btn('track','追踪','选择任意历史位置')+btn('evict','定位移出','跳到所选位置被覆盖的那一步')+
+$('#scenes').insertAdjacentHTML('beforeend',btn('caseFault','首错','L2 漏写 · 127 → 128')+btn('caseLatency','首次时延','首次出现时延异常的 Decode 步'))
+$('nav').innerHTML=btn('front-back','返回对照','返回双层对照')+btn('track','追踪','选择任意历史位置')+btn('context','上下文','查看请求与首错传播')+btn('evict','定位移出','跳到所选位置被覆盖的那一步')+
   '<i></i><div class="step-nav">'+bar+'</div><i></i>'+btn('reset','重置','恢复 L2、L3 和位置 0')+btn('source','源码','核对当前层与状态')+
   btn('theme','<svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2a8 8 0 0 1 0 16Z" fill="currentColor"/></svg>','切换明暗主题',true)
 $('#front-back').onclick=()=>{
@@ -89,6 +90,13 @@ function placeCaption(){
 }
 function draw(reframe=false,preserve=false){
   const stamp=preserve?player?.time:0,oldH=H
+  const contextOpen=selected==='context'
+  $('#context').hidden=!missWrite&&!latency
+  $('#context').dataset.tip=latency?'查看首次时延异常':'查看请求与首错传播'
+  $('#caseLatency').setAttribute('aria-pressed',latency)
+  $('#context').setAttribute('aria-pressed',contextOpen)
+  $('#evict').hidden=missWrite
+  aside.classList.toggle('diagnosis',contextOpen)
   tip.hidden=true
   world.innerHTML=scene()
   syncExpansionBar()
@@ -100,10 +108,12 @@ function draw(reframe=false,preserve=false){
   $('#next').disabled=step>=limit-1
   $('#evict').disabled=origin+win>limit
   $('#evict').dataset.tip=$('#evict').disabled?'超出本例 4096 个位置的范围':'跳至槽 '+origin%win+' 被位置 '+(origin+win)+' 覆盖时'
-  for(const [p] of cases)$('#case'+p).setAttribute('aria-pressed',p===step)
-  $('#track').dataset.tip='位置 '+origin+' 在槽 '+origin%win+'，位置 '+(origin+win)+' 将覆盖它。点击更换追踪位置。'
+  for(const [p] of cases)$('#case'+p).setAttribute('aria-pressed',!missWrite&&!latency&&p===step)
+  $('#caseFault').setAttribute('aria-pressed',missWrite)
+  $('#track').dataset.tip=missWrite&&origin===0?'L2 漏写，位置 0 在槽 0 留到位置 256 才被覆盖。':'位置 '+origin+' 在槽 '+origin%win+'，位置 '+(origin+win)+' 将覆盖它。点击更换追踪位置。'
   $('#track').setAttribute('aria-label',$('#track').dataset.tip)
-  if(!aside.hidden){details();$('article').scrollTop=0}
+  if(contextOpen)latency?mountTiming():mountDiagnosis()
+  else if(!aside.hidden){details();$('article').scrollTop=0}
   if(oldH!==H)previous=null
   if(reframe||oldH!==H)fit()
   player?.reset()
@@ -120,6 +130,7 @@ function closePanel(){
   reserveCardSpace()
 }
 function choose(n){
+  if(selected==='context'){origin=n;draw(false,true);return}
   closePanel();origin=n;draw()
   if(!motionPref.matches)for(const node of many('.slot[data-key^="pos:'+n+':"]')){
     node.animate([{opacity:.45},{opacity:1}],{duration:350,delay:+node.dataset.key.split(':')[3]*110})
@@ -153,11 +164,15 @@ function pickLayer(id){
 }
 function act(key,target,keyboard=false){
   const [kind,v,p]=key.split(':')
+  if(kind==='delay'){if(selected!=='context')inspect('context');return seekTiming(slowTrace.first.p,'index')}
+  if(kind==='continue'&&latency)return $('#caseLatency').click()
+  if(kind==='expand'&&latency&&selected==='context'){overviewExpand(+v,p,target,keyboard);return true}
   if(['src','entry','history'].includes(kind))return inspect(key)
   if(kind==='pos')return choose(+v)
   if(kind==='pick')return pickLayer(+v)
   if(kind==='jump')return player.seek(events.findIndex(e=>e.j===+v)*period)
   closePanel()
+  if(kind==='continue'&&missWrite)return $('#case127').click()
   if(kind==='continue'){
     detail=null
     if(step===origin+win-1){
@@ -182,14 +197,14 @@ function move(d){
   if(step===next)return
   const before=selected?.split(':')
   step=next
-  if(before){
+  if(before&&selected!=='context'){
     if(before[0]==='src'&&before[1]!=='layer')selected=keyOf(before[1],before[2],+before[3]+d)
     else closePanel()
   }
   draw()
 }
 for(const [p] of cases)$('#case'+p).onclick=()=>{
-  closePanel();step=p;folded.clear()
+  closePanel();latency=false;missWrite=false;step=p;folded.clear()
   const need=p===127?'HCA':'CSA'
   if(!(detail===null?ids:[detail]).some(id=>layerOf(id).type===need))selectLayer(need==='CSA'?2:3)
   if(p===2050){
@@ -198,6 +213,21 @@ for(const [p] of cases)$('#case'+p).onclick=()=>{
   }else origin=0
   draw(true)
 }
+$('#caseFault').onclick=()=>{
+  closePanel();inlineOpen.clear();detail=null;resetFront();folded.clear()
+  latency=false;step=127;origin=0;ids=[2,3];missWrite=true
+  draw(true)
+  inspect('context')
+  const i=events.findIndex(e=>e.s.fault?.first&&e.role==='local')
+  if(i>=0)player.seek((i+.95)*period)
+}
+$('#caseLatency').onclick=()=>{
+  closePanel();detail=null;resetFront();folded.clear();inlineOpen.clear()
+  latency=true;missWrite=false;ids=[slowTrace.layer,3];step=slowTrace.previous.p
+  origin=slowTrace.first.p
+  draw(true);inspect('context');seekTiming(slowTrace.first.p,'index')
+}
+$('#context').onclick=()=>selected==='context'?closePanel():inspect('context')
 $('#reset').onclick=()=>{inlineOpen.clear();detail=null;resetFront();ids=[2,3];$('#case127').click()}
 $('#evict').onclick=()=>{closePanel();step=origin+win-1;folded.clear();draw(true)}
 $('#source').onclick=()=>inspect(keyOf('attn',detail??ids[0],step+1))
@@ -218,12 +248,13 @@ function dimTargets(g){
 const period=1.85,writeStart=.56
 function describe({s,role,j}){
   const {layer,p,read,count,commit,evict,slot,dropped}=s
+  const sample=timingFor(s)
   const [name,note]={
     ...atlasNotes,
-    index:['独立索引',`${count} 个候选，${dropped.length?'模拟排除 C'+dropped[0]+(dropped.length>1?' 等 '+dropped.length+' 条':''):'模拟选中 '+read.length+' 条'}。`],
-    local:['滑动窗口',evict==null?`位置 ${p} 写入槽 ${slot}，当前可读 ${s.local.length} 个位置。`:`槽 ${slot} 被改写，位置 ${evict} 移出，${p} 写入。`],
+    index:['独立索引',sample?`Indexer 等待 ${sample.wait} ms，计算 ${sample.compute} ms。`:`${count} 个候选，${dropped.length?'排除 C'+dropped[0]+(dropped.length>1?' 等 '+dropped.length+' 条':''):'选中 '+read.length+' 条'}。`],
+    local:['滑动窗口',s.fault?.first?'首错 · 位置 128 漏写，槽 0 仍是位置 0。':evict==null?`位置 ${p} 写入槽 ${slot}，当前可读 ${s.local.length} 个位置。`:`槽 ${slot} 被改写，位置 ${evict} 移出，${p} 写入。`],
     compress:['压缩状态',commit?(layer.r===4&&count>1?`前组 ${spanText(p-7,p-4)} 与本组 ${spanText(p-3,p)} 共同压缩为 C${count-1}。`:`位置 ${spanText(...s.created)} 加权汇聚为 C${count-1}。`):`本组累积 ${s.rest}/${layer.r}，保留 ${count} 条压缩 KV。`],
-    attn:['Attention',`Q${p} 读取 ${s.local.length} 个局部槽${layer.r?'和 '+read.length+' 条压缩 KV':''}。`],
+    attn:['Attention',sample?.wait?`等到 Top-K 编号后，Q${p} 才能读取 ${read.length} 条压缩 KV。`:s.fault?`Q${p} 误读位置 0，缺少位置 128。读取数量仍正确。`:`Q${p} 读取 ${s.local.length} 个局部槽${layer.r?'和 '+read.length+' 条压缩 KV':''}。`],
     branch:['mHC 与 MoE',(layer.hash?'Hash 查表':'按分数路由')+'，6 个路由专家加 1 个共享专家。'],
     hidden:['隐藏状态',detail===null?'点击层名可展开该层。':'Q 和 KV 来自归一化输入，残差沿左侧四路旁路传递。']
   }[role]
@@ -252,6 +283,7 @@ function makeMovie(){
     const t=time/period, done=t>=events.length, focus=Math.min(events.length-1,Math.floor(t+1e-8))
     let marks=''
     const current=events[focus]
+    if(selected==='context')syncDiagnosis(t,focus,done)
     for(const {g,idx,part,node,send,fresh,fade} of groups){
       if(idx<0)continue
       const u=t-idx,active=idx===focus&&!done,ev=events[idx],c=rgb[ev.role]
@@ -295,6 +327,8 @@ function makeMovie(){
 }
 function closingNote(){return ['位置 '+origin+'   ·   Q'+(step+1)+' 读取',graph.rows.map(r=>'L'+r.layer.id+' '+outcome(r.states[2],r.tracking[2]).split('·').at(-1)).join('　/　')]}
 function nextTrace(){
+  if(latency)return {question:'哪一步首次超时？',action:'定位首次异常',hint:'返回 L2 Indexer，比较相邻两步。'}
+  if(missWrite)return {question:'对照槽 0 的正常写入',action:'正常回放',hint:'恢复正常写入，回到 127 → 128。'}
   if(origin+win>limit)return {question:'重新查看首个覆盖边界',action:'回到 127',hint:'本例可浏览位置 0–4095。'}
   if(step===origin+win-1)return {question:'移出窗口后，位置 '+origin+' 还会参与计算吗？',action:ids.includes(0)?'对照压缩层':'对照 SWA',hint:'保留当前位置，换一组层比较 Query 的读取范围。'}
   return {question:'位置 '+origin+' 何时离开局部窗口？',action:'定位移出',hint:'跳至位置 '+(origin+win)+' 覆盖槽 '+origin%win+' 的前后两步。'}

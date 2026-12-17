@@ -137,3 +137,42 @@ body.at-end #caption,body:has(aside:not([hidden])) #caption{display:none}
 .atlas [data-expert][aria-pressed=true] rect:first-child{fill:#dfbaff}
 .atlas [data-expert]:is(.routed-now,[aria-pressed=true]) text{fill:#111}
 .atlas [data-expert]:focus-visible text{text-decoration:underline}
+
+aside.diagnosis{width:min(374px,40vw)}
+.diagnosis article{font-size:14px;line-height:1.55}
+.request-line,.trace-point,.compare-kv small{font-size:12px;opacity:.72}
+.utterance{line-height:2;margin:6px 0 14px}
+.utterance button,.utterance strong{display:inline-flex;gap:6px;align-items:center;padding:0 12px;height:32px;border-radius:12px;vertical-align:middle}
+.utterance small{font:11px Menlo,monospace}
+.trace-point{margin:-3px 0 23px}
+.diagnosis-steps{display:flex;gap:4px;margin:9px 0 12px}
+.diagnosis-steps button{flex:1;padding:0 6px}
+#divergence{min-height:3.2em}
+.compare-kv{display:grid;grid-template-columns:1.4fr 1fr 1fr;align-items:center;text-align:center;gap:5px;margin:14px 0}
+.compare-kv :nth-child(3n+1){text-align:left}
+.compare-kv span{padding:6px 0;font-size:13px;border-radius:9px}
+.compare-kv span:not(:nth-child(3n+1)){background:color-mix(in srgb,currentColor 8%,transparent)}
+.diagnosis .mismatch.mismatch{background:#ff926e;color:#19100c;font-weight:600}
+.diagnosis summary{font-size:13px}
+@media(max-width:720px){aside.diagnosis{width:calc(100vw - 24px);right:12px;height:39%}}
+
+.slow-title{font-weight:550;font-size:16px}
+.slow-summary{font-size:29px;font-weight:650;margin:4px 0 10px}
+#timingCue{font-size:13px;opacity:.8;margin:14px 0}
+#divergence{font-size:16px;line-height:1.55;font-weight:530;margin:5px 0 12px}
+.diagnosis .trace-point{margin:8px 0}
+.diagnosis #cueLabel{margin:14px 0}
+.diagnosis #faultSummary{font-size:20px;font-weight:600;margin-bottom:8px}
+#scenes button{padding-inline:8px}
+@media(min-width:1041px){footer{grid-template-columns:1fr minmax(0,min(900px,100vw - 744px)) 1fr}#player{max-width:900px;justify-self:center}}
+@media(max-width:600px){
+ #scenes button{padding-inline:5px;font-size:11px;min-width:28px}
+ .zoom span{display:none}
+}
+@media(max-width:440px){
+ #scenes{gap:0;padding:3px}
+ #scenes button{padding-inline:4px}
+ .zoom,.at-end .zoom{gap:0;padding:2px}
+ .zoom button{min-width:24px;padding:0 2px}
+}
+@media(max-width:370px){#scenes{overflow:auto;max-width:calc(100vw - 110px)}}

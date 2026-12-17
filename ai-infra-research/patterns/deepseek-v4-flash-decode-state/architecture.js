@@ -254,7 +254,7 @@ function bindExpertGrid(){
     const selectedIds=graph.rows[0].states[+column.dataset.positionId-step+1].route.scores.map(e=>e.k)
     for(const cell of pool.querySelectorAll('[data-expert]')){
       const id=+cell.dataset.expert
-      cell.dataset.tip=cell.dataset.tooltip+(selectedIds.includes(id)?' · 本步模拟选中':' · 本步模拟未选中')
+      cell.dataset.tip=cell.dataset.tooltip+(selectedIds.includes(id)?' · 本步选中':' · 本步未选中')
       cell.classList.toggle('routed-now',selectedIds.includes(id))
       cell.onclick=e=>{e.stopPropagation();if(!moved)grid.select(id);moved=false}
       cell.onkeydown=e=>{

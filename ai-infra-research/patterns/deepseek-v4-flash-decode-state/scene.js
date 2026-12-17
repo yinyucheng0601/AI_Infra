@@ -1,7 +1,9 @@
 const cfg=D.cfg, model=decodeModel(cfg), {win,top:topK}=model
+const {slowTrace}=model
 const states=[140,670,1200],ops=[405,935]
 const highlight={local:'#9dff38',compress:'#32baff',index:'#bd83ff',attn:'#36efc2',branch:'#ffab42',hidden:'#63e8d2'}
 const hue={CSA:A,HCA:C,SWA:B},uiSelected='var(--ui-selected)'
+let missWrite=false
 let step=127, origin=0, ids=[2,3], folded=new Set(), graph, events
 const queryLayer=new URLSearchParams(location.search).get('layer')
 let detail=queryLayer!==null&&model.layers[Number(queryLayer)]?Number(queryLayer):null
@@ -27,9 +29,10 @@ function locator(){
 }
 function showLocal(s,tr,x,y,j){
   const {local,p,slot,evict,layer}=s
-  const title='Local KV'
-  let out=focused(keyOf('local',layer.id,p),ct(x,y-26,title,14,A,560),'局部窗口 '+local.length+'/'+win+' · '+(local.length?spanText(local[0].pos,p):'空')+' · 槽 '+slot)
+  const title=s.fault?'槽 0 · 应为 128，实为 0':'Local KV'
+  let out=focused(keyOf('local',layer.id,p),ct(x,y-26,title,14,s.fault?'#ff886c':A,560),s.fault?'漏写 · 点击查看 Token ID':'局部窗口 '+local.length+'/'+win+' · '+(local.length?spanText(local[0].pos,p):'空')+' · 槽 '+slot)
   const visible=new Set([0,1,local.length-2,local.length-1])
+  if(s.fault)visible.add(local.findIndex(a=>a.slot===s.fault.slot))
   const target=local.findIndex(a=>a.pos===origin)
   if(target>=0)visible.add(target)
   const cells=[]
@@ -41,18 +44,18 @@ function showLocal(s,tr,x,y,j){
   const pitch=222/Math.max(1,cells.length)
   out+=rect(x-111,y-18,222,36,'#263425',6)
   cells.forEach((cell,i)=>{
-    const {pos,slot,gap}=cell, on=pos===origin, fresh=pos===p&&j>0
+    const {pos,slot,gap}=cell, stale=s.fault&&slot===s.fault.slot, on=pos===origin, fresh=pos===p&&j>0
     const cx=x-111+(i+.5)*pitch
-    const tile=rect(cx-pitch/2+1,y-18,pitch-2,36,on?highlight.local:fresh?'#89ba68':gap?'#263425':'#3d5437',5)+
-      ct(cx,y+5,gap?'···':pos,gap?14:Math.min(14,(pitch-4)/(.64*String(pos).length)),on||fresh?K:'#daf2c6',600,true)
+    const tile=rect(cx-pitch/2+1,y-18,pitch-2,36,stale?'#ff805e':on?highlight.local:fresh?'#89ba68':gap?'#263425':'#3d5437',5)+
+      ct(cx,y+5,gap?'···':pos,gap?14:Math.min(14,(pitch-4)/(.64*String(pos).length)),stale||on||fresh?K:'#daf2c6',600,true)
     out+=hit(gap?`history:${cell.start}:${cell.end}`:`pos:${pos}:${layer.id}:${j}`,
-      gap?'选择位置 '+spanText(cell.start,cell.end):`位置 ${pos} · 槽 ${slot} · 在 ${pos+win} 被覆盖`,tile,'slot'+(on?' tracked':fresh?' fresh':''))
+      stale?'误读位置 0 · Token ID '+s.fault.actualId:gap?'选择位置 '+spanText(cell.start,cell.end):`位置 ${pos} · 槽 ${slot} · 在 ${pos+win} 被覆盖`,tile,'slot'+(stale||on?' tracked':fresh?' fresh':''))
   })
   return out
 }
 function indexGlyph(s,tr,x,y,j){
   const {count,read,dropped,index,layer,p}=s
-  let out=ct(x,y-25,`Index KV   ·   ${read.length}/${count}  模拟`,14,P,560)
+  let out=ct(x,y-25,`Index KV   ·   ${read.length}/${count}`,14,P,560)
   // Only show the valid portion of the two logical groups after a commit.
   const ix=keyOf('index',layer.id,p)
   for(let i=0;i<8;i++){
@@ -104,7 +107,7 @@ function mainGlyph(s,tr,x,y,j){
 function outcome(s,tr){
   if(origin>s.p)return '等待位置 '+origin
   const found=tr.groups.filter(g=>g.read).map(g=>'C'+g.id)
-  if(tr.local)found.unshift('局部')
+  if(tr.local)found.unshift(s.fault&&origin===0?'误读 0':'局部')
   return '位置 '+origin+'   ·   '+(found.length?found.join(' + '):'无可读表示')
 }
 function attnState(s,tr,x,y,j){
@@ -116,7 +119,7 @@ function routingState(s,x,y){
   const {layer,p,route}=s
   if(!route)return ''
   const experts=route.scores.map(s=>'E'+s.k)
-  const out=ct(x,y-19,`${layer.hash?'Hash · ID '+route.token:'评分 + Bias'}   ·   模拟`,13,B,550)+
+  const out=ct(x,y-19,`${layer.hash?'Hash · ID '+route.token:'评分 + Bias'}`,13,B,550)+
     ct(x,y+3,experts.slice(0,3).join('  ')+'  +  '+experts.slice(3).join('  '),12.5,W)+
     ct(x,y+24,`${cfg.num_experts_per_tok} / ${cfg.n_routed_experts}  +  ${cfg.n_shared_experts} 共享专家`,13,G)
   return focused(keyOf('branch',layer.id,p),out,'核对路由与计算来源')
@@ -174,7 +177,7 @@ function childrenFor(s,j,role){
 }
 const extraHeight=(row,role)=>Math.max(...[0,1].map(j=>childrenFor(row.steps[j].after,j,role).length))*50
 function scene(){
-  graph=model.pair(step,detail===null?ids:[detail],origin);events=[]
+  graph=model.pair(step,detail===null?ids:[detail],origin,missWrite);events=[]
   if(detail!==null)return architectureScene(graph.rows[0])
   width=1340
   let bg='',links='',nodes=locator(),topY=96
@@ -196,7 +199,9 @@ function scene(){
   nodes+=ct(140,78,'步前  ·  '+(step?step-1:'空'),15,G)+ct(670,78,step+' 写回  →  '+(step+1)+' 读取',16,W,600)+ct(1200,78,'步后  ·  '+(step+1),15,G)
   for(let j=0;j<2;j++){
     const x=ops[j]
-    nodes+=hit('jump:'+j,'跳转至该步的首个事件',ct(x,78,`Decode ${j?'t+1':'t'}   ·   ${step+j}`,18,W,610))
+    const timing=latency&&slowTrace.lookup(step+j)
+    const heading=timing?`${step+j} · ${timing.total} ms${timing===slowTrace.first?' · 首次超时':''}`:`Decode ${j?'t+1':'t'}   ·   ${step+j}`
+    nodes+=hit('jump:'+j,'跳转至该步的首个事件',ct(x,78,heading,18,timing===slowTrace.first?B:W,610))
     let previousEnd
     for(const box of layout){
       const {layer,rows,small,y:base,end}=box,{id,type,r}=layer
@@ -261,15 +266,18 @@ function scene(){
       wire('attn','in',`M${x+70} ${header+21} H${x+118} V${att} H${x+103}`,'#aaa','4 4')
       nodes+=ct(x+107,header+37,'Q',11.5,G)
       for(const {role,y} of rows){
-        const color=rgb[role]
+        const color=rgb[role],sample=timingFor(s)
         const spec={
-          index:['topk','Indexer · Top-K'],
-          local:['cache',s.evict==null?'写入槽 '+s.slot:'槽 '+s.slot+' · '+s.evict+' → '+s.p],
+          index:['topk',sample?'Indexer · '+sample.index+' ms':'Indexer · Top-K'],
+          local:['cache',s.fault?.first?'首错 · 槽 0 漏写':s.evict==null?'写入槽 '+s.slot:'槽 '+s.slot+' · '+s.evict+' → '+s.p],
           compress:['compress',s.commit?'压缩 → C'+(s.count-1):'累积 · '+s.rest+'/'+r],
           attn:['attention',type+' Attn · '+s.attention.length]
         }[role]
         events.push({s,role,j})
         node(role,y,spec[0],spec[1],role!=='local',role==='attn'?'attention':role)
+        if(role==='index'&&sample?.wait){
+          nodes+=hit('delay','等待，点击定位异常',rect(x-17,y-50,92,24,'#ff986b',12)+ct(x+29,y-33,'等待 '+sample.wait+' ms',14,K,650))
+        }
         const last=children(role,y),bottom=last+(last===y?21:17)
         if(role!=='attn'){
           const inputX=x-116+(role==='index'?11:role==='local'?7:0)

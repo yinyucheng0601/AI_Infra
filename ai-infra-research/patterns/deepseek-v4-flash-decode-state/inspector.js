@@ -39,7 +39,7 @@ function details(){
       <p>点击层号切换对照。点层标题右侧的「换层」可单独换层。L0–L${cfg.num_hidden_layers-1} 为解码主干，末尾的 ${cfg.num_nextn_predict_layers} 项供额外 MTP 层使用。</p>`+
       block('compress_ratios\n'+cfg.compress_ratios.join(' · '))+
       `<p>按官方配置与单 Token 推理分支推导，假定前缀已就绪。形状按全局逻辑维度列出，B 为批量。位置 0 表示初始化。回放按数据依赖分段，时长不代表延迟。</p>
-      <p>没有接入运行时 Trace。Indexer 分数和 Top-K 成员、Token ID、专家及权重为固定种子模拟。图中不生成激活值，也无法从压缩表示还原原始 Token。</p>`
+      <p>没有接入运行时 Trace。Indexer 分数和 Top-K 成员、Token ID、专家及权重由固定种子生成。图中不生成激活值，也无法从压缩表示还原原始 Token。</p>`
     refs=[453,466,785,803]
   }else{
     const {layer,main,index,local,read,count,hit,dropped,route}=s
@@ -61,7 +61,7 @@ function details(){
       const group=kind==='entry'?+b:tr.groups.find(g=>g.exists)?.id??count-1
       if(group>=0){
         const [lo,hi]=model.bounds(r,group)
-        body+=`<p><strong>${isIndex?'I':'C'}${group} ← ${spanText(lo,hi)}</strong>　${hit.has(group)?'选中':'落选'}${index?'（模拟）':''} · 主 KV 槽 ${win+group}</p>`
+        body+=`<p><strong>${isIndex?'I':'C'}${group} ← ${spanText(lo,hi)}</strong>　${hit.has(group)?'选中':'落选'} · 主 KV 槽 ${win+group}</p>`
         if(index&&group>0)body+=`<p>前组 ${spanText(lo,lo+r-1)} 取前半通道，当前组 ${spanText(lo+r,hi)} 取后半通道。</p>`
         body+=pgrid(lo,hi)
       }
@@ -72,13 +72,13 @@ function details(){
         body+=block(`Index Q [B, 1, ${cfg.index_n_heads}, ${di}]\nscoreᵢ = Σₕ wₕ ReLU(qₕ · Iᵢ)\nTop min(${topK}, ${count}) = ${read.length} 条\n主缓存读取槽 = ${win} + i`)
       }
       if(count){
-        body+=`<details><summary>${index?'模拟分数与选择':'全部压缩条目'} · ${count} 条</summary>`+
+        body+=`<details><summary>${index?'分数与选择':'全部压缩条目'} · ${count} 条</summary>`+
           [...dropped,...read].map(k=>`<button class="record" data-entry="${id}:${p}:${k}" data-tip="查看 C${k} 的来源">C${k}　${spanText(...model.bounds(r,k))}　${index?s.scores[k].toFixed(5):''}　${hit.has(k)?'读取':'排除'}</button>`).join('')+'</details>'
       }
       refs=isIndex?[398,411,420,427,507]:[301,343,362,376,490,530]
     }
     if(role==='attn'){
-      body=`<p>${summary}。${index?'按 Indexer 选出的编号读取压缩 KV，具体成员为模拟。':r?'全部有效压缩条目均可读。':'这一层只读取有效的局部窗口。'}局部与压缩部分可能依赖同一位置，按不同槽位参与同一次 Attention。</p>`+
+      body=`<p>${summary}。${index?'按 Indexer 选出的编号读取压缩 KV，具体成员由固定种子生成。':r?'全部有效压缩条目均可读。':'这一层只读取有效的局部窗口。'}局部与压缩部分可能依赖同一位置，按不同槽位参与同一次 Attention。</p>`+
         block(`Q [B, 1, ${heads}, ${d}]\n有效槽 ${local.length} + ${read.length} = ${s.attention.length}\nO = sparse_attn(Q, KV, sink, indices, 1/√${d})\n输出投影 [B, 1, ${h}]`)+
         '<details><summary>有效读取槽 · 按索引顺序</summary>'+block(s.attention.join(', '))+'</details>'
       refs=[507,530,541,...(r&&!index?[269]:[])]
@@ -100,9 +100,19 @@ function details(){
     }
     if(role==='branch'){
       body+=`<p>前 ${cfg.num_hash_layers} 层按 Token ID 查表，之后按评分加偏置选专家。本层使用 ${layer.hash?'Hash Routing':'评分路由'}，${cfg.n_routed_experts} 选 ${cfg.num_experts_per_tok}，另加 ${cfg.n_shared_experts} 个共享专家。偏置不参与权重归一化。</p>`+
-        block(`s = √softplus(logits)\nw = ${cfg.routed_scaling_factor} × s / Σ选中 s\n模拟 ID ${route.token} · 模拟专家权重\n`+route.scores.map(a=>'E'+a.k+'   '+a.w.toFixed(4)).join('\n'))
+        block(`s = √softplus(logits)\nw = ${cfg.routed_scaling_factor} × s / Σ选中 s\nToken ID ${route.token} · 专家权重\n`+route.scores.map(a=>'E'+a.k+'   '+a.w.toFixed(4)).join('\n'))
       refs=[678,689,571,626,640]
     }
+  }
+  const timing=s&&timingFor(s)
+  if(timing&&role==='index'){
+    body=`<h3>Indexer 耗时 · ${timing.index} ms</h3><p>等待执行资源 ${timing.wait} ms，Indexer 计算 ${timing.compute} ms。下方源码说明索引选择逻辑，耗时来自预设。</p>`+body
+  }
+  if(s?.fault&&['local','attn'].includes(role)){
+    const f=s.fault
+    const trace='<h3>首错 · L2 / 位置 128</h3><p>槽 0 漏写。Q'+p+' 仍读了 128 个局部槽，内容却错了一项。位置 256 再次写入时恢复。这里只检查缓存，不推断输出文本。</p>'+
+      block('槽 0         位置    Token ID\n预期          128    '+f.expectedId+'\n实际            0    '+f.actualId)
+    body=trace+(role==='local'?'<h3>实际读取位置 · 按槽读取顺序</h3><div class="grid">'+s.local.map(c=>posButton(c.pos)).join('')+'</div>':body)
   }
   $('article').innerHTML=body+`<p>官方配置与源码推导 · 无实测 Trace<br><a href="${repo}config.json" target="_blank" rel="noopener">config.json ↗</a>　DeepSeek-V4-Flash · ${D.revision.slice(0,9)}</p>`+snippets(refs)
 }
@@ -110,4 +120,78 @@ $('article').onclick=e=>{
   const b=e.target.closest('button')
   if(b?.dataset.pos!=null)choose(+b.dataset.pos)
   if(b?.dataset.entry)inspect('entry:'+b.dataset.entry)
+}
+
+// A mock request with a copy rule, not a prediction from model weights.
+let syncDiagnosis=()=>{}
+function mountDiagnosis(){
+  syncDiagnosis=()=>{}
+  el('aside h2','首错定位')
+  const at=(p,role)=>events.findIndex(e=>e.s.layer.id===2&&e.s.p===p&&e.role===role)
+  const write=at(win,'local'),read=at(win,'attn')
+  const article=$('article')
+  if(write<0||read<0){
+    article.innerHTML='<p>首错发生在 L2 的位置 128。</p><button id="returnFault">回到首错</button>'
+    $('#returnFault').onclick=()=>$('#caseFault').click()
+    return
+  }
+  const state=events[write].s, prior=graph.rows.find(r=>r.layer.id===2).states[events[write].j]
+  const expected=model.snapshot(state.layer,state.p)
+  const slot=s=>s.local.find(c=>c.slot===state.slot).pos
+  const words=new Map([[0,'红'],[win-1,'答'],[win,'蓝']])
+  const word=p=>words.get(p)??''
+  const chip=p=>`<button data-pos="${p}" aria-pressed="${origin===p}" data-tip="追踪位置 ${p} · Token ID ${model.tokenAt(p)}">${word(p)}<small>${p}</small></button>`
+  const points=[at(win-1,'local'),write,read,events.length]
+  const labels=['写入前','首错','误读','输出']
+  article.innerHTML=`<div id="faultSummary"></div>
+    <div id="divergence"></div>
+    <div class="diagnosis-steps">${labels.map((label,i)=>`<button data-phase="${i}" ${points[i]<0?'disabled':''}>${label}</button>`).join('')}</div>
+    <div class="compare-kv"><small>L2 · 位置 128</small><small>正常</small><small>本次</small>
+      <span>槽 0</span><span id="expectedKV"></span><span id="actualKV"></span>
+      <span>Q128 读槽 0</span><span id="expectedRead"></span><span id="actualRead"></span>
+      <span>假设输出 · 129</span><span id="expectedOut"></span><span id="actualOut"></span></div>
+    <div class="request-line" id="cueLabel"></div>
+    <div class="request-line">用户 · 位置 0–126</div>
+    <div class="utterance">${chip(0)} 是旧色。… 新色是蓝，请连写两次。</div>
+    <div class="request-line">回复 · 位置 127–129</div>
+    <div class="utterance">${chip(win-1)} <span id="blueToken">${chip(win)}</span> <strong id="copyToken">…</strong></div>
+    <div class="trace-point" id="tracePoint"></div>
+    <details><summary>查看漏写条件与输出假设</summary>
+    <p>假设 Decode 在首次回绕时误跳过槽 0 的写入。故障只注入一次。</p>
+    ${block('slot = p % 128\nif p == 128 and slot == 0:\n    skip_write()  # 故障注入')}
+    <p>文字与位置为手工映射。为展示误读的可能后果，假设下一词复制 Q128 从槽 0 读取的颜色。未运行模型，真实输出可能不变。</p></details>`
+  for(const b of article.querySelectorAll('[data-phase]'))b.onclick=()=>player.seek(Math.min(player.duration,(points[+b.dataset.phase]+.95)*period))
+  let last=''
+  syncDiagnosis=(t,focus,done)=>{
+    const phase=done?3:t>=read?2:t>=write+writeStart?1:0
+    if(last===focus+'-'+phase)return
+    last=focus+'-'+phase
+    const ev=events[focus],p=ev.s.p
+    $('#blueToken').hidden=p<win
+    el('#cueLabel',done?'回放结束 · 下一词':`位置 ${p}　/　L${ev.s.layer.id}　/　${describe(ev)[0].split('   ').at(-1)}`)
+    el('#tracePoint',`追踪 ${origin} · ${word(origin)}　槽 ${origin%win}　Token ID ${model.tokenAt(origin)}`)
+    for(const b of article.querySelectorAll('[data-phase]'))b.setAttribute('aria-pressed',+b.dataset.phase===phase)
+    const normal=slot(expected),actual=slot(state)
+    const cell=n=>word(n)+' · '+n
+    const out=n=>phase===3?word(n):'…'
+    const value=(id,text,bad=false)=>{
+      el('#'+id,text)
+      $('#'+id).classList.toggle('mismatch',bad)
+    }
+    value('expectedKV',cell(phase?normal:slot(prior)))
+    value('actualKV',cell(phase?actual:slot(prior)),phase>0)
+    value('expectedRead',phase>=2?cell(normal):'…')
+    value('actualRead',phase>=2?cell(actual):'…',phase>=2)
+    value('expectedOut',out(normal))
+    value('actualOut',out(actual),done)
+    value('copyToken',out(actual),done)
+    el('#faultSummary',['槽 0 还没被覆盖','L2 漏写了「蓝」','Q128 读到了旧的「红」','第二个「蓝」可能变成「红」'][phase])
+    el('#divergence',[
+      '槽 0 仍保存「红」。下一次回绕应把它换成「蓝」。',
+      '位置 128 应覆盖位置 0。回绕时漏写，槽 0 仍保存「红」。',
+      'Q128 读取的局部槽仍有 128 个，只有槽 0 的内容错了。',
+      '假设复制刚读到的颜色，回复会从「蓝蓝」变成「蓝红」。'
+    ][phase])
+  }
+  syncDiagnosis(0,0,false)
 }

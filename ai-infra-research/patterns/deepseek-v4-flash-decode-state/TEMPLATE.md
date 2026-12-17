@@ -20,7 +20,7 @@
 
 ## 依据和复跑
 
-[官方配置](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/60d8d70770c6776ff598c94bb586a859a38244f1/config.json) 决定参数。使用 [参考推理实现](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/60d8d70770c6776ff598c94bb586a859a38244f1/inference/model.py) 的单 Token 分支。离线检查器从 source.json 读取保留原行号的节选，版权归 DeepSeek 所有。本例范围为位置 0–4095，按 ModelArgs 默认分配长度限定，与模型配置的最大上下文分开。0 表示首个位置的初始化，B 是逻辑批量。无真实 Trace。模拟分数由角色、层、位置和条目编号确定，排序取前 K。模拟的 Hash 表由层与模拟 Token ID 决定。未推算真实激活、时延或注意力权重。
+[官方配置](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/60d8d70770c6776ff598c94bb586a859a38244f1/config.json) 决定参数。使用 [参考推理实现](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/60d8d70770c6776ff598c94bb586a859a38244f1/inference/model.py) 的单 Token 分支。离线检查器从 source.json 读取保留原行号的节选，版权归 DeepSeek 所有。本例范围为位置 0–4095，按 ModelArgs 默认分配长度限定，与模型配置的最大上下文分开。0 表示首个位置的初始化，B 是逻辑批量。无真实 Trace。分数由角色、层、位置和条目编号确定，排序取前 K。Hash 表按层与 Token ID 生成。未推算真实激活、时延或注意力权重。
 
 本目录执行 `rtk python3 build.py` 生成独立 HTML，`rtk python3 build.py /path/to/model.py` 可从指定版本重提取节选。执行 `rtk node verify.cjs` 检验三个边界、全部层与回读。安装 Playwright 的环境执行 `rtk node browser.cjs`，可用 CHROMIUM_EXECUTABLE 指定 Chrome。更新目录指纹后，在 ai-infra-research 执行 `rtk python3 scripts/validate_catalog.py` 和 `rtk python3 scripts/build.py`。
 

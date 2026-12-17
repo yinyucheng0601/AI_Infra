@@ -193,13 +193,13 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/deepseek-v4-flash-decode-state/index.html",
-          "sha256": "2c610454af08b2fb50a7432f84da258f9c4e9c6df27886ea5b1bec06b6168260",
+          "sha256": "f132481d44dfc0c4f0353034c2e129771a9cdebf55a8374984190ac50b5ab5cd",
           "url": null,
           "revision": null
         }
       ],
       "validation": [
-        "verify.cjs 核查 43 层及三组边界。分数与路由为模拟，未接入实测 Trace。",
+        "verify.cjs 核查 43 层及三组边界。分数与路由由固定种子生成，耗时来自场景预设。",
         "Chrome 1440 与 390 像素宽度下双向切换、键盘与播放已验证。"
       ],
       "related": [
