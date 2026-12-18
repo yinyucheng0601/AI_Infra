@@ -571,13 +571,7 @@ function install(draw){
  canvas.addEventListener('webglcontextrestored',()=>{available=true;render()});
 }
 
-// Pattern-owned configuration and ledger, 16 ranks below the 64 GB limit.
-if(RankWorkbench.applyConfig({tp:2,pp:2,dp:4,ep:4,layers:12})){
- playing=false;simTime=0;
- relationRank=selectedRank=5;
- pan=[0,0];
- cameras.all={zoom,pan:[...pan]};
- try{install(createRenderer())}catch(error){canvas.hidden=true;console.warn('Native Rank fallback',error)}
- render();
-}
+// The wrapper initializes the native workbench before loading this renderer.
+try{install(createRenderer())}catch(error){canvas.hidden=true;console.warn('Native Rank fallback',error)}
+render();
 installLiveSettings();

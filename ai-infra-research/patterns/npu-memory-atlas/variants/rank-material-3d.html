@@ -3,19 +3,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rank 3D · 训练显存与并行通信</title>
-<style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block;background:#111}</style>
+<style>
+ html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block;background:#111}
+ [role=status]{position:absolute;inset:0;display:grid;place-items:center;color:#aaa;font:14px system-ui}
+ [role=status]+iframe{visibility:hidden}
+</style>
 <!-- Leave the official entry and other consumers of its renderer unchanged. -->
 <template id="material">
  <link rel="stylesheet" href="index_comm/rank-live-settings.css">
- <script type="module" src="index_comm/rank-material-3d.js"></script>
+ <script type="module" src="index_comm/rank-material-3d.js?v=preset-first"></script>
 </template>
+<div role="status">正在加载 Rank 3D…</div>
 <iframe title="Rank 显存分层与并行通信"></iframe>
 <script>
  const frame=document.querySelector('iframe');
+ const loading=document.querySelector('[role=status]');
  frame.onload=()=>{
    const doc=frame.contentDocument;
-   doc.head.append(doc.importNode(document.getElementById('material').content,true));
+   // Fit the native scene at its full size before displaying the 3D preset.
+   const workbench=frame.contentWindow.RankWorkbench;
+   if(!workbench?.applyConfig({tp:2,pp:2,dp:4,ep:4,layers:12})){
+     loading.textContent='Rank 配置加载失败，请刷新重试';
+     return;
+   }
+   const assets=doc.importNode(document.getElementById('material').content,true);
+   const renderer=assets.querySelector('script');
+   // The native scene already has the correct configuration if WebGL fails.
+   renderer.onload=renderer.onerror=()=>loading.remove();
+   doc.head.append(assets);
  };
- frame.src='index_comm.html';
+ frame.src='index_comm.html#rank=5';
 </script>
 </html>

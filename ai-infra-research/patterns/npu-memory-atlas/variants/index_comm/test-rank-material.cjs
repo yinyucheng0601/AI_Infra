@@ -29,9 +29,23 @@ const url=base+'rank-material-3d.html';
   });
   const official=await p.evaluate(capture);
   const positions=await p.evaluate(()=>ranks.map(r=>rankPosition(r)));
-  await p.goto(url);
+  // Simulate a cold Three.js download and inspect the scene before it resolves.
+  let resume;
+  const gate=new Promise(resolve=>{resume=resolve});
+  await p.route('**/three.module.js*',async route=>{await gate;await route.continue()},{times:1});
+  const pending=p.waitForRequest('**/three.module.js*');
+  await p.goto(url,{waitUntil:'domcontentloaded'});
+  await pending;
   const f=p.frames().at(-1);
+  try{
+   assert(await p.locator('iframe').isHidden());
+   assert.deepEqual(await f.evaluate(()=>[worldSize,selectedRank,relationRank,playing,simTime]),[16,5,5,false,0]);
+   assert.equal(await f.locator('#world > [data-rank]').count(),16);
+  }finally{resume()}
+  await p.locator('iframe').waitFor({state:'visible'});
   await f.waitForSelector('#scene.lit');
+  assert.deepEqual(await f.evaluate(()=>[worldSize,selectedRank,relationRank,playing,simTime]),[16,5,5,false,0]);
+  console.log('PASS first visible scene is 16 ranks with Rank 05 selected');
   await f.evaluate(()=>{simTime=0;render()});
   const geometry=await f.evaluate(capture);
   assert.deepEqual(geometry,official);
