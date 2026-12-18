@@ -1,0 +1,39 @@
+{
+  "id": "operator-visualizer",
+  "entry": "index.html",
+  "usageContract": "TEMPLATE.md",
+  "upstream": {
+    "url": "https://github.com/usernamefull/operator-visualizer",
+    "revision": "12d6a3d3642321189de5b849f70b12ed12ed4106"
+  },
+  "template": {
+    "id": "operator-instruction-timeline",
+    "input": "Per-capture event IDs, time or step intervals, pipe tracks, buffer operands, optional IR/source references and sync edges.",
+    "binding": "assets/index-CxSjpAeW.js",
+    "instances": [
+      {
+        "entry": "index.html",
+        "data": "assets/index-CxSjpAeW.js"
+      }
+    ]
+  },
+  "samples": [
+    {
+      "sample": "950",
+      "event": 71
+    },
+    {
+      "sample": "910b3",
+      "event": 439
+    }
+  ],
+  "sha256": {
+    "TEMPLATE.md": "5f02b1e5f63f31660cf920a618eeed88acb936d5422f77d3cd781649ea6cbe33",
+    "THIRD_PARTY.md": "480841f08c3cc9898d7dfc7930a0b917c9046f43e72c1457d397ba1c9194dbbb",
+    "ascend-profile-viewer.svg": "1016a4581faae03291c9b8b93151fe53690af8947f32bcfc79f4c0adb30cb755",
+    "assets/index-BgX8SwHY.css": "5327a6382402035a49c0bc67273d57333fdae345e6d26991ab420eed95f82279",
+    "assets/index-CxSjpAeW.js": "088ca257cd5c2ae65ad67c1e65715dd649a8a8d1ea58f2d93ffc306b94213cee",
+    "cover.png": "6899f29c576f81f31396582fe7b5ab07521f5f146c8ebfb98da3369d4e818f53",
+    "index.html": "547a51552a3d9bd4d295eb790c16f774d801c71b218b43427d5962318a18bf5d"
+  }
+}

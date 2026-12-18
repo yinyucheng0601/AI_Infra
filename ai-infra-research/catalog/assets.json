@@ -3635,6 +3635,78 @@
       ],
       "reviewedAt": "2026-12-02",
       "author": "Yucheng"
+    },
+    {
+      "id": "operator-visualizer",
+      "title": "Ascend Profile Viewer · 算子指令与芯片通路",
+      "type": "pattern",
+      "form": "交互 Pattern",
+      "summary": "从一条算子指令沿泳道追踪同步、数据搬运与片上缓存，再回到对应的 IR 和源码。",
+      "designValue": "把同一条指令在时间轴、芯片通路和源码中的位置联动，支持在并行执行中定位数据依赖。",
+      "outline": [
+        "AIC 与 AIV 指令泳道",
+        "GM 与片上缓存读写",
+        "周期回放和源码追踪"
+      ],
+      "domains": [
+        "AI Infra",
+        "Ascend",
+        "CANN",
+        "Profiling",
+        "Visualization"
+      ],
+      "topics": [
+        "operators",
+        "visual",
+        "experience"
+      ],
+      "media": [
+        "web"
+      ],
+      "status": "reviewed",
+      "visibility": "public",
+      "content": "patterns/operator-visualizer/index.html",
+      "cover": "patterns/operator-visualizer/cover.png",
+      "templateManifest": "patterns/operator-visualizer/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/operator-visualizer/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/operator-visualizer/assets/index-CxSjpAeW.js"
+        ],
+        "tokens": [
+          "patterns/operator-visualizer/assets/index-BgX8SwHY.css"
+        ]
+      },
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/operator-visualizer/index.html",
+          "sha256": "547a51552a3d9bd4d295eb790c16f774d801c71b218b43427d5962318a18bf5d",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/operator-visualizer/pattern.json",
+          "sha256": "018a3499e963f0efa339126db56bad004fcaf1a14c1b3525a46f069a66e77813",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "validation": [
+        "在 950 和 910B3 样例中核对指令定位、泳道密度和着色。",
+        "浏览器检查覆盖泳道缩放、依赖连线、播放、菜单键盘操作与检查器。未进行设备实测。"
+      ],
+      "related": [
+        "critical-path-swimlane",
+        "memory-inspector",
+        "ai-infra-visualization"
+      ],
+      "reviewedAt": "2026-12-18",
+      "author": "usernamefull · Yucheng",
+      "publicationReview": "2026-12-18 用户授权发布界面适配版及公开样例。来源版本和依赖许可随条目记录。"
     }
   ]
 }

@@ -170,6 +170,7 @@ class Preview:
         self.files, self.diagnostics, self.asset_checks = {}, {}, {}
         report_entries = [a['sources'][0]['path'].removeprefix('ai-infra-research/') for a in self.assets if a['sources'][0]['repository'] == 'ai-infra' and a['sources'][0]['path'].startswith(('ai-infra-research/reports/', 'ai-infra-research/patterns/'))]
         report_entries.extend(a['content'] for a in self.assets if a['type'] == 'pattern')
+        report_entries.extend(a['cover'] for a in self.assets if a['type'] == 'pattern' and a.get('cover', '').startswith('patterns/'))
         report_entries.extend(a['templateEntry'] for a in self.assets if 'templateEntry' in a)
         report_entries.extend(e['content'] for a in self.assets for e in a.get('entries', []))
         report_entries.extend(path for a in self.assets for path in a.get('integrationResources', {}).get('usageContract', []))
