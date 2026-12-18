@@ -1656,7 +1656,7 @@
       "buildSource": {
         "repository": "PyPTO3-main",
         "path": "Design/csa-pass-field",
-        "fingerprint": "1e50459d7921b18b2d499a34f39bc9d21c142627b6d8cb49b0bbc2ca469dbab5",
+        "fingerprint": "4cac6e9e94f67ea9eb7107ad585d600c65947b6b82b19ce647407db95843896f",
         "policy": "sole-source; generated collection artifact"
       },
       "templateManifest": "patterns/csa-pass-field/pattern.json",
@@ -2167,6 +2167,13 @@
           "path": "ai-infra-research/patterns/npu-memory-atlas/variants/index_comm.html",
           "revision": null,
           "sha256": "c0052321bce5768dacfdd3018f0d50b9334acd7949535f192269454a3f1f854b"
+        },
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/patterns/npu-memory-atlas/variants/rank-material-3d.html",
+          "revision": null,
+          "sha256": "5f5c8f3889d010b5649cc72b1836cd1b16d0eaded3b8f9de70359161ea8d6d11"
         }
       ],
       "validation": [
@@ -2187,7 +2194,19 @@
         "record": "patterns/reviews/npu-memory-atlas-training-v10-2026-09-28/review.json",
         "scope": "接入并行关系前的全部UI样式；并行关系功能新增部分待用户复审"
       },
-      "templateRef": "training-rank-shard-topology"
+      "templateRef": "training-rank-shard-topology",
+      "entries": [
+        {
+          "label": "原版",
+          "description": "查看训练显存分层、权重分片和 EP 通信",
+          "content": "patterns/npu-memory-atlas/variants/index_comm.html"
+        },
+        {
+          "label": "3D 版",
+          "description": "选择 Rank 查看显存分片和三轴并行组，调整配置实时更新布局",
+          "content": "patterns/npu-memory-atlas/variants/rank-material-3d.html"
+        }
+      ]
     },
     {
       "id": "devkit-tui-competitive-analysis",

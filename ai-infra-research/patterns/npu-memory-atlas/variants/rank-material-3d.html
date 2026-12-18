@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rank 3D · 训练显存与并行通信</title>
+<style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block;background:#111}</style>
+<!-- Leave the official entry and other consumers of its renderer unchanged. -->
+<template id="material">
+ <link rel="stylesheet" href="index_comm/rank-live-settings.css">
+ <script type="module" src="index_comm/rank-material-3d.js"></script>
+</template>
+<iframe title="Rank 显存分层与并行通信"></iframe>
+<script>
+ const frame=document.querySelector('iframe');
+ frame.onload=()=>{
+   const doc=frame.contentDocument;
+   doc.head.append(doc.importNode(document.getElementById('material').content,true));
+ };
+ frame.src='index_comm.html';
+</script>
+</html>

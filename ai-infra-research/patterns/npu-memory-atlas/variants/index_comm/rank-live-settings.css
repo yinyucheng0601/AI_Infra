@@ -1,0 +1,57 @@
+:root #rank-settings-panel{
+ --field:#393a3c;--field-hover:#47484b;--field-active:#525357;
+ --field-ink:#fafafa;--field-label:#d4d4d6;--field-error:#603631;
+ --rail:#28292b;--footer:#1d1e20;
+ --input-fill:var(--field);--input-hover:var(--field-hover);
+ --pad:18px;
+ padding:var(--pad);border:0;box-shadow:none;
+ color-scheme:dark;scroll-padding-bottom:84px;overscroll-behavior:contain;
+}
+:root[data-theme=light] #rank-settings-panel{
+ --field:#e0e2e5;--field-hover:#d5d7db;--field-active:#cbd0d6;
+ --field-ink:#17181a;--field-label:#44464a;--field-error:#ffdcd5;
+ --rail:#e5e6e9;--footer:#f6f6f7;color-scheme:light;
+}
+#rank-settings-panel .layout-tabs{border-radius:999px;background:var(--rail);padding:3px}
+#rank-settings-panel .layout-tabs button{border-radius:999px;min-height:32px}
+#rank-settings-panel .layout-tabs [aria-selected=true]{background:white;color:#181818}
+#rank-settings-panel .rank-spacing{min-width:0;margin-inline:0}
+#rank-settings-panel #ep-layout-note{margin:8px 0;color:var(--wb-muted)}
+#rank-settings-panel #config{margin:2px 0 0;color:var(--field-ink);font-size:13px}
+#rank-settings-panel .config-section{border:0;padding:0;margin-top:18px}
+#rank-settings-panel .config-section:has(#flat-display-settings[hidden]){display:none}
+#rank-settings-panel .config-section h3{font-size:13px;font-weight:600;color:var(--field-ink);margin-bottom:10px}
+#rank-settings-panel .config-grid{gap:10px 12px}
+#rank-settings-panel .config-grid+.config-grid{margin-top:10px;grid-template-columns:2fr 1fr}
+#rank-settings-panel .config-grid>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+#rank-settings-panel .config-grid label{margin:0;color:var(--field-label);line-height:16px}
+:root #rank-settings-panel .config-grid :is(input[type=number],select){
+ width:100%;max-width:none;min-width:0;min-height:34px;padding:6px 10px;
+ background:var(--field);color:var(--field-ink);font-size:14px;
+}
+#rank-settings-panel select{appearance:auto;cursor:pointer}
+:root #rank-settings-panel .config-grid :is(input[type=number],select):hover{background:var(--field-hover)}
+:root #rank-settings-panel .config-grid :is(input[type=number],select):focus{background:var(--field-active)}
+#rank-settings-panel :is(input,select):focus-visible{outline:2px solid var(--field-ink);outline-offset:1px}
+#rank-settings-panel #parallel-config .config-grid [aria-invalid=true]{background:var(--field-error)}
+#rank-settings-panel .config-grid output{display:flex;align-items:center;min-height:34px;padding:0;font-weight:600;color:var(--field-ink)}
+#rank-settings-panel:has(#parallel-config[hidden]) .live-settings-footer{display:none}
+#rank-settings-panel .live-settings-footer{
+ position:sticky;bottom:calc(-1 * var(--pad));margin:14px calc(-1 * var(--pad)) calc(-1 * var(--pad));
+ background:var(--footer);padding:12px var(--pad);z-index:1;
+}
+#rank-settings-panel #config-status{background:transparent;border:0;padding:0;margin:0 0 8px;line-height:1.5;color:var(--wb-error)}
+#rank-settings-panel .config-actions{margin:0;gap:8px;justify-content:flex-end}
+#rank-settings-panel .config-actions button,#rank-settings-panel #ep-apply-physical{
+ background:var(--field);color:var(--field-ink);border:0;box-shadow:none;
+ width:auto;min-height:36px;border-radius:10px;padding:8px 14px;margin:0;
+}
+#rank-settings-panel .config-actions button:hover,#rank-settings-panel #ep-apply-physical:hover{background:var(--field-hover)}
+#rank-settings-panel #apply-config{flex:1;background:var(--field-ink);color:var(--footer);min-width:78px}
+#rank-settings-panel #apply-config:hover{opacity:.88}
+#rank-settings-panel #ep-apply-physical{margin-top:10px}
+@media(max-width:600px){
+ #rank-settings-panel{--pad:14px;max-height:calc(100dvh - 82px)}
+ #rank-settings-panel .config-grid+.config-grid{grid-template-columns:minmax(0,1fr) 84px}
+ #rank-settings-panel .config-grid select{font-size:12px}
+}
