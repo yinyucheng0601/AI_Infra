@@ -2,6 +2,8 @@
 
 [打开画布](./index.html) · [从 P23 的 AIV 41 查看 Exp](./index.html?pass=23&chain=core&worker=41&op=exp)
 
+[完整导览](./index.html?tour=1) · [直接体验 TraceView](./index.html?tour=trace)
+
 ## 观察路径
 
 1. 默认打开 P11，输入为 256 Token、N = 1027。修改输入，观察任务数量与分核。播放时，每个有效任务会依次处理各个头块，完成后进入下一轮。
