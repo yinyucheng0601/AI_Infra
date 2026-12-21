@@ -1,0 +1,21 @@
+{
+  "id": "pass-explorer",
+  "entry": "index.html",
+  "usageContract": "TEMPLATE.md",
+  "template": {
+    "id": "pass-explorer",
+    "input": "Pass graph snapshots, tensor dimensions, loop parameters, per-rank task intervals and source mappings.",
+    "binding": "index.html",
+    "instances": [
+      {
+        "entry": "index.html",
+        "data": "index.html"
+      }
+    ]
+  },
+  "sha256": {
+    "TEMPLATE.md": "288cedf2ea3f938fcd2cf1dca08b0641dbd8fbadf591c377c08432bb03e8312d",
+    "cover.png": "040de0e708d50170d6f6d782475beb018b0476d4fe7685cc8cb2d999f3d669ff",
+    "index.html": "34832908fae7075b613bf1c2a747ee28ccbde1659ee3a0398ec1ffc3f063f4a5"
+  }
+}

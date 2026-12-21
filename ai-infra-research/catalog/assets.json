@@ -1606,6 +1606,75 @@
       }
     },
     {
+      "id": "pass-explorer",
+      "title": "Pass Explorer · QK-PV 编译与执行",
+      "type": "pattern",
+      "form": "交互 Pattern",
+      "summary": "沿编译 Pass 查看 QK-PV 计算图如何变化，从 TraceView 的核上任务回到计算图和源码。",
+      "designValue": "在同一张画布上改变输入，观察任务如何分到各核，以及每轮任务如何按头分块执行。",
+      "outline": [
+        "输入 Tensor 与内外层循环",
+        "计算图、分核与流水",
+        "TraceView 选核与源码定位"
+      ],
+      "domains": [
+        "AI Infra",
+        "PyPTO",
+        "Ascend",
+        "Visualization"
+      ],
+      "topics": [
+        "operators",
+        "inference",
+        "visual",
+        "experience"
+      ],
+      "media": [
+        "web"
+      ],
+      "status": "reviewed",
+      "visibility": "public",
+      "content": "patterns/pass-explorer/index.html",
+      "cover": "patterns/pass-explorer/cover.png",
+      "templateManifest": "patterns/pass-explorer/pattern.json",
+      "integrationResources": {
+        "usageContract": [
+          "patterns/pass-explorer/TEMPLATE.md"
+        ],
+        "renderer": [
+          "patterns/pass-explorer/index.html"
+        ]
+      },
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/pass-explorer/index.html",
+          "sha256": "34832908fae7075b613bf1c2a747ee28ccbde1659ee3a0398ec1ffc3f063f4a5",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/pass-explorer/pattern.json",
+          "sha256": "6721bec709830344ee7737dc9341ee254c0b2fbd9bb320fc2fddae0e2e79771d",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "validation": [
+        "浏览器检查覆盖 Pass 切换、循环播放与 TraceView 选核。",
+        "参考采集按 Rank 独立展示，参数变化由画布推导，未进行设备复测。"
+      ],
+      "related": [
+        "csa-pass-field",
+        "csa-swimlane",
+        "pass-error-cases"
+      ],
+      "reviewedAt": "2026-12-21",
+      "author": "Yucheng",
+      "publicationReview": "2026-12-21 用户授权收录并发布独立版 Pass Explorer。"
+    },
+    {
       "id": "csa-pass-field",
       "title": "CSA Pass Field · 编译过程图",
       "form": "交互 Pattern",
