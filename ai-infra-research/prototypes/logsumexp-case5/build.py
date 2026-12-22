@@ -5,6 +5,7 @@ import hashlib
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / '_shared'))
 from demo_ui import enhance
+from range_ui import with_range
 ROOT = Path(__file__).resolve().parent
 page = (ROOT / 'page.html').read_text()
 assets = ROOT.parents[1] / 'reports/llm-compute'
@@ -32,7 +33,7 @@ model = (ROOT.parent / '_shared/reduction-mapping.js').read_text() + (ROOT / 'mo
 sources = json.loads((ROOT / 'sources.json').read_text())
 page = page.replace('/* MODEL_INLINE */', model).replace('/* SOURCES_INLINE */', json.dumps(sources, ensure_ascii=False).replace('</', '<\\/'))
 page = page.replace('/* GLASS_CSS_INLINE */', (ROOT / 'liquid-glass.css').read_text()).replace('/* GLASS_JS_INLINE */', (ROOT / 'liquid-glass.js').read_text())
-page=enhance(page,'case5')
+page=with_range(enhance(page,'case5'),'case5')
 (ROOT / 'index.html').write_text(page)
 case6 = json.loads((ROOT / 'case6.json').read_text())
 case6['sources']['kernel'] = sources['kernel']

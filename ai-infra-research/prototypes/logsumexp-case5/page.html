@@ -155,7 +155,7 @@ function renderScope(){
 function toggleScope(){ui.scope=$('scopeWindow').hidden;$('scopeWindow').hidden=!ui.scope;$('scopeToggle').setAttribute('aria-expanded',ui.scope);if(ui.scope){renderScope();bringFront($('scopeWindow'));}}
 $('scopeToggle').onclick=toggleScope;$('infoScope').onclick=()=>{$('info').hidden=true;$('infoToggle').setAttribute('aria-expanded','false');if($('scopeWindow').hidden)toggleScope();};$('scopeClose').onclick=()=>{$('scopeWindow').hidden=true;ui.scope=false;$('scopeToggle').setAttribute('aria-expanded','false');};
 function transform(){$('world').setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.scale})`);$('zoom').textContent=Math.round(view.scale/view.fitScale*100)+'%';}
-function fit(){$('tooltip').hidden=true;const w=innerWidth,h=innerHeight;view.scale=Math.max(.2,Math.min((w-110)/1840,(h-175)/1060,1.3));view.fitScale=view.scale;view.x=(w-1840*view.scale)/2;view.y=105+(h-175-1060*view.scale)/2;document.body.classList.remove('panned');transform();}
+function fit(){$('tooltip').hidden=true;const w=innerWidth,h=innerHeight;view.scale=Math.max(.2,Math.min((w-110)/1840,(h-228)/1060,1.3));view.fitScale=view.scale;view.x=(w-1840*view.scale)/2;view.y=158+(h-228-1060*view.scale)/2;document.body.classList.remove('panned');transform();}
 function focusOutput(){const scale=Math.min(2.4,Math.max(1.4,(innerHeight-200)/(53*GRID.pitch)));view.scale=scale;view.x=Math.max(36,(innerWidth-340-39*GRID.pitch*scale)/2)-20*scale;view.y=110-100*scale;document.body.classList.add('panned');$('tooltip').hidden=true;transform();}
 function zoomAt(f,x=innerWidth/2,y=innerHeight/2){const old=view.scale;view.scale=Math.max(.15,Math.min(3.6,old*f));view.x=x-(x-view.x)*view.scale/old;view.y=y-(y-view.y)*view.scale/old;document.body.classList.add('panned');transform();}
 function inspect(kind=state.kind){state.kind=kind;if(!$('sourceWindow').hidden){renderSource();return;}$('info').hidden=true;$('infoToggle').setAttribute('aria-expanded','false');$('inspector').hidden=false;$('evidenceToggle').setAttribute('aria-expanded','true');inspector();}
@@ -219,7 +219,7 @@ function makeMovable(panel,head){let dragging=null;
 }
 makeMovable($('sourceWindow'),$('sourceHead'));makeMovable($('scopeWindow'),$('scopeHead'));
 $('tailDemo').onclick=()=>{state.d=37;state.kind='output';render();inspect();};
-$('plus').onclick=()=>zoomAt(1.2);$('minus').onclick=()=>zoomAt(1/1.2);$('fit').onclick=fit;
+$('plus').onclick=()=>zoomAt(1.2);$('minus').onclick=()=>zoomAt(1/1.2);$('fit').onclick=()=>fit();
 $('evidenceToggle').onclick=()=>{if($('inspector').hidden)inspect();else{$('inspector').hidden=true;$('evidenceToggle').setAttribute('aria-expanded','false');}};$('closeInspector').onclick=()=>{$('inspector').hidden=true;$('evidenceToggle').setAttribute('aria-expanded','false');};
 $('usageOpen').onclick=()=>{$('info').hidden=true;$('infoToggle').setAttribute('aria-expanded','false');$('usageWindow').showModal();};
 $('usageClose').onclick=()=>$('usageWindow').close();

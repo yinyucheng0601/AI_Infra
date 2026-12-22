@@ -11,6 +11,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / '_shared'))
 from demo_ui import enhance
+from range_ui import with_range
 ROOT=pathlib.Path(__file__).resolve().parent
 BASE=ROOT.parents[1]
 SOURCES={
@@ -78,6 +79,8 @@ for key in (['unpack'] if args.unpack_out else ['unpack','expand']):
  template=template.replace('/*__GLASS_CSS__*/','/*\n'+(glass/'LICENSE').read_text()+'\n*/\n'+(glass/'liquid-glass.css').read_text()).replace('/*__GLASS_JS__*/',(glass/'liquid-glass.js').read_text())
  html=template.replace('/*__GLYPHS__*/',glyph.read_text()).replace('/*__MODEL__*/',model).replace('/*__DATA__*/','const DATA='+json.dumps(data,ensure_ascii=False).replace('</','<\\/')+';').replace('__INITIAL__',key)
  html=enhance(html,'compute')
+ if not args.unpack_out:
+  html=with_range(html,key)
  output=args.unpack_out or ROOT/f'{key}.html'
  output.parent.mkdir(parents=True,exist_ok=True)
  output.write_text(html)

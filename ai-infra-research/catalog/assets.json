@@ -549,7 +549,8 @@
       "outline": [
         "输出与 189 项归约输入联动",
         "GM → UB → work 地址与布局映射",
-        "完整组与尾组范围对照",
+        "完整组与尾组的请求、计算和写回范围对照",
+        "Case 05 的 UB 队列与临时缓冲区申请",
         "悬浮源码、应用上下文与调查交接"
       ],
       "domains": [
@@ -572,7 +573,7 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/logsumexp-case5/index.html",
-          "sha256": "50a5a718606c23c89bef07bd228b8fe9ff9ffd9d5bd9aba23707bbbcd5e524f3",
+          "sha256": "4eeee226157398967dc7013005798380471b5975f0955fd68d4f884eb4cbd1ce",
           "url": null,
           "revision": null
         },
@@ -627,6 +628,7 @@
         "3 个新建广播验证配置",
         "输出与来源元素联动",
         "两阶段 Workspace 中转",
+        "搬运请求与逻辑输入边界、UB 双缓冲申请",
         "静态参数范围核查与上下文导出"
       ],
       "domains": [
@@ -649,14 +651,14 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/expand-broadcast-inspector/index.html",
-          "sha256": "185374ebb2f45f9528ab2ac3c8d9b4d6317ea47f876b2d20754aad6c9d706d98",
+          "sha256": "dc96908eb221a462b34e591002f2da5d628707de59fd65fed0d6b78f8921bf88",
           "url": null,
           "revision": null
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/compute-investigation-trial/expand.html",
-          "sha256": "185374ebb2f45f9528ab2ac3c8d9b4d6317ea47f876b2d20754aad6c9d706d98",
+          "sha256": "dc96908eb221a462b34e591002f2da5d628707de59fd65fed0d6b78f8921bf88",
           "url": null,
           "revision": null
         }
@@ -688,13 +690,13 @@
       "title": "拆分布局与任务分配 · Unpack",
       "type": "pattern",
       "form": "交互 Pattern",
-      "summary": "追踪输入到各输出的索引映射，联动任务路径、分块区间与各核分配。",
+      "summary": "沿输入、Task、Core 和输出追踪拆分路径，核查当前配置的覆盖范围、行尾分块和 UB 申请。",
       "designValue": "将 X → Task → Y 元素映射与 Core → Task 分配同时呈现，帮助开发者从选中对象核对源码。",
       "outline": [
-        "6 个配置与三种任务路径",
+        "三种任务路径与 K = 16383、16384、16385 边界对照",
         "输入、任务、输出的选择联动",
-        "Core 与 Task 分配关系",
-        "按需源码、地址与调查交接"
+        "Core 分配与 UB 轮转缓冲区",
+        "当前配置核查与跨配置同步扫描"
       ],
       "domains": [
         "AI Infra",
@@ -716,14 +718,14 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/unpack-layout-inspector/index.html",
-          "sha256": "d6ef735dfd60c1cada7da6a2d7181d2c32ad76afa36cec451f9b06b78649a619",
+          "sha256": "87e27bbd03103fb68e50dcd36955b131e272fc10db39ceb2309f9872e5c643d3",
           "url": null,
           "revision": null
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/compute-investigation-trial/unpack.html",
-          "sha256": "d6ef735dfd60c1cada7da6a2d7181d2c32ad76afa36cec451f9b06b78649a619",
+          "sha256": "87e27bbd03103fb68e50dcd36955b131e272fc10db39ceb2309f9872e5c643d3",
           "url": null,
           "revision": null
         }
@@ -3404,13 +3406,13 @@
       "title": "参数化拆分与任务核查 · Unpack case3",
       "type": "pattern",
       "form": "交互 Pattern",
-      "summary": "核对公开 case3 的 INT32 拆分、17 个输出和字节地址，检查配置变化后的映射与任务分配。",
+      "summary": "对照 K = 31、32、33 的 INT32 拆分，核对每行的有效字节、32 B 对齐补位和单核 UB 申请。",
       "designValue": "让同一映射 Pattern 接受新配置，关联输入、Task、输出与 Core。",
       "outline": [
         "公开 case3 · [31,17,33] / axis=1 / INT32",
-        "17 个 [31,33] 输出",
-        "17391 元素 CPU 与索引覆盖检查",
-        "配置输入、源码依据与调查上下文"
+        "17 个输出的元素覆盖与核分配",
+        "仅 K = 33 有 17,391 项 CPU 参考记录",
+        "行对齐、UB 申请依据与调查上下文"
       ],
       "domains": [
         "AI Infra",
@@ -3432,14 +3434,14 @@
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/patterns/unpack-case3-inspector/index.html",
-          "sha256": "5b6bfdb155feba31c8f47ed0d9e85fd038c4503ebdfb5c5cc2734a6addfc29d6",
+          "sha256": "b5f069bb1dc2e7f07da2492247dc1379123cbf3e2d2e67ed9c8e9cdd170a2753",
           "url": null,
           "revision": null
         },
         {
           "repository": "ai-infra",
           "path": "ai-infra-research/prototypes/unpack-case3/index.html",
-          "sha256": "9f01618d1713ff8f9f4957bbb348e688aef2027b5e9b5279ec9798f268b9d04d",
+          "sha256": "05a451a5cc03792db349e5bc3c00841edaf3e075409703845f5b0120a065f2a0",
           "url": null,
           "revision": null
         }

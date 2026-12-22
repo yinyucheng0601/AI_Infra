@@ -634,7 +634,7 @@ function render(){selected=isU?M.unpackElement(model,state.o,state.p):M.expandEl
  const spacing=columns.length===3?465:650;columns.forEach((c,i)=>{c.x=90+i*spacing;c.y=190;c.points=new Map(c.indices.map((n,j)=>[n,{x:c.x+(j%8)*47+20,y:c.y+Math.floor(j/8)*47+20}]));});bounds={w:columns.at(-1).x+440,h:isU?780:650};
  let graph='';for(let i=0;i<columns.length-1;i++){const a=columns[i],b=columns[i+1],p=a.points.get(a.chosen);for(let j=0;j<b.indices.length;j++)if(b.values[j]===selected.src){const q=b.points.get(b.indices[j]);if(isU)continue;const mid=a.x+405;graph+=`<path class="${b.indices[j]===b.chosen?'selected-wire':'wire'}" d="M${p.x+22} ${p.y}H${mid}V${q.y}H${q.x-23}"/>`;}}
  for(const c of columns){graph+=tx(c.x,110,c.label,'name')+tx(c.x,138,'['+c.shape.join(', ')+'] · '+model.dtype,'shape');c.indices.forEach((n,j)=>{graph+=cell(c.x+j%8*47,c.y+Math.floor(j/8)*47,n,c.id,n===c.chosen,c.values[j]===selected.src)});const rows=Math.ceil(c.indices.length/8);graph+=tx(c.x,c.y+rows*47+35,`${c.label} + ${(c.chosen*model.bytes).toLocaleString()} B`,'address');}
- if(isU){const t=selected.task,p=columns[0].points.get(selected.src),q=columns[1].points.get(state.p),taskX=518,taskY=q.y-19.5,taskW=169,taskH=39,coreTop=state.syncOpen?650:530;
+ if(isU){const t=selected.task,p=columns[0].points.get(selected.src),q=columns[1].points.get(state.p),taskX=518,taskY=q.y-(window.rangeCoreTop?43:19.5),taskW=169,taskH=39,coreTop=state.syncOpen?650:window.rangeCoreTop?.()??530;
  graph+=`<path data-relation="source-task" class="selected-wire" d="M${p.x+22} ${p.y}H${taskX}"/><path data-relation="task-output" class="selected-wire" d="M${taskX+taskW} ${q.y}H${q.x-23}"/>`;
  const coreX=90+(t.core%12)*88+39,coreY=coreTop+Math.floor(t.core/12)*58;
  graph+=`<path data-relation="core-task" d="M${coreX} ${coreY}V${coreTop-45}H${taskX+taskW/2}V${taskY+taskH}" fill="none" stroke="#888" stroke-width="1.2" stroke-dasharray="4 4"/><circle cx="${coreX}" cy="${coreY}" r="3" fill="#aaa"/>`;
@@ -642,13 +642,13 @@ function render(){selected=isU?M.unpackElement(model,state.o,state.p):M.expandEl
  graph+=`<g class="task-node" role="button" tabindex="0" data-action="task" aria-label="Task ${t.index}，由 C${t.core} 负责；从 X 映射到 Y${t.o}${t.cols?'–Y'+(t.o+t.cols-1):''}，元素区间 [${t.start},${t.start+t.count})；点击查看任务"><g transform="translate(${taskX} ${taskY}) scale(.65)">${VisualSystem.node('task',t.id,'Task '+t.index,0,0)}</g></g>`;
  if(state.syncOpen)graph+=renderSyncPath(taskX,taskY+taskH);
  graph+=tx(taskX,taskY+taskH+25,`Y${t.o}${t.cols?'–Y'+(t.o+t.cols-1):''} · [${t.start}, ${t.start+t.count})`,'shape');
- model.ranges.forEach((r,i)=>{const x=90+(i%12)*88,y=coreTop+Math.floor(i/12)*58,active=state.kind==='core'?state.core===r.core:t.core===r.core;graph+=`<g class="core ${r.start===r.end?'empty':''} ${active?'active':''}" opacity="${active?1:r.start===r.end?.75:.9}" transform="translate(${x} ${y})" role="button" tabindex="0" data-action="core" data-core="${r.core}" aria-label="C${r.core} · 任务 [${r.start}, ${r.end})${r.start===r.end?' · 无分配任务':''}"><rect width="78" height="47" rx="4"/>${tx(9,17,'C'+r.core)}${tx(9,34,`[${r.start},${r.end})`)}</g>`;});bounds.h=coreTop+70+Math.ceil(model.cores/12)*58;}
+ model.ranges.forEach((r,i)=>{const x=90+(i%12)*88,y=coreTop+Math.floor(i/12)*58,active=state.kind==='core'?state.core===r.core:t.core===r.core;graph+=`<g class="core ${r.start===r.end?'empty':''} ${active?'active':''}" opacity="${active?1:r.start===r.end?.75:.9}" transform="translate(${x} ${y})" role="button" tabindex="0" data-action="core" data-core="${r.core}" aria-label="C${r.core} · 任务 [${r.start}, ${r.end})${r.start===r.end?' · 无分配任务':''}"><rect width="78" height="47" rx="4"/>${tx(9,17,'C'+r.core)}${tx(9,34,`[${r.start},${r.end})`)}</g>`;});bounds.h=coreTop+(window.rangeCoreTop?22:70)+Math.ceil(model.cores/12)*58;}
 
  else{model.stages.forEach((s,i)=>{const x=(columns[i].x+376+columns[i+1].x)/2-41,y=180;graph+=`<g class="stage-link" transform="translate(${x} ${y})" data-action="stage" data-stage="${i}" role="button" tabindex="0" aria-label="阶段 S${i}：${s.outer} 组，每组 ${s.inner} 元素，重复 ${s.repeat} 次；点击查看搬运参数"><rect x="0" y="-24" width="82" height="42" rx="21"/>${tx(9,2,`S${i} · ×${s.repeat}`)}</g>`;});}
 
  if(state.kind==='finding'){const f=audit.findings.find(x=>x.id===state.finding),c=columns[f.stage];if(c){graph+=`<rect class="candidate" x="${c.x-10}" y="${c.y-10}" width="386" height="${Math.ceil(c.indices.length/8)*47+10}" rx="5"/>`+tx(c.x,c.y+Math.ceil(c.indices.length/8)*47+65,`[${f.start}, ${f.end}) · bound ${f.sourceSize} el`,'candidate-label');}}$('world').innerHTML=graph;transform();$('out').value=state.o;$('pos').value=state.p;$('range').textContent=model.size<=32?`全部 ${model.size} 项`:`显示 ${start}–${Math.min(start+31,model.size-1)} / ${model.size}`;$('previous').hidden=model.size<=32;$('next').hidden=model.size<=32;$('previous').disabled=state.page===0;$('next').disabled=start+32>=model.size;if(!$('inspector').hidden)renderInspector();if(!$('sourceWindow').hidden&&follow){sourceTab=defaultSource();renderSource();}updateContext();}
 function transform(){$('world').setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.scale})`);$('zoom').textContent=Math.round(view.scale/view.fitScale*100)+'%';}
-function fit(){const top=innerWidth<=600?185:innerWidth<1000?145:110,bottom=innerWidth<1000?145:100;view.scale=Math.max(.13,Math.min((innerWidth-65)/bounds.w,(innerHeight-top-bottom)/bounds.h,1.2));view.fitScale=view.scale;view.x=(innerWidth-bounds.w*view.scale)/2;view.y=top+(innerHeight-top-bottom-bounds.h*view.scale)/2;transform();}
+function fit(){const top=innerWidth<=600?185:innerWidth<1000?145:window.rangeCoreTop?58:110,bottom=innerWidth<1000?145:window.rangeCoreTop?79:100;view.scale=Math.max(.13,Math.min((innerWidth-65)/bounds.w,(innerHeight-top-bottom)/bounds.h,1.2));view.fitScale=view.scale;view.x=(innerWidth-bounds.w*view.scale)/2;view.y=top+(innerHeight-top-bottom-bounds.h*view.scale)/2;transform();}
 function zoomAt(f,x=innerWidth/2,y=innerHeight/2){const old=view.scale;view.scale=Math.max(.12,Math.min(4,old*f));view.x=x-(x-view.x)*view.scale/old;view.y=y-(y-view.y)*view.scale/old;transform();$('tooltip').hidden=true;}
 function anchorPanel(panel){panel.style.left='auto';panel.style.bottom='auto';panel.style.right=(innerWidth<=600?16:26)+'px';panel.style.top=(innerWidth<=600?180:innerWidth<1000?132:86)+'px';panel.style.height='auto';panel.style.maxHeight=`calc(100dvh - ${innerWidth<=600?325:innerWidth<1000?280:190}px)`;}
 function toggle(id,button){const panel=$(id);panel.hidden=!panel.hidden;$(button).setAttribute('aria-expanded',!panel.hidden);if(!panel.hidden){anchorPanel(panel);panel.style.zIndex=++z;if(id==='inspector')renderInspector();if(id==='sourceWindow'){sourceTab=defaultSource();renderSource();}}}
@@ -678,7 +678,7 @@ function selectElement(column,index){state.kind='element';state.core=null;if(col
 function handleSelection(target){if(target.dataset.action==='sync-step'){state.syncStep=target.dataset.step;state.syncFinding=target.dataset.candidateId||null;state.syncPreviousConfig=null;state.kind='sync';state.inspectorMode='sync';render();if($('inspector').hidden)toggle('inspector','evidenceToggle');return;}if(target.dataset.action==='task'){state.kind='task';if($('inspector').hidden)toggle('inspector','evidenceToggle');else renderInspector();return;}if(target.dataset.action==='stage'){state.kind='stage';state.stage=+target.dataset.stage;render();if($('inspector').hidden)toggle('inspector','evidenceToggle');return;}if(target.dataset.action==='cell')selectElement(target.dataset.column,+target.dataset.index);else{state.kind='core';state.core=+target.dataset.core;const t=model.tasks.find(t=>t.core===state.core);if(t){state.o=t.o;state.p=t.start;state.page=Math.floor(state.p/32);}render();}if(!$('inspector').hidden)renderInspector();}
 function makeMovable(panel,head){let moving=null;panel.addEventListener('pointerdown',()=>panel.style.zIndex=++z);head.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;const r=panel.getBoundingClientRect();moving={x:e.clientX,y:e.clientY,left:r.left,top:r.top};head.setPointerCapture(e.pointerId);e.preventDefault();});head.addEventListener('pointermove',e=>{if(!moving)return;panel.style.left=Math.max(0,Math.min(innerWidth-100,moving.left+e.clientX-moving.x))+'px';panel.style.top=Math.max(0,Math.min(innerHeight-80,moving.top+e.clientY-moving.y))+'px';panel.style.right='auto';panel.style.bottom='auto';});head.addEventListener('pointerup',()=>moving=null);head.addEventListener('pointercancel',()=>moving=null);}
 $('canvas').addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,ox:view.x,oy:view.y};moved=false;});$('canvas').addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)moved=true;if(moved){$('canvas').classList.add('dragging');$('canvas').setPointerCapture(e.pointerId);view.x=drag.ox+dx;view.y=drag.oy+dy;transform();$('tooltip').hidden=true;}return;}const target=e.target.closest('[data-action]');if(!target){$('tooltip').hidden=true;return;}$('tooltip').textContent=target.getAttribute('aria-label');$('tooltip').style.left=Math.min(e.clientX+14,innerWidth-210)+'px';$('tooltip').style.top=Math.max(4,e.clientY-48)+'px';$('tooltip').hidden=false;});window.addEventListener('pointerup',()=>{drag=null;$('canvas').classList.remove('dragging');setTimeout(()=>moved=false,0);});$('canvas').addEventListener('pointercancel',()=>{drag=null;moved=false;});$('canvas').addEventListener('pointerleave',()=>$('tooltip').hidden=true);$('canvas').addEventListener('click',e=>{if(moved)return;const target=e.target.closest('[data-action]');if(target)handleSelection(target);});$('canvas').addEventListener('wheel',e=>{e.preventDefault();if(e.shiftKey){view.x-=e.deltaX;view.y-=e.deltaY;transform();}else zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);},{passive:false});$('canvas').addEventListener('keydown',e=>{const target=e.target.closest('[data-action]');if(target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();handleSelection(target);}if(target&&target.dataset.column==='Y'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();state.p=Math.max(0,Math.min(model.size-1,state.p+(e.key==='ArrowRight'?1:-1)));state.page=Math.floor(state.p/32);state.kind='element';render();$('world').querySelector(`[data-column="Y"][data-index="${state.p}"]`)?.focus();}});
-$('config').onchange=e=>{closeDropdown();state.config=+e.target.value;state.syncFinding=null;state.syncPreviousConfig=null;state.syncStep=null;state.o=0;state.p=0;state.page=0;state.kind='element';buildModel();render();fit();};$('out').onchange=e=>{state.o=Math.max(0,Math.min(model.num-1,+e.target.value||0));state.kind='element';render();};$('pos').onchange=e=>{state.p=Math.max(0,Math.min(model.size-1,+e.target.value||0));state.page=Math.floor(state.p/32);state.kind='element';render();};$('previous').onclick=()=>{state.page=Math.max(0,state.page-1);state.p=state.page*32;state.kind='element';render();};$('next').onclick=()=>{state.page=Math.min(Math.floor((model.size-1)/32),state.page+1);state.p=state.page*32;state.kind='element';render();};$('plus').onclick=()=>zoomAt(1.2);$('minus').onclick=()=>zoomAt(1/1.2);$('fit').onclick=fit;
+$('config').onchange=e=>{closeDropdown();state.config=+e.target.value;state.syncFinding=null;state.syncPreviousConfig=null;state.syncStep=null;state.o=0;state.p=0;state.page=0;state.kind='element';buildModel();render();fit();};$('out').onchange=e=>{state.o=Math.max(0,Math.min(model.num-1,+e.target.value||0));state.kind='element';render();};$('pos').onchange=e=>{state.p=Math.max(0,Math.min(model.size-1,+e.target.value||0));state.page=Math.floor(state.p/32);state.kind='element';render();};$('previous').onclick=()=>{state.page=Math.max(0,state.page-1);state.p=state.page*32;state.kind='element';render();};$('next').onclick=()=>{state.page=Math.min(Math.floor((model.size-1)/32),state.page+1);state.p=state.page*32;state.kind='element';render();};$('plus').onclick=()=>zoomAt(1.2);$('minus').onclick=()=>zoomAt(1/1.2);$('fit').onclick=()=>fit();
 $('usageOpen').onclick=()=>{$('usageWindow').showModal();};$('usageClose').onclick=()=>$('usageWindow').close();
 document.querySelectorAll('[data-copy-code]').forEach(button=>{button.onclick=async()=>{try{await navigator.clipboard.writeText($(button.dataset.copyCode).textContent);$('usageCopyStatus').textContent='已复制';}catch{const range=document.createRange();range.selectNodeContents($(button.dataset.copyCode));getSelection().removeAllRanges();getSelection().addRange(range);$('usageCopyStatus').textContent='已选中文本，请手动复制';}};});
 $('evidenceToggle').onclick=()=>{if(isU){const wasSync=state.inspectorMode==='sync';state.inspectorMode='object';if(state.kind==='sync')state.kind='element';if(wasSync&&!$('inspector').hidden){renderInspector();return;}}toggle('inspector','evidenceToggle');};$('sourceToggle').onclick=()=>toggle('sourceWindow','sourceToggle');$('infoToggle').onclick=()=>toggle('info','infoToggle');$('closeInspector').onclick=()=>close('inspector','evidenceToggle');$('closeSource').onclick=()=>close('sourceWindow','sourceToggle');$('closeInfo').onclick=()=>close('info','infoToggle');$('openSelectedSource').onclick=()=>{if($('sourceWindow').hidden)toggle('sourceWindow','sourceToggle');else{sourceTab=defaultSource();renderSource();}$('sourceWindow').style.zIndex=++z;};$('sourceTabs').onclick=e=>{const b=e.target.closest('[data-source]');if(b){sourceTab=+b.dataset.source;renderSource();}};$('sourceFollow').onclick=()=>{follow=!follow;$('sourceFollow').setAttribute('aria-pressed',follow);if(follow){sourceTab=defaultSource();renderSource();}};
@@ -920,4 +920,1814 @@ function show(target,override){if(!target)return hide();const label=override||ta
 document.addEventListener('pointerover',e=>{const t=e.target.closest(selector);if(t!==active)show(t)});document.addEventListener('pointerout',e=>{if(active&&!active.contains(e.relatedTarget))hide()});document.addEventListener('focusin',e=>show(e.target.closest(selector)));document.addEventListener('focusout',hide);document.addEventListener('pointermove',e=>{const target=e.target.closest('[role="button"]');const old=byId('tooltip');if(target?.closest('svg')&&old&&!old.hidden&&old.textContent)show(target,old.textContent)});document.addEventListener('pointerdown',hide);window.addEventListener('blur',hide);window.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 const dialog=byId('usageWindow');if(dialog){const open=byId('usageOpen');if(open){open.textContent='教程';open.dataset.tip='打开教程：价值、使用、扩展与实现分工';open.onclick=()=>dialog.showModal();}byId('usageClose').onclick=()=>dialog.close();dialog.classList.add('demo-tutorial');dialog.querySelectorAll('pre').forEach((pre,i)=>{let block=pre.closest('.prompt-block');if(!block){block=document.createElement('div');block.className='prompt-block';pre.before(block);block.append(pre);}if(!pre.id)pre.id='demo-code-'+i;let b=block.querySelector('button');if(!b){b=document.createElement('button');block.prepend(b);}b.className='prompt-copy';b.innerHTML=svg('copy');b.setAttribute('aria-label','复制代码');b.dataset.tip='复制代码';b.onclick=async()=>{const status=byId('usageCopyStatus');try{await navigator.clipboard.writeText(pre.textContent);if(status)status.textContent='已复制';b.dataset.tip='已复制';}catch{if(status)status.textContent='复制失败，请选择代码后手动复制';b.dataset.tip='复制失败，请手动复制';}if(active===b)show(b);};});}
 })();
+</script><style>:root {
+  --pto-aiv-core-bg: #343434;
+  --pto-aiv-core-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --pto-aiv-muted-panel-bg: rgba(164, 176, 189, 0.18);
+  --pto-aiv-muted-panel-border: rgba(164, 176, 189, 0.26);
+  --pto-aiv-muted-panel-border-soft: rgba(164, 176, 189, 0.22);
+  --pto-aiv-buffer-bg: rgba(77, 151, 255, 0.16);
+  --pto-aiv-buffer-border: rgba(77, 151, 255, 0.32);
+  --pto-aiv-panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --pto-aiv-label: #ffffff;
+  --pto-aiv-label-secondary: rgba(255, 255, 255, 0.92);
+  --pto-aiv-badge-border: rgba(255, 255, 255, 0.10);
+  --pto-aiv-badge-bg: rgba(255, 255, 255, 0.05);
+  --pto-aiv-badge-fg: rgba(255, 255, 255, 0.74);
+}
+
+:root[data-theme='light'] {
+  --pto-aiv-core-bg: #f8f8f8;
+  --pto-aiv-core-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --pto-aiv-muted-panel-bg: color-mix(in srgb, var(--surface-1) 72%, var(--surface-3));
+  --pto-aiv-muted-panel-border: var(--border-default);
+  --pto-aiv-muted-panel-border-soft: var(--border-subtle);
+  --pto-aiv-buffer-bg: color-mix(in srgb, var(--primary) 11%, var(--surface-1));
+  --pto-aiv-buffer-border: color-mix(in srgb, var(--primary) 28%, var(--border-default));
+  --pto-aiv-panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  --pto-aiv-label: var(--foreground);
+  --pto-aiv-label-secondary: var(--foreground-secondary);
+  --pto-aiv-badge-border: var(--comp-tag-border);
+  --pto-aiv-badge-bg: var(--comp-tag-bg);
+  --pto-aiv-badge-fg: var(--comp-tag-fg);
+}
+
+.pto-aiv-core-pattern-page {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.pto-aiv-core-pattern-main {
+  width: 100%;
+  padding: 28px 24px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pto-aiv-core-pattern-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.pto-aiv-core-pattern-subtitle {
+  margin: 0;
+  max-width: 980px;
+  color: var(--foreground-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.pto-aiv-core-pattern-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pto-aiv-core-pattern-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pto-aiv-badge-border);
+  background: var(--pto-aiv-badge-bg);
+  color: var(--pto-aiv-badge-fg);
+  font: 11px/1.2 var(--font-mono, ui-monospace, monospace);
+}
+
+.pto-aiv-core-pattern-stage {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.pto-aiv-core-pattern-variants {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pto-aiv-core-pattern-variant {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pto-aiv-core-pattern-variant-title {
+  margin: 0;
+  color: var(--foreground-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pto-aiv-core {
+  box-sizing: border-box;
+  width: 1000px;
+  max-width: 1000px;
+  padding: 24px 24px 28px;
+  border-radius: 30px;
+  background: var(--pto-aiv-core-bg);
+  box-shadow: var(--pto-aiv-core-shadow);
+  position: relative;
+}
+
+.pto-aiv-core.is-ascend910b {
+  width: 1080px;
+  max-width: 1080px;
+  padding: 34px 42px 48px;
+}
+
+.pto-aiv-core__title {
+  margin: 0 0 22px;
+  color: var(--pto-aiv-label);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pto-aiv-core__layout {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  position: relative;
+  z-index: 1;
+}
+
+.pto-aiv-core__layout--910 {
+  gap: 56px;
+  align-items: center;
+  justify-content: center;
+}
+
+.pto-aiv-core__layout > * {
+  flex: 0 0 auto;
+}
+
+.pto-aiv-core__cache-stack,
+.pto-aiv-core__center-stack,
+.pto-aiv-core__exec-stack,
+.pto-aiv-core__external-stack {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+}
+
+.pto-aiv-core__cache-stack {
+  gap: 28px;
+}
+
+.pto-aiv-core__center-stack {
+  gap: 20px;
+}
+
+.pto-aiv-core__exec-stack {
+  gap: 24px;
+}
+
+.pto-aiv-core__external-stack {
+  gap: 40px;
+  margin-left: -58px;
+  padding-top: 10px;
+}
+
+.pto-aiv-core__center-stack--910 {
+  gap: 44px;
+}
+
+.pto-aiv-core__scalar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.pto-aiv-core__instruction-slot {
+  flex: 0 0 auto;
+}
+
+.pto-aiv-core__instruction-slot:empty {
+  display: none;
+}
+
+.pto-aiv-core__cache,
+.pto-aiv-core__buffer,
+.pto-aiv-core__exec {
+  box-sizing: border-box;
+  padding: 14px 14px 12px;
+  border-radius: 18px;
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+}
+
+.pto-aiv-core__cache {
+  background: var(--pto-aiv-muted-panel-bg);
+  border: 1px solid var(--pto-aiv-muted-panel-border);
+  box-shadow: var(--pto-aiv-panel-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pto-aiv-core__cache-label,
+.pto-aiv-core__buffer-label,
+.pto-aiv-core__exec-label,
+.pto-aiv-core__buffer-capacity,
+.pto-aiv-core__scalar-label,
+.pto-aiv-core__vector-label {
+  font-size: 14px;
+}
+
+.pto-aiv-core__cache-label,
+.pto-aiv-core__exec-label,
+.pto-aiv-core__buffer-label {
+  color: var(--pto-aiv-label);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pto-aiv-core__scalar {
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: rgba(48, 139, 48, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+}
+
+.pto-aiv-core__scalar-label,
+.pto-aiv-core__vector-label {
+  color: #ffffff;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pto-aiv-core.is-ascend910b .pto-aiv-core__scalar {
+  border-radius: 4px;
+}
+
+.pto-aiv-core__buffer {
+  background: var(--pto-aiv-buffer-bg);
+  border: 1px solid var(--pto-aiv-buffer-border);
+  box-shadow: var(--pto-aiv-panel-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pto-aiv-core.is-ascend910b .pto-aiv-core__buffer {
+  border-radius: 16px;
+  background: rgba(88, 88, 88, 0.86);
+  border: 0;
+  padding: 16px 16px 18px;
+}
+
+:root[data-theme='light'] .pto-aiv-core.is-ascend910b .pto-aiv-core__buffer {
+  background: color-mix(in srgb, var(--primary) 11%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border-default));
+}
+
+.pto-aiv-core.is-ascend910b .pto-aiv-core__buffer-header {
+  justify-content: flex-start;
+}
+
+.pto-aiv-core.is-ascend910b .pto-aiv-core__buffer-label {
+  font-size: 20px;
+}
+
+.pto-aiv-core.is-ascend910b .pto-aiv-core__buffer-capacity:empty {
+  display: none;
+}
+
+.pto-aiv-core__buffer-header,
+.pto-aiv-core__exec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pto-aiv-core__buffer-capacity {
+  color: var(--pto-aiv-label-secondary);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.pto-aiv-core__simt-cache {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  margin: -2px 2px 0;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 34%, var(--border-default));
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface-1));
+  color: var(--foreground-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+.pto-aiv-core__exec {
+  background: var(--pto-aiv-muted-panel-bg);
+  border: 1px solid var(--pto-aiv-muted-panel-border-soft);
+  box-shadow: var(--pto-aiv-panel-highlight);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pto-aiv-core__exec-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pto-aiv-core__exec-label,
+.pto-aiv-core__vector-label {
+  line-height: 1.15;
+  text-align: center;
+}
+
+.pto-aiv-core__reg-file {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(192, 232, 255, 0.72);
+  background: #3d9bdf;
+  color: var(--foreground-inverse, #ffffff);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.pto-aiv-core__exec-chip.is-control {
+  background: #28c9a3;
+  color: #ffffff;
+}
+
+.pto-aiv-core__exec-chip.is-compute {
+  background: #28c9a3;
+  color: #ffffff;
+}
+
+.pto-aiv-core__vector {
+  box-sizing: border-box;
+  border-radius: 18px;
+  background: rgba(29, 192, 108, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+}
+
+.pto-aiv-core.is-ascend910b .pto-aiv-core__vector {
+  margin-top: 64px;
+  border-radius: 16px;
+}
+
+.pto-aiv-core__external-anchor {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  z-index: 4;
+}
+
+.pto-aiv-core__external-anchor.is-invisible {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pto-aiv-core__external-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #ffb414;
+  color: #111111;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pto-aiv-core__grid {
+  display: inline-grid;
+  grid-template-columns: repeat(var(--pto-aiv-grid-cols, 8), var(--pto-aiv-grid-cell-size, 12px));
+  grid-auto-rows: var(--pto-aiv-grid-cell-size, 12px);
+  gap: var(--pto-aiv-grid-gap, 1px);
+  width: max-content;
+  align-self: flex-start;
+}
+
+.pto-aiv-core.is-ascend950b [data-buffer-key='UB'] .pto-aiv-core__grid {
+  align-self: center;
+}
+
+.pto-aiv-core__cell {
+  display: block;
+  border-radius: 1px;
+}
+
+.pto-aiv-core__cell--memory {
+  background: #2d75df;
+  box-shadow: inset 0 0 0 1px rgba(192, 232, 255, 0.72);
+}
+
+.pto-aiv-core__cell--memory.is-band {
+  background: #2d75df;
+  box-shadow: inset 0 0 0 1px rgba(192, 232, 255, 0.72);
+}
+
+:root[data-theme='light'] .pto-aiv-core__cell--memory {
+  background: color-mix(in srgb, var(--primary) 28%, var(--surface-1));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 22%, var(--surface-1));
+}
+
+:root[data-theme='light'] .pto-aiv-core__cell--memory.is-band {
+  background: color-mix(in srgb, var(--primary) 28%, var(--surface-1));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 22%, var(--surface-1));
+}
+
+.pto-aiv-core__cell--cache {
+  background: #778190;
+  box-shadow: inset 0 0 0 1px rgba(239, 244, 249, 0.82);
+}
+
+.pto-aiv-core__cell--cache.is-band {
+  background: #7f8998;
+}
+
+:root[data-theme='light'] .pto-aiv-core__cell--cache {
+  background: color-mix(in srgb, var(--foreground-muted) 34%, var(--surface-1));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground-muted) 20%, var(--surface-1));
+}
+
+:root[data-theme='light'] .pto-aiv-core__cell--cache.is-band {
+  background: color-mix(in srgb, var(--foreground-muted) 38%, var(--surface-1));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground-muted) 22%, var(--surface-1));
+}
+
+.pto-aiv-core__cell.is-buffer-block {
+  background: color-mix(in srgb, var(--primary, #4d97ff) 76%, #2d75df);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--foreground, #ffffff) 82%, transparent),
+    0 0 8px color-mix(in srgb, var(--primary, #4d97ff) 42%, transparent);
+}
+
+.pto-aiv-core__cell.is-buffer-block-tone-output,
+.pto-aiv-core__cell.is-buffer-block-state-committed {
+  background: color-mix(in srgb, var(--success, #29c7a6) 78%, #2d75df);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--foreground, #ffffff) 82%, transparent),
+    0 0 8px color-mix(in srgb, var(--success, #29c7a6) 44%, transparent);
+}
+
+.pto-aiv-core__cell.is-buffer-block-tone-accumulator,
+.pto-aiv-core__cell.is-buffer-block-state-accumulating {
+  background: color-mix(in srgb, var(--warning, #ffcf59) 82%, #2d75df);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--background, #111111) 60%, transparent),
+    0 0 8px color-mix(in srgb, var(--warning, #ffcf59) 48%, transparent);
+}
+
+.pto-aiv-core__cell.is-buffer-block-state-avoided {
+  background: color-mix(in srgb, var(--foreground-muted, #a4b0bd) 56%, #2d75df);
+  opacity: 0.48;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground-muted, #a4b0bd) 58%, transparent);
+}
+
+:root[data-theme='light'] .pto-aiv-core__cell.is-buffer-block {
+  background: color-mix(in srgb, var(--primary) 64%, var(--surface-1));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--primary) 28%, white),
+    0 0 8px color-mix(in srgb, var(--primary) 24%, transparent);
+}
+
+.pto-aiv-core__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+.pto-aiv-core__route {
+  opacity: 0.92;
+}
+
+.pto-aiv-core__route-label {
+  paint-order: stroke;
+  stroke: var(--pto-aiv-core-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  font: 700 11px/1 var(--font-mono, ui-monospace, monospace);
+}
+
+html[data-embed-preview='true'] .pto-aiv-core-pattern-page {
+  height: auto;
+  min-height: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+html[data-embed-preview='true'] .pto-aiv-core-pattern-main {
+  padding: 0;
+  gap: 0;
+}
+
+html[data-embed-preview='true'] .pto-aiv-core-pattern-title,
+html[data-embed-preview='true'] .pto-aiv-core-pattern-subtitle,
+html[data-embed-preview='true'] .pto-aiv-core-pattern-meta {
+  display: none;
+}
+
+html[data-embed-preview='true'] .pto-aiv-core-pattern-stage {
+  overflow: visible;
+}
+
+#rangeBar{position:fixed;z-index:3;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;background:#252525f5;padding:5px;border-radius:30px;font:12px -apple-system,sans-serif;white-space:nowrap;color:#ccc;max-width:calc(100vw - 350px);overflow:auto}
+#rangeBar span{padding:0 10px}#rangeBar button{padding:6px 12px;min-height:32px;border-radius:20px;background:transparent;box-shadow:none;color:#ccc;border:0;font:12px -apple-system,sans-serif;cursor:pointer}
+#rangeBar button:hover{background:#373737}#rangeBar button[aria-pressed=true]{background:#eee;color:#111}#rangeBar button:focus-visible{outline:none;text-decoration:underline}
+.scene .core rect,.scene .cell rect{stroke:none!important}.scene .core.active rect,.scene .cell.selected rect{fill:#b1ef6b!important}.scene .core.active text,.scene .cell.selected text{fill:#101010!important}.scene .cell.related:not(.selected) rect{fill:#718d4f!important}.scene .cell.related:not(.selected) text{fill:#090909!important}
+.scene [role=button]:focus-visible text{text-decoration:underline}
+.attachment text{font:14px ui-monospace,monospace;fill:#ddd}
+.attachment .warn{fill:#ffc078}.attachment .dim{fill:#aaa}
+#coreMount .pto-aiv-core{box-shadow:none;padding:11px 14px;border-radius:12px;background:#303030}
+#coreMount .pto-aiv-core__title{margin:0 0 8px;font:14px ui-monospace,monospace;color:white}
+#coreMount .pto-aiv-core__buffer{padding:8px 12px;gap:7px;box-shadow:none;border:0;border-radius:8px}
+#coreMount .pto-aiv-core__buffer-label,#coreMount .pto-aiv-core__buffer-capacity{font:13px ui-monospace,monospace}
+#coreMount [data-buffer-block-state=selected]{background:#b1ef6b!important}
+#coreMount [data-buffer-block-state=padding]{background:#ffbd70!important}
+#coreMount .pto-aiv-core__cell{box-shadow:none;border:0}
+#coreMount [data-p]{cursor:pointer}#coreMount [data-p]:hover{background:white!important}
+#coreMount .pto-aiv-core__overlay{pointer-events:none}
+@media(max-width:950px){#rangeBar{bottom:76px;max-width:92vw}}
+
+#coreMount .pto-aiv-core{padding:14px 16px;background:#242526;max-width:1026px}
+#coreMount h2.pto-aiv-core__title{display:flex;align-items:center;gap:22px;margin-bottom:11px;font:550 16px ui-monospace,monospace}
+#coreMount h2 span,#coreMount h2 a{font:13px -apple-system,sans-serif;color:#bfc2c5}
+#coreMount h2 a{margin-left:auto}
+#coreMount .ubFlow{display:flex;align-items:stretch;gap:16px;position:relative;z-index:1}
+#coreMount .pto-aiv-core__buffer,.partition{gap:8px;padding:12px;border-radius:9px;justify-content:space-between}
+#coreMount [data-buffer-key=UB] .pto-aiv-core__cell:not(.is-buffer-block){background:#515969}
+#coreMount .pto-aiv-core__buffer-label,#coreMount .pto-aiv-core__buffer-capacity,.partition strong{font-size:15px;font-weight:520}
+#coreMount .pto-aiv-core__buffer-header{align-items:baseline}
+#coreMount .pto-aiv-core__grid{align-self:flex-start}
+#coreMount .partition{flex:1;background:#303234;font:14px ui-monospace,monospace;color:#eee;display:grid;grid-template-columns:auto auto;align-items:center}
+#coreMount .partition>span{justify-self:end;color:#ddd}
+#coreMount .allocSplit,.ubNote{display:flex;gap:6px;grid-column:1/-1;align-items:stretch}
+#coreMount .allocSplit>*{flex:1;min-height:49px;line-height:1.3;padding:6px 4px;text-align:center;white-space:nowrap;background:#46494d;color:#ddd;border-radius:6px}
+#coreMount .allocSplit button[aria-pressed=true]{background:#b1ef6b;color:#101010}
+#coreMount .allocSplit button:not(:disabled):hover{background:white;color:black}
+#coreMount .allocSplit button:disabled{opacity:.64}
+#coreMount .allocSplit small{display:block;font-size:11px;margin-top:3px}
+#coreMount .ubNote{font:13px ui-monospace,monospace;justify-content:space-between;color:#d0d4d6}
+#coreMount .padding{color:#ffc078}
+#coreMount .pto-aiv-core__overlay{display:none}
+.scene .wire,.scene .selected-wire{stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.scene .wire{stroke:#757c70}
+.scene .selected-wire{stroke:#b1ef6b;stroke-width:1.8}
+.scene .stage-link rect{stroke:none;fill:#303132}
+.scene .candidate,.scene .candidate-label{display:none}
+
+.attachment text.metric{fill:#ffbd70;font:500 32px ui-monospace,monospace}
+.attachment .wire,.attachment .selected-wire{fill:none}
+#coreMount .pto-aiv-core__buffer{flex-shrink:0}
+#coreMount .pto-aiv-core__buffer-capacity{color:#f6f6f6}
+#coreMount .pto-aiv-core__buffer-label{font-weight:600}
+.attachment g[role=button]:hover rect,.attachment g[role=button]:focus-visible rect{filter:brightness(1.25)}
+.attachment g[role=button]:focus-visible text{text-decoration:underline}
+#coreMount [data-p]:focus-visible{background:#fff!important;outline:none}
+
+#coreMount button.whyUB{background:#38557a;color:#fff;min-height:22px;padding:3px 8px;font:13px ui-monospace,monospace;border-radius:18px;cursor:pointer;white-space:nowrap}
+#coreMount button.whyUB:hover{background:#eee;color:#111}
+#coreMount .ubNote{align-items:center}
+#coreMount .ubCaption{color:#ddd;font:14px ui-monospace,monospace;text-align:center;margin-top:9px}
+#allocationEvidence{width:min(510px,92vw);padding:24px;border:none;border-radius:20px;background:#252629;color:#eee;font:14px/1.6 -apple-system,sans-serif;margin:auto}
+#allocationEvidence::backdrop{background:#0009}
+#allocationEvidence header,#allocationEvidence div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#allocationEvidence strong{font-size:18px}#allocationEvidence p{color:#bbb;line-height:1.8}
+#allocationEvidence div{margin:5px 0;background:#1b1c1e;padding:8px 12px;border-radius:6px}
+#allocationEvidence a{color:#add9ff}#allocationEvidence button{background:#38393b;border-radius:28px;padding:5px 15px}
+#allocationEvidence code{color:#b1ef6b}
+
+
+#coreMount .is-memory-310b.pto-aiv-core{padding:9px 14px}
+#coreMount .is-memory-310b .pto-aiv-core__buffer{padding:7px 12px;gap:5px}
+#coreMount .is-memory-310b h2.pto-aiv-core__title{margin-bottom:7px}
+#coreMount .ubCaption{margin-top:5px;line-height:18px}
+
+
+#liveChecks{margin:10px 0 14px}
+#liveChecks nav{display:flex;gap:6px;margin-bottom:12px}
+#liveChecks button{border:0;box-shadow:none;font:13px -apple-system,sans-serif;text-align:left;color:#eee;min-height:30px}
+#liveChecks nav button{border-radius:20px;padding:6px 13px;background:#343434}
+#liveChecks nav button[aria-pressed=true]{background:#eee;color:#111}
+#liveChecks h3{font:12px ui-monospace,monospace;color:#ccc;margin:10px 0}
+#liveChecks>button{width:100%;display:grid;grid-template-columns:1fr auto;gap:6px;background:#ffffff0c;padding:10px 11px;margin-bottom:4px;border-radius:9px;opacity:1}
+#liveChecks>button:disabled{cursor:default}
+#liveChecks>button:not(:disabled):hover{background:#ffffff1c}
+#liveChecks small,#liveChecks em,#liveChecks p{color:#bbb;font:11px/1.45 -apple-system,sans-serif}
+#liveChecks small{grid-column:1/-1;font-size:12px}
+#liveChecks button[data-check] em{color:#c1e799}
+#liveChecks p{margin:9px 0}
+</style><script data-range>(function registerPtoAivCorePattern(global) {
+  'use strict';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const ROUTE_COLORS = {
+    memory: '#4d97ff',
+    compute: '#29c7a6',
+    cache: '#a4b0bd',
+    control: '#ff9a54',
+    transport: '#ffb414',
+  };
+
+  const PRESETS = {
+    aivOfficialV1: {
+      id: 'aivOfficialV1',
+      name: 'AIV Core Object',
+      title: 'AIV',
+      routes: [
+        { from: 'cache:DCache', to: 'buffer:UB', color: 'cache', style: 'elbow-h', fromSide: 'right', toSide: 'left', toBias: 0.60 },
+        { from: 'cache:ND-DMA Cache', to: 'buffer:UB', color: 'cache', style: 'elbow-h', fromSide: 'right', toSide: 'bottom', fromBias: 0.50, toBias: 0.34, offset: -8 },
+        { from: 'cache:ICache', to: 'exec:SIMT', color: 'cache', style: 'elbow-h', fromSide: 'right', toSide: 'top', fromBias: 0.38, toBias: 0.14, dashArray: '4 3', offset: -12 },
+        { from: 'cache:ICache', to: 'exec:SIMD', color: 'cache', style: 'elbow-h', fromSide: 'right', toSide: 'top', fromBias: 0.62, toBias: 0.14, dashArray: '4 3', offset: -12 },
+        { from: 'scalar:Scalar', to: 'exec:SIMT', color: 'control', style: 'elbow-h', fromSide: 'right', toSide: 'top', fromBias: 0.5, toBias: 0.26 },
+        { from: 'scalar:Scalar', to: 'exec:SIMD', color: 'control', style: 'elbow-h', fromSide: 'right', toSide: 'top', fromBias: 0.5, toBias: 0.72 },
+        { from: 'buffer:UB', to: 'exec:SIMT', color: 'memory', style: 'elbow-h', fromSide: 'right', toSide: 'left', fromBias: 0.38, toBias: 0.82, dashArray: '6 4', offset: 14 },
+        { from: 'buffer:UB', to: 'exec:SIMD', color: 'memory', style: 'horizontal', fromSide: 'right', toSide: 'left', fromBias: 0.58, toBias: 0.50 },
+        { from: 'exec:SIMD', to: 'buffer:UB', color: 'compute', style: 'horizontal', fromSide: 'left', toSide: 'right', fromBias: 0.64, toBias: 0.68, dashArray: '5 3' },
+        { from: 'exec:SIMT', to: 'vector:Vector', color: 'memory', style: 'horizontal', fromSide: 'right', toSide: 'left', fromBias: 0.46, toBias: 0.28 },
+        { from: 'vector:Vector', to: 'exec:SIMT', color: 'compute', style: 'horizontal', fromSide: 'left', toSide: 'right', fromBias: 0.38, toBias: 0.62, dashArray: '5 3' },
+        { from: 'exec:SIMD', to: 'vector:Vector', color: 'memory', style: 'horizontal', fromSide: 'right', toSide: 'left', fromBias: 0.42, toBias: 0.68 },
+        { from: 'vector:Vector', to: 'exec:SIMD', color: 'compute', style: 'horizontal', fromSide: 'left', toSide: 'right', fromBias: 0.78, toBias: 0.58, dashArray: '5 3' }
+      ],
+      layout: {
+        kind: 'group',
+        className: 'pto-aiv-core__layout',
+        children: [
+          {
+            kind: 'group',
+            className: 'pto-aiv-core__cache-stack',
+            children: [
+              {
+                kind: 'cache',
+                label: 'DCache',
+                grid: { rows: 4, cols: 12, cellSize: 12, gap: 1 }
+              },
+              {
+                kind: 'cache',
+                label: 'ICache',
+                grid: { rows: 4, cols: 12, cellSize: 12, gap: 1 }
+              },
+              {
+                kind: 'cache',
+                label: 'ND-DMA Cache',
+                grid: { rows: 3, cols: 10, cellSize: 12, gap: 1 }
+              }
+            ]
+          },
+          {
+            kind: 'group',
+            className: 'pto-aiv-core__center-stack',
+            children: [
+              {
+                kind: 'group',
+                className: 'pto-aiv-core__scalar-row',
+                children: [
+                  {
+                    kind: 'scalar',
+                    label: 'Scalar',
+                    frame: { width: 286, height: 72 }
+                  },
+                  {
+                    kind: 'instruction-slot'
+                  }
+                ]
+              },
+              {
+                kind: 'buffer',
+                key: 'UB',
+                label: 'UB',
+                capacity: '256 KB',
+                simtCacheLabel: 'SIMT DCache',
+                frame: { width: 286 },
+                grid: { rows: 4, cols: 16, cellSize: 10, gap: 1, unitKb: 4 }
+              }
+            ]
+          },
+          {
+            kind: 'group',
+            className: 'pto-aiv-core__exec-stack',
+            children: [
+              {
+                kind: 'exec',
+                key: 'SIMT',
+                label: 'SIMT',
+                chipLabel: 'Warp Scheduler',
+                chipTone: 'control',
+                registerLabel: 'SIMT Register File',
+                frame: { width: 196, height: 100 }
+              },
+              {
+                kind: 'exec',
+                key: 'SIMD',
+                label: 'SIMD',
+                chipLabel: 'Aux Scalar',
+                chipTone: 'compute',
+                registerLabel: 'Vector Register File',
+                frame: { width: 196, height: 118 }
+              }
+            ]
+          },
+          {
+            kind: 'vector',
+            key: 'Vector',
+            label: 'Vector',
+            frame: { width: 112, height: 218 }
+          }
+        ]
+      }
+    }
+  };
+
+  PRESETS.ascend950b = {
+    ...PRESETS.aivOfficialV1,
+    id: 'ascend950b',
+    name: 'AIV Core Object (950B)',
+    variant: 'ascend950b',
+  };
+
+  PRESETS.ascend910b = {
+    id: 'ascend910b',
+    name: 'AIV Core Object (910B)',
+    title: 'AIV',
+    variant: 'ascend910b',
+    frame: { width: 1080 },
+    routes: [
+      { from: 'scalar:Scalar', to: 'buffer:UB', color: 'transport', style: 'straight', fromSide: 'bottom', toSide: 'top', fromBias: 0.5, toBias: 0.5, strokeWidth: '2.0' },
+      { from: 'buffer:UB', to: 'scalar:Scalar', color: 'transport', style: 'straight', fromSide: 'top', toSide: 'bottom', fromBias: 0.5, toBias: 0.5, strokeWidth: '2.0' },
+      { from: 'buffer:UB', to: 'vector:Vector', color: 'transport', style: 'horizontal', fromSide: 'right', toSide: 'left', fromBias: 0.50, toBias: 0.50, strokeWidth: '2.2' },
+      { from: 'vector:Vector', to: 'buffer:UB', color: 'transport', style: 'horizontal', fromSide: 'left', toSide: 'right', fromBias: 0.50, toBias: 0.50, strokeWidth: '2.2' },
+    ],
+    layout: {
+      kind: 'group',
+      className: 'pto-aiv-core__layout pto-aiv-core__layout--910',
+      children: [
+        {
+          kind: 'group',
+          className: 'pto-aiv-core__center-stack pto-aiv-core__center-stack--910',
+          children: [
+            { kind: 'scalar', label: 'Scalar', frame: { width: 424, height: 44 } },
+            {
+              kind: 'buffer',
+              key: 'UB',
+              label: 'UB',
+              capacity: '',
+              frame: { width: 424 },
+              grid: { rows: 8, cols: 32, cellSize: 10, gap: 2 },
+            },
+          ],
+        },
+        { kind: 'vector', label: 'Vector', frame: { width: 212, height: 212 } },
+      ],
+    },
+  };
+
+  PRESETS.aivOfficialV1 = PRESETS.ascend950b;
+  PRESETS.aivLegacyV1 = PRESETS.ascend910b;
+
+  function resolvePreset(presetOrKey) {
+    if (typeof presetOrKey === 'string') return PRESETS[presetOrKey] || null;
+    return presetOrKey || null;
+  }
+
+  function node(tagName, className, textContent) {
+    const el = document.createElement(tagName);
+    if (className) el.className = className;
+    if (textContent !== undefined) el.textContent = textContent;
+    return el;
+  }
+
+  function svgNode(tagName, attrs) {
+    const el = document.createElementNS(SVG_NS, tagName);
+    Object.entries(attrs || {}).forEach(([key, value]) => {
+      el.setAttribute(key, value);
+    });
+    return el;
+  }
+
+  function attrValue(value) {
+    return String(value || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
+
+  function classToken(value) {
+    return String(value || '')
+      .trim()
+      .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+      .replace(/[^a-zA-Z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .toLowerCase();
+  }
+
+  function applyFrameStyle(el, frame) {
+    if (!frame) return;
+    if (frame.width != null) el.style.width = `${frame.width}px`;
+    if (frame.height != null) el.style.height = `${frame.height}px`;
+    if (frame.minWidth != null) el.style.minWidth = `${frame.minWidth}px`;
+    if (frame.minHeight != null) el.style.minHeight = `${frame.minHeight}px`;
+  }
+
+  function gridContentWidth(gridConfig) {
+    const cols = Math.max(1, Number(gridConfig?.cols || 8));
+    const cellSize = Number(gridConfig?.cellSize || 12);
+    const gap = Number(gridConfig?.gap || 1);
+    return cols * cellSize + Math.max(0, cols - 1) * gap;
+  }
+
+  function buildGrid(gridConfig, tone) {
+    const grid = node('div', `pto-aiv-core__grid pto-aiv-core__grid--${tone}`);
+    const rows = Math.max(1, Number(gridConfig?.rows || 4));
+    const cols = Math.max(1, Number(gridConfig?.cols || 8));
+    const cellSize = Number(gridConfig?.cellSize || 12);
+    const gap = Number(gridConfig?.gap || 1);
+    const band = gridConfig?.band || null;
+    const unitKb = Number(gridConfig?.unitKb || 0);
+
+    grid.style.setProperty('--pto-aiv-grid-cols', String(cols));
+    grid.style.setProperty('--pto-aiv-grid-cell-size', `${cellSize}px`);
+    grid.style.setProperty('--pto-aiv-grid-gap', `${gap}px`);
+    if (unitKb > 0) {
+      grid.dataset.capacityUnitKb = String(unitKb);
+      grid.setAttribute('aria-label', `${rows * cols} capacity cells, ${unitKb} KB per cell`);
+    }
+
+    for (let rowIndex = 0; rowIndex < rows; rowIndex += 1) {
+      for (let colIndex = 0; colIndex < cols; colIndex += 1) {
+        const cell = node('span', `pto-aiv-core__cell pto-aiv-core__cell--${tone}`);
+        cell.dataset.bufferCellIndex = String(rowIndex * cols + colIndex);
+        if (unitKb > 0) cell.title = `${unitKb} KB capacity unit`;
+        if (band && colIndex >= band.from && colIndex <= band.to) {
+          cell.classList.add('is-band');
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    return grid;
+  }
+
+  function buildBankGrid(bankGridConfig, tone) {
+    const groups = Math.max(1, Number(bankGridConfig?.groups || 8));
+    const banksPerGroup = Math.max(1, Number(bankGridConfig?.banksPerGroup || 2));
+    const bankSize = bankGridConfig?.bankSize || '16 KB';
+    const grid = node('div', `pto-aiv-core__bank-grid pto-aiv-core__bank-grid--${tone}`);
+    grid.style.setProperty('--pto-aiv-bank-groups', String(groups));
+    grid.setAttribute('aria-label', `${groups} bank groups, ${banksPerGroup} banks per group, ${bankSize} per bank`);
+
+    for (let groupIndex = 0; groupIndex < groups; groupIndex += 1) {
+      const group = node('span', 'pto-aiv-core__bank-group');
+      group.title = `Bank Group ${groupIndex}: ${banksPerGroup} × ${bankSize}`;
+      for (let bankIndex = 0; bankIndex < banksPerGroup; bankIndex += 1) {
+        const cell = node('span', `pto-aiv-core__cell pto-aiv-core__cell--${tone}`);
+        cell.dataset.bufferCellIndex = String(groupIndex * banksPerGroup + bankIndex);
+        cell.setAttribute('aria-label', `Bank Group ${groupIndex}, Bank ${bankIndex}, ${bankSize}`);
+        group.appendChild(cell);
+      }
+      grid.appendChild(group);
+    }
+
+    const caption = node('span', 'pto-aiv-core__bank-caption', `${groups} groups × ${banksPerGroup} banks × ${bankSize}`);
+    const wrapper = node('div', 'pto-aiv-core__bank-structure');
+    wrapper.appendChild(grid);
+    wrapper.appendChild(caption);
+    return wrapper;
+  }
+
+  function buildCache(cacheConfig) {
+    const card = node('section', 'pto-aiv-core__cache');
+    card.dataset.aivNode = `cache:${cacheConfig.label || 'Cache'}`;
+    const width = gridContentWidth(cacheConfig.grid) + 28;
+    card.style.width = `${width}px`;
+    applyFrameStyle(card, cacheConfig.frame);
+    card.appendChild(node('span', 'pto-aiv-core__cache-label', cacheConfig.label || 'Cache'));
+    if (cacheConfig.detail) {
+      card.appendChild(node('span', 'pto-aiv-core__cache-detail', cacheConfig.detail));
+    }
+    if (cacheConfig.showGrid !== false) {
+      card.appendChild(buildGrid(cacheConfig.grid, 'cache'));
+    }
+    return card;
+  }
+
+  function buildScalarBar(scalarConfig) {
+    const bar = node('section', 'pto-aiv-core__scalar');
+    bar.dataset.aivNode = `scalar:${scalarConfig.label || 'Scalar'}`;
+    applyFrameStyle(bar, scalarConfig.frame);
+    bar.appendChild(node('span', 'pto-aiv-core__scalar-label', scalarConfig.label || 'Scalar'));
+    return bar;
+  }
+
+  function buildBuffer(bufferConfig) {
+    const card = node('section', 'pto-aiv-core__buffer');
+    card.dataset.bufferKey = bufferConfig.key || bufferConfig.label || '';
+    card.dataset.aivNode = `buffer:${bufferConfig.key || bufferConfig.label || ''}`;
+
+    const header = node('header', 'pto-aiv-core__buffer-header');
+    header.appendChild(node('span', 'pto-aiv-core__buffer-label', bufferConfig.label || ''));
+    if (Array.isArray(bufferConfig.capacityLines)) {
+      const capacity = node('span', 'pto-aiv-core__buffer-capacity pto-aiv-core__buffer-capacity--stacked');
+      bufferConfig.capacityLines.forEach((line) => capacity.appendChild(node('span', '', line)));
+      header.appendChild(capacity);
+    } else {
+      header.appendChild(node('span', 'pto-aiv-core__buffer-capacity', bufferConfig.capacity || ''));
+    }
+    const width = gridContentWidth(bufferConfig.grid) + 28;
+    card.style.width = `${width}px`;
+    applyFrameStyle(card, bufferConfig.frame);
+    card.appendChild(header);
+    if (bufferConfig.simtCache) {
+      const simtCache = node('section', 'pto-aiv-core__simt-cache pto-aiv-core__simt-cache--range');
+      simtCache.dataset.aivNode = `cache:${bufferConfig.simtCache.key || 'SIMT DCache'}`;
+      const head = node('span', 'pto-aiv-core__simt-cache-head');
+      head.appendChild(node('span', '', bufferConfig.simtCache.label || 'SIMT DCache'));
+      head.appendChild(node('strong', '', bufferConfig.simtCache.range || ''));
+      simtCache.appendChild(head);
+      if (bufferConfig.simtCache.range) {
+        const track = node('span', 'pto-aiv-core__simt-cache-track');
+        const range = node('span', 'pto-aiv-core__simt-cache-range');
+        range.style.width = `${Math.max(0, Math.min(100, Number(bufferConfig.simtCache.maxPercent || 50)))}%`;
+        const marker = node('span', 'pto-aiv-core__simt-cache-min-marker');
+        marker.style.left = `${Math.max(0, Math.min(100, Number(bufferConfig.simtCache.minPercent || 12.5)))}%`;
+        track.appendChild(range);
+        track.appendChild(marker);
+        simtCache.appendChild(track);
+      }
+      if (bufferConfig.simtCache.detail) {
+        simtCache.appendChild(node('span', 'pto-aiv-core__simt-cache-detail', bufferConfig.simtCache.detail));
+      }
+      card.appendChild(simtCache);
+    } else if (bufferConfig.simtCacheLabel) {
+      card.appendChild(node('span', 'pto-aiv-core__simt-cache', bufferConfig.simtCacheLabel));
+    }
+    if (bufferConfig.showGrid !== false) {
+      card.appendChild(bufferConfig.bankGrid
+        ? buildBankGrid(bufferConfig.bankGrid, 'memory')
+        : buildGrid(bufferConfig.grid, 'memory'));
+    }
+
+    return card;
+  }
+
+  function buildExecCard(execConfig) {
+    const card = node('section', 'pto-aiv-core__exec');
+    card.dataset.aivNode = `exec:${execConfig.key || execConfig.label || 'Exec'}`;
+    card.classList.add(`is-${String(execConfig.key || execConfig.label || 'exec').toLowerCase()}`);
+
+    const header = node('header', 'pto-aiv-core__exec-header');
+    header.appendChild(node('span', 'pto-aiv-core__exec-label', execConfig.label || 'Exec'));
+    if (execConfig.chipLabel) {
+      const chip = node('span', `pto-aiv-core__exec-chip is-${execConfig.chipTone || 'control'}`, execConfig.chipLabel);
+      if (execConfig.chipNode) chip.dataset.aivNode = execConfig.chipNode;
+      header.appendChild(chip);
+    }
+    const width = gridContentWidth(execConfig.grid) + 28;
+    card.style.width = `${width}px`;
+    applyFrameStyle(card, execConfig.frame);
+    card.appendChild(header);
+    if (execConfig.registerLabel) {
+      const regFile = node('span', 'pto-aiv-core__reg-file', execConfig.registerLabel);
+      if (execConfig.registerNode) regFile.dataset.aivNode = execConfig.registerNode;
+      card.appendChild(regFile);
+    } else {
+      card.appendChild(buildGrid(execConfig.grid, 'memory'));
+    }
+    return card;
+  }
+
+  function buildVector(vectorConfig) {
+    const card = node('section', 'pto-aiv-core__vector');
+    card.dataset.aivNode = `vector:${vectorConfig.key || vectorConfig.label || 'Vector'}`;
+    applyFrameStyle(card, vectorConfig.frame);
+    card.appendChild(node('span', 'pto-aiv-core__vector-label', vectorConfig.label || 'Vector'));
+    return card;
+  }
+
+  function buildUnit(unitConfig) {
+    const kind = unitConfig.nodeKind || unitConfig.kind || 'unit';
+    const card = node('section', `pto-aiv-core__unit is-${classToken(unitConfig.tone || kind)}`);
+    card.dataset.aivNode = `${kind}:${unitConfig.key || unitConfig.label || 'Unit'}`;
+    applyFrameStyle(card, unitConfig.frame);
+    card.appendChild(node('span', 'pto-aiv-core__unit-label', unitConfig.label || 'Unit'));
+    if (unitConfig.detail) {
+      card.appendChild(node('span', 'pto-aiv-core__unit-detail', unitConfig.detail));
+    }
+    return card;
+  }
+
+  function buildQueueCluster(clusterConfig) {
+    const cluster = node('section', 'pto-aiv-core__queue-cluster');
+    cluster.dataset.aivNode = `dispatch:${clusterConfig.key || clusterConfig.label || 'Dispatch'}`;
+    applyFrameStyle(cluster, clusterConfig.frame);
+    cluster.appendChild(node('span', 'pto-aiv-core__queue-cluster-label', clusterConfig.label || 'Dispatch / Instruction Queues'));
+
+    const list = node('div', 'pto-aiv-core__queue-list');
+    (clusterConfig.items || []).forEach((item) => {
+      const queue = node('span', 'pto-aiv-core__queue', item.label || item.key || 'Queue');
+      queue.dataset.aivNode = `queue:${item.key || item.label || 'Queue'}`;
+      list.appendChild(queue);
+    });
+    cluster.appendChild(list);
+    return cluster;
+  }
+
+  function buildExternalAnchor(anchorConfig) {
+    const anchor = node('span', 'pto-aiv-core__external-anchor');
+    anchor.dataset.aivNode = `external:${anchorConfig.key || anchorConfig.label || 'anchor'}`;
+    applyFrameStyle(anchor, anchorConfig.frame);
+    if (anchorConfig.label) {
+      anchor.classList.add('has-label');
+      anchor.appendChild(node('span', 'pto-aiv-core__external-pill', anchorConfig.label));
+    } else {
+      anchor.classList.add('is-invisible');
+      anchor.setAttribute('aria-hidden', 'true');
+    }
+    return anchor;
+  }
+
+  function buildInstructionSlot() {
+    const slot = node('div', 'pto-aiv-core__instruction-slot');
+    slot.setAttribute('aria-hidden', 'true');
+    return slot;
+  }
+
+  const COLUMN_SELECTOR = '.pto-aiv-core__cache-stack, .pto-aiv-core__center-stack, .pto-aiv-core__exec-stack, .pto-aiv-core__external-stack, .pto-aiv-core__vector-stack';
+
+  function resolveLaneX(root, fromEl, toEl) {
+    const rootRect = root.getBoundingClientRect();
+    const fromColumn = fromEl.closest(COLUMN_SELECTOR) || fromEl;
+    const toColumn = toEl.closest(COLUMN_SELECTOR) || toEl;
+    if (fromColumn === toColumn) return null;
+    const fromRight = fromColumn.getBoundingClientRect().right - rootRect.left;
+    const toLeft = toColumn.getBoundingClientRect().left - rootRect.left;
+    if (fromRight < toLeft) return (fromRight + toLeft) / 2;
+    const fromLeft = fromColumn.getBoundingClientRect().left - rootRect.left;
+    const toRight = toColumn.getBoundingClientRect().right - rootRect.left;
+    if (toRight < fromLeft) return (toRight + fromLeft) / 2;
+    return null;
+  }
+
+  function edgePoint(root, nodeEl, side, bias) {
+    const rootRect = root.getBoundingClientRect();
+    const rect = nodeEl.getBoundingClientRect();
+    const cx = rect.left - rootRect.left + rect.width / 2;
+    const cy = rect.top - rootRect.top + rect.height / 2;
+    const biasRatio = Math.max(0, Math.min(1, Number.isFinite(bias) ? bias : 0.5));
+    const xAtBias = rect.left - rootRect.left + rect.width * biasRatio;
+    const yAtBias = rect.top - rootRect.top + rect.height * biasRatio;
+    if (side === 'left') return { x: rect.left - rootRect.left, y: yAtBias };
+    if (side === 'right') return { x: rect.right - rootRect.left, y: yAtBias };
+    if (side === 'top') return { x: xAtBias, y: rect.top - rootRect.top };
+    if (side === 'bottom') return { x: xAtBias, y: rect.bottom - rootRect.top };
+    return { x: cx, y: cy };
+  }
+
+  function routePath(fromPoint, toPoint, route, laneX, corridorY) {
+    if (route.style === 'horizontal') {
+      return `M ${fromPoint.x} ${fromPoint.y} L ${toPoint.x} ${fromPoint.y}`;
+    }
+
+    if (route.style === 'straight') {
+      if (Math.abs(fromPoint.y - toPoint.y) < 0.5 || Math.abs(fromPoint.x - toPoint.x) < 0.5) {
+        return `M ${fromPoint.x} ${fromPoint.y} L ${toPoint.x} ${toPoint.y}`;
+      }
+      return `M ${fromPoint.x} ${fromPoint.y} L ${toPoint.x} ${fromPoint.y} L ${toPoint.x} ${toPoint.y}`;
+    }
+
+    if (route.style === 'elbow-v') {
+      const midY = fromPoint.y + (toPoint.y - fromPoint.y) / 2;
+      return `M ${fromPoint.x} ${fromPoint.y} L ${fromPoint.x} ${midY} L ${toPoint.x} ${midY} L ${toPoint.x} ${toPoint.y}`;
+    }
+
+    const offset = Number.isFinite(route.offset) ? route.offset : 0;
+
+    if (route.style === 'detour' && Number.isFinite(corridorY)) {
+      const riseX = toPoint.x - 20 + offset;
+      return `M ${fromPoint.x} ${fromPoint.y} L ${fromPoint.x} ${corridorY} L ${riseX} ${corridorY} L ${riseX} ${toPoint.y} L ${toPoint.x} ${toPoint.y}`;
+    }
+
+    const toSide = route.toSide || 'left';
+    if (toSide === 'top' || toSide === 'bottom') {
+      const apexY = toSide === 'top' ? toPoint.y - 14 : toPoint.y + 14;
+      const exitX = fromPoint.x + (fromPoint.x < toPoint.x ? 14 : -14);
+      return `M ${fromPoint.x} ${fromPoint.y} L ${exitX} ${fromPoint.y} L ${exitX} ${apexY} L ${toPoint.x} ${apexY} L ${toPoint.x} ${toPoint.y}`;
+    }
+
+    const midX = (Number.isFinite(laneX) ? laneX : fromPoint.x + (toPoint.x - fromPoint.x) / 2) + offset;
+    return `M ${fromPoint.x} ${fromPoint.y} L ${midX} ${fromPoint.y} L ${midX} ${toPoint.y} L ${toPoint.x} ${toPoint.y}`;
+  }
+
+  function createOverlay(stage, preset) {
+    const svg = svgNode('svg', { class: 'pto-aiv-core__overlay', viewBox: '0 0 10 10', preserveAspectRatio: 'none' });
+    const defs = svgNode('defs');
+    Object.entries(ROUTE_COLORS).forEach(([key, color]) => {
+      const marker = svgNode('marker', {
+        id: `pto-aiv-arrow-${key}`,
+        markerUnits: 'userSpaceOnUse',
+        markerWidth: '5.5',
+        markerHeight: '5.5',
+        refX: '5',
+        refY: '2.75',
+        orient: 'auto',
+      });
+      marker.appendChild(svgNode('path', {
+        d: 'M1,1 L5,2.75 L1,4.5',
+        fill: 'none',
+        stroke: color,
+        'stroke-width': '1.1',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      }));
+      defs.appendChild(marker);
+    });
+    svg.appendChild(defs);
+
+    const routeEls = (preset.routes || []).map((route) => {
+      const path = svgNode('path', {
+        class: 'pto-aiv-core__route',
+        fill: 'none',
+        'stroke-width': route.strokeWidth || '1.5',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'data-aiv-route-from': route.from,
+        'data-aiv-route-to': route.to,
+        'data-aiv-route-color': route.color || 'memory',
+      });
+      svg.appendChild(path);
+      const label = route.label
+        ? svgNode('text', {
+          class: 'pto-aiv-core__route-label',
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central',
+        })
+        : null;
+      if (label) {
+        label.textContent = route.label;
+        svg.appendChild(label);
+      }
+      return { route, path, label };
+    });
+
+    stage.appendChild(svg);
+
+    function update() {
+      const rect = stage.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${Math.max(1, rect.width)} ${Math.max(1, rect.height)}`);
+
+      const stageRect = stage.getBoundingClientRect();
+      const centerStack = stage.querySelector('.pto-aiv-core__center-stack');
+      const centerBottom = centerStack
+        ? centerStack.getBoundingClientRect().bottom - stageRect.top
+        : null;
+
+      routeEls.forEach(({ route, path, label }) => {
+        const fromEl = stage.querySelector(`[data-aiv-node="${route.from}"]`);
+        const toEl = stage.querySelector(`[data-aiv-node="${route.to}"]`);
+        if (!fromEl || !toEl) return;
+
+        const fromPoint = edgePoint(stage, fromEl, route.fromSide || 'right', route.fromBias);
+        const toPoint = edgePoint(stage, toEl, route.toSide || 'left', route.toBias);
+        const laneX = resolveLaneX(stage, fromEl, toEl);
+        const corridorY = route.corridor === 'below-center' && Number.isFinite(centerBottom)
+          ? centerBottom + 14 + (Number.isFinite(route.corridorOffset) ? route.corridorOffset : 0)
+          : null;
+        const color = ROUTE_COLORS[route.color] || ROUTE_COLORS.memory;
+
+        path.setAttribute('d', routePath(fromPoint, toPoint, route, laneX, corridorY));
+        path.setAttribute('stroke', color);
+        path.setAttribute('marker-end', `url(#pto-aiv-arrow-${route.color || 'memory'})`);
+        if (route.dashArray) {
+          path.setAttribute('stroke-dasharray', route.dashArray);
+        } else {
+          path.removeAttribute('stroke-dasharray');
+        }
+        if (label) {
+          const labelRatio = Math.max(0.1, Math.min(0.9, Number(route.labelPosition ?? 0.5)));
+          const point = path.getPointAtLength(path.getTotalLength() * labelRatio);
+          label.setAttribute('x', point.x + Number(route.labelDx || 0));
+          label.setAttribute('y', point.y - 7 + Number(route.labelDy || 0));
+          label.setAttribute('fill', color);
+        }
+      });
+    }
+
+    const resizeObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver(update)
+      : null;
+    resizeObserver?.observe(stage);
+    stage.querySelectorAll('[data-aiv-node]').forEach((el) => resizeObserver?.observe(el));
+    requestAnimationFrame(() => requestAnimationFrame(update));
+    if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+      document.fonts.ready.then(update);
+    }
+
+    return {
+      svg,
+      update,
+      destroy() {
+        resizeObserver?.disconnect();
+        svg.remove();
+      },
+    };
+  }
+
+  function buildGroup(groupConfig) {
+    const group = node('div', groupConfig.className || '');
+    (groupConfig.children || []).forEach((child) => group.appendChild(buildColumn(child)));
+    return group;
+  }
+
+  function buildColumn(columnConfig) {
+    if (columnConfig.kind === 'cache') return buildCache(columnConfig);
+    if (columnConfig.kind === 'scalar') return buildScalarBar(columnConfig);
+    if (columnConfig.kind === 'buffer') return buildBuffer(columnConfig);
+    if (columnConfig.kind === 'exec') return buildExecCard(columnConfig);
+    if (columnConfig.kind === 'vector') return buildVector(columnConfig);
+    if (columnConfig.kind === 'unit') return buildUnit(columnConfig);
+    if (columnConfig.kind === 'queue-cluster') return buildQueueCluster(columnConfig);
+    if (columnConfig.kind === 'external-anchor') return buildExternalAnchor(columnConfig);
+    if (columnConfig.kind === 'instruction-slot') return buildInstructionSlot(columnConfig);
+    if (columnConfig.kind === 'group') return buildGroup(columnConfig);
+    return node('div', '', '');
+  }
+
+  function rootFor(container) {
+    return container?.querySelector?.('.pto-aiv-core') || container || null;
+  }
+
+  function clearBufferBlocks(container) {
+    const root = container || null;
+    if (!root) return null;
+    const scopes = root.matches?.('.pto-aiv-core')
+      ? [root]
+      : Array.from(root.querySelectorAll?.('.pto-aiv-core') || []);
+    const targets = scopes.length ? scopes : [root];
+    targets.forEach((scope) => scope.querySelectorAll('.pto-aiv-core__cell[data-buffer-block-label]').forEach((cell) => {
+      Array.from(cell.classList)
+        .filter((className) => className === 'is-buffer-block' || className.startsWith('is-buffer-block-'))
+        .forEach((className) => cell.classList.remove(className));
+      delete cell.dataset.bufferBlockLabel;
+      delete cell.dataset.bufferBlockState;
+      delete cell.dataset.bufferBlockTone;
+      delete cell.dataset.bufferBlockSourceTile;
+      cell.removeAttribute('title');
+    }));
+    return { root, clearedScopes: targets.length };
+  }
+
+  function cellIndexesForBlock(block, cellCount) {
+    if (Array.isArray(block.cells)) {
+      return block.cells.map(Number).filter((index) => Number.isInteger(index) && index >= 0 && index < cellCount);
+    }
+    if (Array.isArray(block.cellRange)) {
+      const start = Math.max(0, Number(block.cellRange[0] || 0));
+      const end = Math.min(cellCount - 1, Number(block.cellRange[1] ?? start));
+      const indexes = [];
+      for (let index = start; index <= end; index += 1) indexes.push(index);
+      return indexes;
+    }
+    const start = Math.max(0, Number(block.startCell || 0));
+    const count = Math.max(1, Number(block.cellCount || 1));
+    return Array.from({ length: count }, (_, offset) => start + offset).filter((index) => index < cellCount);
+  }
+
+  function blockTitle(block) {
+    return [
+      block.label,
+      block.sourceTile,
+      block.gmRange,
+      block.queue,
+      block.operation,
+      block.state,
+    ].filter(Boolean).join(' · ');
+  }
+
+  function applyBufferBlock(root, block) {
+    const bufferKey = block.buffer || block.bufferKey;
+    const scope = block.core ? root.querySelector(`[id="${attrValue(block.core)}"]`) || root : root;
+    const buffer = scope.querySelector(`[data-buffer-key="${attrValue(bufferKey)}"], [data-aiv-node="buffer:${attrValue(bufferKey)}"]`);
+    if (!buffer) return false;
+    const cells = Array.from(buffer.querySelectorAll('.pto-aiv-core__cell'));
+    const state = String(block.state || 'loaded').toLowerCase();
+    const tone = String(block.tone || 'input').toLowerCase();
+    cellIndexesForBlock(block, cells.length).forEach((index) => {
+      const cell = cells[index];
+      cell.classList.add('is-buffer-block', `is-buffer-block-state-${state}`, `is-buffer-block-tone-${tone}`);
+      cell.dataset.bufferBlockLabel = block.label || '';
+      cell.dataset.bufferBlockState = state;
+      cell.dataset.bufferBlockTone = tone;
+      if (block.sourceTile) cell.dataset.bufferBlockSourceTile = block.sourceTile;
+      const title = blockTitle(block);
+      if (title) cell.setAttribute('title', title);
+    });
+    return true;
+  }
+
+  function setBufferBlocks(container, blocks = []) {
+    const root = rootFor(container);
+    if (!root) return null;
+    clearBufferBlocks(root);
+    const list = Array.isArray(blocks) ? blocks : [];
+    const applied = list.filter((block) => block && applyBufferBlock(root, block)).length;
+    return { root, blocks: list, applied };
+  }
+
+  function render(container, presetOrKey) {
+    const preset = resolvePreset(presetOrKey);
+    if (!container || !preset) return null;
+
+    container.innerHTML = '';
+    const stage = node('section', 'pto-aiv-core');
+    stage.dataset.ptoAivCore = preset.id;
+    if (preset.variant || preset.id) {
+      stage.classList.add(`is-${classToken(preset.variant || preset.id)}`);
+    }
+    if (preset.className) {
+      preset.className.split(/\s+/).filter(Boolean).forEach((className) => stage.classList.add(className));
+    }
+    applyFrameStyle(stage, preset.frame);
+
+    stage.appendChild(node('h2', 'pto-aiv-core__title', preset.title || 'AIV'));
+    stage.appendChild(buildColumn(preset.layout));
+    const overlay = createOverlay(stage, preset);
+
+    container.appendChild(stage);
+    return { container, preset, stage, overlay };
+  }
+
+  global.PtoAivCorePattern = {
+    presets: PRESETS,
+    resolvePreset,
+    render,
+    setBufferBlocks,
+    clearBufferBlocks,
+  };
+})(window);
+
+;(()=>{
+ const id=0,bar=document.createElement('div')
+ bar.id='rangeBar';document.body.append(bar)
+ let open=true,overlay,callbacks=[]
+ const item=(label,on,fn)=>'<button aria-pressed="'+on+'" data-choice="'+(callbacks.push(fn)-1)+'">'+label+'</button>'
+ bar.onclick=e=>{const b=e.target.closest('button');if(b)callbacks[b.dataset.choice]?.()}
+ const host=document.getElementById('world'),svgNS='http://www.w3.org/2000/svg'
+ const attach=(markup)=>{
+   let g=document.createElementNS(svgNS,'g');g.setAttribute('class','attachment');g.innerHTML=markup;host.appendChild(g);return g
+ }
+ const t=(x,y,s,c='')=>'<text x="'+x+'" y="'+y+'" class="'+c+'">'+s+'</text>'
+ const strip=(x,y,arr,size=28)=>arr.map(([l,c],j)=>'<g transform="translate('+(x+j*size)+' '+y+')"><rect width="'+(size-3)+'" height="'+(size-3)+'" rx="3" fill="'+c+'"/><text x="'+(size-3)/2+'" y="'+(size/2+3)+'" text-anchor="middle" style="fill:#111;font-size:12px">'+l+'</text></g>').join('')
+ const seg=(n,f)=>Array.from({length:n},(_,j)=>f(j))
+ const goTo=p=>{state.p=p;state.page=Math.floor(p/32);state.kind='element';state.core=null;render()}
+ const configChange=i=>document.getElementById('config').onchange({target:{value:i}})
+ let ks=id===2?[16383,16384,16385]:[31,32,33]
+ if(id===2||id===3){
+   window.rangeCoreTop=()=>open?670:530
+   ks.forEach(k=>{if(id===3&&k===33)return;configs.push({...configs[0],id:'range-'+k,shape:id===2?[2,3,k]:[31,17,k]})})
+ }
+  function draw(){
+   overlay?.destroy();overlay=null;callbacks=[];routeSelected()
+   let html=item(['请求范围','尾组对照','任务与 UB','行对齐'][id],open,()=>{open=!open;render();if(id>=2)fit()})
+   if(open&&id>=2){
+     html+=ks.map(k=>item('K = '+k,model.id==='range-'+k||(id===3&&model.id==='case3'&&k===33),()=>{
+       let orig=state.o
+       configChange(configs.findIndex(c=>c.id==='range-'+k||(id===3&&k===33&&c.id==='case3')))
+       state.o=Math.min(orig,model.num-1);goTo(k-1)
+     })).join('')
+     html+='<span>'+model.tasks.length+' Task · '+model.cores+' Core</span>'
+     addBuffer()
+   }else if(open&&id===0){
+     memory310(90,408,.91)
+     let fs=audit.findings,f=fs.find(v=>v.id===state.finding&&state.kind==='finding')||fs.find(v=>v.position===state.p)||fs.find(v=>v.stage===0&&v.start<=selected.src&&selected.src<v.logicalEnd)
+     html+=fs.map((v,i)=>item('S'+v.stage+' · 请求 '+(i+1),f===v,()=>{state.finding=v.id;state.kind='finding';state.p=v.position;state.page=Math.floor(state.p/32);render()})).join('')
+     if(f){
+       expandRegion(f)
+     }else html+='<span>当前分支未命中范围核查</span>'
+   }else if(open){
+     const a=Math.floor(state.d/8)*8
+     html+=[24,32].map(x=>item(x===24?'完整组 24–31':'尾组 32–39',a===x,()=>{state.d=x+Math.min(6,state.d%8);state.kind='output';render()})).join('')
+     reductionRegion(a)
+   }
+   bar.innerHTML=html
+ }
+ // Ascend910B host.cpp:111. The capacity surface represents quantities, not UB addresses.
+// kernel.cpp:6–15, 615–617, 693–720, 784–804. Task numbers are local to a static plan.
+function addBuffer(){
+ if(state.syncOpen)return
+ const task=selected.task, matrix=model.path==='Matrix deinterleave', row=model.path==='Row burst'
+ const active=state.kind==='core'?state.core:task.core
+ if(active!==task.core){
+   host.querySelector('[data-relation=core-task]')?.remove()
+   attach(t(92,512,'C'+active+' · 无任务分配，未进入缓冲区申请路径','dim'));return
+ }
+ const bytes=model.bytes,request=matrix?188:128,valid=row?model.inner:task.count
+ const total=row?Math.ceil(valid*bytes/32)*32/bytes:valid,start=row?Math.floor(state.p/valid)*valid:task.start
+ const pos=state.p-start,offset=Math.floor(pos/40)*40,n=Math.min(40,total-offset)
+ const pad=total-valid,desc=row?valid*bytes+' → '+total*bytes+' B':valid*bytes+' B'
+ const range=model.ranges[active],local=task.index-range.start,slot=local%3
+ const stride=row?model.rowsPerTask*total*bytes:32768,used=row?task.rows*total*bytes:task.count*bytes
+ const fmt=v=>v.toLocaleString('en-US')
+ const ink=attach('<foreignObject x="90" y="435" width="1028" height="218"><div id="coreMount" xmlns="http://www.w3.org/1999/xhtml"></div></foreignObject>')
+ const mount=ink.querySelector('#coreMount')
+ const buffer=(key,label,capacity,width,cols,rows,cellSize)=>({kind:'buffer',key,label,capacity,frame:{width},grid:{rows,cols,cellSize,gap:2}})
+ const children=[buffer('UB','UB 总容量','192 KiB',314,32,6,7)]
+ if(!matrix)children.push(buffer('detail',row?'行 '+Math.floor(state.p/valid):'分块 '+task.index,desc,376,n,1,Math.min(16,Math.floor(354/n)-2)))
+ const ui=PtoAivCorePattern.render(mount,{id:'unpack-core',title:'Core '+active+'   /   Task '+task.index,frame:{width:1026},layout:{kind:'group',className:'ubFlow',children}})
+ overlay=ui.overlay
+ const heading=mount.querySelector('h2')
+ heading.innerHTML+='<span>Ascend 910B　·　单核静态规划</span><a href="https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_2201.html" target="_blank" rel="noopener" title="硬件标称容量，实际可用量受编译预留影响">容量依据 ↗</a>'
+ const blocks=[{buffer:'UB',label:'InitBuffer 申请量',cellRange:[0,request-1]}]
+ if(!matrix)blocks.push({buffer:'detail',label:'有效元素',cellRange:[0,valid-offset-1]},...(pad?[{buffer:'detail',label:'补位',state:'padding',cellRange:[valid-offset,total-offset-1]}]:[]),{buffer:'detail',state:'selected',label:'选中元素',cells:[pos-offset]})
+ PtoAivCorePattern.setBufferBlocks(mount,blocks)
+ const cap=mount.querySelector('[data-buffer-key="UB"]')
+ cap.insertAdjacentHTML('beforeend','<div class="ubNote"><span>1 KiB / 格</span></div>')
+ const note=cap.querySelector('.ubNote')
+ bindEvidence(note,(matrix?'合计申请 ':'固定申请 ')+request+' KiB',unpackEvidence(matrix,row,stride,used))
+ note.prepend(note.lastChild)
+ cap.title='标称容量的比例图，灰格不代表实际可用空间。编译器预留未计入。'
+ const mid=document.createElement('div');mid.className='partition'
+ cap.after(mid)
+ if(matrix){
+   mid.innerHTML='<strong>矩阵拆分 · 3 个独立申请</strong><div class="allocSplit">'+['srcBuf · 90 KiB','dstBuf · 90 KiB','offsetBuf · 8 KiB'].map(v=>'<span>'+v+'</span>').join('')+'</div><div class="ubNote">申请量合计 188 KiB　·　实际可用量受编译预留影响</div>'
+   return
+ }
+ mid.innerHTML='<strong>轮转缓冲区</strong><span>3 × '+fmt(stride)+' B</span><div class="allocSplit"></div><div class="ubNote"><span>本任务 '+fmt(used)+' B</span><span>槽 '+slot+'</span></div>'
+ const split=mid.querySelector('.allocSplit')
+ for(let j=0;j<3;j++){
+   const index=range.start+Math.floor(local/3)*3+j,target=index<range.end&&model.tasks[index]
+   const button=document.createElement('button')
+   button.setAttribute('aria-pressed',String(j===slot));button.disabled=!target
+   button.innerHTML='B'+j+'<small>'+(target?'Task '+target.index:'本轮空置')+'</small>'
+   button.title='ubBuf 相对区间 ['+fmt(j*stride)+', '+fmt((j+1)*stride)+') B'
+   if(target)button.onclick=()=>{if(!moved){state.o=target.o;goTo(target.start)}}
+   split.appendChild(button)
+ }
+ const detail=mount.querySelector('[data-buffer-key="detail"]')
+ detail.insertAdjacentHTML('beforeend','<div class="ubNote"><span>槽 ['+offset+', '+(offset+n)+') · '+bytes+' B / 格</span><span class="padding">'+(pad?'补位 '+pad+' 项':'无显式补位')+'</span></div>')
+ detail.querySelectorAll('[data-buffer-cell-index]').forEach((el,j)=>{
+   const k=offset+j
+   el.title='B'+slot+' · '+(row?'行内':'块内')+'槽 '+k+' · '+(k>=valid?'补位':'Y'+state.o+'['+(k+start)+']')
+   if(k<valid){el.dataset.p=k+start;bindSlot(el,el.title,()=>goTo(k+start))}
+ })
+}
+
+// Anchor wires at a cell edge, then share one gutter per row and one bus per stage.
+function routeSelected(){
+ if(id===1)return
+ const edge=(x,y)=>[x,y-23.5]
+ if(id===0){
+   host.querySelectorAll('.wire,.selected-wire').forEach(el=>el.remove())
+   const stage=Array.from(host.querySelectorAll('.stage-link'))
+   for(let i=0;i<columns.length-1;i++){
+     const a=columns[i],b=columns[i+1],source=a.points.get(a.chosen)
+     const bus=(a.x+369+b.x)/2
+     stage[i]?.setAttribute('transform','translate('+(bus-41)+' 117)')
+     const out=b.indices.filter((n,j)=>b.values[j]===selected.src)
+     if(!out.length)continue
+     const [x,y]=edge(source.x,source.y)
+     const outputs=out.map(n=>b.points.get(n)),groups=new Map()
+     for(const p of outputs){let [u,v]=edge(p.x,p.y);if(!groups.has(v))groups.set(v,[]);groups.get(v).push(u)}
+     const sel=b.points.get(b.chosen),sy=sel.y-23.5
+     let top=Math.min(y,...groups.keys()),bot=Math.max(y,...groups.keys())
+     let paths='M'+bus+' '+top+'V'+bot
+     for(const [v,xs] of groups){
+       paths+='M'+bus+' '+v+'H'+Math.max(...xs)
+       for(const u of xs)paths+='M'+u+' '+v+'v4'
+     }
+     const focus='M'+x+' '+(y+4)+'V'+y+'H'+bus+'V'+sy+'H'+sel.x+'v4'
+     const g=attach('<path class="wire" d="'+paths+'"/><path class="selected-wire" d="'+focus+'"/>')
+     for(const v of groups.keys())if(top!==bot)g.insertAdjacentHTML('beforeend','<circle cx="'+bus+'" cy="'+v+'" r="3" fill="'+(v===sy?'#b1ef6b':'#9aa48f')+'"/>')
+   }
+   return
+ }
+ const p=columns[0].points.get(selected.src),q=columns[1].points.get(state.p)
+ const a=host.querySelector('[data-relation=source-task]'),b=host.querySelector('[data-relation=task-output]')
+ const yy=q.y-23.5
+ // Align both Task ports with the row gutter.
+ a.setAttribute('d','M'+p.x+' '+(p.y-20)+'V'+yy+'H518')
+ b.setAttribute('d','M687 '+yy+'H'+q.x+'v3.5')
+ const core=host.querySelector('[data-relation=core-task]')
+ if(!core||state.syncOpen)return
+ const box=host.querySelector('.core.active').transform.baseVal.getItem(0).matrix
+ const x=box.e+39,y=box.f
+ const taskY=yy+19.5,base=window.rangeCoreTop()
+ let path='M602.5 '+taskY+'V'+(base-28)
+ if(y===base)path+='H'+x+'V'+y
+ else path+='H'+(x-44)+'V'+(y-6)+'H'+x+'V'+y
+ core.setAttribute('d',path)
+ core.setAttribute('stroke-dasharray','3 4')
+ const label=Array.from(host.querySelectorAll('text.shape')).find(el=>el.textContent.startsWith('Y')&&el.textContent.includes('['))
+ if(label){
+   label.setAttribute('x','602.5');label.setAttribute('text-anchor','middle')
+   const r=label.getBBox()
+   label.insertAdjacentHTML('beforebegin','<rect x="'+(r.x-5)+'" y="'+(r.y-4)+'" width="'+(r.width+10)+'" height="'+(r.height+8)+'" fill="#111"/>')
+ }
+}
+
+function expandRegion(f){
+ const a=f.start,end=f.end,limit=f.sourceSize,last=Math.max(limit,end),w=Math.min(44,Math.floor(515/last))
+ const x=563,label=columns[f.stage].label
+ const row=(y,low,high,mode)=>strip(x,y,seg(last,j=>j<low||j>=high?['','#202122']:[j,j>=limit?'#feb96f':mode&&j>=f.logicalEnd?'#89937c':j>=a&&j<f.logicalEnd?'#b1ef6b':'#9aaa95']),w)
+ const edge=x+limit*w-1.5
+ const region=attach(t(427,457+w/2,label==='Workspace'?'Workspace':label+' 逻辑范围')+t(427,515+w/2,'S'+f.stage+' 搬运请求')+
+   row(451,0,limit,0)+row(509,a,end,1)+
+   '<path d="M'+edge+' 438V558" stroke="#feb96f" stroke-dasharray="3 3"/>'+
+   t(edge+10,433,'逻辑末端 '+limit*model.bytes+' B','warn')+
+   t(427,588,'超出逻辑范围 '+f.extra*model.bytes+' B','warn')+
+   t(606,588,'请求 ['+a+', '+end+')   ·   需要 ['+a+', '+f.logicalEnd+')   ·   实际访问未采集','dim'))
+ region.querySelectorAll('g').forEach((node,i)=>{
+   const j=i%last
+   if(j>=limit&&i<last||i>=last&&(j<a||j>=end))return
+   const target=()=>{if(j>=limit)locateFinding(f.id);else selectElement(columns[f.stage].id,j)}
+   bindSlot(node,j>=limit?'查看请求依据':'选中来源 '+j,target)
+ })
+}
+function bindSlot(node,title,action){
+ node.style.cursor='pointer';node.setAttribute('role','button');node.setAttribute('tabindex','0');node.setAttribute('aria-label',title)
+ node.onclick=e=>{e.stopPropagation();if(!moved)action()}
+ node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();action()}}
+}
+function reductionRegion(a){
+ const active=state.d-a,n=a===32?7:8
+ memory310(715,792,1.08)
+ const g=attach(['GM 请求 · d','UB 计算 · lane','Y 写回 · d'].map((name,r)=>
+   t(1125,838+r*60,name)+strip(1270,808+r*60,seg(8,j=>{
+     const valid=j<n
+     return [valid||!r?(r===1?j:j+a):'–',!valid?(r?'#57595a':'#ffba70'):j===active?'#b1ef6b':'#92a783']
+   }),48)+t(1682,838+r*60,(r?n:8)+' 列','dim')).join('')+
+   t(1125,1011,n===7?'d = 39 仅有请求，未进入归约与写回':'8 列全部参与计算并写回',n===7?'warn':'dim')+
+   t(1530,1011,'Y['+state.c+', '+state.d+']  ←  189 项'))
+ g.querySelectorAll('g').forEach((node,i)=>{
+   const lane=i%8
+   if(lane>=n){
+     if(i===7)bindSlot(node,'核查 d = 39 的额外请求',()=>{state.kind='tail';render();inspect()})
+     return
+   }
+   bindSlot(node,'追踪 d = '+(a+lane),()=>{state.d=a+lane;state.kind='output';render()})
+ })
+}
+
+// Snapshot-derived InitBuffer arguments. Show these separately from physical capacity.
+function allocationDetails({title,subtitle,rows,source,link,foot}){
+ const dlg=document.createElement('dialog')
+ dlg.id='allocationEvidence'
+ dlg.innerHTML='<header><strong>'+title+'</strong><button type="button">关闭</button></header><p>'+subtitle+'</p>'+
+   rows.map(([name,formula])=>'<div><span>'+name+'</span><code>'+formula+'</code></div>').join('')+
+   '<p>'+foot+'</p><a target="_blank" rel="noopener" href="'+link+'">'+source+' ↗</a>'
+ document.body.append(dlg)
+ dlg.querySelector('button').onclick=()=>dlg.close()
+ dlg.onclose=()=>dlg.remove()
+ dlg.showModal()
+}
+function bindEvidence(el,label,data){
+ const button=document.createElement('button')
+ button.className='whyUB';button.textContent=label+' ›'
+ button.onclick=e=>{e.stopPropagation();if(!moved)allocationDetails(data)}
+ el.append(button)
+}
+function memory310(x,y,scale=1){
+ const reduce=id===1,bytes=reduce?8400:240*1024
+ const g=attach('<g transform="translate('+x+' '+y+') scale('+scale+')"><foreignObject width="344" height="227"><div id="coreMount" xmlns="http://www.w3.org/1999/xhtml"></div></foreignObject></g>')
+ const mount=g.querySelector('#coreMount')
+ const ui=PtoAivCorePattern.render(mount,{id:'memory-310b',title:'Ascend 310B',frame:{width:342},layout:{kind:'buffer',key:'UB',label:'UB 参考容量',capacity:'256 KiB',frame:{width:314},grid:{cols:32,rows:8,cellSize:7,gap:2}}})
+ overlay=ui.overlay
+ const cap=mount.querySelector('[data-buffer-key="UB"]'),head=mount.querySelector('h2')
+ head.innerHTML+='<a href="https://310b.cn/book/chapter7.html" target="_blank" rel="noopener">容量参考 ↗</a>'
+ PtoAivCorePattern.setBufferBlocks(mount,[{buffer:'UB',label:'申请参数合计',cellRange:[0,Math.floor(bytes/1024)-1]}])
+ const cells=cap.querySelectorAll('[data-buffer-cell-index]')
+ if(bytes%1024){
+   const partial=cells[Math.floor(bytes/1024)]
+   partial.style.background='linear-gradient(90deg,#4996ff '+(bytes%1024)/10.24+'%, #515969 0)'
+   partial.title='第 9 格 · '+bytes%1024+' B'
+ }
+ cap.insertAdjacentHTML('beforeend','<div class="ubNote"><span>1 KiB / 格</span></div>')
+ const note=cap.querySelector('.ubNote')
+ const info=reduce?{
+   title:'LogSumExp · 六项 UB 申请',
+   subtitle:'Case 05 · KernelLogSumExp2。按 FP32 和两级队列代入 InitBuffer 参数，未计对齐或编译器预留。',
+   rows:[['xQueue','2 × (7 × 16 × 8 × 4) = 7,168 B'],['yQueue','2 × 8 = 16 B'],['workBuf','7 × 16 × 4 = 448 B'],['maskBuf','8 × 32 = 256 B'],['maxBuf','8 × 32 = 256 B'],['sumBuf','8 × 32 = 256 B'],['参数合计','8,400 B']],
+   foot:'yQueue 每槽长度参数是 8，完整写回 8 个 FP32 需要 32 B。实际分配与对齐要结合 CANN 版本核对。切换尾组只改变请求与计算集合。',
+   source:'log_sum_exp.cpp · L770–775',link:'https://github.com/linnlh/ascendc-competition-s3/blob/04c0c97dc5623053fefc585786697a8c19b9504a/basic/log_sum_exp/log_sum_exp/op_kernel/log_sum_exp.cpp#L770-L775'
+ }:{
+   title:'Expand · 双缓冲队列',
+   subtitle:'Kernel 固定 UB_BYTES = 240 × 1024，BUFFER_NUM = 2。两个缓冲区共用这笔预算。',
+   rows:[['队列总申请','240 KiB'],['单个缓冲区','240 KiB ÷ 2 = 120 KiB'],['每槽 INT32 上限','122,880 ÷ 4 = 30,720 项']],
+   foot:'按代码常量计算。请求图比较的是源张量的逻辑边界，不能用 UB 余量判断源地址是否越界。',
+   source:'expand.cpp · L10–13、L77–81',link:'https://github.com/wybxw/Ascend_ops_Base_S6/blob/d5e06fa213468ad4f61f1151d37668f3fc5b9ce9/Expand/op_kernel/expand.cpp#L10-L81'
+ }
+ bindEvidence(note,reduce?'申请参数 8,400 B':'固定申请 240 KiB',info)
+ note.prepend(note.lastChild)
+ cap.title='按 310B 参考容量表示申请参数比例。实际可用量与设备分配未采集。'
+ mount.insertAdjacentHTML('beforeend','<div class="ubCaption">'+(reduce?'xQueue　2 × 3,584 B　·　其余 1,232 B':'Queue　2 × 120 KiB')+'</div>')
+}
+function unpackEvidence(matrix,row,stride,used){
+ const line=matrix?615:row?693:784
+ return {
+   title:matrix?'Unpack · 三项独立申请':'Unpack · 为什么申请 128 KiB？',
+   subtitle:matrix?'矩阵拆分分支分别申请源、目标与偏移表。':'Kernel 把 kUnpackCopyUbBytes 固定为 128 × 1024。进入本分支时，InitBuffer 按这个常量申请整块 UB，随后再按 Shape 切分。',
+   rows:matrix?[['srcBuf','3 × 30 KiB'],['dstBuf','3 × 30 KiB'],['offsetBuf','8 KiB'],['申请合计','188 KiB']]:[
+     ['固定申请','128 KiB = 131,072 B'],
+     ['轮转槽上限','3 × 32 KiB = 96 KiB'],
+     ['当前槽跨度','3 × '+stride.toLocaleString('en-US')+' B = '+(3*stride).toLocaleString('en-US')+' B'],
+     ['申请内未划入三槽',(131072-3*stride).toLocaleString('en-US')+' B'],
+     ['当前任务数据跨度',used.toLocaleString('en-US')+' B']
+   ],
+   foot:matrix?'实际可分配空间受工具链预留影响。':'32 KiB 是每槽上限。源码未说明为何选用 128 KiB，也没有证据表明多出的 32 KiB 有指定用途。槽跨度不代表同时驻留量。',
+   source:'kernel.cpp · 常量 L6–15，申请 L'+line,
+   link:'https://github.com/heiheiha798/Ascend-Kernels-S8/blob/13baf5274751fcf46aa04905c53ad285d656ac74/op/Unpack/op_kernel/unpack.cpp#L'+line
+ }
+}
+
+// Each record describes the same configuration and selection as the host inspector.
+let previousModel,coverage
+function verifyCoverage(m){
+ if(previousModel===m)return coverage
+ let missing=0,duplicate=0,outside=0,wrongCore=0
+ const intervals=Array.from({length:m.num},()=>[])
+ for(const task of m.tasks){
+   const r=m.ranges[task.core]
+   if(!r||task.index<r.start||task.index>=r.end)wrongCore++
+   for(let j=task.o;j<task.o+(task.cols||1);j++){
+     if(!intervals[j]||task.start<0||task.count<=0||task.start+task.count>m.size){outside++;continue}
+     intervals[j].push([task.start,task.start+task.count])
+   }
+ }
+ for(const list of intervals){
+   let end=0
+   for(const [a,b] of list.sort((u,v)=>u[0]-v[0])){
+     missing+=Math.max(0,a-end);duplicate+=Math.max(0,Math.min(b,end)-a);end=Math.max(end,b)
+   }
+   missing+=m.size-end
+ }
+ previousModel=m
+ return coverage={missing,duplicate,outside,wrongCore}
+}
+function currentChecks(){
+ const rows=[]
+ const add=(title,detail,status='静态推导',action=null)=>rows.push({title,detail,status,action})
+ if(id===0){
+   add('搬运请求',audit.findings.length+' 个参数范围候选 · '+model.stages.length+' 个阶段',audit.findings.length?'待核对':'未命中')
+   add('UB 队列','固定申请 240 KiB · 2 × 120 KiB','源码','allocation')
+ }else if(id===1){
+   const g=group(),tail=g.validLanes<8
+   add('列覆盖','请求 8 列 · 参与计算 '+g.validLanes+' 列 · 写回 '+g.validLanes+' 列',tail?'尾组':'完整组','group')
+   if(tail)add('d = 39 额外请求','偏移 '+M.offset(state.a,state.b,state.c,39)+' el · 未参与归约','待核对','tail')
+   add('UB 申请参数','6 项合计 8,400 B · yQueue 长度需核对','源码','allocation')
+ }else{
+   const {missing,duplicate,outside,wrongCore}=verifyCoverage(model)
+   const matrix=model.path==='Matrix deinterleave',row=model.path==='Row burst',task=selected.task
+   const idle=state.kind==='core'&&state.core!==task.core
+   const n=model.num*model.size,bytes=model.inner*model.bytes,aligned=Math.ceil(bytes/32)*32
+   add('输出覆盖',n.toLocaleString('en-US')+' 项 · 遗漏 '+missing+' · 重复 '+duplicate+' · 越界区间 '+outside,missing||duplicate||outside?'有差异':'静态通过')
+   add('任务分配',model.tasks.length+' Task · '+model.ranges.filter(r=>r.start===r.end).length+' 个空闲核 · 归属异常 '+wrongCore,wrongCore?'有差异':'静态通过')
+   if(idle)add('Core '+state.core,'没有分配任务，跳过该核的 UB 核查','空闲')
+   else{
+     if(row)add('行对齐',bytes+' B → '+aligned+' B · 补位 '+(aligned-bytes)/model.bytes+' 项','静态推导','end')
+     if(!row&&!matrix){
+       const last=model.tasks.filter(t=>t.o===state.o&&t.row===task.row).at(-1)
+       add('行尾分块','最后一块 '+last.count+' 项 · '+last.count*model.bytes+' B','静态推导','end')
+     }
+     const stride=row?model.rowsPerTask*aligned:32768
+     const planned=matrix?188*1024:3*stride,requested=(matrix?188:128)*1024
+     add('UB 申请',matrix?'90 + 90 + 8 KiB · 合计 188 KiB':'固定 128 KiB · 三槽合计 '+planned.toLocaleString('en-US')+' B',planned>requested?'超出申请':'查看依据','allocation')
+     if(!matrix)add('Task '+task.index+' · Core '+task.core,'B'+((task.index-model.ranges[task.core].start)%3)+' · 当前任务 '+(row?task.rows*aligned:task.count*model.bytes).toLocaleString('en-US')+' B','静态推导')
+   }
+   if(id===3)add('CPU 参考',model.id==='case3'?'原样本 17,391 项 · 独立参考记录':'变体未运行 CPU 对照',model.id==='case3'?'历史通过':'未测')
+ }
+ return rows
+}
+const inspectorEl=document.getElementById('inspector')
+const list=document.createElement('section')
+list.id='liveChecks'
+inspectorEl.querySelector('.panel-head').after(list)
+function refreshChecks(){
+ const scope=id===1?'Y['+state.c+', '+state.d+'] · a='+state.a+' · b='+state.b:model.shape.join(' × ')+' · '+(id===0?'Expand':model.path)
+ const sync=id===2&&state.inspectorMode==='sync'
+ const rows=currentChecks()
+ const count=document.getElementById('auditCount')
+ if(count&&id>=2){count.hidden=true;count.textContent=''}
+ if(id===3)document.getElementById('auditToggle').hidden=false
+ if(inspectorEl.hidden)return
+ const old=document.getElementById('auditResults')
+ if(id===0&&old?.querySelector('h3'))old.querySelector('h3').textContent='广播映射与请求定位'
+ if(id===2&&old){
+   old.hidden=!sync
+   const h=old.querySelector('h3')
+   if(h)h.textContent='同步候选 · 跨配置源码扫描'
+ }
+ list.innerHTML=(id===2?'<nav><button data-check="current" aria-pressed="'+!sync+'">当前配置</button><button data-check="sync" aria-pressed="'+sync+'">同步扫描</button></nav>':'')+
+ (sync?'':'<h3>'+scope+'</h3>'+rows.map(r=>'<button '+(r.action?'data-check="'+r.action+'"':'disabled')+'><span>'+r.title+'</span><em>'+r.status+(r.action?' ›':'')+'</em><small>'+r.detail+'</small></button>').join('')+'<p>设备访问与运行结果未验证</p>')
+}
+function showAudit(){
+ state.kind='audit';state.inspectorMode='object';state.syncOpen=false;state.syncStep=null;state.syncFinding=null
+ if(inspectorEl.hidden)toggle('inspector','evidenceToggle')
+ render();inspectorEl.scrollTop=0
+}
+list.onclick=e=>{
+ const act=e.target.closest('[data-check]')?.dataset.check
+ if(!act)return
+ if(act==='sync'){state.inspectorMode='sync';state.kind='sync';state.syncOpen=true;render();fit();return}
+ if(act==='current'){showAudit();fit();return}
+ if(act==='allocation'){
+   if(!open||state.syncOpen){open=true;state.syncOpen=false;render();fit()}
+   document.querySelector('#coreMount .whyUB')?.click()
+ }else if(act==='end')goTo((selected.outer+1)*model.inner-1)
+ else if(id===1){state.kind=act;render()}
+}
+if(id===1){
+ const tailButton=document.getElementById('tailDemo')
+ tailButton.dataset.tip='自动核查当前列组'
+ tailButton.setAttribute('aria-label',tailButton.dataset.tip)
+ tailButton.onclick=()=>inspect('output')
+ const oldInspector=inspector
+ inspector=function(...args){oldInspector(...args);refreshChecks()}
+}else{
+ const oldInspector=renderInspector,oldContext=context
+ renderInspector=function(...args){oldInspector(...args);refreshChecks()}
+ context=function(...args){const data=oldContext(...args);data.rangeChecks=currentChecks();return data}
+ if(id===2){
+   sourceTargets.splice(0,sourceTargets.length,...buildSyncTargets())
+   document.getElementById('auditToggle').onclick=showAudit
+ }
+}
+
+
+// Only adapt a fitted camera. A manually positioned viewport remains user controlled.
+let fitted=null
+const fitHost=fit
+function fitWithChecks(){
+ fitHost()
+ if(!inspectorEl.hidden&&innerWidth>=970){
+   const room=innerWidth-inspectorEl.offsetWidth-40
+   const w=id===1?1840:bounds.w
+   const scale=Math.min(view.scale,(room-28)/w)
+   const h=id===1?1060:bounds.h
+   view.y+=(view.scale-scale)*h/2
+   view.x=(room-w*scale)/2
+   view.fitScale=view.scale=scale
+   transform()
+ }
+ fitted=[view.x,view.y,view.scale]
+}
+fit=fitWithChecks
+const atFit=()=>!fitted||[view.x,view.y,view.scale].every((v,i)=>Math.abs(v-fitted[i])<.01)
+new MutationObserver(()=>{if(atFit())fitWithChecks()}).observe(inspectorEl,{attributes:true,attributeFilter:['hidden']})
+if(id===1){
+ const investigation=M.investigation
+ M.investigation=(...args)=>investigation(...args)+'\n\n当前核查\n'+currentChecks().map(c=>c.title+' · '+c.detail+' · '+c.status).join('\n')
+}
+
+ const original=render
+ render=function(...args){original(...args);draw();refreshChecks()}
+ if(id===2)configChange(2)
+ else if(id===1){state.d=37;render();fit()}
+ else if(id===3){goTo(32);fit()}
+ else goTo(12)
+})()
 </script></body></html>
