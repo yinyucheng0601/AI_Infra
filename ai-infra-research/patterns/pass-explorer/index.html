@@ -4964,9 +4964,9 @@ button { font: inherit; color: inherit; }
 
 .pu-edge.kind-memoryBinding { stroke-dasharray: 5 4; opacity: .76; }
 .pu-edge.kind-lineage { stroke: #a8a8a8; stroke-width: 1.4; stroke-dasharray: 3 7; }
-.pu-edge.kind-control.is-xcore { stroke: #8ec9f0; }
-.pu-edge.kind-control.is-xcore.is-focused { stroke: #8ec9f0 !important; }
-.pu-legend-key i.k-ctrl { border-top-color: #8ec9f0; }
+.pu-edge.kind-control.is-xcore { stroke: #e9bd66; }
+.pu-edge.kind-control.is-xcore.is-focused { stroke: #e9bd66 !important; }
+.pu-legend-key i.k-ctrl { border-top-color: #e9bd66; }
 .pu-legend-key i.k-mem { border-top-style: dashed; }
 
 .pu-evidence-note, .pu-lineage-note {
@@ -8772,7 +8772,7 @@ button { font: inherit; color: inherit; }
 #rxTour :is(.rxtop,.rxsteps,footer){display:flex;align-items:center;gap:5px;justify-content:space-between}
 #rxTour button{color:#eee;background:#343437;border:none;border-radius:24px;font:13px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;padding:8px 13px;cursor:pointer}
 #rxTour button:hover{background:#49494c}
-#rxTour button:disabled{opacity:.45;cursor:default}
+#rxTour button:disabled, #puInspector button.pu-insp-link:disabled, .ce-mode #ceViewOptions button.pu-pill-btn:disabled{opacity:.45;cursor:default}
 #rxTour .rxtop b{flex:1}
 #rxTour .rxtop button{font-size:18px;padding:0;width:29px;height:29px}
 #rxTour .rxsteps{margin:12px 0 18px}
@@ -8834,7 +8834,6 @@ button { font: inherit; color: inherit; }
 #rxWorld .labels button{font-size:21px;padding:0}
 #rxWorld .rxRound button:hover{background:#65656a;color:white}
 #puNodesLayer .rxFocus .loop-region>header{background:#354356;border-radius:8px}
-#puNodesLayer .rxFocus .op-glyph{background:#f4f4f5;color:#131313}
 #puNodesLayer .rxInactive{opacity:.32}
 #rxDetail .tok-cm{color:#9b9ba6}
 #rxTour [hidden]{display:none}
@@ -9107,19 +9106,19 @@ button { font: inherit; color: inherit; }
 /* Pass controls stay on the same line as the scrubber, independent of the caption. */
 .ce-mode .pu-pass-rail .pu-rail-controls{display:flex;gap:4px;align-items:center}
 .ce-mode .pu-pass-rail #puPlayBtn,.ce-mode .pu-pass-rail #puResetBtn,.ce-mode .pu-pass-rail #puFilterPasses{
- display:flex;align-items:center;justify-content:center;flex:none;border:0;color:#ececef;height:34px;width:34px;
- background:#232427;border-radius:24px;gap:4px;padding:0
+ display:flex;align-items:center;justify-content:center;flex:none;border:0;color:#ececef;height:32px;width:32px;
+ position:relative;background:var(--glass-fill);border-radius:24px;gap:4px;padding:0
 }
 .ce-mode .pu-pass-rail #puPlayBtn{width:72px}
 .ce-mode .pu-pass-rail #puPlayBtn svg,.ce-mode .pu-pass-rail #puResetBtn svg{width:16px;height:16px}
-.ce-mode .pu-pass-rail :is(#puPlayBtn,#puResetBtn,#puFilterPasses):hover{background:#393b41}
+.ce-mode .pu-pass-rail :is(#puPlayBtn,#puResetBtn,#puFilterPasses):hover{background:rgb(255 255 255 / 13%)}
 .ce-mode .pu-pass-rail #puPlayBtn[aria-pressed=true]{background:var(--selection);color:var(--selection-text)}
 .ce-mode .pu-pass-rail #puPlayBtn:after{content:'Pass';font:12px var(--font-sans)}
 @media(min-width:1061px){
  .ce-mode:not(.is-code-split-open) .pu-pass-rail{width:min(960px,calc(100% - 504px));gap:14px}
 }
 @media(max-width:1060px){
- .ce-mode .pu-pass-rail #puPlayBtn{width:34px}
+ .ce-mode .pu-pass-rail #puPlayBtn{width:32px}
  .ce-mode .pu-pass-rail #puPlayBtn:after{display:none}
 }
 .ce-mode .pu-scenes{padding:0;overflow:visible;z-index:57;background:transparent;box-shadow:none;border:0}
@@ -9130,16 +9129,18 @@ button { font: inherit; color: inherit; }
 }
 .ce-mode .pu-scenes :is(#ceViewPicker,.pu-pill-btn) span{display:block}
 .ce-mode .pu-scenes :is(#ceViewPicker,.pu-pill-btn) svg{display:block;flex:none;width:17px;height:17px}
-.ce-mode #ceViewPicker svg:last-child{width:14px;height:14px}
-.ce-mode #ceViewPicker[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.ce-mode #ceViewPicker svg:last-of-type{width:14px;height:14px}
+.ce-mode #ceViewPicker[aria-expanded=true] svg:last-of-type{transform:rotate(180deg)}
 .ce-mode #ceViewOptions{
  position:absolute;left:0;bottom:calc(100% + 10px);background:#202124;padding:7px;
  display:grid;gap:4px;width:202px;box-sizing:border-box;border-radius:20px
 }
 .ce-mode #ceViewOptions[hidden]{display:none}
 .ce-mode #ceViewOptions .pu-pill-btn{width:100%;justify-content:start;background:transparent}
-.ce-mode #ceViewPicker:hover,.ce-mode #ceViewOptions .pu-pill-btn:hover{background:#36373e}
-.ce-mode #ceViewPicker.active,.ce-mode #ceViewOptions .pu-pill-btn[aria-pressed=true]{background:var(--selection);color:var(--selection-text)}
+.ce-mode #ceViewPicker[data-liquid-glass]{position:relative;background:var(--glass-fill)}
+.ce-mode #ceViewPicker:hover{background:rgb(255 255 255 / 13%)}
+.ce-mode #ceViewOptions .pu-pill-btn:enabled:hover{background:#36373e}
+.ce-mode #ceViewPicker:is(.active,[aria-expanded=true]),.ce-mode #ceViewOptions .pu-pill-btn[aria-pressed=true]{background:var(--selection);color:var(--selection-text)}
 .ce-mode #ceViewOptions .pu-pill-btn[aria-pressed=true]:after{content:"✓";margin-left:auto}
 .ce-mode .pu-scenes button:focus-visible{outline:2px solid #88bfff;outline-offset:2px}
 .ce-mode #ceActions{display:flex;align-items:center}
@@ -9251,7 +9252,7 @@ button { font: inherit; color: inherit; }
 
 /* One column per visible Pass, with its optional stage name in the same button. */
 .ce-mode #puFilterPasses svg{width:17px;height:17px}
-.ce-mode #puFilterPasses[aria-pressed=true]{background:var(--selection);color:var(--selection-text)}
+.ce-mode .pu-pass-rail #puFilterPasses[aria-pressed=true]{background:var(--selection);color:var(--selection-text)}
 .ce-mode .pu-scrubber{grid-template-columns:minmax(0,1fr)}
 .ce-mode #puRailMarks{scrollbar-width:none;gap:0;overscroll-behavior-x:contain}
 .ce-mode #puRailMarks .pu-pass-numbers{width:100%;flex:none;min-width:max-content}
@@ -9313,6 +9314,20 @@ button { font: inherit; color: inherit; }
  }
 }
 
+/* Retain graph role colors through selection, association and TraceView. */
+#puNodesLayer{--op:#6855df;--op-mark-bg:#1600b8}
+#puStage #puNodesLayer .pu-node[aria-pressed=true] > :is(.op-glyph,.tensor-glyph){
+ outline:var(--round-rim);outline-offset:-1px
+}
+#puStage #puNodesLayer .pu-node .op-glyph{
+ background:var(--op);color:white
+}
+#puNodesLayer .pu-node .op-glyph :is(strong,.op-mark){color:white}
+#puNodesLayer .op-glyph.is-selected .op-mark img{filter:brightness(0) invert(1)}
+#puNodesLayer .pu-node .tensor-glyph :is(.ai-role-outline,.data-tile,circle){
+ fill:var(--data-role)
+}
+
 </style>
 <style>
 .chSource div{display:flex;gap:12px;font:12px/1.8 var(--mono)}
@@ -9339,12 +9354,14 @@ button { font: inherit; color: inherit; }
 .chSchedule div:last-child i{background:var(--mint)}
 #qkChain button{appearance:none;cursor:pointer;border:0;box-shadow:none;color:inherit;background:#292a2e;border-radius:99px;font:500 12px/1.4 var(--font-sans,sans-serif);padding:6px 10px;white-space:nowrap}
 #qkChain button:hover{background:#3a3c42}
-#qkChain button[aria-pressed=true]{background:var(--selection,#f4f4f5);color:var(--selection-text,#131313)}
+/* Scope the quieter selection to UI controls, leaving graph roles intact. */
+:root{--secondary-selected:#969696}
+:is(.pu-top-right-bar,#ceTools,#ceActions,.pu-scenes,.pu-pass-rail){--selection:var(--secondary-selected)}
+.pu-pass-rail .pu-scrubber{--tag-fill:var(--secondary-selected)}
+#puCodeSplit .pu-code-split-actions button:is(.is-active,.is-selected,[aria-pressed=true]),
+#qkChain button[aria-pressed=true]{background:var(--secondary-selected);color:var(--selection-text,#131313)}
 #puStage{container-type:inline-size}
 #puStage.has-trace .pu-node:is(.traceRelated,.traceKernel){opacity:1!important;filter:none}
-#puStage.has-trace .traceRelated .op-glyph{background:#424242;color:#fff;opacity:1}
-#puStage.has-trace .traceTarget .op-glyph,#puStage.has-trace .traceTarget .op-glyph *{color:var(--selection-text)}
-#puStage.has-trace .traceTarget .op-glyph{background:var(--selection);box-shadow:none;outline:none}
 #puStage.has-trace .traceKernel:after{content:attr(data-trace-core);position:absolute;top:6px;left:50%;transform:translateX(-50%);font:600 16px/1.45 var(--font-mono);color:var(--selection-text);background:var(--selection);padding:2px 12px;border-radius:18px;white-space:nowrap;pointer-events:none}
 @container (max-width:1150px){
  #ceNav .p9-morph-track{width:26px}
@@ -9368,7 +9385,6 @@ button { font: inherit; color: inherit; }
 #puStage::before,#puStage::after{content:none;background:none}
 #puStage.has-trace .pu-pass-rail,#puStage.has-trace .pu-zoom-tools{z-index:44}
 #puStage.has-trace .traceTarget .loop-region>header,#puStage.has-trace .traceTarget .task-glyph{background:var(--selection);color:var(--selection-text)}
-#puStage.has-trace .traceTarget .tensor-glyph{background:var(--selection)}
 #qkChain button:focus-visible,#puRailMarks button:focus-visible{outline:2px solid #9abdf7;outline-offset:2px}
 .chDeps{background:#24262b;border-radius:10px;padding:8px 10px;font:12px/1.8 var(--mono)}
 .chDeps span{float:right;color:#b1d4ff}
@@ -9384,20 +9400,21 @@ button { font: inherit; color: inherit; }
 #chResize:after{content:'';width:48px;height:4px;background:#525255;border-radius:5px}
 #chResize:is(:hover,:focus-visible):after{background:#eee}
 #chResize:focus-visible{outline:none}
-#qkChain header,#qkChain .chSeg{display:flex;align-items:center;gap:12px}
-#qkChain header{height:52px;flex:none;box-sizing:border-box;padding:11px 0 6px;white-space:nowrap;overflow:auto;scrollbar-width:none}
-#qkChain header strong{font-size:16px;font-weight:550;margin-right:6px}
-#qkChain .chSeg{background:#29292c;padding:3px;border-radius:30px;gap:2px}
-#qkChain .chSeg button{padding:4px 12px}
+#qkChain header,#qkChain .chSeg{display:flex;align-items:center;gap:8px}
+#qkChain header{height:46px;flex:none;box-sizing:border-box;padding:12px 0 6px;white-space:nowrap;overflow:auto;scrollbar-width:none}
+#qkChain header strong{font-size:14px;font-weight:600;margin-right:4px}
+#qkChain .chSeg{background:#29292c;padding:2px;border-radius:30px;gap:2px}
+#qkChain header>button{height:28px;padding:0 10px}
+#qkChain .chSeg button{height:24px;padding:0 10px}
 #qkChain .chSeg button:not([aria-pressed=true]){background:transparent}
 #qkChain .chSeg button:not([aria-pressed=true]):hover{background:#414145}
 #qkChain [data-act=mode]{margin-left:auto}
 #qkChain [data-act=source]{font:12px/1.5 var(--font-mono);overflow:hidden;text-overflow:ellipsis;min-width:92px}
-#qkChain [data-act=close]{width:30px;height:30px;flex:none;font-size:0;display:grid;place-items:center}
+#qkChain [data-act=close]{width:28px;padding:0;flex:none;font-size:0;display:grid;place-items:center}
 #qkChain [data-act=close]:after{content:'';width:12px;height:7px;background:currentColor;clip-path:polygon(0 20%,10% 0,50% 73%,90% 0,100% 20%,50% 100%)}
 #qkChain .chSwimlane{flex:1;min-height:0}
 #puCodeSplit{--blue:#89b4f7;--mint:#7bdab3;--dim:#a7abb5;--mono:var(--font-mono,monospace)}
-#puCodeSplit #chSourceType{background:#323235;color:#eee;border:0;border-radius:18px;cursor:pointer;padding:6px 9px;font:12px var(--font-sans);color-scheme:dark}
+#puCodeSplit #chSourceType{background:#323235;color:#eee;border:0;border-radius:18px;cursor:pointer;padding:0 6px;font:12px var(--font-sans);color-scheme:dark}
 #puCodeSplit [hidden],#puCodeSplit.chAlternate #puCodeSplitMeta{display:none}
 #puCodeSplit.chAlternate #puCodeSplitBody{padding:12px 16px;white-space:normal;overflow-wrap:anywhere}
 .chFile{font:12px/1.6 var(--mono);color:#b7bac2;margin:8px 0}
@@ -9406,7 +9423,7 @@ button { font: inherit; color: inherit; }
 .chSource div.hit i{color:#fff}
 .chReadout>strong{display:none}
 @container (max-width:1050px){
- #puStage.has-trace .pu-pass-rail #puPlayBtn{width:36px}
+ #puStage.has-trace .pu-pass-rail #puPlayBtn{width:32px}
  #puStage.has-trace .pu-pass-rail #puPlayBtn:after{display:none}
 }
 @media(max-width:830px){
@@ -9417,17 +9434,58 @@ button { font: inherit; color: inherit; }
 }
 
 #puSplitShell.trace-open{overflow:clip}
-#puSplitShell.trace-open .pu-stage.is-code-split-open .pu-pass-rail{right:194px;left:164px}
+#puSplitShell.trace-open .pu-stage.is-code-split-open .pu-pass-rail{right:166px;left:150px}
 #puSplitShell.trace-open #puCodeSplitMeta:not(:has(.is-risk)){display:none}
 #puSplitShell.trace-open #puCodeSplit{box-shadow:none;max-width:max(320px,calc(100vw - 685px))}
 #puSplitShell.trace-open .pu-code-split-title-wrap{min-width:0}
 @container (max-width:780px){
- #puSplitShell.trace-open .pu-stage.is-code-split-open .pu-pass-rail{right:174px;left:156px}
+ #puSplitShell.trace-open .pu-stage.is-code-split-open .pu-pass-rail{right:150px;left:144px}
  #puStage.has-trace .pu-zoom-tools{right:8px}
 }
 
 #puStage.is-code-split-open #ceViewPicker{padding:0 11px;gap:6px}
 #puStage.is-code-split-open #ceViewPicker span{max-width:82px;overflow:hidden;text-overflow:ellipsis}
+
+
+/* Keep file identity and source actions on two stable rows as the split moves. */
+#puCodeSplit .pu-code-split-head{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:7px 12px 10px}
+#puCodeSplit :is(.pu-code-split-title-wrap,.pu-code-split-actions){align-items:center;flex-wrap:nowrap;gap:6px;width:100%;min-width:0}
+#puCodeSplit #puCodeSplitTitle{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#puCodeSplit .pu-code-split-head :is(button,select){flex:none;box-sizing:border-box;height:28px;min-height:0;font-size:12px}
+#puCodeSplit .pu-ir-mini-btn{padding:0 10px}
+#puCodeSplit #puCodeSplitClose{width:28px;padding:0;margin-left:auto}
+#puCodeSplit #puCodeSplitClose svg{width:16px;height:16px}
+#puCodeSplitStatus{flex:1;text-overflow:ellipsis;min-width:0;white-space:nowrap;overflow:hidden;flex-wrap:nowrap}
+#puCodeSplitStatus .pu-ir-stat-eq + .pu-ir-stat-eq{display:none}
+@container (max-width:435px){
+ #puCodeSplit .pu-code-split-head{padding-inline:9px}
+ #puCodeSplit .pu-ir-mini-btn{padding-inline:7px}
+ #puCodeSplitStatus{font-size:11px}
+ #puCodeSplitStatus:has(.pu-source-warning) .pu-ir-stat-eq{display:none}
+}
+@container (max-width:384px){
+ /* The scope button already exposes the full line range in its tooltip. */
+ #puCodeSplitStatus .pu-ir-stat-eq{display:none}
+ #puCodeSplit .pu-code-split-actions{gap:4px}
+}
+
+/* Align the glass tools with the centre of the two-line Pass scale. */
+#puStage.ce-mode .pu-pass-rail{height:60px;align-items:center}
+#puStage.ce-mode :is(.pu-scenes,.pu-zoom-tools){height:32px;bottom:calc(var(--control-bottom) + 14px)}
+#puStage.ce-mode #ceViewPicker{height:32px;font-size:12px;padding:0 11px;gap:6px}
+#puStage.ce-mode .pu-zoom-tools{padding:2px;gap:1px}
+#puStage.ce-mode .pu-zoom-tools button{width:28px;height:28px}
+#puStage.ce-mode .pu-zoom-tools svg{width:16px;height:16px}
+#puStage.ce-mode .pu-zoom-tools output{min-width:38px}
+
+@container (min-width:620px){
+ #puStage.ce-mode .pu-pass-rail{bottom:var(--control-bottom)}
+}
+@media(max-width:1060px){
+ @container (min-width:620px){
+  #puStage.ce-mode:not(.is-code-split-open) .pu-pass-rail{width:calc(100% - 332px)}
+ }
+}
 
 </style></head>
 <body>
@@ -9462,7 +9520,7 @@ button { font: inherit; color: inherit; }
       <div id="puRelationLegend" popover class="pu-legend-key" aria-label="关系与诊断图例">
         <strong>图中连线</strong>
         <span><i></i>数据流</span>
-        <span><i class="k-ctrl"></i>跨核交接 / 控制</span>
+        <span><i class="k-ctrl"></i>跨核交接 · Push → Pop</span>
         <span><i class="k-mem"></i>存储绑定</span>
         <span><i class="k-isa"></i>指令降级</span>
       </div>
@@ -9538,9 +9596,9 @@ button { font: inherit; color: inherit; }
     <!-- Bottom Floating Pass Timeline Capsule -->
     <div class="pu-pass-rail" role="region" aria-label="Pass 时间轴">
       <div class="pu-rail-controls">
-        <button type="button" class="pu-rail-btn" id="puPlayBtn" data-tip="播放七个编译阶段及当前视图中计算图有变化的 Pass" aria-label="播放 Pass 演化"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z" fill="currentColor" stroke="none"/></svg></button>
-        <button type="button" class="pu-rail-btn" id="puResetBtn" data-tip="重置到 P00 基线" aria-label="重置到 P00 基线"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4v5h5M4.3 8a6 6 0 1 1 0 4"/></svg></button>
-        <button type="button" class="pu-rail-btn" id="puFilterPasses" aria-label="仅显示编译阶段与计算图变化" aria-pressed="true" aria-controls="puRailMarks puPassScrub"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M5 10h10M8 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button type="button" class="pu-rail-btn" id="puPlayBtn" data-liquid-glass="control" data-tip="播放七个编译阶段及当前视图中计算图有变化的 Pass" aria-label="播放 Pass 演化"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z" fill="currentColor" stroke="none"/></svg></button>
+        <button type="button" class="pu-rail-btn" id="puResetBtn" data-liquid-glass="icon" data-tip="重置到 P00 基线" aria-label="重置到 P00 基线"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4v5h5M4.3 8a6 6 0 1 1 0 4"/></svg></button>
+        <button type="button" class="pu-rail-btn" id="puFilterPasses" data-liquid-glass="icon" aria-label="仅显示编译阶段与计算图变化" aria-pressed="true" aria-controls="puRailMarks puPassScrub"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M5 10h10M8 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       </div>
       <div class="pu-scrubber">
         <div class="pu-pass-caption" aria-live="polite">
@@ -9617,14 +9675,14 @@ button { font: inherit; color: inherit; }
     <div class="pu-code-split-resize" id="puCodeSplitResize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="拖动调节源码分屏宽度" data-tip="拖动调节分屏宽度"></div>
     <header class="pu-code-split-head">
       <div class="pu-code-split-title-wrap">
-        <select id="chSourceType" aria-label="源码类型"></select>
         <strong id="puCodeSplitTitle">decode_sparse_attn_csa.py</strong>
-        <span id="puCodeSplitStatus" class="pu-code-split-status"></span>
+        <button type="button" class="pu-ir-close-btn" id="puCodeSplitClose" aria-label="关闭源码分屏" data-tip="关闭源码分屏 (Esc)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
       </div>
       <div class="pu-code-split-actions">
+        <select id="chSourceType" aria-label="源码类型"></select>
+        <span id="puCodeSplitStatus" class="pu-code-split-status"></span>
         <button type="button" class="pu-ir-mini-btn is-active" id="puCodeSplitScopeBtn" aria-pressed="true" data-tip="切换仅看 qk_pv 片段 (L208–314) / 完整文件">仅看 qk_pv</button>
         <button type="button" class="pu-ir-mini-btn" id="puCodeSplitOpenIr" data-tip="在底部展开 Pass IR / PTO-ISA 对照">IR 对照</button>
-        <button type="button" class="pu-ir-close-btn" id="puCodeSplitClose" aria-label="关闭源码分屏" data-tip="关闭源码分屏 (Esc)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
       </div>
     </header>
     <div class="pu-code-split-meta" id="puCodeSplitMeta"></div>
@@ -15020,17 +15078,20 @@ function qkRelations(id,s){
  return ids
 }
 function qkPillar(p,pass){
- if(pass<33)return p
+
  const changes={
   'lv.vs1':{label:'Scores',origin:'QK Raw 缩放后加偏置 · Python L289',derivedFrom:['lv.vs0','lv.v_st']},
   'lv.vt0':{derivedFrom:['lv.vs1']},'lv.vt1':{derivedFrom:['lv.vs1','lv.vt0']},
   'lv.vs2':{derivedFrom:['lv.vt1']},'lv.vt2':{derivedFrom:['lv.vs2']},'lv.vs3':{derivedFrom:['lv.vs2']}
  }
- if(pass>=36){
-  changes['lv.m25_0']={label:'Q',memReuse:'mem_mat_25 @160K · 32 KiB，两个头块复用'}
-  changes['lv.vs1'].memReuse='mem_vec_27 @48.75K · Scores 引用 16 KiB，分配 32 KiB'
- }
- return changes[p.id]?{...p,...changes[p.id]}:p
+ const item={...p,...changes[p.id]}
+ const r=qkStorage(pass)[qkStorageIds[p.id]]
+ if(!r)return pass>=36?item:null
+ const summary=r.summary||'目标空间 '+r.space+' · 尚未创建 MemRef'
+ return {...item,minStep:1,origin:'参考 IR L'+r.ln,memRaw:summary,memReuse:summary,
+  sizeKiB:r.bytes?r.bytes/1024:r.tileKiB,reuseAddrKiB:r.offsets[0]??0,
+  label:({'lv.a1':'Oᵢ','lv.vt0':'mᵢ','lv.vt2':'ℓᵢ','lv.m25_0':'Q','lv.vs1':'Scores'})[p.id]||item.label}
+
 }
 function qkInputText(rank){
  const {arg,consumer,kernel,bytes}=window.QK_CHAIN.ranks[rank].qInput
@@ -15075,6 +15136,60 @@ function qkIR(op,p,slice,M,hb,memory){
   }
  }
  return {rows,targets:targets.map(([n])=>n)}
+}
+
+// Resolve every displayed tensor against this Pass's IR. A zero in an
+// unplaced MemRef is a placeholder, not an address.
+const qkStorageCache=new Map()
+const qkStorageIds={
+ 'lv.m25_0':'value.q','lv.m14_0':'value.kv','lv.vs1':'value.scores',
+ 'lv.vt0':'value.max','lv.vt2':'value.sum','lv.vs3':'value.prob',
+ 'lv.a1':'value.out','lv.vs2':'op.exp','lv.a0':'op.qk'
+}
+function qkStorage(pass){
+ if(qkStorageCache.has(pass))return qkStorageCache.get(pass)
+ const b=window.QK_PV_IR_BUNDLE,rows=b.slices[b.passes[pass].slice]
+ const ids={q_tile:'value.q',kv:'value.kv',scores:'value.scores',mi:'value.max',li:'value.sum',exp_bf16:'value.prob',exp:'op.exp',raw:'op.qk'}
+ const result={}
+ for(const [ln,text] of rows){
+  const sym=text.match(/^\s*qk_(q_tile|kv|scores|mi|li|exp_bf16|exp|raw)(?:_inline|:)/)?.[1]
+  const id=/= pl\.tile\.slice\(qk_oi_/.test(text)?'value.out':ids[sym]
+  if(!id||!/= pl\.tile\.(load|gather_row|col_expand_add|row_max|row_sum|cast|exp|matmul\w*|slice)\(/.test(text))continue
+  const type=text.split(' = ')[0],space=type.match(/pl\.Mem\.(\w+)/)?.[1]
+  if(!space)continue
+  const dims=type.match(/pl\.Tile\[\[(\d+), (\d+)\], pl\.(BF16|FP32)/)
+  if(!dims)continue
+  const tileKiB=dims[1]*dims[2]*(dims[3]==='BF16'?2:4)/1024
+  const record=result[id]??={space,ln,tileKiB,refs:[],offsets:[]}
+  const ref=type.match(/pl\.MemRef\((mem_\w+), (.*), (\d+)\), pl\.Mem\./)
+  if(!ref||pass<33)continue
+  const [,name,expr,bytes]=ref
+  record.bytes=Number(bytes)
+  if(!record.refs.includes(name))record.refs.push(name)
+  const offset=expr.match(/^pl\.const\((\d+), pl\.INT64\)$/)?.[1]
+  if(pass>=36&&offset!=null&&!record.offsets.includes(+offset))record.offsets.push(+offset)
+ }
+ for(const item of Object.values(result)){
+  item.summary=item.refs.map((name,i)=>name+(item.offsets[i]==null?'':' @'+item.offsets[i]/1024+'K')).join(' / ')
+ }
+ qkStorageCache.set(pass,result)
+ return result
+}
+function qkTensorStage(node,p){
+ const r=qkStorage(p)[node.id]
+ const a=node.attributes={...node.attributes}
+ if(node.id==='value.kv')a.shape=[128,512]
+ if(p<11){
+  node.semanticKind='tensor_value'
+  a.domain=node.id==='value.q'?'Tensor · Slice':'Tensor'
+  if(node.id==='value.kv-cache')node.role='KV 缓存输入'
+ }else if(r){
+  node.semanticKind='tile_value'
+  node.sourceFacts={...node.sourceFacts,spaces:[r.space]}
+  a.domain='Tile · '+r.space
+ }else if(node.id==='value.kv-cache'){
+  a.domain='GM · Tensor'
+ }
 }
 
 </script>
@@ -17117,7 +17232,7 @@ function passHelp({bar,rail,world,panel,paramsRail,nodesLayer},{t,n,it,core,data
  }
  const nodes={'value.q':'Q 是查询向量，与按索引取出的 K 做矩阵乘法，得到注意力分数。点击打开 Inspector，点下方 Token 修改输入。','value.kv-cache':'KV Cache 存放历史的键 K 和值 V。Gather 按 qk_indices 选取行。上方格子按输入长度 N 推导逻辑覆盖。','value.qk-indices':'qk_indices 给出行号，Gather 用它从 KV Cache 中取出对应的 K 和 V。','value.kv':'Gather 取出的 K 用来与 Q 计算分数，V 用来按注意力权重求和。','op.qk':'将查询与键相乘，得到相关程度。','value.scores':'归一化前的相关性分数。','op.exp':'对经过处理的分数取指数，为计算权重做准备。','op.pv':'用权重对值向量加权求和。','value.out':'本次计算的输出。'}
  for(const e of nodesLayer.querySelectorAll('[data-node-id]'))hint(e,notes[e.dataset.nodeId]||nodes[e.dataset.nodeId]||(e.dataset.nodeId.startsWith('gather.')?'根据索引读取一段缓存。点开检查这一步输入和输出的关系。':''))
- for(const [id,text] of Object.entries({puPassScrub:'左右拖动查看刻度上的 Pass。点播放按钮旁的筛选图标可切换全部步骤。',puMemBandToggle:'查看静态分配与搬运。P36 中 Q 对应 Mat，Scores 对应 Vec。',puDpBandToggle:'展开矩阵和向量单元的交接过程，观察谁先执行、谁在等待。',puTaskToggle:'沿 r3t8 → r2t53 回查 Q 的来源和参数 12。',puIsaToggle:'查看程序降到设备指令后的操作。需要后期编译快照。'}))hint(document.getElementById(id),text)
+ for(const [id,text] of Object.entries({puPassScrub:'左右拖动查看刻度上的 Pass。点播放按钮旁的筛选图标可切换全部步骤。',puMemBandToggle:document.getElementById('puMemBandToggle').dataset.tip,puDpBandToggle:document.getElementById('puDpBandToggle').dataset.tip,puTaskToggle:'沿 r3t8 → r2t53 回查 Q 的来源和参数 12。',puIsaToggle:'查看程序降到设备指令后的操作。需要后期编译快照。'}))hint(document.getElementById(id),text)
 }
 
 </script><script>
@@ -17685,6 +17800,7 @@ function createPerspectives({state,applyTransform,stageEl,viewportEl,world,bar,r
  scenes.querySelector('.pu-pill-divider')?.remove()
  const picker=document.createElement('button')
  picker.id='ceViewPicker'
+ picker.dataset.liquidGlass='control'
  picker.type='button'
  picker.setAttribute('aria-controls',list.id)
  picker.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2 6 8-4 8 4-8 4zM2 10l8 4 8-4M2 14l8 4 8-4"/></svg><span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 12 5-5 5 5"/></svg>'
@@ -18015,6 +18131,17 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
    if(dim==='t'){t=value;n??=1024}else{n=value;t??=1}
    paint()
   }})
+ // Update the loop focus before TraceView handles the click and stops propagation.
+ nodesLayer.addEventListener('click',e=>{
+  if(e.target.closest('[data-rx],[data-ce],.rxTag'))return
+  const id=e.target.closest('[data-node-id]')?.dataset.nodeId
+  if(!id)return
+  object=id
+  loopId=''
+  if(id.startsWith('region.')&&/\.(iter|guard)$/.test(id)){
+   tab='loops';loopKey=id.endsWith('guard')?'guard':'qk_it';loopId=(id.includes('.aiv.')?'AIV':id.includes('.aic.')?'AIC':'')+loopKey+'-0';object='loop'
+  }
+ },true)
  const chain=createExecutionChain({toggleIrDrawer,stageEl,state,nodesLayer,stopPlay,explorer,selectObject,render,fitToView,applyTransform,highlightCodeLine,esc})
  const tourControls=new MutationObserver(()=>{if(saved&&tracing())updateTour()})
  for(const control of [$('#ceViewOptions'),$('#puCodeSplit')]){
@@ -18043,7 +18170,9 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
   const dots=Array.from({length:128},(_,j)=>'<i class="'+(j<valid?'ok':'')+'"></i>').join('')
   const m=loopModel(t,core,it)
   const page=roundPage(m,it)
-  const tree=loopTree(p),selected=tree.find(v=>v.id===loopId)||tree.find(v=>v.key===loopKey)
+  const tree=loopTree(p),explicitLoop=tree.find(v=>v.id===loopId)
+  // The first IR match supplies the explanation, never an implicit lane selection.
+  const selected=explicitLoop||tree.find(v=>v.key===loopKey)
   const address=m.current.index==null?(t?'本轮空闲':'待核'):direct?'任务 '+m.current.index:'查表 '+m.current.text
   const compact=s=>s.replace(/_inline\d+|__ssa_v\d+|__idx_v\d+/g,'')
   const code=s=>highlightCodeLine(s,'py')
@@ -18125,18 +18254,19 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
   tag('memory.pipe','source','Ring 复用')
   nodesLayer.querySelectorAll('.rxFocus,.rxInactive').forEach(e=>e.classList.remove('rxFocus','rxInactive'))
   if(tab==='loops'&&selected){
+   const focusLoop=!!explicitLoop&&object==='loop'
    const kind=selected.key==='guard'?'guard':selected.key==='qk_it'?'iter':''
    const lane=selected.lane.toLowerCase()
    for(const node of nodesLayer.querySelectorAll('[data-node-id]')){
     const id=node.dataset.nodeId
-    if(kind&&id==='region.'+(lane?lane+'.':'')+kind||
+    if(focusLoop&&(kind&&id==='region.'+(lane?lane+'.':'')+kind||
        ['tail','qk_run','qk_r'].includes(selected.key)&&id.startsWith('gather.')||
        (selected.key==='qk_hb'&&['op.qk','op.pv','op.exp'].includes(id))||
-       (selected.key.startsWith('qk_raw')&&id==='op.qk')||(selected.key.startsWith('qk_oi')&&id==='op.pv'))node.classList.add('rxFocus')
+       (selected.key.startsWith('qk_raw')&&id==='op.qk')||(selected.key.startsWith('qk_oi')&&id==='op.pv')))node.classList.add('rxFocus')
     if(t&&m.current.index==null&&/^(op\.|gather\.|handoff\.)/.test(id))node.classList.add('rxInactive')
    }
   }
-  if(tab==='loops'&&selected?.key==='qk_hb')nodesLayer.querySelectorAll('[data-node-id^="handoff."]').forEach(e=>e.classList.add('rxFocus'))
+  if(tab==='loops'&&object==='loop'&&explicitLoop?.key==='qk_hb')nodesLayer.querySelectorAll('[data-node-id^="handoff."]').forEach(e=>e.classList.add('rxFocus'))
   updateTour()
   if(state.showCodeSplit)renderCodeSplit()
   if(state.showIrDrawer)renderIrDrawer()
@@ -18200,10 +18330,6 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
  nodesLayer.addEventListener('click',e=>{
   const id=e.target.closest('[data-node-id]')?.dataset.nodeId
   if(!id)return
-  object=id
-  if(id.startsWith('region.')&&/\.(iter|guard)$/.test(id)){
-   tab='loops';loopKey=id.endsWith('guard')?'guard':'qk_it';loopId=(id.includes('.aiv.')?'AIV':id.includes('.aic.')?'AIC':'')+loopKey+'-0';object='loop'
-  }
   const tag=e.target.closest('.rxTag')
   if(tag){e.stopPropagation();if(tag.dataset.rx==='access')tab='bounds';change(tag.dataset.rx)}
   else if(id==='value.kv-cache'){e.stopPropagation();change('shape')}
@@ -18606,7 +18732,8 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
       .filter((n) => state.showTasks || n.renderKind !== 'task')
       .filter((n) => projectIsa || n.renderKind !== 'isa')
       // When any expanded bottom band (Memory Watermark, Cross-Core Pipeline, or Data Movement) is open, hide collapsed memory summary cards
-      .filter((n) => !(state.showMemBand || state.showDpBand || state.showDmaBand) || n.renderKind !== 'memory');
+      .filter((n) => !(state.showMemBand || state.showDpBand || state.showDmaBand) || n.renderKind !== 'memory')
+      .filter(n => passIndex >= 36 || n.renderKind !== 'memory');
 
     const visibleIds = new Set(nodes.map((n) => n.id));
     const edges = [...activeEdgeIds]
@@ -18644,6 +18771,7 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
       );
     }
 
+    for (const node of nodes) if (node.renderKind === 'tensor') qkTensorStage(node, passIndex);
     // Replace simplified single `memory.qk-pv` blob with exact hardware memory-space granularity (L1/L0AB, L0C, UB, GM Pipe)
     // so EVERY compute OP (including tile.row_max, tile.row_sum, tile.matmul · PV) & Handoff has its exact real binding!
     if (visibleIds.has('memory.qk-pv') && !(state.showMemBand || state.showDpBand || state.showDmaBand)) {
@@ -19694,6 +19822,8 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
 
     // Exact 6-step mapping matching pass-panel.html (app.js)
     const step = memoryStep(pIdx);
+    const placed = pIdx >= 36;
+    const stageName = placed ? '存储水位、生命周期与搬运路径' : pIdx >= 35 ? '缓冲区复用' : pIdx >= 33 ? 'MemRef 与引用大小' : 'Tile 目标空间';
     // Outer MEMORY WATERMARK frame starts flush at axisX (wrapping left axis + plot), while plot tracks align 1:1 with INCORE SCOPE!
     const scopePos = pos.get('scope.qk-pv');
     const scopeSize = size.get('scope.qk-pv');
@@ -19716,18 +19846,19 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
       'op.qk': 'lv.a0', 'op.exp': 'lv.vs2', 'op.rowmax': 'lv.vt0',
       'handoff.c2v-push': 'lv.a0', 'handoff.c2v-pop': 'lv.vs0',
       'handoff.v2c-push': 'lv.vs3', 'handoff.v2c-pop': 'lv.l2',
-      'value.kv': 'lv.d_kv',
-      'value.scores': step >= 3 ? 'lv.vs1' : null,
+      'value.kv': 'lv.m14_0', 'value.kv-cache': 'lv.d_kv',
+      'value.scores': 'lv.vs1',
       'value.max': 'lv.vt0',
       'value.prob': 'lv.vs3',
       'value.sum': 'lv.vt2',
-      'value.out': 'lv.d_oi',
+      'value.out': 'lv.a1',
     };
 
     // Only DDR boundary & core semantic tiles link directly to Compute Graph; intermediate L1/L0A/L0B trace via hardware buffer lineage!
     const pillarToGraphNode = (p) => {
       if (p.id === 'lv.d_q') return 'value.q';
-      if (p.id === 'lv.d_kv') return 'value.kv';
+      if (p.id === 'lv.d_kv') return 'value.kv-cache';
+      if (qkStorageIds[p.id]) return qkStorageIds[p.id];
       if (p.id === 'lv.d_oi') return 'value.out';
       if (['lv.m25_0','lv.l0','lv.l1','lv.l3','lv.l4'].includes(p.id)) return 'value.q';
       if (['lv.a0','lv.a2'].includes(p.id)) return 'op.qk';
@@ -19755,12 +19886,12 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
     const unrollScale = unroll / 2;
 
     const visiblePillars = lv.pillars.map(p => qkPillar(p, pIdx)).filter((p) => {
-      if (p.minStep > step) return false;
+      if (!p || p.minStep > step) return false;
       if (stages === 1 && p.kind === 'pong') return false;
       if (unroll === 1 && (p.label.includes('S1') || p.label.includes('it1') || p.label.includes('i1'))) return false;
       return true;
     });
-    if (stages >= 3 && step >= 2) {
+    if (placed && stages >= 3 && step >= 2) {
       visiblePillars.push({
         id: 'lv.r_s2',
         col: 'Right',
@@ -19878,6 +20009,7 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
         const pal = tierPalette[col.id] || tierPalette.Mat;
         const colPillars = visiblePillars.filter((p) => p.col === col.id);
         const isDdr = col.id === 'DDR';
+        if (!colPillars.length) return '';
 
         // Compute active peak KiB & count driven by Unroll / Stages / Q Hoist / UB Dual Slot
         let peakKiB = 0;
@@ -19902,10 +20034,10 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
           }
         }
 
-        const isOverflow = !isDdr && peakKiB > col.budgetKiB;
+        const isOverflow = placed && !isDdr && peakKiB > col.budgetKiB;
 
         // Assign guaranteed non-overlapping vertical lanes (group by address, then sub-pack horizontally overlapping intervals)
-        const addrOf = (p) => (step >= 4 ? p.reuseAddrKiB : p.rawAddrKiB);
+        const addrOf = (p) => placed ? p.reuseAddrKiB : 0;
         const uniqueAddrs = [...new Set(colPillars.map(addrOf))].sort((a, b) => a - b);
         const prepared = [];
         let laneCursor = 0;
@@ -19963,9 +20095,9 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
             const w = Math.max(2, x2 - x1);
             const yTop = tierH - padBot - (lane + 1) * lanePitch + (lanePitch - blkH);
 
-            const blkOverflow = !isDdr && (addrKiB + p.sizeKiB > col.budgetKiB || (isOverflow && firstOverLane === -1 && lane === laneCount - 1));
-            const isOverlapBlk = Boolean(state.sim.memOverlap && col.id === 'Vec' && (p.id === 'lv.vs3' || p.id === 'lv.vt0' || p.id === 'lv.vt2'));
-            const isStrideWarn = Boolean(state.sim.memOverlap && col.id === 'Vec' && p.id === 'lv.vs3');
+            const blkOverflow = placed && !isDdr && (addrKiB + p.sizeKiB > col.budgetKiB || (isOverflow && firstOverLane === -1 && lane === laneCount - 1));
+            const isOverlapBlk = Boolean((placed && state.sim.memOverlap) && col.id === 'Vec' && (p.id === 'lv.vs3' || p.id === 'lv.vt0' || p.id === 'lv.vt2'));
+            const isStrideWarn = Boolean((placed && state.sim.memOverlap) && col.id === 'Vec' && p.id === 'lv.vs3');
             const isDmaDetourSrc = Boolean(state.sim.redundantDma && col.id === 'Vec' && p.id === 'lv.vs3');
             const isDirect = Boolean(primaryMemId && primaryMemId === p.id);
             const isInChain = Boolean(activeHwNodes.size && activeHwNodes.has(p.id));
@@ -20036,10 +20168,10 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
                    data-mem-node="${escHtml(linkedNode || '')}"
                    data-mem-block-id="${escHtml(p.id)}"
                    role="button" tabindex="0" aria-pressed="${state.selectedMemoryId === p.id}"
-                   aria-label="${escHtml(`${col.name} · ${p.label} · ${p.sizeKiB} KiB · 程序位置 ${p.startRow}–${p.endRow}`)}"
+                   aria-label="${escHtml(`${col.name} · ${p.label} · ${sizeLabel} · 程序位置 ${p.startRow}–${p.endRow}`)}"
 
                    style="left:${relLeft}px;top:${yTop}px;width:${w}px;height:${blkH}px;"
-                   data-tip="${escHtml(col.name)} · ${escHtml(p.label)} (${p.sizeKiB} KiB)&#10;静态生命周期 ${p.startRow}–${p.endRow}&#10;${escHtml(step >= 4 ? p.memReuse : p.memRaw)}${ux3TipExtra}">
+                   data-tip="${escHtml(col.name)} · ${escHtml(p.label)} (${sizeLabel})&#10;静态生命周期 ${p.startRow}–${p.endRow}&#10;${escHtml(step >= 4 ? p.memReuse : p.memRaw)}${ux3TipExtra}">
                 ${tile}
                 ${displayLabel ? `<span class="pu-block-label" aria-hidden="true">${escHtml(displayLabel)}</span>` : ''}
                 ${oomBadgeHtml}
@@ -20055,7 +20187,7 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
         const accentColor = isOverflow ? '#fd5644' : pal.color;
 
         const overlapBannerHtml =
-          state.sim.memOverlap && col.id === 'Vec'
+          (placed && state.sim.memOverlap) && col.id === 'Vec'
             ? `<div class="pu-mem-overlap-zone" style="left:${rowToX(3.8) - axisX}px;width:${Math.max(120, rowToX(6.6) - rowToX(3.8))}px;top:14px;height:${Math.max(40, tierH - 24)}px;" data-tip="UB Staging Buffer 地址重叠冲突区&#10;exp(score-mᵢ) 与 row_sum Staging 复用同一槽位 @16K–32K，缺少同步屏障存在踩内存风险">
                  <span>⚠ 踩内存重叠 @16K–32K</span>
                </div>`
@@ -20098,15 +20230,15 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
         const overTotalKiB = !isDdr && isOverflow ? Math.round((peakKiB - col.budgetKiB) * 10) / 10 : 0;
         const tierHasActive = !activeHwNodes.size || colPillars.some((p) => activeHwNodes.has(p.id)) || (isDdr && state.sim.redundantDma);
         const tierHtml = `
-          <div data-tier="${escHtml(col.id)}" class="pu-mem-tier${isOverflow || (state.sim.memOverlap && col.id === 'Vec') ? ' is-overflow' : ''}${isDdr && state.sim.redundantDma ? ' is-warn-tier' : ''}${!tierHasActive ? ' is-tier-dimmed' : ''}" style="height:${tierH}px;">
+          <div data-tier="${escHtml(col.id)}" class="pu-mem-tier${isOverflow || ((placed && state.sim.memOverlap) && col.id === 'Vec') ? ' is-overflow' : ''}${isDdr && state.sim.redundantDma ? ' is-warn-tier' : ''}${!tierHasActive ? ' is-tier-dimmed' : ''}" style="height:${tierH}px;">
             ${overflowZoneHtml}
             <div class="pu-mem-axis-row" style="width:${axisColW}px;--tier-accent:${pal.color};">
               <strong>${escHtml(col.name)}</strong>
-              <small>${isDdr ? (state.sim.redundantDma ? '⚠ 4 张量 + 冗余写回' : '4 全局张量') : `${isOverflow ? '⚠ ' : ''}${peakKiB} / ${col.budgetKiB}K (${pct}%)`}</small>
-              ${!isDdr ? `<div class="pu-mem-meter"><i style="width:${meterPct}%;background:${accentColor};"></i></div>` : ''}
+              <small>${!placed ? stageName : isDdr ? (state.sim.redundantDma ? '⚠ 4 张量 + 冗余写回' : '4 全局张量') : `${isOverflow ? '⚠ ' : ''}${peakKiB} / ${col.budgetKiB}K (${pct}%)`}</small>
+              ${placed && !isDdr ? `<div class="pu-mem-meter"><i style="width:${meterPct}%;background:${accentColor};"></i></div>` : ''}
             </div>
             ${
-              !isDdr
+              placed && !isDdr
                 ? `<div class="pu-mem-ceiling${isOverflow ? ' is-overflow' : ''}" style="left:${axisColW + 10}px;top:${ceilingY}px;">
                     <span>${isOverflow ? `⚠ ${col.budgetKiB}K 硬件上限 · 溢出 +${overTotalKiB}K` : `${col.budgetKiB}K`}</span>
                   </div>`
@@ -20199,10 +20331,10 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
       const matY = matBlock ? matBlock.yTop : (matTier ? matTier.midAbs : gmBotY + 72);
       const downPath = `M ${downX} ${gmBotY} V ${matY}`;
       projBeams += `<path class="pu-proj-halo is-warn" d="${upPath}"></path>`;
-      projBeams += `<path class="pu-dma-detour-edge" d="${upPath}" marker-end="url(#csa-edge-xcore)"></path>`;
+      projBeams += `<path class="pu-dma-detour-edge" d="${upPath}" marker-end="url(#csa-edge-detour)"></path>`;
       projBeams += `<circle class="pu-proj-dot is-warn" cx="${vecBlock && (upX < vecBlock.x1 + 6 || upX > vecBlock.x2 - 6) ? Math.round(vecBlock.cx) : upX}" cy="${srcY}" r="4.5"></circle>`;
       projBeams += `<path class="pu-proj-halo is-warn" d="${downPath}"></path>`;
-      projBeams += `<path class="pu-dma-detour-edge" d="${downPath}" marker-end="url(#csa-edge-xcore)"></path>`;
+      projBeams += `<path class="pu-dma-detour-edge" d="${downPath}" marker-end="url(#csa-edge-detour)"></path>`;
       projBeams += `<circle class="pu-proj-dot is-warn" cx="${downX}" cy="${matY}" r="4.5"></circle>`;
       const upTagY = Math.round((matY + srcY) * 0.52);
       const downTagY = Math.round((gmBotY + matY) * 0.52);
@@ -20232,8 +20364,8 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
       <div class="pu-mem-band${activeHwNodes.size ? ' has-mem-focus' : ''}" style="left:${axisX}px;top:${bandY}px;width:${outerW}px;height:${tierOffsetY}px;">
         <div class="pu-mem-band-head">
           <span class="pu-mem-badge${state.sim.redundantDma ? ' is-warn' : ''}">MEMORY &amp; DATAFLOW</span>
-          <strong>qk_pv · 存储水位、生命周期与搬运路径</strong>
-          <span class="pu-axis-label">单步搬运 ${totalDmaKiB} KiB${state.sim.redundantDma ? `（⚠ 含 UB→GM→L1 冗余 +${totalDmaKiB - optDmaKiB} KiB）` : (state.sim.qHoist ? '（✓ Q 常驻 L1 省 24 KiB · 片上直通）' : '（片上 V2C 直通 · 32B Stride 校验）')}</span>
+          <strong>qk_pv · ${stageName}</strong>
+          <span class="pu-axis-label">${!placed ? 'P36 分配地址 · 当前无地址水位' : `单步搬运 ${totalDmaKiB} KiB${state.sim.redundantDma ? `（⚠ 含 UB→GM→L1 冗余 +${totalDmaKiB - optDmaKiB} KiB）` : (state.sim.qHoist ? '（✓ Q 常驻 L1 省 24 KiB · 片上直通）' : '（片上 V2C 直通 · 32B Stride 校验）')}`}</span>
         </div>
         <div class="pu-lifetime-axis" aria-hidden="true" style="left:${plotLeft - axisX}px;width:${plotW}px">
           ${[0, 2, 4, 6, 8, 9.2].map((row) => `<span style="left:${(row / 9.2) * 100}%">${row}</span>`).join('')}
@@ -22909,6 +23041,24 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
   function render(shouldFit = false) {
     if (!state.graph || !state.passes) return;
     buildPassRail();
+    const passNo = state.passIndex;
+    for (const [btn, min, key, tip] of [
+      [memBandToggleBtn,11,'showMemBand',passNo<11?'P11 确定 Tile 存储空间':passNo<33?'查看目标空间。P33 创建 MemRef，P36 分配地址。':passNo<36?'查看缓冲区。P36 分配地址。':'查看静态分配与搬运'],
+      [dpBandToggleBtn,23,'showDpBand',passNo<23?'P23 拆分 AIC 和 AIV 后可查看跨核流水':'查看跨核流水']
+    ]) {
+      btn.disabled = passNo < min;
+      btn.dataset.tip = tip;
+      if (btn.disabled && state[key]) {
+        state[key] = false;
+        btn.classList.remove('is-mem-on');
+        btn.setAttribute('aria-pressed','false');
+      }
+    }
+    if (passNo < 36) {
+      if (dockView === 'memory' && !state.sim.redundantDma) dockView = null;
+      if (!qkStorageIds[state.selectedMemoryId] || passNo < 11) state.selectedMemoryId = null;
+      state.hoverMemBlockId = null;
+    }
     const domain = buildDomainState(state.passIndex);
     state.selectedId = resolveSelection(domain);
     const layout = computeCompactLayout(domain);
@@ -23082,7 +23232,11 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
           <path d="M8 7 H12" stroke="#131313" stroke-width="2.5" />
           <path d="M3 2 L8 7 L3 12 M7 2 L12 7 L7 12" stroke="#85858b" stroke-width="1.4" stroke-linejoin="miter" fill="none" />
         </marker>
-        <marker id="csa-edge-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+        <marker id="csa-edge-xcore" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 1 L9 5 L1 9" stroke="#e9bd66" stroke-width="1.5" fill="none" />
+        </marker><marker id="csa-edge-detour" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 1 L9 5 L1 9" stroke="#fbbf24" stroke-width="1.5" fill="none" />
+        </marker><marker id="csa-edge-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
           <path d="M1 1 L9 5 L1 9" stroke="#85858b" stroke-width="1.5" fill="none" />
         </marker>
         <marker id="csa-edge-taskDependency" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
@@ -23114,7 +23268,7 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
         const cls = ['pu-edge', `kind-${kind}`, isCrossCore ? 'is-xcore' : '', isDiagCast ? 'is-diag-cast' : '', isFocused ? 'is-focused' : '', isDimmed ? 'is-dimmed' : '', isTouched ? 'is-touched' : '']
           .filter(Boolean)
           .join(' ');
-        return `<path class="${cls}" data-edge-id="${escHtml(edge.id)}" data-source="${escHtml(edge.source)}" data-target="${escHtml(edge.target)}" d="${d}" marker-end="${marker}"></path>`;
+        return `<path class="${cls}" data-edge-id="${escHtml(edge.id)}" data-source="${escHtml(edge.source)}" data-target="${escHtml(edge.target)}" d="${d}" marker-end="${isCrossCore ? 'url(#csa-edge-xcore)' : marker}"></path>`;
       })
       .join('');
 
@@ -23228,7 +23382,7 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
 
     const pIdx = state.passIndex;
     // Parameter panel fields follow Pass phase (and explicit bottom-band view when open), never diagnostic case ID
-    const paramMode = state.showMemBand
+    const paramMode = pIdx < 36 && (state.showMemBand || pIdx < 23 || pIdx >= 33) ? 'frontend' : state.showMemBand
       ? 'memory'
       : state.showDpBand
         ? 'pipeline'
@@ -23576,17 +23730,17 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
     let memoryHtml = '';
     if (memory) {
       const { pillar, space, allocation, step } = memory;
-      const offset = step >= 5 ? allocation?.match(/@(\d+(?:\.\d+)?)K\b/)?.[1] : null;
+      const offset = step >= 5 && !allocation?.includes(' / ') ? allocation?.match(/@(\d+(?:\.\d+)?)K\b/)?.[1] : null;
       const bytes = offset === undefined || offset === null ? null : Number(offset) * 1024;
       const offsetLabel = bytes === null ? '此视图无已确认偏移'
         : offset.includes('.') ? `约 ${offset} KiB` : `${offset} KiB · ${bytes.toLocaleString('en-US')} B`;
       const fields = [
-        ['对象 ID', pillar.id], ['空间', space], ['分配', allocation || '未知'],
-        ['偏移', offsetLabel], ['长度', `${pillar.sizeKiB} KiB`],
+        ['对象 ID', pillar.id], ['空间', space], [step < 3 ? '目标' : step === 4 ? '复用后' : '分配', allocation || '未知'],
+        ...(step >= 5 && !allocation?.includes(' / ') ? [['偏移', offsetLabel]] : []), ...(pillar.col === 'DDR' ? [] : [['引用长度', `${pillar.sizeKiB} KiB`]]),
         ['静态生命周期', `${pillar.startRow}–${pillar.endRow} · 程序位置`],
         ['来源', pillar.origin || '内存水位数据'],
       ];
-      if (state.sim.memOverlap && pillar.col === 'Vec' && (pillar.id === 'lv.vs3' || pillar.id === 'lv.vt0' || pillar.id === 'lv.vt2')) {
+      if (step >= 5 && state.sim.memOverlap && pillar.col === 'Vec' && (pillar.id === 'lv.vs3' || pillar.id === 'lv.vt0' || pillar.id === 'lv.vt2')) {
         fields.push(['地址冲突校验', '⚠ UB @16K–32K 与邻近 Staging 生命周期重叠']);
         if (pillar.id === 'lv.vs3') fields.push(['32B Stride 校验', '⚠ 行步长 20B ≠ 32B 对齐（建议 Padding 至 32B）']);
       }
@@ -23635,6 +23789,11 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
     if (node.attributes?.shape) attrs.push(['Shape', node.attributes.shape.join(' × ')]);
     if (node.attributes?.dtype) attrs.push(['Dtype', node.attributes.dtype]);
     if (node.attributes?.domain) attrs.push(['抽象层级', node.attributes.domain]);
+    const storage = qkStorage(state.passIndex)[node.id];
+    if (storage?.refs.length) {
+      attrs.push([state.passIndex === 35 ? '复用后 MemRef' : '参考 MemRef', storage.summary],
+        ['引用长度', storage.bytes + ' B']);
+    }
     if (diag && diag.nodes.includes(node.id)) {
       for (const pair of diag.inspectorAttrs) attrs.push(pair);
     }
@@ -23689,9 +23848,9 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
         <div class="pu-insp-actions">
           <button class="pu-insp-link" data-insp-open="dsl">看 Python DSL</button>
           <button class="pu-insp-link" data-insp-open="ir">看 IR 源码</button>
-          <button class="pu-insp-link" data-insp-open="memory">看内存水位</button>
-          <button class="pu-insp-link" data-insp-open="dma">看数据搬运</button>
-          <button class="pu-insp-link" data-insp-open="datapath">看跨核流水</button>
+          <button class="pu-insp-link" data-insp-open="memory" ${memBandToggleBtn.disabled?'disabled':''} data-tip="${memBandToggleBtn.dataset.tip}">${state.passIndex<33?'看存储空间':state.passIndex<36?'看缓冲区':'看内存水位'}</button>
+          <button class="pu-insp-link" data-insp-open="dma" ${state.passIndex<36?'disabled':''} data-tip="${state.passIndex<36?'P36 分配地址后可查看搬运明细':'查看数据搬运'}">看数据搬运</button>
+          <button class="pu-insp-link" data-insp-open="datapath" ${dpBandToggleBtn.disabled?'disabled':''} data-tip="${dpBandToggleBtn.dataset.tip}">看跨核流水</button>
         </div>
       </div>
     `);
@@ -24473,7 +24632,7 @@ function createPassRange({state,viewportEl,nodesLayer,stageEl,paramsRail,selectO
       const target = openBtn.dataset.inspOpen;
       if (target === 'memory' || target === 'dma') {
         if (!state.showMemBand) memBandToggleBtn.click();
-        if (target === 'dma' && dockView !== 'memory') toggleDock('memory');
+        if (target === 'dma' && state.passIndex >= 36 && dockView !== 'memory') toggleDock('memory');
       } else if (target === 'datapath') {
         if (!state.showDpBand) dpBandToggleBtn.click();
       } else if (target === 'dsl') {
