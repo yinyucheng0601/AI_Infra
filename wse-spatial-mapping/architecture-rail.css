@@ -1,0 +1,65 @@
+/* Keep the native stage buttons as the full-width drag surface. */
+:host footer,:host footer .evolution-bottom,:host footer .layer-scroll{
+ position:static!important;inset:auto!important;transform:none!important;
+ display:block!important;width:100%!important;max-width:none!important;
+ height:auto!important;padding:0!important;margin:0!important;
+ pointer-events:none;background:none!important;overflow:visible!important
+}
+:host #play,:host #layer-list{display:none!important}
+:host #stage-labels{
+ --pitch:clamp(21px,calc(14vh - 16px),39px);
+ --axis:11px;
+ display:flex!important;flex-direction:column;align-items:stretch;gap:0;
+ position:relative!important;width:100%!important;height:auto!important;
+ margin:0!important;padding:0!important;pointer-events:auto;
+ touch-action:none;user-select:none;cursor:grab
+}
+:host #stage-labels::before,:host #stage-labels::after,
+:host #stage-labels button::before{
+ content:"";position:absolute;left:var(--axis);pointer-events:none
+}
+:host #stage-labels::before{
+ width:2px;top:calc(var(--pitch)/2);bottom:calc(var(--pitch)/2);
+ transform:translateX(-50%);background:#424246
+}
+:host #stage-labels button::before{
+ width:5px;height:5px;top:50%;transform:translate(-50%,-50%);
+ border-radius:50%;background:#67676b
+}
+:host #stage-labels::after{
+ top:calc((var(--step-position,0) + .5)*var(--pitch));
+ transform:translate(-50%,-50%);width:15px;height:min(24px,calc(var(--pitch) - 3px));
+ border-radius:5px;
+ --grip:linear-gradient(#545458,#545458);
+ background:var(--grip) center calc(50% - 3px)/8px 1px no-repeat,
+   var(--grip) center/8px 1px no-repeat,
+   var(--grip) center calc(50% + 3px)/8px 1px no-repeat,#dedee1;
+ transition:top .16s ease-out,background-color .12s
+}
+:host #stage-labels:hover::after{background-color:#fff}
+:host #stage-labels.dragging{cursor:grabbing}
+:host #stage-labels.dragging::after{transition:none;background-color:#fff}
+:host #stage-labels button,:host #stage-labels button:is(.active,:hover,:focus-visible,:active){
+ position:relative!important;inset:auto!important;transform:none!important;display:flex!important;align-items:center;
+ justify-content:flex-start;gap:9px;width:100%!important;min-width:0!important;max-width:none!important;
+ height:var(--pitch)!important;padding:0 0 0 29px!important;margin:0!important;
+ font:500 13px/1 system-ui,"PingFang SC",sans-serif!important;white-space:nowrap;
+ color:var(--stage-tone,#959598)!important;background:none!important;border:none!important;
+ border-radius:0!important;box-shadow:none!important;cursor:inherit;pointer-events:auto;
+}
+:host #stage-labels button.active{color:var(--stage-tone,#fff)!important}
+:host #stage-labels button span{font:12px/1 ui-monospace,monospace;color:inherit}
+:host #stage-labels button:focus-visible{outline:none}
+:host #stage-labels button:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:510px){
+ :host #stage-labels{--axis:9px}
+ :host #stage-labels button,:host #stage-labels button:is(.active,:hover,:focus-visible,:active){
+  padding-left:24px!important;font-size:0!important;gap:0
+ }
+}
+@media(max-height:265px){
+ :host #stage-labels{--pitch:max(12px,calc((100vh - 108px)/7))}
+}
+@media(prefers-reduced-motion:reduce){
+ :host #stage-labels::after{transition:none}
+}

@@ -1,0 +1,38 @@
+/* Insets only affect fit. The iframe itself is the pane's clipping boundary. */
+.v41-workspace.has-deepseek-guide{
+ --v41-safe-top:86px!important;--v41-safe-bottom:64px!important;--guide-aside:157px!important;--v41-inset:16px!important;
+ --rail-x:20px;--rail-width:137px;--rail-y:84px;
+}
+body,.v41-workspace,.v41-workspace #viewport,.v41-workspace #graph{background:var(--wse-bg,#101011)!important}
+.v41-workspace :is(.v41-identity,.v41-actions,#zoom-status){display:none!important}
+.v41-workspace .deepseek-guide-transport{
+ position:absolute;left:var(--rail-x);width:var(--rail-width);top:var(--rail-y);bottom:16px;right:auto;
+ display:flex;align-items:center;pointer-events:none
+}
+.v41-workspace .deepseek-guide-copy{display:none!important}
+.v41-workspace.has-deepseek-guide .v41-zoom-dock{bottom:20px!important;right:20px!important}
+.v41-zoom-dock #fit{font:13px ui-monospace,monospace;min-width:54px}
+#canvas [data-bind]{cursor:pointer}
+#canvas [data-bind].linked .v41-formal-glyph{--op-glyph-fill:var(--wse-selection)!important;--op-glyph-ink:#090a0c!important}
+#canvas g[data-bind]:is([data-bind="qk"],[data-bind="pv"]) rect{fill:#49494c}
+#canvas g[data-bind]:is([data-bind="qk"],[data-bind="pv"]) text{fill:#eee;font:600 17px system-ui;pointer-events:none}
+#canvas g[data-bind]:is([data-bind="qk"],[data-bind="pv"]):hover rect{fill:#67676a}
+#canvas g[data-bind]:is([data-bind="qk"],[data-bind="pv"]).linked rect{fill:var(--wse-selection)}
+#canvas g[data-bind]:is([data-bind="qk"],[data-bind="pv"]).linked text{fill:#08090a}
+#canvas [data-bind]:focus-visible{outline:2px solid #8fe0ff}
+@media(max-width:510px){
+ .v41-workspace.has-deepseek-guide{--rail-x:12px;--rail-width:46px;--guide-aside:58px!important;--v41-inset:10px!important}
+ .v41-workspace.has-deepseek-guide .v41-zoom-dock{bottom:12px!important;right:12px!important}
+}
+@media(max-height:530px){
+ .v41-workspace.has-deepseek-guide{--v41-safe-bottom:29px!important;--v41-safe-top:80px!important;--rail-y:78px}
+}
+@media(max-width:780px) and (max-height:550px){
+ .v41-workspace.has-deepseek-guide{--v41-safe-top:104px!important;--rail-y:104px}
+}
+
+#canvas .linked [data-op-surface=projection]{fill:var(--wse-selection)!important;stroke:var(--wse-selection)!important}
+#canvas .linked text,#canvas .linked tspan{fill:#08090a!important}
+
+
+@media(min-width:511px) and (max-width:720px){.v41-workspace.has-deepseek-guide{--rail-x:11px;--guide-aside:145px!important;--v41-inset:8px!important}}

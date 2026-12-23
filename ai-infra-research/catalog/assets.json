@@ -212,6 +212,54 @@
       "publicationReview": "2026-12-16 用户授权发布双模型切换与两步 Decode 状态图。"
     },
     {
+      "form": "交互 Pattern",
+      "type": "pattern",
+      "media": [
+        "web"
+      ],
+      "status": "reviewed",
+      "visibility": "public",
+      "id": "wse-spatial-mapping",
+      "topics": [
+        "inference",
+        "operators",
+        "visual"
+      ],
+      "author": "AI Infra",
+      "reviewedAt": "2026-12-23",
+      "cover": "patterns/wse-spatial-mapping/cover.png",
+      "related": [
+        "pass-explorer",
+        "training-graph"
+      ],
+      "publicationReview": "仅包含可视化页面和运行所需的样本数据。",
+      "title": "DeepSeek V4.1 Flash · 空间映射",
+      "domains": [
+        "Model Inference",
+        "Observability"
+      ],
+      "summary": "从计算图追踪 Tensor、Rank、Chip 和 Core，切换通信映射查看分片交换和灵衢网络。",
+      "designValue": "保留算子与 Rank 选择，连续切换计算和通信内容。",
+      "outline": [
+        "张量切片与归约回放",
+        "双 Rank 与芯片、核内通路",
+        "灵衢交换网络与 MTIA 对照"
+      ],
+      "content": "patterns/wse-spatial-mapping/index.html",
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "wse-spatial-mapping/index.html",
+          "revision": null,
+          "sha256": "5bcd707839788c0f6951ceb3dbb0f4d45e85df5608f9856112d586027395d8bf"
+        }
+      ],
+      "validation": [
+        "本地 Chrome 检查三视角、分屏、切片与通信切换。"
+      ]
+    },
+    {
       "id": "training-graph",
       "title": "模型架构图 · 训练与推理的计算过程",
       "type": "pattern",

@@ -1,0 +1,215 @@
+// Same-origin bridge. The graph keeps its own renderer, camera, guide and transitions.
+let architecture, signalArchitecture
+const architectureReady=new Promise(resolve=>{signalArchitecture=resolve})
+function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,all,scrub,settle}){
+ const doc=canvas.ownerDocument, root=doc.documentElement
+ const kinds=layers.map(({layer_id:i,compress_ratio:r,kv_source_layer:k,index_source_layer:j})=>
+   !r?'SWA':i===k?'Full':i===j?'Reindex':'Reuse')
+ const styles=doc.createElement('link')
+ styles.rel='stylesheet'
+ styles.href=new URL('architecture-frame.css',location.href)
+ styles.onload=()=>{if(viewport.clientWidth)refit()}
+ doc.head.append(styles)
+ const rail=doc.querySelector('.deepseek-guide-transport')
+ const shadow=rail.shadowRoot, labels=shadow.querySelector('#stage-labels')
+ shadow.querySelector('#play').hidden=true
+ shadow.querySelector('footer').setAttribute('aria-label','计算图层级')
+ labels.setAttribute('aria-label','计算图层级')
+ labels.setAttribute('aria-description','上下拖动滑块，或用方向键切换层级')
+ const sheet=doc.createElement('link')
+ sheet.rel='stylesheet';sheet.href=new URL('architecture-rail.css',location.href)
+ shadow.append(sheet)
+ for(const b of labels.children){
+   const number=doc.createElement('span')
+   number.textContent=pad2(+b.dataset.stage+1)
+   number.setAttribute('aria-hidden','true')
+   b.setAttribute('aria-label',b.textContent)
+   b.prepend(number)
+ }
+ const rows=[...labels.children]
+ let drag,frame=0,segment=-1,position=0,skipPointerClick=false
+ function placeThumb(pos){
+   labels.style.setProperty('--step-position',pos)
+ }
+ function moveTo(pos){
+   position=pos
+   placeThumb(pos)
+   const lower=Math.min(rows.length-2,Math.floor(pos))
+   const begin=segment!==lower
+   segment=lower
+   scrub(lower,pos-lower,begin)
+   rows.forEach((row,i)=>{
+     const amount=Math.max(0,1-Math.abs(i-pos))
+     const gray=Math.round(149+106*amount)
+     row.style.setProperty('--stage-tone','rgb('+gray+' '+gray+' '+gray+')')
+   })
+ }
+ function finish(){
+   cancelAnimationFrame(frame);frame=0
+   labels.classList.remove('dragging')
+   if(segment<0)return
+   const selected=Math.round(position)
+   settle(selected)
+   segment=-1
+   placeThumb(selected)
+   rows.forEach(row=>row.style.removeProperty('--stage-tone'))
+   syncLayer(current,current.layer)
+ }
+ function slideToNearest(){
+   const from=position, to=Math.round(from),start=performance.now()
+   if(Math.abs(from-to)<.01||matchMedia('(prefers-reduced-motion: reduce)').matches)return finish()
+   const tick=now=>{
+     const t=Math.min(1,(now-start)/135)
+     if(t>=1)return finish()
+     moveTo(to+(from-to)*(1-t)**3)
+     frame=requestAnimationFrame(tick)
+   }
+   frame=requestAnimationFrame(tick)
+ }
+ labels.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary)return
+   finish()
+   skipPointerClick=false
+   const first=rows[0].getBoundingClientRect(),last=rows.at(-1).getBoundingClientRect()
+   const pitch=(last.top-first.top)/(rows.length-1)
+   const origin=first.top+first.height/2
+   const offset=e.clientY-origin-guide.state.step*pitch
+   const onThumb=e.clientX-first.left<=24&&Math.abs(offset)<=Math.min(13,pitch/2)
+   drag={id:e.pointerId,y:e.clientY,origin:origin+(onThumb?offset:0),pitch}
+   // Keep taps on their original button, even if the pointer leaves the rail.
+   e.target.closest('button')?.setPointerCapture(e.pointerId)
+ }
+ function positionAt(y){
+   return Math.max(0,Math.min(rows.length-1,(y-drag.origin)/drag.pitch))
+ }
+ labels.onpointermove=e=>{
+   if(drag?.id!==e.pointerId)return
+   if(!drag.moving){
+     if(Math.abs(e.clientY-drag.y)<3)return
+     labels.classList.add('dragging')
+     drag.moving=true
+     skipPointerClick=true
+     stop()
+   }
+   drag.next=positionAt(e.clientY)
+   if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(drag)moveTo(drag.next)})
+ }
+ function release(e){
+   if(drag?.id!==e.pointerId)return
+   if(drag.moving){
+     cancelAnimationFrame(frame);frame=0
+     if(e.type==='pointerup')moveTo(positionAt(e.clientY))
+     if(segment>=0)slideToNearest()
+     else finish()
+   }
+   drag=null
+ }
+ doc.addEventListener('pointerup',release,true)
+ doc.addEventListener('pointercancel',release,true)
+ labels.onlostpointercapture=release
+ labels.addEventListener('click',e=>{
+   if(skipPointerClick&&e.detail){e.preventDefault();e.stopPropagation();return}
+   const index=Number(e.target.closest('[data-stage]')?.dataset.stage)
+   if(index===guide.state.step&&(current?.overview||current?.lens&&current.lens!=='all'||guide.state.choice!==(stages[index].initialChoice??0))){
+     e.stopPropagation()
+     if(current.lens&&current.lens!=='all')all()
+     else guide.openChoice(index,stages[index].initialChoice??0)
+   }
+ },true)
+ labels.onkeydown=e=>{
+   if(!['ArrowUp','ArrowDown'].includes(e.key))return
+   e.preventDefault()
+   const next=e.key==='ArrowUp'?e.target.previousElementSibling:e.target.nextElementSibling
+   if(next){next.click();next.focus()}
+ }
+ const fit=doc.getElementById('fit')
+ fit.title='复位视图'
+ fit.onclick=()=>{stop();refit()}
+ for(const [id,factor] of [['zoom-in',2],['zoom-out',.5]]){
+   doc.getElementById(id).onclick=()=>{stop();zoom(factor)}
+ }
+ const resize=new ResizeObserver(()=>{
+   if(!viewport.clientWidth||!viewport.clientHeight)return
+   refit()
+ })
+ resize.observe(viewport)
+ let current, focused
+ const attention=stages[2].choices
+ const customIndex=attention.length
+ function locate(i){
+   finish()
+   stop()
+   let index=[24,0,2].indexOf(i)
+   if(index<0){
+     index=customIndex
+     attention[index]={label:'L'+i,view:mode=>({
+       layer:i,mappingLayer:true,
+       note:'L'+i+' · '+kinds[i]+'。选择投影节点'+(kinds[i]==='SWA'?'':'或 QK、PV')+'，查看对应的分块与核内执行。'
+     })}
+   }
+   if(current?.step!==2||current.layer!==i||current.overview)guide.openChoice(2,index)
+   else if(current.lens!=='all')all()
+   else refit()
+   highlight()
+ }
+ function choose(e){
+   const hit=e.target.closest('[data-bind]')
+   if(!hit||e.defaultPrevented||hit.closest('[data-animation-exit]'))return
+   if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return
+   e.preventDefault();e.stopPropagation();guide.stop()
+   setOp(hit.dataset.bind,false)
+ }
+ canvas.addEventListener('click',choose,true)
+ canvas.addEventListener('keydown',choose,true)
+ function bind(node,key,name){
+   if(!node)return
+   node.dataset.bind=key
+   node.setAttribute('role','button');node.setAttribute('tabindex','0')
+   node.setAttribute('aria-label','映射 '+name)
+ }
+ function bindAttention(v){
+   const find=id=>canvas.querySelector('svg > [data-node-id="v41/layer/'+v.layer+'/attn/'+id+'"]')
+   for(const [id,key,label] of [['query','query','Query 投影'],['window/proj','kvproj','KV 投影'],['output','output','输出投影']])bind(find(id),key,label)
+   const sparseNode=find('sparse')
+   if(!sparseNode||kinds[v.layer]==='SWA'||v.lens!=='all')return
+   // These are the two matmuls of the same sparse op, in its local coordinates.
+   const ns='http://www.w3.org/2000/svg'
+   const box=sparseNode.getBBox()
+   for(const [i,key] of ['qk','pv'].entries()){
+     const g=doc.createElementNS(ns,'g'),r=doc.createElementNS(ns,'rect'),t=doc.createElementNS(ns,'text')
+     g.setAttribute('transform','translate('+(box.x+(v.step===3?-248:box.width+50)+100*i)+' '+(box.y+box.height/2-21)+')')
+     r.setAttribute('width',90);r.setAttribute('height',42);r.setAttribute('rx',21)
+     t.setAttribute('x',45);t.setAttribute('y',27);t.setAttribute('text-anchor','middle')
+     t.textContent=key.toUpperCase()
+     g.append(r,t);bind(g,key,t.textContent);sparseNode.append(g)
+   }
+ }
+ function paint(i,key,note,palette){
+   root.style.setProperty('--wse-bg',palette.canvas)
+   root.style.setProperty('--wse-selection',palette.signal)
+   if(focused)focused.classList.remove('linked')
+   focused=current?.layer===i&&canvas.querySelector('[data-bind="'+key+'"]:not([data-animation-exit] *)')
+   if(focused){
+     focused.classList.add('linked')
+     focused.setAttribute('aria-label','L'+i+' · '+op[1]+' · '+(note||''))
+   }
+ }
+ function syncLayer(v,atlasLayer){
+   const index=v.overview?atlasLayer:v.layer
+   if(document.body.dataset.ready&&index!==layer&&(v.overview||(v.step>0&&v.step<5)||v.step===5&&!v.open?.includes('v41/vision')))chooseLayer(index,false)
+   else highlight()
+ }
+ architecture={kinds,stop(){finish();stop()},locate,highlight:paint}
+ return {
+   ready(){signalArchitecture()},
+   scale(k){fit.textContent=Math.round(k*100)+'%'},
+   draw(v,atlasLayer){
+     current=v;focused=null
+     if(!v.overview&&(v.step===2||v.step===3))bindAttention(v)
+     if(segment>=0){highlight();return}
+     placeThumb(v.step)
+     syncLayer(v,atlasLayer)
+     labels.querySelector('.active')?.scrollIntoView({block:'nearest',inline:'nearest'})
+   }
+ }
+}

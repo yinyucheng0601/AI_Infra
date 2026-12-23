@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>DeepSeek V4.1 Flash · Ascend / MTIA Spatial Mapping</title>
+<link rel="stylesheet" href="../ai-infra-research/patterns/liquid-glass-controls/liquid-glass.css">
+<link rel="stylesheet" href="style.css?v=play-1">
+<link rel="stylesheet" href="skins.css?v=play-1">
+<link rel="stylesheet" href="architecture.css?v=play-1">
+<link rel="stylesheet" href="../layer_stack/lingqu-hardware.css">
+<link rel="stylesheet" href="fabric.css?v=play-1">
+<link rel="stylesheet" href="controls.css?v=play-1">
+<body data-mode="wafer">
+<main>
+<section id="graph" data-view="Front">
+<iframe id="architecture" aria-label="DeepSeek V4.1 Flash · 计算图"></iframe>
+<header><small>DEEPSEEK V4.1 FLASH</small><h1>Model Architecture</h1></header>
+</section>
+<div id="divider" role="separator" aria-label="分屏比例" tabindex="0" title="拖动调整比例，双击均分"></div>
+<section id="wafer">
+<canvas id="rank-material" hidden aria-hidden="true"></canvas>
+<svg aria-label="张量、Rank、芯片与核内执行映射"><g></g><defs id="finishes"></defs></svg>
+<iframe hidden id="mtia" title="MTIA 300 · MatMul 空间映射"></iframe>
+<header><small id="device-label">DEEPSEEK V4.1 FLASH</small><h1>Spatial Mapping</h1></header>
+<nav id="scene" data-liquid-glass="control" aria-label="硬件与映射内容">
+<div role="group" id="mapping-kind" hidden aria-label="映射内容"><span aria-hidden="true"></span><button data-content="compute" aria-pressed="true">计算映射</button><button data-content="fabric" aria-pressed="false">通信映射</button></div>
+<button id="overview" hidden>‹　返回总览</button>
+</nav>
+<div id="transport">
+<nav id="playback" data-liquid-glass="control" aria-label="归约分块回放">
+<button id="step-back" title="上一归约分块">‹</button><button id="step-play" title="播放归约分块">▶</button><button id="step-next" title="下一归约分块">›</button>
+<button id="slice-trigger" popovertarget="slice-panel" aria-controls="slice-panel" aria-expanded="false" title="调整头块、稀疏块和轮次"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>切片</span></button>
+<button id="position-trigger" popovertarget="position-panel" title="查看层级、Rank 和 Block" aria-label="选择计算位置"><output id="readout" aria-live="polite"></output></button>
+</nav>
+<nav id="exchange" data-liquid-glass="control" hidden aria-label="通信阶段">
+<button data-exchange="ag" title="输入聚合 · CP Token AllGather">AllGather</button>
+<button data-exchange="a2a" title="Attention 分组交换 · All-to-All">All-to-All</button>
+<button data-exchange="rs" title="输出归约 · ReduceScatter">ReduceScatter</button>
+<button id="reflow" title="重播分片交换">↻</button></nav>
+<nav id="mt-controls" hidden data-liquid-glass="control">
+<select id="tiling" aria-label="输出切分" title="输出 C 的行列切分"><option>1 × 4</option><option>2 × 2</option><option>4 × 1</option></select>
+<button id="routes" title="切换全部路径和当前选择">全部路径</button>
+<button id="replay" title="播放或暂停原图的五个阶段">▶</button>
+</nav>
+</div>
+<div id="position-panel" class="flyout" popover="auto" data-liquid-glass="panel"><strong>查看层级</strong>
+<nav id="depth"  aria-label="查看层级">
+<button data-depth="0" title="同时查看两个 Rank 的逻辑 Block">双 Rank</button><button data-depth="1" title="只看选中 Rank 的所有 Block">单 Rank</button><button data-depth="chip" title="展开芯片与搬运路径">芯片</button><button data-depth="2" title="查看所选 Block 的核内通路">核内</button>
+</nav>
+<nav id="wse-controls"  aria-label="计算位置与切片">
+<select id="rank-choice" aria-label="选择 Rank"><option value="0">Rank 0</option><option value="1">Rank 1</option></select>
+<select aria-label="逻辑 Block" id="block"></select>
+</nav><button id="params" popovertarget="slice-panel">切片参数</button></div>
+<div id="slice-panel" class="flyout" popover="auto" data-liquid-glass="panel" role="group" aria-label="切片参数">
+<div class="panel-title">切片参数<small id="token-index"></small></div>
+<label>头块<select id="heads" aria-label="头块"><option value="0">Head 0–31</option><option value="1">Head 32–63</option></select></label>
+<label>稀疏块<select id="sparse-block" aria-label="Sparse Block"></select></label>
+<label>轮次<select id="rounds" aria-label="轮次"></select></label>
+<div id="queue-index"></div>
+</div>
+</section>
+</main>
+<nav id="modes" data-liquid-glass="control">
+<button data-mode="graph" title="只看计算图">计算图</button><button data-mode="both" title="同时查看两张画布">分屏</button><button data-mode="wafer" title="只看空间映射">空间映射</button>
+<button id="rotate" title="切换左右或上下分屏"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M10 3v14"/></svg></button>
+<button id="device-trigger" popovertarget="devices" title="设置 · 硬件、皮肤与说明" aria-expanded="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
+</nav>
+<div id="devices" class="flyout" popover="auto" role="group" aria-label="硬件选择" data-liquid-glass="panel"><strong>硬件</strong><button data-device="wse" title="昇腾张量映射">昇腾</button><button data-device="compare" title="在 MTIA 300 上映射选中切片">MTIA 300</button><button data-device="mtia" title="单独查看 MTIA 300 和 PE 路径">MTIA 原图</button><button id="skin-trigger" title="切换皮肤" aria-haspopup="menu" aria-expanded="false" aria-controls="skin-menu" popovertarget="skin-menu">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 3.5a3.85 3.85 0 0 0 7.4 0l5.9 3.1-2.3 5.2-2.3-1.1v9.8H7v-9.8l-2.3 1.1-2.3-5.2z"/></svg>画布皮肤
+</button>
+<button id="info" title="查看操作、映射范围与来源">使用说明</button>
+</div>
+<div id="skin-menu" popover="auto" role="menu" aria-label="画布皮肤"></div>
+<nav id="linkbar" data-liquid-glass="control">
+<button id="prev" title="上一层">‹</button><select id="layers" aria-label="选择模型层" title="切换模型层"></select><button id="next" title="下一层">›</button>
+<select id="ops" aria-label="映射算子" title="选择计算图节点"></select>
+<button id="locate" title="定位到计算图中的对应算子">⌖</button>
+</nav>
+
+<div id="tip" role="tooltip" hidden></div>
+<dialog><button id="close" title="关闭">×</button><h2>映射范围</h2>
+<p>点击层名可展开查看，按 Esc 返回总览。右上角设置可切换硬件和皮肤。点击图中的 Block 选择计算位置，点击底部 K 进度可直接选择层级和编号。选中张量后可调整头块、稀疏块和轮次。每次矩阵乘法显示两路输入和一个累加结果。选中一段 K，会同步标出另一输入的对应切片。展开 QK 或 PV 的 Tensor 层可查看合并前的 mᵢ、lᵢ 和 Oᵢ。选择逻辑 Block 可以反查任务，点选核内单元可查看对应的搬运或计算步骤。</p>
+<p>右上角拨盘切换空间映射的 2.5D、Front 和 Side。滚轮缩放，拖动平移，点百分比复位。在计算图左侧点击层级或上下拖动，松手后停在最近的层级。用 ⌖ 定位到 Attention，点击投影节点或 QK、PV 可切换空间映射。方向键切换归约切片，播放按步骤推进。Event 表示编译指令中的同步条件，未测量等待时长。</p>
+<h3>通信映射</h3><p>昇腾总览可在计算与通信之间切换。上方显示 CSA 前后的分片与双 Rank 数据交换。点选 Rank 切换接收方，点击交换平面查看上联。下方复用灵衢八槽参考板，两个 Rank 按布局放在槽 1、6。槽号与采集设备 ID 独立，连线表示拓扑关联。MiB 为编译窗口推导的单向远端载荷，不含协议或同步。MTIA 没有对应通信记录。</p>
+<h3>Rank 内部怎么看</h3>
+<p>本地 CSA 样本采用双 Rank 张量并行。第二层每张板代表一个 Rank，B06 等编号对应算子的逻辑 Block。点选一块即可展开它的核内通路。再次点选聚焦单 Rank，第三次点选展开核内通路。悬停 Rank 名称查看该次采集的 QK-PV 整体跨度。</p>
+<h3>Chip 与 Core</h3>
+<p>昇腾 Chip 上方按 Core ID 排列 QK-PV 的采集记录。每条短线的位置与长度表示本核在联合任务内的执行区间。悬停查看时间，点击保留读数。投影算子没有对应的逐核记录，显示可选的 K 分段。</p>
+<p>下方通路随 Block 和切片变化。两侧按输入角色分区，虚线连接不同层的同一任务，实线表示数据依赖。Trace 没有提供 Block 到 Core ID 的绑定，选中核记录不会改变逻辑 Block。</p>
+<p>在 QK 中，MTE2 将输入从 GM 搬到 L1，MTE1 将分块送进 L0A、L0B，Cube 执行乘加并在 L0C 中累加。V0 和 V1 是配合矩阵计算的两条向量通路，UB 是向量缓冲。悬浮卡片中的 KiB 对应当前切片的数据量。</p>
+<h3>数据范围</h3><p>模型来自本地 <a href="../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/step1.html?guide=architecture" target="_blank">DeepSeek V4.1 Flash</a>。空间映射沿用 V4 Flash 的 decode_csa_test 编译样本，按算子类型对照 V4.1 的计算图。投影算子展示对应类型的编译窗口。各模型层共用参考编译样本，未逐层采集。</p>
+<p>QK / PV 按 256 个 Token、每个 5 个候选块、每个头块 32 个头计算。为展示反查，取所有候选块有效的输入，qk_order 按顺序排列。PV 的 P 表示按块减去最大值后取指数并转为 BF16 的中间值。Block 编号是 SPMD 逻辑索引，两个 Rank 的编号各自从 0 开始。编译产物不包含逐块物理坐标或逐指令耗时。</p>
+<p><a href="../ai-infra-research/patterns/pass-explorer/index.html?pass=23&tour=trace" target="_blank">核对 qk_pv 的编译与运行记录 ↗</a></p>
+<h3>MTIA 300</h3>
+<p>「MTIA 300」将同一份逻辑切片分给 4 个 PE，按每份输入的元素数和精度估算单播代价。点击 C 分块再点空闲 PE 即可换位，最下层显示所选 PE 内的运算。展开 Chip 可调整切分、查看全部路径和播放阶段。该布局没有 MTIA 实机采集数据。</p>
+<p>「MTIA 原图」保留独立的 128 × 128 FP16 例子。它与四层视图共用分块位置，计算量和代价分别计算。Front 视角可拖动任务比较代价。<a href="https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/" target="_blank" rel="noreferrer">Meta 芯片与 PE 结构 ↗</a></p></dialog>
+<iframe id="atlas" aria-label="Layer Atlas 全局视角拨盘"></iframe>
+<script src="../pass-explorer/vendor/tensor-role-glyph.js"></script><script src="mapping.js?v=play-1"></script><script src="ascend.js?v=play-1"></script><script src="skins.js?v=four-1"></script><script src="surfaces.js?v=four-1"></script><script src="blocks.js?v=front-1"></script><script src="rank.js?v=front-1"></script><script src="chip.js?v=front-1"></script><script src="pe.js?v=four-1"></script><script src="mesh-plane.js?v=front-1"></script><script src="mtia.js?v=four-1"></script><script src="architecture.js"></script><script src="../layer_stack/lingqu-hardware.js"></script><script src="fabric.js?v=play-1"></script><script src="app.js?v=play-1"></script>
+<script src="../ai-infra-research/patterns/liquid-glass-controls/liquid-glass.js"></script>
+</body></html>
