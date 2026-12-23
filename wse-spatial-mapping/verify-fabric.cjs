@@ -27,6 +27,12 @@ try{
  await p.waitForTimeout(500)
  assert.equal(await p.locator('#wafer').getAttribute('data-content'),'fabric')
  assert(await p.evaluate(()=>window.initialChip===document.querySelector('[data-plane=chip]')&&initialChip.querySelectorAll('.b-fan').length===64))
+ const tiers=await p.locator('[data-tier]').evaluateAll(ns=>ns.map(n=>{
+  const b=n.getBoundingClientRect()
+  return [n.dataset.tier,b.x+b.width/2,b.y+b.height/2]
+ }))
+ assert.deepEqual(tiers.map(t=>t[0]),['Host','Mesh','L1','L2','POD','Board'])
+ assert(tiers.every(([,x,y],i)=>Math.abs(x-tiers[0][1])<4&&(!i||y>tiers[i-1][2])))
  await shot('fabric')
  await dial.click()
  await shot('front')
@@ -47,6 +53,7 @@ try{
  assert.equal(await p.locator('.b-fan.is-hot + [data-ep-copper-overlay]').count(),8)
  assert.equal(await p.locator('.b-mesh.is-hot + [data-ep-copper-overlay]').count(),7)
  await click('[data-action="plane/2"]')
+ assert.equal(await p.locator('.b-l12 + [data-ep-copper-overlay]').count(),4)
  await click('[data-action="slot/6"]')
  await click('[data-exchange=rs]')
  await shot('rs')

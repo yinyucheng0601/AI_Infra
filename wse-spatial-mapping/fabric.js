@@ -68,7 +68,7 @@ const fabric=(()=>{
    describe(n,'slot/'+i,'灵衢参考板 · NPU '+i+'\n'+(r<0?'未分配 CSA Rank · 点击查看端口':'Rank '+r+' · 点击联动上方数据分片')+'\n板内 Mesh · 8 个 Clos 平面')
   })
   each('.b-fan',(n,i)=>n.dataset.fabricPlane=i%8)
-  each('.b-l12,.b-sw2',(n,i)=>n.dataset.fabricPlane=Math.floor(i/4))
+  for(const q of ['.b-l12','.b-sw2'])each(q,(n,i)=>n.dataset.fabricPlane=Math.floor(i/4))
   for(const q of ['.b-l1','.b-plane','.b-out'])each(q,(n,i)=>n.dataset.fabricPlane=i)
   each('.b-l1',(n,i)=>{
    describe(n,'plane/'+i,'P'+(i+1)+' · L1 灵衢 SW\n4 口 → 本平面 4 × SW2\n点击聚焦，再次点击恢复全部平面')
@@ -81,12 +81,13 @@ const fabric=(()=>{
  // Shared copper overlays snapshot the centerlines. Rebuild only after
  // the fan has unfolded or the selected NPU changes.
  function copper(board,active){
-  const key=active?String(slot):''
+  const key=active?slot+'/'+plane:''
   if((board.dataset.copperSlot||'')===key)return
   for(const path of board.querySelectorAll('.ep-copper-path')){
    for(const prop of ['stroke-opacity','marker-start','marker-end'])path.style.removeProperty(prop)
   }
-  LingquHardware.applyCopper(board,active?'.b-mesh.is-hot,.b-fan.is-hot':null)
+  const branch=plane<0?'':',.b-l12[data-fabric-plane="'+plane+'"],.b-out[data-fabric-plane="'+plane+'"]'
+  LingquHardware.applyCopper(board,active?'.b-mesh.is-hot,.b-fan.is-hot'+branch:null)
   board.dataset.copperSlot=key
  }
  function illuminate(k){
@@ -108,23 +109,93 @@ const fabric=(()=>{
   const world=right.world,get=q=>world.querySelector(q)
   const tall=tallScene(),slope=planeAxes[right.view][1]
   const {y:bankY,h,sy,start}=bankLayout()
-  const lean=planeAxes[right.view][2]/planeAxes[right.view][3]*sy
-  // Keep the NPU row directly below each Rank at every projection.
-  const matrix=new DOMMatrix([1.224,1.224*slope,lean,sy,660-502*1.224-218*lean,start-502*1.224*slope])
-  const pos=(x,y)=>{const p=new DOMPoint(x,y).matrixTransform(matrix);return [p.x,p.y]}
-  const npu=(i,y=218)=>pos(152+i*100,y)
-  const owner=npu(slots[spatial.rank])
   const board=hardwareScene()
   world.insertAdjacentHTML('beforeend','<g data-communication=""><g id="lingqu-scene"><g data-board=""></g></g><g data-shards=""></g></g>')
   const host=get('[data-board]'),root=get('[data-communication]')
-  host.setAttribute('transform',matrix)
   host.append(board)
-  const names=[['Host',82],['Mesh',218],['Clos',334],['POD',422],['Board',490]]
+  // A shared XY basis with independent vertical offsets. Convert world Z
+  // into board coordinates once so links and the copper overlay share ports.
+  const [,,ax,ay]=planeAxes[right.view],scale=1.224
+  const matrix=new DOMMatrix([scale,scale*slope,scale*ax,scale*ay,660-502*scale,start-502*scale*slope])
+  host.setAttribute('transform',matrix)
+  const pos=(x,y)=>{const p=new DOMPoint(x,y).matrixTransform(matrix);return [p.x,p.y]}
+  const inverse=matrix.inverse()
+  const sections=board.querySelector('.physical-sections')
+  sections.replaceChildren()
+  const levels=isFront()?[82,218,322,408,495,582]:[50,155,267,348,428,508]
+  const offsets={}
   let captions=''
-  for(const [name,y] of names){
-   captions+=txt(tall?-130:-282,start+y*sy,name,tall?23:20,dim)
+  for(const [i,[name,center,height,selector]] of [
+   ['Host',76,144,'.b-cpu,.b-nic,.b-dpu,.b-nsw,.b-rdma,.b-roce,.b-nsw-l,.b-cpul,.b-pcie'],
+   ['Mesh',218,108,'.b-npug,.b-mesh'],
+   ['L1',322,56,'.b-l1,line.b-swbl'],
+   ['L2',370,50,'.b-plane,.b-sw2,.b-lbl-plane,.b-bundle-count'],
+   ['POD',422,52,'.physical-expansion'],
+   ['Board',487,64,'.b-swb,.b-peer,.b-swbx']
+  ].entries()){
+   const y=start+levels[i]*sy
+   const p=new DOMPoint(660,y).matrixTransform(inverse)
+   const dx=p.x-502,dy=p.y-center
+   offsets[name]=(x,y)=>[+x+dx,+y+dy]
+   const tx=translate(dx,dy)
+   for(const n of board.querySelectorAll(selector)){
+    n.setAttribute('transform',tx)
+    n.dataset.deck=name
+    if(n.previousElementSibling?.matches('.lkc'))n.previousElementSibling.setAttribute('transform',tx)
+   }
+   const width=i===0||i===5?980:896
+   const left=502-width/2,top=center-height/2
+   const depth=isFront()?0:9/(scale*(ay-ax*slope))
+   const front=top+height
+   const lip=depth?poly([[left,front],[left+width,front],[left+width-ax*depth,front+depth],[left-ax*depth,front+depth]],'#ffffff15'):''
+   sections.insertAdjacentHTML('beforeend','<g data-tier="'+name+'" transform="'+tx+'">'+lip+rect(left,top,width,height,'#ffffff0d',5)+'</g>')
+   captions+=txt(tall?-112:-282,y,String(i+3).padStart(2,'0')+'  '+name,20,dim)
   }
   get('#lingqu-scene').insertAdjacentHTML('beforeend',captions)
+  const npu=(i,y=218)=>pos(...offsets.Mesh(152+i*100,y))
+  const owner=npu(slots[spatial.rank])
+  for(const [selector,a,b] of [['.b-h2d,.b-nicl','Host','Mesh'],['.b-fan','Mesh','L1'],['.b-l12','L1','L2'],['.b-out','L2','POD']]){
+   for(const line of board.querySelectorAll(selector)){
+    for(const [j,key] of [[1,a],[2,b]]){
+     const [x,y]=offsets[key](line.getAttribute('x'+j),line.getAttribute('y'+j))
+     line.setAttribute('x'+j,x);line.setAttribute('y'+j,y)
+    }
+    if(line.previousElementSibling?.matches('.lkc'))line.previousElementSibling.remove()
+   }
+  }
+  // Host UB and board-to-board routes branch at L1, bypassing POD.
+  for(const n of board.querySelectorAll('path.b-ub,path.b-swbl')){
+   const boardLink=n.matches('.b-swbl')
+   const a=boardLink?'L1':'Host',b=boardLink?'Board':'L1'
+   // Keep each outer riser vertical in screen space, even in Side view.
+   const points=[]
+   let x,y
+   for(const [,cmd,u,v] of n.getAttribute('d').matchAll(/([MHV])([-.0-9]+)(?:,([-.0-9]+))?/g)){
+    if(cmd!=='V')x=+u
+    if(cmd!=='H')y=+(cmd==='M'?v:u)
+    const level=y>=(boardLink?440:300)?b:a
+    const pt=offsets[level](x,y)
+    if([20,940,80,924].includes(x)){
+     const side=x<502?-1:1
+     const edge=side*(boardLink?622:666)+660
+     pt[0]+=(edge-pos(...pt)[0])/scale
+    }
+    points.push(pt.join(','))
+   }
+   const d='M'+points.join(' L')
+   n.setAttribute('d',d)
+   if(n.previousElementSibling?.matches('.lkc'))n.previousElementSibling.setAttribute('d',d)
+  }
+  for(const n of board.querySelectorAll('.b-txt .b-lbl:not([data-deck])')){
+   if(n.textContent.includes('Unified Bus'))n.remove()
+   else n.setAttribute('transform',translate(...offsets.Host(0,0)))
+  }
+  // Set device names on the upright face, aligned with the tier's X axis.
+  if(!isFront())for(const label of board.querySelectorAll('.b-nodes text,.physical-expansion text')){
+   const x=+label.getAttribute('x'),y=+label.getAttribute('y')
+   const rise=.84/(ay-ax*slope)
+   label.setAttribute('transform',translate(x,y+3)+' matrix(1 0 '+(-ax*rise)+' '+rise+' 0 0) '+translate(-x,-y))
+  }
   // Keep each plane's identity on its original DOM node. Only its contents
   // fold away, so reverse travel never requires a second scene or camera.
   function contents(parent){

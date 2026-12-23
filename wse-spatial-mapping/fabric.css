@@ -4,7 +4,7 @@
 #mapping-kind:has([data-content=fabric][aria-pressed=true]) span{transform:translateX(100%)}
 #wafer #lingqu-scene .lingqu-physical{overflow:visible;--communication-color:#B87952}
 #wafer #lingqu-scene .physical-sections text{display:none}
-#wafer #lingqu-scene .physical-sections rect{fill:#ffffff05}
+#wafer #lingqu-scene .physical-sections rect{fill:#ffffff0d}
 #wafer #lingqu-scene :is(.b-links,.b-lbl-plane){pointer-events:none}
 #wafer #lingqu-scene .lingqu-physical .b-links :is(.b-fan,.b-mesh).is-hot{stroke-width:1.5;stroke-opacity:1}
 #wafer #lingqu-scene .b-npug.focus-peer{opacity:.86}
@@ -30,5 +30,5 @@
 #mapping-kind.scrubbing span{background:#55575e}
 #mapping-kind.scrubbing button{color:white}
 
-#wafer #lingqu-scene .b-fan.plane-dim + [data-ep-copper-overlay]{opacity:.12}
+#wafer #lingqu-scene .plane-dim + [data-ep-copper-overlay]{opacity:.12}
 #wafer #lingqu-scene .b-links :is(.b-fan,.b-mesh).is-hot{marker-start:url(#b-lkh);marker-end:url(#b-lkh)}
