@@ -200,6 +200,18 @@ const Continuation=(()=>{
   }
   function build(data,index,view){
     const scene=DeepSeekProgression.build(data,index,{...view,attentionLayer:view.step===2?view.layer:24,cacheLayer:view.step===3?view.layer:24});
+    // Spatial Mapping follows a concrete layer, not a representative Figure 3 slot.
+    if(index.embedded && view.step===2){
+      const prefix=layer(view.layer)+'/';
+      const local=subset(scene,id=>id.startsWith(prefix));
+      if(!index.map.get(layer(view.layer)).attrs.compress_ratio){
+        local.nodes.find(n=>n.id===prefix+'attn/sparse').label='Window Attention';
+      }
+      const box=bounds(local,allIds(local));
+      const world={width:box.width+80,height:box.height+80,nodes:[],clusters:[],edges:[],destinations:new Map()};
+      insert(world,local,new Set(),{x:40-box.x,y:40-box.y,scale:1});
+      return setFocus(world,local,view,'encoder',prefix+'attn',allIds(local));
+    }
     if(view.mappingLayer)return selectedAttention(index.map,scene,view);
     if(view.step>=5)return endpoint(index.map,scene,view);
     if(view.layer!==24)return encoder(index.map,scene,view);

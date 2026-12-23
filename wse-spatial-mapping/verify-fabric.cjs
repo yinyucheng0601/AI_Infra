@@ -87,7 +87,7 @@ try{
    await drag(d.x+7,440,-90,0)
    await shot('split')
   }
-  if(pane==='vertical'){await click('#rotate');await p.locator('#divider').dblclick()}
+  if(pane==='vertical'){await click('button[data-mode=both]');await p.locator('#divider').dblclick()}
   for(let i=0;i<3;i++){
    await dial.click()
    await click('#wafer .pct')
@@ -124,7 +124,7 @@ try{
  await p.setViewportSize({width:1440,height:900})
  await p.goto('http://127.0.0.1:8816/wse-spatial-mapping/?mapping=fabric')
  await p.waitForSelector('#wafer[data-content=fabric] .b-fan.is-hot',{state:'attached',timeout:15000})
- await p.selectOption('#ops','query')
+ await require('./pick-model.cjs')(p,'#ops','query')
  assert.equal(await p.locator('[data-exchange=ag]').getAttribute('aria-pressed'),'true')
  await click(calc)
  assert.equal(await p.locator('[data-block]').count(),128)

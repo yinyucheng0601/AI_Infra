@@ -25,7 +25,7 @@ if (guideEnabled || flashGuide) {
     'model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4.js',
     'deepseek-v41-walkthrough/atlas-moe-source.js', 'deepseek-v41-walkthrough/atlas-moe.js',
     'deepseek-v41-walkthrough/cache-scenes.css','deepseek-v41-walkthrough/cache-scenes.js','model-architecture-v41/vendor/patterns/model-architecture-v41/step-cache-controls.js',
-    'deepseek-v41-walkthrough/architecture-details.js', 'deepseek-v41-walkthrough/op-styles.js', 'deepseek-v41-walkthrough/progression.js?v=visual-input', 'deepseek-v41-walkthrough/scene-renderer.js', 'deepseek-v41-walkthrough/stages.js?v=visual-input', 'deepseek-v41-walkthrough/guide.js?v=advance-on-play'];
+    'deepseek-v41-walkthrough/architecture-details.js', 'deepseek-v41-walkthrough/op-styles.js', 'deepseek-v41-walkthrough/progression.js?v=block5', 'deepseek-v41-walkthrough/scene-renderer.js', 'deepseek-v41-walkthrough/stages.js?v=visual-input', 'deepseek-v41-walkthrough/guide.js?v=advance-on-play'];
   for (const path of assets) await new Promise((resolve,reject) => {
     const css = path.split('?')[0].endsWith('.css');
     const tag = document.createElement(css ? 'link' : 'script');
@@ -157,7 +157,7 @@ function render(transition = false){
  graph=!guideView ? projection.project(data,state,model)
    : guideView.figure3 ? figureGraph(map)
    : block ? expandLayer(map,blockGraph(data,{map,parents},guideView),guideView)
-   : branch ? Continuation.build(data,{map,parents},guideView)
+   : branch ? Continuation.build(data,{map,parents,embedded},guideView)
    : DeepSeekProgression.build(data,{map,parents},guideView);
  canvas.style.width=graph.width+'px';canvas.style.height=graph.height+'px';
  if (state.selected && !box(state.selected)) {

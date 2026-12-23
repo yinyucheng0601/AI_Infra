@@ -89,7 +89,7 @@ function camera(pane,view,draw,activate){
   const panel=pane.getBoundingClientRect()
   const scene=$('#scene').getBoundingClientRect()
   const stacked=w<680
-  let top=Math.max(54,$('#linkbar').getBoundingClientRect().bottom-panel.top+20)
+  let top=Math.max(54,$('#modes').getBoundingClientRect().bottom-panel.top+20)
   // The scene selector can share the outer gutter on wide screens.
   if(w<1300&&!vertical||inspection||device==='mtia'||w<830)top=Math.max(top,scene.bottom-panel.top+14)
   if(pane.classList.contains('portrait')||device==='mtia'||inspection&&inspection!=='rank'){
@@ -225,11 +225,11 @@ function setOp(id,focus=true){
  $('#ops').value=op[0]
  drawMesh();highlight()
  if(inspection==='tensor'&&priorKernel!==kernels[op[0]][8])right.focus()
- if(focus&&document.body.dataset.mode!=='wafer')locate()
+ if(focus&&document.body.dataset.mode!=='wafer'&&!$('#architecture').contentDocument.querySelector('.model-stack'))locate()
 }
 function chooseLayer(i,focus=true){
  layer=i
- $('#layers').value=i;$('#prev').disabled=i===0;$('#next').disabled=i===architecture.kinds.length-1
+ $('#layers').value=i
  const list=choices()
  $('#ops').replaceChildren(...list.map(([id,name])=>new Option(name,id)))
  setOp(op?.[0],focus)
@@ -292,7 +292,8 @@ function arrange(){
  document.body.style.setProperty('--split',split+'%')
  divider.ariaOrientation=vertical?'horizontal':'vertical';divider.ariaValueNow=split
  document.body.classList.toggle('split-compact',document.body.dataset.mode==='both'&&wafer.clientWidth<580)
- $('#rotate').ariaLabel=$('#rotate').dataset.tip=vertical?'切换为左右分屏':'切换为上下分屏'
+ const toggle=$('#modes [data-mode=both]')
+ toggle.ariaLabel=toggle.dataset.tip=document.body.dataset.mode==='both'?(vertical?'切换为左右分屏':'切换为上下分屏'):'同时查看两张画布'
 }
 function mode(name){
  if(name==='wafer')architecture?.stop()
@@ -302,8 +303,10 @@ function mode(name){
  document.querySelectorAll('#modes [data-mode]').forEach(b=>b.ariaPressed=String(b.dataset.mode===name))
  arrange()
 }
-document.querySelectorAll('#modes [data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode))
-$('#rotate').onclick=()=>{document.body.classList.toggle('vertical');mode('both')}
+document.querySelectorAll('#modes [data-mode]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.mode==='both'&&document.body.dataset.mode==='both')document.body.classList.toggle('vertical')
+ mode(b.dataset.mode)
+})
 $('#info').onclick=()=>{$('#devices').hidePopover();$('dialog').showModal()}
 $('#close').onclick=()=>$('dialog').close()
 function resize(n){split=Math.min(75,Math.max(25,n));arrange()}
@@ -319,17 +322,15 @@ $('#readout').textContent='正在加载 DeepSeek V4.1 Flash…'
 const frame=$('#atlas')
 frame.onload=()=>{
  const script=frame.contentDocument.createElement('script')
- script.src=new URL('atlas-adapter.js',location.href)
+ script.src=new URL('atlas-adapter.js?v=v41',location.href)
  script.onload=async()=>{
   atlas=frame.contentWindow.wseAtlas
   if(!atlas){$('#readout').textContent='未能加载 Layer Stack';return}
   await architectureReady
   $('#layers').replaceChildren(...architecture.kinds.map((s,i)=>new Option('L'+i+' · '+s,i)))
   $('#layers').onchange=e=>chooseLayer(+e.target.value)
-  $('#prev').onclick=()=>chooseLayer(layer-1)
-  $('#next').onclick=()=>chooseLayer(layer+1)
+  $('#locate').onclick=()=>{document.querySelector(':popover-open')?.hidePopover();locate()}
   $('#ops').onchange=e=>setOp(e.target.value)
-  $('#locate').onclick=locate
   atlas.mountDial(switchView)
   atlas.setProjection(0)
   for(const b of document.querySelectorAll('[data-device]'))b.onclick=()=>{
@@ -354,6 +355,6 @@ frame.onload=()=>{
  }
  frame.contentDocument.body.append(script)
 }
-frame.src='../layer_stack/inference-layer-stack.html?atlasModel=deepseek'
+frame.src='../layer_stack/inference-layer-stack.html?atlasModel=v41&layer=20'
 
-$('#architecture').src='../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/step1.html?guide=architecture&embed=wse&step=1&phase=decode&theme=dark'
+$('#architecture').src='../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/step1.html?guide=architecture&embed=wse&context=block5&step=1&phase=decode&theme=dark'

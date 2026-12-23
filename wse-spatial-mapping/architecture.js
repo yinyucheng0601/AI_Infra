@@ -110,6 +110,9 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
  labels.addEventListener('click',e=>{
    if(skipPointerClick&&e.detail){e.preventDefault();e.stopPropagation();return}
    const index=Number(e.target.closest('[data-stage]')?.dataset.stage)
+   if(index===0&&current?.step===0){
+     e.stopPropagation();stackMode=!stackMode;stack();refit();return
+   }
    if(index===guide.state.step&&(current?.overview||current?.lens&&current.lens!=='all'||guide.state.choice!==(stages[index].initialChoice??0))){
      e.stopPropagation()
      if(current.lens&&current.lens!=='all')all()
@@ -121,6 +124,46 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
    e.preventDefault()
    const next=e.key==='ArrowUp'?e.target.previousElementSibling:e.target.nextElementSibling
    if(next){next.click();next.focus()}
+ }
+ let stackMode=true
+ function stack(){
+   const base=canvas.querySelector('svg:not(.model-stack)')
+   const prior=canvas.querySelector('.model-stack')
+   const visible=stackMode&&current?.step===0&&atlas
+   if(!base)return
+   base.style.visibility=visible?'hidden':''
+   if(!visible){prior?.remove();return}
+   if(prior?.dataset.active===String(layer)&&prior.dataset.color===finishes[skin].signal)return
+   const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg')
+   svg.classList.add('model-stack')
+   svg.dataset.active=layer
+   svg.dataset.color=finishes[skin].signal
+   svg.setAttribute('viewBox','-265 -1220 2950 1580')
+   // The graph may start in a display:none pane. Follow its world size
+   // instead of caching the hidden pane's zero client dimensions.
+   svg.setAttribute('width','100%')
+   svg.setAttribute('height','100%')
+   svg.style.cssText='position:absolute;left:0;top:0;overflow:visible'
+   atlas.stackStyle(svg)
+   for(let i=kinds.length-1;i>=0;i--){
+     const {plane:node,number}=atlas.stackLayer(i,layer),active=i===layer
+     const name='L'+i+' · '+kinds[i]
+     node.setAttribute('role','button')
+     node.setAttribute('tabindex',0)
+     node.setAttribute('aria-label',name)
+     node.setAttribute('aria-pressed',active)
+     const title=doc.createElementNS(svg.namespaceURI,'title')
+     title.textContent=name+' · '+(active?'展开 Attention':'选择该层')
+     node.prepend(title)
+     const select=()=>active?locate(i):chooseLayer(i,false)
+     node.onclick=e=>{if(!e.defaultPrevented){e.stopPropagation();select()}}
+     node.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select()}}
+     node.style.cursor='pointer'
+     number.onclick=node.onclick
+     svg.append(node,number)
+   }
+   prior?.remove()
+   canvas.append(svg)
  }
  const fit=doc.getElementById('fit')
  fit.title='复位视图'
@@ -185,6 +228,7 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
    }
  }
  function paint(i,key,note,palette){
+   stack()
    root.style.setProperty('--wse-bg',palette.canvas)
    root.style.setProperty('--wse-selection',palette.signal)
    if(focused)focused.classList.remove('linked')
@@ -204,7 +248,16 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
    ready(){signalArchitecture()},
    scale(k){fit.textContent=Math.round(k*100)+'%'},
    draw(v,atlasLayer){
-     current=v;focused=null
+     const stackChange=stackMode && (current?.step===0)!==(v.step===0)
+     current=v;focused=null;stack()
+     // The guide animates from its flat diagram, which the atlas replaces.
+     // Finish that journey after apply() starts it, before the next paint.
+     if(stackChange && segment<0)queueMicrotask(()=>{
+       if(current!==v||segment>=0)return
+       stop()
+       canvas.getAnimations().forEach(animation=>animation.cancel())
+       refit()
+     })
      if(!v.overview&&(v.step===2||v.step===3))bindAttention(v)
      if(segment>=0){highlight();return}
      placeThumb(v.step)

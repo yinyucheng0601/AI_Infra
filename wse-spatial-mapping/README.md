@@ -4,7 +4,7 @@
 
 ## 画布控件
 
-左上切换计算或通信，顶部选择模型层与算子，右上设置集中管理硬件、皮肤和说明。直接点图中的 Block 选择计算位置，点击层标题下钻。点击底部 K 进度可直接定位层级和编号。选中 Tensor 后显示切片入口。分屏、键盘选择、切片反查和控件遮挡检查见 `verify-controls.cjs`。
+左上切换计算或通信，顶部选择模型层与算子，右上设置集中管理硬件、皮肤和说明。点分屏进入双画布，再次点分屏切换方向。直接点图中的 Block 选择计算位置，点击层标题下钻。点击底部 K 进度可直接定位层级和编号。选中 Tensor 后显示切片入口。分屏、键盘选择、切片反查和控件遮挡检查见 `verify-controls.cjs`。
 
 ## 四层画布
 
@@ -34,7 +34,7 @@ Rank 背部的三条线对应两个输入和一个累加结果。选中 Block �
 
 ## 接入点
 
-- 右上角拨盘直接挂载 layer_stack/inference-layer-stack.html 的 .view-dial 和 cycle-view，atlas-adapter.js 复用 setViewInstant / syncStackDial。计算图区同源载入 [DeepSeek V4.1 Flash 架构导览](../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/step1.html?guide=architecture)。architecture.js 复用导览的图元与过渡动画。左侧七个层级支持点击、上下键和连续拖动。顶栏的 L0–39 来自主干层元数据。⌖ 进入对应层的 Attention，投影节点及稀疏注意力的 QK / PV 按算子类别关联硬件分块。入口不加载旧 GEMV 草稿。
+- 右上角拨盘直接挂载 layer_stack/inference-layer-stack.html 的 .view-dial 和 cycle-view，atlas-adapter.js 复用 setViewInstant / syncStackDial。计算图区同源载入 [DeepSeek V4.1 Flash 架构导览](../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/step1.html?guide=architecture)。architecture.js 复用导览的图元与过渡动画。左侧七个层级支持点击、上下键和连续拖动。模型层栈的 L0–39 来自主干层元数据。点 K 进度可按编号选择层和算子，通信及 MTIA 原图下在设置中选择。⌖ 进入对应层的 Attention，投影节点及稀疏注意力的 QK / PV 按算子类别关联硬件分块。入口不加载旧 GEMV 草稿。
 - 四种皮肤的 Rank、昇腾 Chip 和 Core 参照 ai-infra-research/patterns/npu-memory-atlas/variants/rank-material-3d.html，blocks.js 从 layer_stack/box-3d.js 导入同一 createBox3D，由当前算子的分块和核内角色构造独立部件。板厚和表面几何不表示容量或物理核坐标。WebGL 不可用、Front 和 Side 使用同一组构件的 SVG 面。共享 Box3D 的 axes 选项同步投影分块与材质，此页面关闭底光，默认等轴测不变。同一高度并列的模块互不遮光。
 
 ## 数据依据

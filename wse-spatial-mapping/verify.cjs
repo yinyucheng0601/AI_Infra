@@ -55,14 +55,14 @@ for(let i=0;i<3;i++){
  await p.click('#position-trigger');await p.click('#params');await choose('#heads',1);await p.keyboard.press('Escape')
  await action('unit/cube')
  assert.match(await read(),/Event 3/)
- await choose('#ops','pv')
+ await require('./pick-model.cjs')(p,'#ops','pv')
  assert.equal(await p.getAttribute('#wafer','data-inspect'),'core')
  assert.match(await read(),/Event 7/)
  await p.click('#overview')
  assert.deepEqual(await slots(),['L0ABF1632 × 32','L0BBF1632 × 512','L0CFP3232 × 512'])
  assert.match(await read(),/Event 7/)
  await p.click('#position-trigger');await p.click('#params');await choose('#heads',0);await p.keyboard.press('Escape')
- await choose('#ops','qk')
+ await require('./pick-model.cjs')(p,'#ops','qk')
  await p.click('#position-trigger');await choose('#block',6);await p.keyboard.press('Escape')
  await p.click('#position-trigger');await p.click('#params');await choose('#sparse-block',1);await p.keyboard.press('Escape')
  await p.click('#position-trigger');await p.click('[data-depth="1"]')
@@ -72,7 +72,7 @@ for(let i=0;i<3;i++){
 await p.click('#step-play')
 await p.waitForFunction(()=>document.querySelector('#step-play').textContent==='▶')
 assert.equal(await p.locator('[data-operand="0"][aria-pressed=true]').getAttribute('data-index'),'3')
-await p.click('#locate')
+await p.click('#position-trigger');await p.click('#locate')
 assert.equal(await p.getAttribute('body','data-mode'),'both')
 await p.click('#position-trigger');await p.click('[data-depth="0"]')
 assert.equal(await p.locator('#layers option').count(),40)
@@ -114,10 +114,10 @@ await rail.locator('button').first().focus()
 assert.deepEqual(await rail.locator('button').evaluateAll(rows=>rows.filter(b=>getComputedStyle(b).color==='rgb(255, 255, 255)').map(b=>b.dataset.stage)),['6'])
 await stage(3)
 for(let i=0;i<40;i++){
- await choose('#layers',i)
+ await require('./pick-model.cjs')(p,'#layers',i)
  const opts=await p.locator('#ops option').evaluateAll(ns=>ns.map(n=>n.value))
  for(const key of opts){
-  await choose('#ops',key)
+  await require('./pick-model.cjs')(p,'#ops',key)
   assert.equal(await arch.locator('.linked').getAttribute('data-bind'),key)
   const count={query:64,query_projection:64,kvproj:32,qk:24,pv:24,output:16,grouped_o_projection:16}[key]
   assert.equal(await p.locator('[data-block]').count(),count*2)
@@ -125,11 +125,11 @@ for(let i=0;i<40;i++){
  }
 }
 console.log('V4.1 · all 40 layer bindings')
-await choose('#layers',0);await choose('#ops','query')
+await require('./pick-model.cjs')(p,'#layers',0);await require('./pick-model.cjs')(p,'#ops','query')
 await arch.locator('[data-bind=kvproj]').click()
 assert.equal(await p.inputValue('#ops'),'kvproj')
 await stage(2)
-await p.click('#locate')
+await p.click('#position-trigger');await p.click('#locate')
 assert.equal(await arch.locator('.linked').getAttribute('data-bind'),'kvproj')
 await ready()
 await p.click('button[data-mode=both]')
@@ -172,7 +172,7 @@ async function verify(pane,v,rank=false){
  await (g?arch.locator('#fit'):p.locator(sel+' .pct')).click()
  console.log('400% + edges + click + reset',rank==='chip'?'chip':rank?'rank':pane,v)
 }
-await p.selectOption('#layers','20')
+await require('./pick-model.cjs')(p,'#layers','20')
 for(const mode of ['graph','wafer','both']){
  await p.click('button[data-mode='+mode+']')
  if(mode==='both'){
@@ -185,7 +185,7 @@ for(const mode of ['graph','wafer','both']){
   if(pane==='wafer'){await verify(pane,v,true);await verify(pane,v,'chip')}
  }
 }
-await p.click('#rotate');await p.locator('#divider').dblclick()
+await p.click('button[data-mode=both]');await p.locator('#divider').dblclick()
 console.log(await p.locator('#graph').boundingBox())
 for(const pane of ['graph','wafer'])for(const v of (pane==='graph'?[0]:[0,1,2])){
   await verify(pane,v)
@@ -193,11 +193,11 @@ for(const pane of ['graph','wafer'])for(const v of (pane==='graph'?[0]:[0,1,2]))
  }
 
 }
-await ready();await p.click('#locate')
+await ready();await p.click('#position-trigger');await p.click('#locate')
 {
 const assert=require('node:assert/strict')
 for(let v=0;v<2;v++){
- if(v)await p.click('#rotate')
+ if(v)await p.click('button[data-mode=both]')
  await p.locator('#divider').dblclick()
  for(const pane of ['graph','wafer']){
   await assertView(0);await (pane==='graph'?arch.locator('#fit'):p.locator('#'+pane+' .pct')).click()

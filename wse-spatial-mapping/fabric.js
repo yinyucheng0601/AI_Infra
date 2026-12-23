@@ -36,6 +36,8 @@ const fabric=(()=>{
   $('#exchange').hidden=!open
   const compute=!open&&device==='wse'&&inspection!=='mesh'
   for(const id of ['#wse-controls','#depth','#playback'])$(id).hidden=!compute
+  const picker=compute?$('#position-panel'):$('#devices')
+  if($('#model-picker').parentNode!==picker)picker.prepend($('#model-picker'))
   const host=compute?$('#position-trigger'):$('#transport')
   if($('#readout').parentNode!==host)host.append($('#readout'))
   for(const b of document.querySelectorAll('button[data-content]'))b.ariaPressed=String(b.dataset.content===wafer.dataset.content)

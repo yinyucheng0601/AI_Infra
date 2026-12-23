@@ -5,12 +5,12 @@
 <link rel="icon" href="data:,">
 <title>DeepSeek V4.1 Flash · Ascend / MTIA Spatial Mapping</title>
 <link rel="stylesheet" href="../ai-infra-research/patterns/liquid-glass-controls/liquid-glass.css">
-<link rel="stylesheet" href="style.css?v=play-1">
-<link rel="stylesheet" href="skins.css?v=play-1">
-<link rel="stylesheet" href="architecture.css?v=play-1">
+<link rel="stylesheet" href="style.css?v=stack-3">
+<link rel="stylesheet" href="skins.css?v=stack-3">
+<link rel="stylesheet" href="architecture.css?v=stack-3">
 <link rel="stylesheet" href="../layer_stack/lingqu-hardware.css">
-<link rel="stylesheet" href="fabric.css?v=play-1">
-<link rel="stylesheet" href="controls.css?v=play-1">
+<link rel="stylesheet" href="fabric.css?v=stack-3">
+<link rel="stylesheet" href="controls.css?v=stack-3">
 <body data-mode="wafer">
 <main>
 <section id="graph" data-view="Front">
@@ -44,7 +44,9 @@
 <button id="replay" title="播放或暂停原图的五个阶段">▶</button>
 </nav>
 </div>
-<div id="position-panel" class="flyout" popover="auto" data-liquid-glass="panel"><strong>查看层级</strong>
+<div id="position-panel" class="flyout" popover="auto" data-liquid-glass="panel"><div id="model-picker"><strong>模型层与算子</strong>
+<div class="model-choice"><select id="layers" aria-label="选择模型层"></select><select id="ops" aria-label="映射算子"></select><button id="locate" title="定位到对应层的 Attention">⌖</button></div></div>
+<strong>查看层级</strong>
 <nav id="depth"  aria-label="查看层级">
 <button data-depth="0" title="同时查看两个 Rank 的逻辑 Block">双 Rank</button><button data-depth="1" title="只看选中 Rank 的所有 Block">单 Rank</button><button data-depth="chip" title="展开芯片与搬运路径">芯片</button><button data-depth="2" title="查看所选 Block 的核内通路">核内</button>
 </nav>
@@ -62,8 +64,7 @@
 </section>
 </main>
 <nav id="modes" data-liquid-glass="control">
-<button data-mode="graph" title="只看计算图">计算图</button><button data-mode="both" title="同时查看两张画布">分屏</button><button data-mode="wafer" title="只看空间映射">空间映射</button>
-<button id="rotate" title="切换左右或上下分屏"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M10 3v14"/></svg></button>
+<button data-mode="graph" title="只看计算图">计算图</button><button data-mode="both">分屏</button><button data-mode="wafer" title="只看空间映射">空间映射</button>
 <button id="device-trigger" popovertarget="devices" title="设置 · 硬件、皮肤与说明" aria-expanded="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
 </nav>
 <div id="devices" class="flyout" popover="auto" role="group" aria-label="硬件选择" data-liquid-glass="panel"><strong>硬件</strong><button data-device="wse" title="昇腾张量映射">昇腾</button><button data-device="compare" title="在 MTIA 300 上映射选中切片">MTIA 300</button><button data-device="mtia" title="单独查看 MTIA 300 和 PE 路径">MTIA 原图</button><button id="skin-trigger" title="切换皮肤" aria-haspopup="menu" aria-expanded="false" aria-controls="skin-menu" popovertarget="skin-menu">
@@ -72,16 +73,10 @@
 <button id="info" title="查看操作、映射范围与来源">使用说明</button>
 </div>
 <div id="skin-menu" popover="auto" role="menu" aria-label="画布皮肤"></div>
-<nav id="linkbar" data-liquid-glass="control">
-<button id="prev" title="上一层">‹</button><select id="layers" aria-label="选择模型层" title="切换模型层"></select><button id="next" title="下一层">›</button>
-<select id="ops" aria-label="映射算子" title="选择计算图节点"></select>
-<button id="locate" title="定位到计算图中的对应算子">⌖</button>
-</nav>
-
 <div id="tip" role="tooltip" hidden></div>
 <dialog><button id="close" title="关闭">×</button><h2>映射范围</h2>
-<p>点击层名可展开查看，按 Esc 返回总览。右上角设置可切换硬件和皮肤。点击图中的 Block 选择计算位置，点击底部 K 进度可直接选择层级和编号。选中张量后可调整头块、稀疏块和轮次。每次矩阵乘法显示两路输入和一个累加结果。选中一段 K，会同步标出另一输入的对应切片。展开 QK 或 PV 的 Tensor 层可查看合并前的 mᵢ、lᵢ 和 Oᵢ。选择逻辑 Block 可以反查任务，点选核内单元可查看对应的搬运或计算步骤。</p>
-<p>右上角拨盘切换空间映射的 2.5D、Front 和 Side。滚轮缩放，拖动平移，点百分比复位。在计算图左侧点击层级或上下拖动，松手后停在最近的层级。用 ⌖ 定位到 Attention，点击投影节点或 QK、PV 可切换空间映射。方向键切换归约切片，播放按步骤推进。Event 表示编译指令中的同步条件，未测量等待时长。</p>
+<p>模型架构默认显示层栈，再点「模型架构」切换平面图。点击层名可展开查看，按 Esc 返回总览。再次点「分屏」可切换左右或上下布局。右上角设置可切换硬件和皮肤。点击图中的 Block 选择计算位置，点击底部 K 进度可直接选择层级和编号。选中张量后可调整头块、稀疏块和轮次。每次矩阵乘法显示两路输入和一个累加结果。选中一段 K，会同步标出另一输入的对应切片。展开 QK 或 PV 的 Tensor 层可查看合并前的 mᵢ、lᵢ 和 Oᵢ。选择逻辑 Block 可以反查任务，点选核内单元可查看对应的搬运或计算步骤。</p>
+<p>右上角拨盘切换空间映射的 2.5D、Front 和 Side。滚轮缩放，拖动平移，点百分比复位。在计算图左侧点击层级或上下拖动，松手后停在最近的层级。再次点击所选模型层进入 Attention，点击投影节点或 QK、PV 可切换空间映射。方向键切换归约切片，播放按步骤推进。Event 表示编译指令中的同步条件，未测量等待时长。</p>
 <h3>通信映射</h3><p>昇腾总览可在计算与通信之间切换。上方显示 CSA 前后的分片与双 Rank 数据交换。点选 Rank 切换接收方，点击交换平面查看上联。下方复用灵衢八槽参考板，两个 Rank 按布局放在槽 1、6。槽号与采集设备 ID 独立，连线表示拓扑关联。MiB 为编译窗口推导的单向远端载荷，不含协议或同步。MTIA 没有对应通信记录。</p>
 <h3>Rank 内部怎么看</h3>
 <p>本地 CSA 样本采用双 Rank 张量并行。第二层每张板代表一个 Rank，B06 等编号对应算子的逻辑 Block。点选一块即可展开它的核内通路。再次点选聚焦单 Rank，第三次点选展开核内通路。悬停 Rank 名称查看该次采集的 QK-PV 整体跨度。</p>
@@ -96,6 +91,6 @@
 <p>「MTIA 300」将同一份逻辑切片分给 4 个 PE，按每份输入的元素数和精度估算单播代价。点击 C 分块再点空闲 PE 即可换位，最下层显示所选 PE 内的运算。展开 Chip 可调整切分、查看全部路径和播放阶段。该布局没有 MTIA 实机采集数据。</p>
 <p>「MTIA 原图」保留独立的 128 × 128 FP16 例子。它与四层视图共用分块位置，计算量和代价分别计算。Front 视角可拖动任务比较代价。<a href="https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/" target="_blank" rel="noreferrer">Meta 芯片与 PE 结构 ↗</a></p></dialog>
 <iframe id="atlas" aria-label="Layer Atlas 全局视角拨盘"></iframe>
-<script src="../pass-explorer/vendor/tensor-role-glyph.js"></script><script src="mapping.js?v=play-1"></script><script src="ascend.js?v=play-1"></script><script src="skins.js?v=four-1"></script><script src="surfaces.js?v=four-1"></script><script src="blocks.js?v=front-1"></script><script src="rank.js?v=front-1"></script><script src="chip.js?v=front-1"></script><script src="pe.js?v=four-1"></script><script src="mesh-plane.js?v=front-1"></script><script src="mtia.js?v=four-1"></script><script src="architecture.js"></script><script src="../layer_stack/lingqu-hardware.js"></script><script src="fabric.js?v=play-1"></script><script src="app.js?v=play-1"></script>
+<script src="../pass-explorer/vendor/tensor-role-glyph.js"></script><script src="mapping.js?v=stack-3"></script><script src="ascend.js?v=stack-3"></script><script src="skins.js?v=four-1"></script><script src="surfaces.js?v=four-1"></script><script src="blocks.js?v=front-1"></script><script src="rank.js?v=front-1"></script><script src="chip.js?v=front-1"></script><script src="pe.js?v=four-1"></script><script src="mesh-plane.js?v=front-1"></script><script src="mtia.js?v=four-1"></script><script src="architecture.js?v=block5"></script><script src="../layer_stack/lingqu-hardware.js"></script><script src="fabric.js?v=stack-3"></script><script src="app.js?v=block5"></script>
 <script src="../ai-infra-research/patterns/liquid-glass-controls/liquid-glass.js"></script>
 </body></html>

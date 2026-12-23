@@ -143,7 +143,7 @@
     if(!view.overview) {
       block(24);
       // Only the consumer of the outgoing pre_mix is in scope at this boundary.
-      if(stage>=1) next(layerId(25)+'/attention/pre',0,'L25 Attention · HC Pre',{mixBoundary:true});
+      if(stage>=1 && !compare.has(25)) next(layerId(25)+'/attention/pre',0,'L25 Attention · HC Pre',{mixBoundary:true});
     }
     if(view.overview) {
       next('v41/collapse',0); add('v41/main_hidden',1,'Concat L37–39 Features');
