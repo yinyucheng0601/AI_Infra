@@ -219,6 +219,68 @@
       ],
       "status": "reviewed",
       "visibility": "public",
+      "id": "wse-swa-atlas",
+      "topics": [
+        "inference",
+        "operators",
+        "visual"
+      ],
+      "author": "AI Infra",
+      "reviewedAt": "2026-12-23",
+      "cover": "patterns/wse-swa-atlas/cover.png",
+      "related": [
+        "wse-spatial-mapping",
+        "reduction-memory-inspector"
+      ],
+      "publicationReview": "包含运行必需的部署子集、CPU 参考数据、前端资源和许可。未包含原始项目与内核源码。",
+      "title": "WSE · SWA Attention 五类空间联动",
+      "domains": [
+        "Model Inference",
+        "Observability"
+      ],
+      "summary": "在一张二维画布上，从滑动窗口的 Score 分片追踪到计算核、通信、SRAM 和执行步骤。",
+      "designValue": "对照分散、填充和空窗口，沿同一分片追踪有效位置、跨核归约与缓冲区地址。",
+      "outline": [
+        "张量分片与 CPU 参考值",
+        "五核分配和接收端地址",
+        "九步联动与 PE 展开"
+      ],
+      "content": "patterns/wse-swa-atlas/index.html",
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/wse-swa-atlas/index.html",
+          "sha256": "faea7f0c7e2bf2e49fa06e7fd390f5b0f3f478f69d2ded3944a23370b56cdcb3",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/wse-swa-atlas/swa.js",
+          "sha256": "5bab371776d5b29d8d7befd13d18150a3f423592f64397e00184f0e4c37142df",
+          "url": null,
+          "revision": null
+        },
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/patterns/wse-swa-atlas/samples.js",
+          "sha256": "9ed0a304421e5c7bd244c3098b02757361b3ed368975bf0fa9d7eadceeed6aa9",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "validation": [
+        "Chrome 验证三组输入、逐格选择、跨核收发、回放和 400% 平移缩放。"
+      ]
+    },
+    {
+      "form": "交互 Pattern",
+      "type": "pattern",
+      "media": [
+        "web"
+      ],
+      "status": "reviewed",
+      "visibility": "public",
       "id": "wse-spatial-mapping",
       "topics": [
         "inference",
