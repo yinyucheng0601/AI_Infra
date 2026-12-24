@@ -22,7 +22,7 @@
     'expand-broadcast-inspector':{src:'__EXPAND_MAPPING_COVER__',alt:'Expand：一对多广播的输入输出关联'},
     'reduction-memory-inspector':{src:'__REDUCTION_MEMORY_INSPECTOR_COVER__',alt:'归约访存检查：输出、输入与 GM / UB / work 联动映射'},
     'paged-attention-graph':{src:'__PAGED_ATTENTION_GRAPH_COVER__',alt:'Paged Attention 计算图与橙色同步卡片'},
-    'model-architecture-v41':{src:'__MODEL_ARCHITECTURE_V41_COVER__',alt:'DeepSeek V4.1 L24 架构截图'},
+    'model-architecture-v41':{src:'__MODEL_ARCHITECTURE_V41_COVER__',alt:'DeepSeek V4.1 Flash · 模型架构总览'},
     'model-architecture-v4':{src:'__MODEL_ARCHITECTURE_V4_COVER__',alt:'DeepSeek V4 模型架构与 mHC 残差路径'},
     'csa-swimlane':{src:'__CSA_SWIMLANE_COVER__',alt:'Swimlane View 多 Rank 执行泳道'},
     'critical-path-swimlane':{src:'__CRITICAL_PATH_SWIMLANE_COVER__',alt:'Inference Request：Host 与 Device 共享时间轴及最晚进入路径'},
