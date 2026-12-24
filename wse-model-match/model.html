@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspect model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e1319; --surface: #151c26; --surface2: #1d2633; --line: #2d3949;
+  --text: #e4eaf1; --muted: #a8b6c8; --accent: #6cb0ff; --focus: #ffd866; --ink: #0b1016;
+  --sram: #45b885; --danger: #f0736b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 "Work Sans", system-ui, sans-serif; color: var(--text); background: var(--bg); }
+h1, h2, h3, .brand, .tabs { font-family: Outfit, "Work Sans", system-ui, sans-serif; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.brand { font-weight: 600; margin-right: 8px; }
+.top a.home { min-height: 44px; border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 8px; padding: 0 14px; display: inline-flex; align-items: center; text-decoration: none; }
+.top button, .top label.file { min-height: 44px; border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 8px; padding: 0 14px; display: inline-flex; align-items: center; }
+.top button:disabled { opacity: .4; cursor: default; }
+.file input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.meta { margin-left: auto; color: var(--muted); font-size: 13px; }
+.ask, .status { margin: 12px 16px; max-width: 68rem; }
+.ask, .quiet { color: var(--muted); }
+.status.error { color: var(--danger); }
+.fig { margin: 0 16px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.crumbs nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.crumbs button, .jump { min-height: 44px; }
+.crumbs nav button { border: 0; background: none; color: var(--accent); padding: 8px 2px; }
+.crumbs strong { color: var(--text); }
+.crumbs .sep { color: var(--muted); }
+#back { margin-left: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 0 12px; }
+#back:disabled { opacity: .4; cursor: default; }
+.jump { display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: 13px; }
+.jump select, .field select, .field input, textarea { min-height: 44px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 8px; color: var(--text); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); }
+.tabs button { display: flex; align-items: center; gap: 8px; min-height: 44px; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 4px 14px 4px 6px; color: var(--muted); }
+.tabs button i { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface2); font-style: normal; font-weight: 600; font-size: 13px; }
+.tabs button[aria-selected="true"] { border-color: var(--accent); color: var(--text); }
+.tabs button[aria-selected="true"] i { background: var(--accent); color: var(--ink); }
+.fig-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); }
+.fig-canvas, .fig-side { min-width: 0; }
+.fig-canvas { padding: 12px; }
+.fig-side { border-left: 1px solid var(--line); padding: 12px 14px 16px; }
+.fig-side h2, .fig-canvas h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.fig-canvas h3 { margin: 16px 0 8px; font-size: 1rem; }
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.badge { border-radius: 999px; padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); }
+.badge.reference { color: var(--sram); border-color: var(--sram); }
+.badge.custom { color: var(--danger); border-color: var(--danger); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0 12px; }
+.facts div { display: contents; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; color: var(--muted); font-size: 13px; }
+.dims { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dims .field { margin: 0; }
+.accent { min-height: 44px; width: 100%; border: 0; border-radius: 8px; background: var(--accent); color: var(--ink); font-weight: 600; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 8px; }
+.tools .check { min-height: 36px; }
+.strip { position: relative; margin: 0 0 10px; }
+.strip.chain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 8px 16px; padding: 4px 8px 12px; }
+.strip.chain-grid.with-edges { row-gap: 22px; padding-bottom: 18px; }
+.strip.stack-list { display: flex; flex-direction: column; gap: 8px; }
+.strip.layer-ops { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11.25rem, 100%), 1fr)); gap: 6px; }
+.strip.layer-ops button { padding: 6px 8px; }
+.strip.layer-ops button b { display: block; font-size: 14px; line-height: 1.25; }
+.strip.layer-ops button small { display: block; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.strip.layer-ops:not(.dependency-grid) button::after { display: none; height: 0; }
+.strip.layer-ops:not(.dependency-grid) button[data-relation]:not([data-relation=""])::after { display: block; height: auto; margin-top: 2px; }
+.strip.dependency-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: 26px 30px; padding: 4px 14px 22px; }
+.type-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13.5rem, 100%), 1fr)); gap: 6px; }
+.type-row button { text-align: left; min-height: 44px; height: auto; width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 6px 8px; }
+.type-row button b { display: block; font-size: 14px; line-height: 1.25; }
+.type-row button span, .type-row button small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.type-row button span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.type-row button[aria-pressed="true"] { border-color: var(--accent); }
+.strip button, .families button { text-align: left; min-height: 44px; height: auto; width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+.strip button small, .families button span, .families button small { display: block; color: var(--muted); font-size: 12px; }
+.strip button::after { content: attr(data-relation); display: block; height: 13px; font-size: 11px; font-weight: 700; line-height: 13px; }
+.strip button[aria-current="true"], .families button[aria-pressed="true"] { border-color: var(--accent); }
+.strip button.preview { outline: 2px solid var(--focus); outline-offset: -2px; }
+.strip button[data-relation="Produces"] { background: #143528; border-color: var(--sram); color: #d7f5e8; }
+.strip button[data-relation="Consumes"] { background: #13283a; border-color: var(--accent); color: #d6e8ff; }
+.strip button[data-relation="Produces and consumes"] { background: #1a2c30; border-color: #7dcec0; color: #e7f6f2; }
+.strip button[data-relation="Predecessor"] { background: #2a2438; border-color: #b9a3e0; color: #f0e9ff; }
+.strip button[data-relation="Successor"] { background: #332a16; border-color: #e2b15a; color: #fff3d4; }
+.execution-links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.execution-links path { fill: none; stroke: #6dbea4; stroke-width: 1.4; pointer-events: stroke; }
+.execution-links path.unrelated { opacity: .16; }
+.families { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 8px; }
+.legend-note { margin: 8px 0; color: var(--muted); font-size: 13px; }
+.layer-data { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 8px; max-height: 24rem; overflow: auto; }
+.layer-data h3 { margin: 0 0 4px; font-size: 13px; }
+.layer-data ul { list-style: none; margin: 0; padding: 0; }
+.layer-data li { margin: 0 0 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.layer-data li > button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; padding: 4px 6px; min-height: 44px; }
+.layer-data li > button small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.layer-data .node-metric { display: block; color: var(--muted); font-size: 11px; line-height: 1.25; }
+.layer-data li[data-role="read"] { background: #13283a; border-color: var(--accent); }
+.layer-data li[data-role="write"] { background: #143528; border-color: var(--sram); }
+.layer-data li[data-role="both"] { background: #1a2c30; border-color: #7dcec0; }
+.layer-data button[aria-pressed="true"], .layer-data button.preview { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tensor-detail { margin: 8px 0; padding: 8px 10px; border-left: 3px solid #6dbea4; background: var(--surface2); }
+.tensor-detail p { margin: 4px 0; }
+button.type-preview, button[data-match="true"] { box-shadow: inset 0 0 0 2px var(--focus); }
+.data-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.data-cols ul { margin: 0; padding-left: 1.1rem; }
+.ports { display: grid; gap: 8px; margin-bottom: 12px; }
+.ports span { display: block; margin: 2px 0; }
+.table-wrap { overflow: auto; max-height: 28rem; border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--surface2); }
+td button { border: 0; background: none; color: var(--accent); padding: 8px 0; min-height: 44px; text-align: left; }
+td small { display: block; color: var(--muted); }
+.golden, .src-row { margin: 4px 0 8px; font-size: 13px; }
+.src-row { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 4px 0 0; }
+.golden a, .src-row a { color: var(--accent); }
+.family-cell, .type-cell { min-width: 0; }
+.snippet { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.snippet-bar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.snippet-bar h3 { margin: 0; font-size: 14px; }
+.snippet .ghost { margin-left: auto; min-height: 32px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 0 10px; }
+.snippet pre { margin: 0; max-height: 14rem; overflow: auto; padding: 8px 10px; font: 12px/1.45 ui-monospace, SFMono-Regular, monospace; }
+.snippet > .quiet { margin: 8px 10px; }
+.snippet-bar .quiet { margin: 0; font-size: 13px; }
+.caption { margin: 0; padding: 10px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.caption strong { color: var(--text); }
+.config { padding: 6px 12px 8px; border-bottom: 1px solid var(--line); }
+.config .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.config .bar h2 { margin: 0; font-size: 1rem; }
+.config .bar strong { margin-right: auto; font-weight: 500; color: var(--muted); }
+.config .bar > button, .actions .ghost { min-height: 36px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 0 12px; }
+.config fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; padding: 6px 10px 8px; min-width: 0; }
+.config legend { padding: 0 6px; font-weight: 600; }
+.config .field input, .config .field select { min-height: 36px; padding: 4px 8px; }
+.config .dims { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr)); gap: 6px 10px; }
+.config #binds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); gap: 6px 10px; }
+.config .dims .field, .config #binds .field { display: grid; grid-template-columns: minmax(0, 1fr) 7.25rem; align-items: center; gap: 6px; margin: 0; line-height: 1.2; }
+.config #binds .field { grid-template-columns: minmax(0, 1fr) minmax(7.5rem, 10rem); }
+.config .family { display: grid; grid-template-columns: 4.5rem minmax(12rem, 1fr); align-items: center; gap: 6px; margin: 0 0 6px; }
+.config .quiet { margin: 4px 0; }
+.config details { margin-top: 6px; }
+.actions { display: flex; gap: 8px; margin: 6px 0; }
+.actions .accent, .actions .ghost { flex: 0 0 auto; width: auto; min-width: 7rem; min-height: 36px; }
+button[data-match="true"] { border-color: var(--focus); }
+.summary-block { margin: 12px 0; }
+.summary-block details { border-top: 1px solid var(--line); }
+.summary-block summary { justify-content: space-between; gap: 8px; }
+.summary-block summary b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.summary-block ul { margin: 0 0 8px; padding-left: 1.1rem; }
+details { margin-top: 12px; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+textarea { width: 100%; min-height: 180px; font-family: ui-monospace, monospace; font-size: 12px; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); font-size: 13px; }
+@media (max-width: 800px) {
+  .fig-main, .data-cols { grid-template-columns: minmax(0, 1fr); }
+  .strip.dependency-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .config #binds .field { grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 1fr); }
+  .fig-side { border-left: 0; border-top: 1px solid var(--line); }
+  .meta, #back { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="./">Home</a>
+  <span class="brand">Inspect model</span>
+  <label class="file">Open JSON<input id="open-file" type="file" accept="application/json,.json"></label>
+  <button type="button" id="save" disabled>Save a copy</button>
+  <span class="meta" id="file-meta"></span>
+</header>
+<p class="ask">Each level shows instances and the type they share. Single-click a block to select it. Double-click to open it. Show all data, relevant data, or dependencies to highlight what a selection reads, writes, and passes along. Edit configuration, then Apply, to change dimensions or the selected layer.</p>
+<p class="status" id="status" role="status"></p>
+<figure class="fig" id="app">
+  <div id="stage"></div>
+</figure>
+<script>
+const esc = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const $ = (id) => document.getElementById(id);
+
+let doc = null;
+let origin = null;
+let graph = null;
+let baseline = "";
+let configOpen = false;
+let marked = null;
+let fileName = "dsv41-flash.json";
+let view = { level: "model", layer: null, operator: null };
+let message = "Opening the model…";
+let messageError = false;
+let edits = 0;
+const viewOptions = {
+  model: { data: false, relevant: false, dependencies: false, configuration: false, selected: null },
+  layer: { data: false, relevant: false, dependencies: false, configuration: false, selected: null },
+  operator: { data: true, relevant: false, dependencies: true, configuration: false, selected: null, step: null }
+};
+let relationEdges = [];
+let edgeObserver = null;
+let focusOpt = "";
+let depsOpen = false;
+let jsonOpen = false;
+let dimsOpen = true;
+
+function productOf(dimensions, parts, label) {
+  if (!Array.isArray(parts) || !parts.length) throw new Error(`${label} is missing computation factors.`);
+  return parts.reduce((product, part) => {
+    const value = typeof part === "number" ? part : dimensions[part];
+    if (typeof part === "string" && !Object.hasOwn(dimensions, part)) throw new Error(`${label} refers to unknown dimension ${part}.`);
+    if (!Number.isSafeInteger(value) || value < 1) throw new Error(`${label} has a computation factor that does not resolve.`);
+    return product * value;
+  }, 1);
+}
+function flopsOf(dimensions, step) {
+  const compute = step.compute;
+  if (!compute) return null;
+  if (compute.kind !== "gemm") throw new Error(`${step.name} uses unknown computation kind ${compute.kind}.`);
+  const copies = compute.copies ?? 1;
+  if (!Number.isSafeInteger(copies) || copies < 1) throw new Error(`${step.name} has an invalid repeat count.`);
+  const width = productOf(dimensions, compute.n, step.name) + (compute.nSum ? productOf(dimensions, compute.nSum, step.name) : 0);
+  return 2 * copies * productOf(dimensions, compute.m, step.name) * productOf(dimensions, compute.k, step.name) * width;
+}
+function compile(doc) {
+  const model = doc?.model;
+  if (!model || !Array.isArray(doc.layers) || !doc.tensors || !doc.operators || !doc.families) {
+    throw new Error("The model file needs model, tensors, operators, families, and layers.");
+  }
+  const dimensions = model.dimensions || {};
+  for (const [key, value] of Object.entries(dimensions)) {
+    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(key) || !Number.isSafeInteger(value) || value < 1 || value > 16777216) {
+      throw new Error(`${model.dimensionLabels?.[key] || key} must be a whole number from 1 to 16,777,216.`);
+    }
+  }
+  const readPointers = (label, list) => {
+    if (list == null) return [];
+    if (!Array.isArray(list)) throw new Error(`${label} golden pointers must be a list.`);
+    for (const item of list) {
+      if (!item || typeof item.label !== "string" || !item.label || typeof item.path !== "string" || !item.path || item.path.includes("..")) {
+        throw new Error(`${label} has a golden pointer without a label and path.`);
+      }
+    }
+    return list;
+  };
+  const pointed = [...readPointers("Model", model.sources)];
+  for (const [id, family] of Object.entries(doc.families)) {
+    pointed.push(...readPointers(`Family ${id}`, family.sources));
+    for (const [opId, list] of Object.entries(family.operatorSources || {})) pointed.push(...readPointers(`${id} ${opId}`, list));
+  }
+  for (const [id, operator] of Object.entries(doc.operators)) pointed.push(...readPointers(operator.name || id, operator.sources));
+  if (pointed.length && (!doc.repository || typeof doc.repository.url !== "string" || typeof doc.repository.revision !== "string")) {
+    throw new Error("Golden pointers need a repository url and revision.");
+  }
+  const sources = new Set([...(model.inputs || []), ...(model.parameters || [])]);
+  const writers = new Map();
+  const reads = [];
+  const seenLayers = new Set();
+  const compiledLayers = [];
+  const resolveShape = (label, shape) => {
+    if (shape == null) return null;
+    if (!Array.isArray(shape)) throw new Error(`Tensor ${label} has no shape list.`);
+    return shape.map(part => {
+      if (typeof part === "number") {
+        if (!Number.isSafeInteger(part) || part < 1) throw new Error(`Tensor ${label} has a shape entry that does not resolve.`);
+        return part;
+      }
+      if (typeof part !== "string" || !Object.hasOwn(dimensions, part)) {
+        throw new Error(`Tensor ${label} refers to unknown dimension ${part}.`);
+      }
+      return dimensions[part];
+    });
+  };
+  doc.layers.forEach((layer, layerIndex) => {
+    if (!layer?.id || seenLayers.has(layer.id)) throw new Error("Each layer needs its own id.");
+    seenLayers.add(layer.id);
+    const family = doc.families[layer.family];
+    if (!family) throw new Error(`${layer.label || layer.id} uses unknown family ${layer.family}.`);
+    const producedHere = new Set();
+    const compiledOps = [];
+    family.operators.forEach((opId, opIndex) => {
+      const operator = doc.operators[opId];
+      if (!operator) throw new Error(`Family ${layer.family} uses unknown operator ${opId}.`);
+      const bindings = layer.bindings || {};
+      const locate = (port) => {
+        if (producedHere.has(port)) return (model.outputs || []).includes(port) ? port : `${layer.id}.${port}`;
+        if (Object.hasOwn(bindings, port)) return bindings[port];
+        if ((model.inputs || []).includes(port) || (model.parameters || []).includes(port)) return port;
+        const spec = doc.tensors[port];
+        if (!spec) throw new Error(`Unknown tensor ${port}.`);
+        if (spec.kind === "parameter") return `${layer.id}.${opId}.${port}`;
+        if (spec.supplied) return `${layer.id}.${port}`;
+        throw new Error(`${layer.label || layer.id} ${operator.name} reads ${spec.label} (${port}), and nothing writes it.`);
+      };
+      const inputs = operator.inputs.map(port => {
+        const id = locate(port);
+        if (typeof id !== "string" || !id) throw new Error(`${layer.label || layer.id} ${operator.name} reads an empty tensor.`);
+        const spec = doc.tensors[port];
+        if (!spec) throw new Error(`Unknown tensor ${port}.`);
+        const bound = !producedHere.has(port) && Object.hasOwn(bindings, port);
+        if (!bound && (spec.kind === "parameter" || spec.supplied)) sources.add(id);
+        const tensor = { port, id, label: spec.label, shape: spec.shape || null, resolved: resolveShape(spec.label, spec.shape), dtype: spec.dtype, kind: spec.kind };
+        reads.push({ ...tensor, layerIndex, layerId: layer.id, layerLabel: layer.label || layer.id, opIndex, opId, opName: operator.name });
+        return tensor;
+      });
+      const outputs = operator.outputs.map(port => {
+        const spec = doc.tensors[port];
+        if (!spec) throw new Error(`Unknown tensor ${port}.`);
+        const id = (model.outputs || []).includes(port) ? port : `${layer.id}.${port}`;
+        if (writers.has(id)) throw new Error(`${id} is written by ${writers.get(id).opName} and ${operator.name}.`);
+        const tensor = { port, id, label: spec.label, shape: spec.shape || null, resolved: resolveShape(spec.label, spec.shape), dtype: spec.dtype, kind: spec.kind };
+        writers.set(id, { layerIndex, layerId: layer.id, layerLabel: layer.label || layer.id, opIndex, opId, opName: operator.name, tensor });
+        producedHere.add(port);
+        return tensor;
+      });
+      const available = new Set(operator.inputs);
+      const stepWrites = new Set();
+      const steps = (operator.steps || []).map(item => {
+        for (const name of item.inputs || []) {
+          if (!available.has(name)) throw new Error(`${operator.name} step ${item.name} reads ${name} before it exists.`);
+          if (!doc.tensors[name]) throw new Error(`Unknown tensor ${name}.`);
+        }
+        for (const name of item.outputs || []) {
+          if (!doc.tensors[name]) throw new Error(`Unknown tensor ${name}.`);
+          if (stepWrites.has(name)) throw new Error(`${operator.name} writes ${name} twice.`);
+          stepWrites.add(name);
+          available.add(name);
+        }
+        const bind = (name) => {
+          const spec = doc.tensors[name];
+          const boundary = [...inputs, ...outputs].find(item => item.port === name);
+          const id = boundary ? boundary.id : `${layer.id}.${opId}.${name}`;
+          return { port: name, id, label: spec.label, shape: spec.shape || null, resolved: resolveShape(spec.label, spec.shape), dtype: spec.dtype, kind: spec.kind };
+        };
+        return { name: item.name, inputs: (item.inputs || []).map(bind), outputs: (item.outputs || []).map(bind), compute: item.compute || null, flops: flopsOf(dimensions, item) };
+      });
+      if (steps.length) {
+        for (const port of operator.outputs) {
+          if (!stepWrites.has(port)) throw new Error(`${operator.name} never produces ${port}.`);
+        }
+      }
+      compiledOps.push({ id: opId, name: operator.name, summary: operator.summary || "", index: opIndex, inputs, outputs, steps });
+    });
+    compiledLayers.push({ id: layer.id, label: layer.label || layer.id, family: layer.family, familyTitle: family.title, index: layerIndex, operators: compiledOps });
+  });
+  for (const read of reads) {
+    const writer = writers.get(read.id);
+    if (!writer && !sources.has(read.id)) throw new Error(`Nothing writes ${read.id}.`);
+    if (writer && (writer.layerIndex > read.layerIndex || (writer.layerIndex === read.layerIndex && writer.opIndex >= read.opIndex))) {
+      throw new Error(`${read.layerLabel} ${read.opName} reads ${read.id}, which is produced later.`);
+    }
+  }
+  for (const id of model.outputs || []) {
+    if (!writers.has(id)) throw new Error(`Model output ${id} is not written.`);
+  }
+  return { layers: compiledLayers, writers, reads, sources };
+}
+
+function readModel(text) {
+  let parsed;
+  try { parsed = JSON.parse(text); }
+  catch { throw new Error("The model file is not JSON."); }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("The model file needs an object.");
+  compile(parsed);
+  return parsed;
+}
+
+function signature(model) {
+  return JSON.stringify({
+    dimensions: model.model.dimensions,
+    layers: model.layers.map(layer => ({
+      id: layer.id,
+      family: layer.family,
+      bindings: Object.fromEntries(Object.entries(layer.bindings || {}).sort(([a], [b]) => a.localeCompare(b)))
+    }))
+  });
+}
+
+function shapeText(tensor) {
+  if (!tensor?.shape) return "Unsized";
+  const symbolic = tensor.shape.map(part => String(part)).join(" × ");
+  const resolved = tensor.resolved.map(value => value.toLocaleString("en-US")).join(" × ");
+  return symbolic === tensor.resolved.join(" × ") ? resolved : `${symbolic} = ${resolved}`;
+}
+
+function externalPorts(model, familyName) {
+  const family = model.families[familyName];
+  if (!family) return [];
+  const produced = new Set();
+  const ports = [];
+  for (const opId of family.operators) {
+    const operator = model.operators[opId];
+    if (!operator) continue;
+    for (const port of operator.inputs) {
+      if (produced.has(port) || ports.includes(port)) continue;
+      const spec = model.tensors[port];
+      if ((model.model.inputs || []).includes(port) || (model.model.parameters || []).includes(port)) continue;
+      if (spec?.kind === "parameter" || spec?.supplied) continue;
+      ports.push(port);
+    }
+    for (const port of operator.outputs) produced.add(port);
+  }
+  return ports;
+}
+
+function flowEdges(nodes, inputOf, outputOf) {
+  const writer = new Map();
+  nodes.forEach(node => { for (const output of outputOf(node)) writer.set(output.id, node); });
+  const grouped = new Map();
+  for (const node of nodes) {
+    for (const input of inputOf(node)) {
+      const from = writer.get(input.id);
+      if (!from || from === node) continue;
+      const key = from.key + "→" + node.key;
+      if (!grouped.has(key)) grouped.set(key, { from: from.key, to: node.key, fromName: from.name, toName: node.name, labels: [], tensors: [] });
+      const edge = grouped.get(key);
+      if (!edge.labels.includes(input.label)) edge.labels.push(input.label);
+      if (!edge.tensors.includes(input.id)) edge.tensors.push(input.id);
+    }
+  }
+  return [...grouped.values()];
+}
+
+function crossRows() {
+  const rows = new Map();
+  const add = (row) => {
+    const key = `${row.producerId}|${row.tensorId}|${row.consumerId}`;
+    if (!rows.has(key)) rows.set(key, { ...row, ops: new Set() });
+    rows.get(key).ops.add(row.opName);
+  };
+  for (const read of graph.reads) {
+    const writer = graph.writers.get(read.id);
+    if (writer) {
+      if (writer.layerId === read.layerId) continue;
+      add({ producerId: writer.layerId, producer: `${writer.layerLabel} · ${writer.opName}`, tensorId: read.id, tensor: read.label, consumerId: read.layerId, consumer: read.layerLabel, opName: read.opName });
+    } else if ((doc.model.inputs || []).includes(read.id)) {
+      add({ producerId: "", producer: "Model input", tensorId: read.id, tensor: read.label, consumerId: read.layerId, consumer: read.layerLabel, opName: read.opName });
+    }
+  }
+  return [...rows.values()];
+}
+
+function syncView() {
+  const layer = doc?.layers.find(item => item.id === view.layer);
+  if (view.layer && (!layer || !doc.families[layer.family])) {
+    view = { level: "model", layer: null, operator: null };
+    return;
+  }
+  if (layer && view.operator && !doc.families[layer.family].operators.includes(view.operator)) {
+    view.operator = null;
+    if (view.level === "operator") view.level = "layer";
+  }
+}
+
+function ok(text) { message = text; messageError = false; render(); }
+function fail(text) { message = text; messageError = true; render(); }
+
+function selectedLayer() { return graph.layers.find(layer => layer.id === view.layer) || null; }
+
+function bindingFields(familyName) {
+  const layer = doc.layers.find(item => item.id === view.layer);
+  if (!layer) return "";
+  const ports = externalPorts(doc, familyName);
+  if (!ports.length) return '<p class="quiet">This family reads tensors written inside the layer, plus weights and supplied state.</p>';
+  const options = [...graph.writers.keys()].sort().map(id => `<option value="${esc(id)}"></option>`).join("");
+  const fields = ports.map(port => {
+    const spec = doc.tensors[port];
+    return `<label class="field">${esc(spec?.label || port)} · ${esc(port)}<input data-port="${esc(port)}" list="tensors" value="${esc(layer.bindings?.[port] || "")}" autocomplete="off"></label>`;
+  }).join("");
+  return `<datalist id="tensors">${options}</datalist>${fields}`;
+}
+
+const dtypeBits = { BF16: 16, FP32: 32, FP16: 16, FP8: 8, FP4: 4, I32: 32, I8: 8, U8: 8 };
+function byteCount(tensor) {
+  if (!tensor?.resolved?.length) return null;
+  const bits = dtypeBits[tensor.dtype];
+  if (!bits) return null;
+  return Math.ceil(tensor.resolved.reduce((product, value) => product * value, 1) * bits / 8);
+}
+function formatBytes(bytes) {
+  if (bytes >= 1024 ** 3) return (bytes / 1024 ** 3).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " GiB";
+  if (bytes >= 1024 ** 2) return (bytes / 1024 ** 2).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " MiB";
+  if (bytes >= 1024) return (bytes / 1024).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " KiB";
+  return bytes.toLocaleString("en-US") + " B";
+}
+function formatFlops(flops) {
+  if (flops >= 1e12) return (flops / 1e12).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " TFLOPs";
+  if (flops >= 1e9) return (flops / 1e9).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " GFLOPs";
+  if (flops >= 1e6) return (flops / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " MFLOPs";
+  return Math.round(flops).toLocaleString("en-US") + " FLOPs";
+}
+function scopeRecords(layer, operator) {
+  const layers = layer ? [layer] : graph.layers;
+  const operators = operator ? [operator] : layers.flatMap(item => item.operators);
+  const byId = new Map();
+  const touch = (tensor, role) => {
+    if (!tensor?.id) return;
+    if (!byId.has(tensor.id)) byId.set(tensor.id, { tensor, read: false, write: false });
+    byId.get(tensor.id)[role] = true;
+  };
+  for (const item of operators) {
+    for (const input of item.inputs) touch(input, "read");
+    for (const output of item.outputs) touch(output, "write");
+    for (const step of item.steps) {
+      for (const input of step.inputs) touch(input, "read");
+      for (const output of step.outputs) touch(output, "write");
+    }
+  }
+  return [...byId.values()];
+}
+function groupTensors(records) {
+  const groups = new Map();
+  for (const record of records) {
+    const tensor = record.tensor;
+    const key = [tensor.label, tensor.dtype || "", tensor.kind || "", shapeText(tensor)].join("|");
+    if (!groups.has(key)) groups.set(key, { label: tensor.label, dtype: tensor.dtype || "—", shape: shapeText(tensor), count: 0, bytes: 0, unsized: 0 });
+    const group = groups.get(key);
+    group.count += 1;
+    const bytes = byteCount(tensor);
+    if (bytes == null) group.unsized += 1;
+    else group.bytes += bytes;
+  }
+  return [...groups.values()];
+}
+function dataSummary(layer, operator) {
+  const records = scopeRecords(layer, operator);
+  const buckets = {
+    Inputs: records.filter(record => record.read && !record.write),
+    Outputs: records.filter(record => record.write && !record.read),
+    Intermediates: records.filter(record => record.read && record.write)
+  };
+  return Object.entries(buckets).map(([name, items]) => {
+    const groups = groupTensors(items);
+    const bytes = groups.reduce((sum, group) => sum + group.bytes, 0);
+    const unsized = groups.reduce((sum, group) => sum + group.unsized, 0);
+    const total = groups.length ? formatBytes(bytes) + (unsized ? ` + ${unsized} unsized` : "") : "—";
+    const rows = groups.map(group => `<li>${esc(group.label)} <span class="quiet">${esc(group.dtype)} · ${esc(group.shape)}${group.count > 1 ? ` · ${group.count}` : ""} · ${group.unsized && !group.bytes ? "unsized" : formatBytes(group.bytes)}</span></li>`).join("");
+    return `<details><summary>${name} <b>${total}</b></summary>${rows ? `<ul>${rows}</ul>` : '<p class="quiet">None</p>'}</details>`;
+  }).join("");
+}
+function computeLabel(compute) {
+  const join = (parts) => parts.map(part => typeof part === "number" ? String(part) : part).join("·");
+  const width = compute.nSum ? `(${join(compute.n)}+${join(compute.nSum)})` : join(compute.n);
+  return `2 × ${join(compute.m)} × ${join(compute.k)} × ${width}${compute.copies > 1 ? ` × ${compute.copies}` : ""}`;
+}
+function computeSummary(layer, operator) {
+  const layers = layer ? [layer] : graph.layers;
+  const operators = operator ? [operator] : layers.flatMap(item => item.operators);
+  const estimated = new Map();
+  const excluded = [];
+  for (const item of operators) {
+    for (const step of item.steps) {
+      if (step.flops == null) { excluded.push(step.name); continue; }
+      const key = step.name + "|" + JSON.stringify(step.compute);
+      if (!estimated.has(key)) estimated.set(key, { name: step.name, formula: computeLabel(step.compute), count: 0, flops: 0 });
+      const row = estimated.get(key);
+      row.count += 1;
+      row.flops += step.flops;
+    }
+  }
+  const total = [...estimated.values()].reduce((sum, row) => sum + row.flops, 0);
+  const rows = [...estimated.values()].map(row => `<li>${esc(row.name)} <span class="quiet">${esc(row.formula)}${row.count > 1 ? ` · ${row.count}` : ""} · ${formatFlops(row.flops)}</span></li>`).join("");
+  const skipped = [...new Set(excluded)];
+  const note = skipped.length ? `Not estimated: ${skipped.join(", ")}. One multiply-add counts as two FLOPs.` : "One multiply-add counts as two FLOPs.";
+  return `<details open><summary>Matrix products <b>${formatFlops(total)}</b></summary>${rows ? `<ul>${rows}</ul>` : '<p class="quiet">No matrix products in this scope.</p>'}<p class="quiet">${esc(note)}</p></details>`;
+}
+function levelSummary(layer, operator) {
+  return `<div class="summary-block"><h3>Data</h3>${dataSummary(layer, operator)}<h3>Computation</h3>${computeSummary(layer, operator)}</div>`;
+}
+function configSection() {
+  const badge = signature(doc) === baseline ? "Reference" : "Custom";
+  const summary = `${doc.model.name} · ${graph.layers.length} layers · B ${doc.model.dimensions.B ?? "—"} · H ${doc.model.dimensions.H ?? "—"}`;
+  const dims = Object.entries(doc.model.dimensions).map(([key, value]) => {
+    const label = doc.model.dimensionLabels?.[key] || key;
+    return `<label class="field">${esc(label)} · ${esc(key)}<input data-dim="${esc(key)}" type="number" min="1" step="1" inputmode="numeric" value="${esc(value)}" required></label>`;
+  }).join("");
+  const layer = doc.layers.find(item => item.id === view.layer);
+  const family = layer ? `<fieldset><legend>Selected layer</legend><label class="field family">Family<select id="family">${Object.entries(doc.families).map(([id, item]) => `<option value="${esc(id)}"${id === layer.family ? " selected" : ""}>${esc(id)} · ${esc(item.title)}</option>`).join("")}</select></label><div id="binds">${bindingFields(layer.family)}</div></fieldset>` : "";
+  const form = configOpen ? `<form id="edit" novalidate><div class="actions"><button class="accent" type="submit">Apply</button><button type="button" class="ghost" data-do="reset">Reset</button></div><fieldset><legend>Model</legend><div class="dims">${dims}</div></fieldset>${family}<p class="quiet">${esc(doc.model.note || "")}</p><details id="json"${jsonOpen ? " open" : ""}><summary>Model JSON</summary><textarea id="json-text">${esc(JSON.stringify(doc, null, 2))}</textarea><button type="button" class="accent" data-do="apply-json">Apply JSON</button></details></form>` : "";
+  return `<section class="config" id="config"><div class="bar"><h2>Configuration</h2><strong>${esc(summary)}</strong><span class="badge ${badge.toLowerCase()}">${badge}</span><button type="button" data-do="config" aria-expanded="${configOpen}">${configOpen ? "Hide configuration" : "Edit configuration"}</button></div>${form}</section>`;
+}
+
+function factsFor(title, rows) {
+  return `<div class="title"><h2>${esc(title)}</h2>${baseline ? `<span class="badge ${signature(doc) === baseline ? "reference" : "custom"}">${signature(doc) === baseline ? "Reference" : "Custom"}</span>` : ""}</div><dl class="facts">${rows.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`;
+}
+
+function componentSources(kind, familyId, opId) {
+  if (kind === "model") return doc.model.sources || [];
+  const family = familyId ? doc.families[familyId] : null;
+  if (kind === "layer") return family?.sources || [];
+  return family?.operatorSources?.[opId] || doc.operators[opId]?.sources || [];
+}
+function sourceLinks(list) {
+  const repo = doc.repository || {};
+  return list.map(item => {
+    const path = item.path.replace(/^\/+/, "");
+    const tree = !path.split("/").pop().includes(".");
+    const href = `${String(repo.url || "").replace(/\/$/, "")}/${tree ? "tree" : "blob"}/${repo.revision}/${path}`;
+    return `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(item.label)}</a>`;
+  }).join('<span class="quiet"> · </span>');
+}
+function sourceRow(list, labeled) {
+  const repo = doc.repository || {};
+  const rev = typeof repo.revision === "string" ? repo.revision.slice(0, 7) : "";
+  const body = list.length ? sourceLinks(list) : `<span class="quiet">No golden file at this revision.</span>`;
+  const prefix = labeled ? `<span class="quiet">${esc(repo.name || "Golden")}${rev ? ` · ${esc(rev)}` : ""}</span> ` : "";
+  return `<p class="${labeled ? "golden" : "src-row"}">${prefix}${body}</p>`;
+}
+function optionBar(level) {
+  const opt = viewOptions[level];
+  const box = (key, label) => `<label class="check"><input data-opt="${key}" data-level="${level}" type="checkbox"${opt[key] ? " checked" : ""}> ${label}</label>`;
+  return `<div class="tools">${box("data", "Show all data")}${box("relevant", "Show relevant data")}${box("dependencies", "Show dependencies")}${box("configuration", "Show configuration")}</div>`;
+}
+function componentConfig(level) {
+  const layer = doc.layers.find(item => item.id === view.layer) || null;
+  const operator = layer && view.operator ? doc.operators[view.operator] : null;
+  if (level === "model") return layer ? { title: `${layer.label} · ${layer.family}`, where: `layers · ${layer.id}`, value: layer } : null;
+  if (level === "layer") {
+    if (operator) return { title: operator.name, where: `operators · ${view.operator}`, value: operator };
+    return layer ? { title: `${layer.label} · ${layer.family}`, where: `layers · ${layer.id}`, value: layer } : null;
+  }
+  if (!operator) return null;
+  const index = viewOptions.operator.step ? Number(String(viewOptions.operator.step).slice(1)) : -1;
+  const step = index >= 0 ? operator.steps?.[index] : null;
+  return step
+    ? { title: step.name, where: `operators · ${view.operator} · steps[${index}]`, value: step }
+    : { title: operator.name, where: `operators · ${view.operator}`, value: operator };
+}
+function configSnippet(level) {
+  if (!viewOptions[level].configuration) return "";
+  const item = componentConfig(level);
+  const hint = level === "model" ? "Select a layer to see its configuration." : "Select a block to see its configuration.";
+  if (!item) return `<section class="snippet"><p class="quiet">${hint}</p></section>`;
+  return `<section class="snippet" aria-label="Configuration for ${esc(item.title)}"><div class="snippet-bar"><h3>${esc(item.title)}</h3><span class="quiet">${esc(item.where)}</span><button type="button" class="ghost" data-do="copy-snippet">Copy</button></div><pre tabindex="0">${esc(JSON.stringify(item.value, null, 2))}</pre></section>`;
+}
+function collectRecords(nodes, inputOf, outputOf) {
+  const records = new Map();
+  const touch = (tensor, key, role) => {
+    if (!tensor?.id) return;
+    if (!records.has(tensor.id)) records.set(tensor.id, { tensor, read: new Set(), write: new Set() });
+    records.get(tensor.id)[role].add(key);
+  };
+  for (const node of nodes) {
+    for (const input of inputOf(node)) touch(input, node.key, "read");
+    for (const output of outputOf(node)) touch(output, node.key, "write");
+  }
+  return records;
+}
+function recordCategory(record, level) {
+  if (level === "operator") {
+    if (!record.write.size) return "Inputs and parameters";
+    if (!record.read.size) return "Outputs";
+    return "Intermediates";
+  }
+  if (record.tensor.kind === "parameter") return "Weights";
+  if (record.tensor.kind === "cache") return "Cache and state";
+  const inputs = level === "model" ? "Model inputs" : "Layer inputs";
+  const outputs = level === "model" ? "Model outputs" : "Layer outputs";
+  if ((doc.model.inputs || []).includes(record.tensor.id)) return inputs;
+  if ((doc.model.outputs || []).includes(record.tensor.id)) return outputs;
+  if (!record.write.size) return inputs;
+  if (!record.read.size) return outputs;
+  return "Intermediates";
+}
+function dataBoard(level, records, selectedKey, names) {
+  const opt = viewOptions[level];
+  if (!opt.data && !opt.relevant) return "";
+  const hint = level === "model" ? "Select a layer to see its inputs and outputs." : level === "layer" ? "Select an operator to see its inputs and outputs." : "Select a step to see its inputs and outputs.";
+  if (opt.relevant && !selectedKey) return `<p class="quiet">${hint}</p>`;
+  const groups = new Map();
+  for (const [id, record] of records) {
+    if (opt.relevant && !record.read.has(selectedKey) && !record.write.has(selectedKey)) continue;
+    const category = recordCategory(record, level);
+    if (!groups.has(category)) groups.set(category, []);
+    const bytes = byteCount(record.tensor);
+    const info = `${shapeText(record.tensor)} · ${record.tensor.dtype || "—"} · ${bytes == null ? "unsized" : formatBytes(bytes)}`;
+    const owner = [...record.write][0] || ([...record.read].length === 1 ? [...record.read][0] : "");
+    const name = level === "model" && owner && record.tensor.id !== record.tensor.port ? `${names.get(owner) || owner} · ${record.tensor.label}` : record.tensor.label;
+    groups.get(category).push(`<li data-read="${esc([...record.read].join(" "))}" data-write="${esc([...record.write].join(" "))}"><button type="button" data-do="pick-data" data-level="${level}" data-v="${esc(id)}" aria-pressed="${opt.selected === id}"><b>${esc(name)}</b><span class="node-metric">${esc(info)}</span><small></small></button></li>`);
+  }
+  const order = level === "operator"
+    ? ["Inputs and parameters", "Intermediates", "Outputs"]
+    : [level === "model" ? "Model inputs" : "Layer inputs", "Weights", "Cache and state", "Intermediates", level === "model" ? "Model outputs" : "Layer outputs"];
+  const sections = order.filter(key => groups.has(key)).map(key => `<section><h3>${key}</h3><ul>${groups.get(key).join("")}</ul></section>`).join("");
+  if (!sections) return `<p class="quiet">No tensors in this scope.</p>`;
+  const picked = opt.selected ? records.get(opt.selected) : null;
+  const list = (keys) => [...keys].map(key => names.get(key) || key).join(", ");
+  const detail = picked ? `<div class="tensor-detail"><strong>${esc(picked.tensor.label)}</strong><p>${esc(shapeText(picked.tensor))} · ${esc(picked.tensor.dtype || "")}</p><p>Produced by ${esc(list(picked.write) || "Supplied")}</p><p>Consumed by ${esc(list(picked.read) || "Not read in this scope")}</p></div>` : "";
+  return `<p class="legend-note">Blue · consumed · Green · produced</p><div class="layer-data">${sections}</div>${detail}`;
+}
+function stripMarkup(level, nodes, edges, mode) {
+  relationEdges = edges;
+  const deps = viewOptions[level].dependencies;
+  const layerOps = level === "layer" ? " layer-ops" : "";
+  const klass = mode === "chain" ? `strip chain-grid${deps ? " with-edges" : ""}` : deps ? `strip dependency-grid${layerOps}` : level === "layer" ? "strip layer-ops" : "strip stack-list";
+  const svg = deps ? `<svg class="execution-links" aria-hidden="true"></svg>` : "";
+  const buttons = nodes.map(node => `<button type="button" data-do="${esc(node.action)}" data-v="${esc(node.value)}" data-node="${esc(node.key)}" data-type="${esc(node.type || "")}"${node.current ? ' aria-current="true"' : ""}${node.match ? ' data-match="true"' : ""}><b>${esc(node.name)}</b><small>${esc(node.caption)}</small>${node.detail ? `<small class="cost">${esc(node.detail)}</small>` : ""}</button>`).join("");
+  return `<div class="${klass}">${svg}${buttons}</div>`;
+}
+function modelEdges() {
+  const pairs = new Map();
+  for (const read of graph.reads) {
+    const writer = graph.writers.get(read.id);
+    if (!writer || writer.layerId === read.layerId) continue;
+    const key = `${writer.layerId}→${read.layerId}`;
+    if (!pairs.has(key)) pairs.set(key, { from: writer.layerId, to: read.layerId, fromName: writer.layerLabel, toName: read.layerLabel, labels: [], tensors: [] });
+    const edge = pairs.get(key);
+    if (!edge.tensors.includes(read.id)) {
+      edge.tensors.push(read.id);
+      edge.labels.push(read.label);
+    }
+  }
+  return [...pairs.values()];
+}
+
+function modelPane() {
+  const nodes = graph.layers.map(layer => ({ key: layer.id, name: layer.label, caption: `Layer instance · ${layer.family}`, action: "layer", value: layer.id, type: layer.family, current: layer.id === view.layer, match: marked?.level === "model" && marked.id === layer.family }));
+  const names = new Map(graph.layers.map(layer => [layer.id, layer.label]));
+  const found = (node) => graph.layers.find(layer => layer.id === node.key);
+  const records = collectRecords(nodes, node => found(node).operators.flatMap(op => op.inputs), node => found(node).operators.flatMap(op => op.outputs));
+  const counts = new Map();
+  for (const layer of graph.layers) counts.set(layer.family, (counts.get(layer.family) || 0) + 1);
+  const cards = [...counts.entries()].map(([id, count]) => {
+    const pressed = marked?.level === "model" && marked.id === id;
+    return `<div class="family-cell"><button type="button" data-do="layer-type" data-v="${esc(id)}" aria-pressed="${pressed}"><strong>${esc(id)}</strong><span>${esc(doc.families[id].title)}</span><small>Layer type · ${count} ${count === 1 ? "layer" : "layers"}</small></button>${sourceRow(componentSources("layer", id))}</div>`;
+  }).join("");
+  const rows = crossRows().map(row => `<tr><td>${row.producerId ? `<button type="button" data-do="layer" data-v="${esc(row.producerId)}">${esc(row.producer)}</button>` : esc(row.producer)}</td><td>${esc(row.tensor)}<small>${esc(row.tensorId)}</small></td><td><button type="button" data-do="layer" data-v="${esc(row.consumerId)}">${esc(row.consumer)}</button><small>${esc([...row.ops].join(", "))}</small></td></tr>`).join("");
+  return `${optionBar("model")}${configSnippet("model")}${sourceRow(componentSources("model"), true)}<div class="rel">${stripMarkup("model", nodes, modelEdges(), "chain")}</div>${dataBoard("model", records, view.layer, names)}<h3>Layer types</h3><div class="families">${cards}</div><details class="stack-deps"${depsOpen ? " open" : ""}><summary>Cross-layer cache and selection dependencies</summary><div class="table-wrap"><table><thead><tr><th scope="col">Producer</th><th scope="col">Tensor</th><th scope="col">Consumer</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+}
+
+function operatorCost(operator) {
+  const flops = operator.steps.reduce((sum, step) => sum + (step.flops || 0), 0);
+  return operator.steps.some(step => step.flops != null) ? formatFlops(flops) : "unestimated";
+}
+function layerPane(layer) {
+  const nodes = layer.operators.map(op => ({ key: op.id, name: op.name, caption: `${layer.label} / ${op.id} · ${op.steps.length} ${op.steps.length === 1 ? "step" : "steps"}`, detail: operatorCost(op), action: "operator", value: op.id, type: op.id, current: op.id === view.operator, match: marked?.level === "layer" && marked.id === op.id }));
+  const byId = new Map(layer.operators.map(op => [op.id, op]));
+  const edges = flowEdges(nodes, node => byId.get(node.key).inputs, node => byId.get(node.key).outputs);
+  const records = collectRecords(nodes, node => byId.get(node.key).inputs, node => byId.get(node.key).outputs);
+  const names = new Map(nodes.map(node => [node.key, node.name]));
+  const seen = new Set();
+  const cards = [];
+  for (const op of layer.operators) {
+    if (seen.has(op.id)) continue;
+    seen.add(op.id);
+    const count = doc.layers.filter(item => doc.families[item.family]?.operators.includes(op.id)).length;
+    const pressed = marked?.level === "layer" && marked.id === op.id;
+    cards.push(`<div class="type-cell"><button type="button" data-do="operator-type" data-v="${esc(op.id)}" aria-pressed="${pressed}"><b>${esc(op.name)}</b><span>${esc(op.summary)}</span><small>${count} ${count === 1 ? "layer" : "layers"}</small></button>${sourceRow(componentSources("operator", layer.family, op.id))}</div>`);
+  }
+  return `<h2>Instance ${esc(layer.label)}</h2><p class="quiet">Type ${esc(layer.family)} · ${esc(layer.familyTitle)}. Select a type to mark every instance of it.</p>${sourceRow(componentSources("layer", layer.family), true)}${optionBar("layer")}${configSnippet("layer")}<h3>Operator instances</h3><div class="rel">${stripMarkup("layer", nodes, edges, "grid")}</div>${dataBoard("layer", records, view.operator, names)}<h3>Operator types</h3><div class="type-row">${cards.join("")}</div>`;
+}
+
+function operatorPane(layer, operator) {
+  const nodes = operator.steps.map((step, index) => ({ key: "s" + index, name: step.name, caption: step.outputs.map(item => item.label).join(", ") || "No output", action: "step", value: "s" + index, current: viewOptions.operator.step === "s" + index }));
+  const edges = flowEdges(nodes, node => operator.steps[Number(node.key.slice(1))].inputs, node => operator.steps[Number(node.key.slice(1))].outputs);
+  const records = collectRecords(nodes, node => operator.steps[Number(node.key.slice(1))].inputs, node => operator.steps[Number(node.key.slice(1))].outputs);
+  const names = new Map(nodes.map(node => [node.key, node.name]));
+  const steps = operator.steps.length ? `<div class="rel">${stripMarkup("operator", nodes, edges, "grid")}</div>${dataBoard("operator", records, viewOptions.operator.step, names)}` : '<p class="quiet">This operator has no inner steps.</p>';
+  return `<h2>Instance ${esc(layer.label)} / ${esc(operator.id)}</h2><p class="quiet">Type ${esc(operator.name)}</p><p>${esc(operator.summary)}</p>${sourceRow(componentSources("operator", layer.family, operator.id), true)}${optionBar("operator")}${configSnippet("operator")}<h3>Steps</h3>${steps}`;
+}
+
+function render() {
+  jsonOpen = $("json")?.open || false;
+  dimsOpen = $("dims") ? $("dims").open : dimsOpen;
+  depsOpen = document.querySelector(".stack-deps")?.open || false;
+  edgeObserver?.disconnect();
+  $("file-meta").textContent = doc ? fileName + (edits ? ` · edit ${edits}` : "") : "";
+  $("save").disabled = !doc;
+  const status = $("status");
+  status.textContent = message;
+  status.className = messageError ? "status error" : "status";
+  status.setAttribute("role", messageError ? "alert" : "status");
+  if (!doc) { $("stage").innerHTML = ""; return; }
+  try { graph = compile(doc); }
+  catch (error) {
+    status.textContent = error.message;
+    status.className = "status error";
+    status.setAttribute("role", "alert");
+    return;
+  }
+  const layer = selectedLayer();
+  const operator = layer?.operators.find(item => item.id === view.operator) || null;
+  const levels = ["model", "layer", "operator"];
+  const crumbs = [`<button type="button" data-do="model">Model</button>`];
+  if (layer) crumbs.push(`<span class="sep">›</span><button type="button" data-do="crumb-layer">Instance ${esc(layer.label)} · Type ${esc(layer.family)}</button>`);
+  if (operator && view.level === "operator") crumbs.push(`<span class="sep">›</span><strong>Instance ${esc(layer.label)} / ${esc(operator.id)} · Type ${esc(operator.name)}</strong>`);
+  const jump = `<label class="jump">Jump to layer<select id="jump"><option value="">Model overview</option>${graph.layers.map(item => `<option value="${esc(item.id)}"${item.id === view.layer ? " selected" : ""}>${esc(item.label)} · ${esc(item.family)}</option>`).join("")}</select></label>`;
+  const tabs = levels.map((level, index) => `<button type="button" role="tab" id="tab-${level}" aria-selected="${view.level === level}" aria-controls="panel" data-do="tab" data-v="${level}"><i>${index + 1}</i>${level[0].toUpperCase()}${level.slice(1)}</button>`).join("");
+  let pane = "";
+  let side = "";
+  let caption = `${doc.model.name}. ${doc.model.source}.`;
+  if (view.level === "layer" && layer) {
+    pane = layerPane(layer);
+    side = factsFor(`Instance ${layer.label}`, [["Type", `${layer.family} · ${layer.familyTitle}`], ["Operators", String(layer.operators.length)]]) + sourceRow(componentSources("layer", layer.family), true) + levelSummary(layer, null);
+    caption = `Instance ${layer.label} uses type ${layer.familyTitle}.`;
+  } else if (view.level === "operator" && operator) {
+    pane = operatorPane(layer, operator);
+    side = factsFor(`Instance ${layer.label} / ${operator.id}`, [["Type", operator.name], ["Layer", `${layer.label} · ${layer.family}`]]) + sourceRow(componentSources("operator", layer.family, operator.id), true) + levelSummary(layer, operator);
+    caption = operator.summary;
+  } else if (view.level === "operator") {
+    pane = "<h2>Operator</h2><p class=\"quiet\">Select an operator from a layer.</p>";
+    side = "<p class=\"quiet\">Open a layer, then an operator instance.</p>";
+  } else {
+    const logits = graph.writers.get(doc.model.outputs[0])?.tensor;
+    pane = modelPane();
+    side = factsFor(doc.model.name, [["Layers", String(graph.layers.length)], ["Layer types", String(new Set(graph.layers.map(item => item.family)).size)], [logits?.label || "Output", shapeText(logits)]]) + sourceRow(componentSources("model"), true) + levelSummary(null, null);
+  }
+  $("stage").innerHTML = `${configSection()}<div class="crumbs"><nav aria-label="Model structure">${crumbs.join("")}</nav><button type="button" id="back" data-do="back"${view.level === "model" ? " disabled" : ""}>Back</button>${jump}</div><div class="tabs" role="tablist" aria-label="Model structure">${tabs}</div><div class="fig-main"><div class="fig-canvas" id="panel" role="tabpanel">${pane}</div><aside class="fig-side">${side}</aside></div><p class="caption"><strong>${esc(doc.model.name)}</strong> ${esc(caption)}</p>`;
+  const strip = document.querySelector(".strip");
+  if (strip) {
+    strip._edges = relationEdges;
+    if (strip.querySelector("svg")) requestAnimationFrame(() => drawEdges(strip, relationEdges));
+    const nodeKey = view.level === "model" ? view.layer : view.level === "layer" ? view.operator : viewOptions.operator.step;
+    wireHighlights(view.level, nodeKey || "");
+  }
+  if (focusOpt) {
+    const [level, key] = focusOpt.split(":");
+    focusOpt = "";
+    document.querySelector(`[data-opt="${key}"][data-level="${level}"]`)?.focus();
+  }
+}
+
+function fadeEdges(svg, node, tensor) {
+  if (!svg) return;
+  for (const path of svg.querySelectorAll("path")) {
+    const tensors = path.dataset.tensors ? path.dataset.tensors.split(" ") : [];
+    const unrelated = tensor ? !tensors.includes(tensor) : Boolean(node) && path.dataset.source !== node && path.dataset.target !== node;
+    path.classList.toggle("unrelated", unrelated);
+  }
+}
+function drawEdges(strip, edges) {
+  edgeObserver?.disconnect();
+  const svg = strip.querySelector("svg");
+  if (!svg) return;
+  const buttons = new Map([...strip.querySelectorAll("[data-node]")].map(button => [button.dataset.node, button]));
+  function draw() {
+    const frame = strip.getBoundingClientRect();
+    if (!frame.width) return;
+    svg.innerHTML = edges.map((edge, index) => {
+      const start = buttons.get(edge.from)?.getBoundingClientRect();
+      const end = buttons.get(edge.to)?.getBoundingClientRect();
+      if (!start || !end) return "";
+      const x = start.right - frame.left;
+      const y = start.top + start.height / 2 - frame.top;
+      const u = end.left - frame.left;
+      const v = end.top + end.height / 2 - frame.top;
+      const gap = 5 + (index % 4) * 2;
+      const track = start.bottom - frame.top + 7 + (index % 4) * 4;
+      const d = y === v && u > x && u - x < 50 ? `M ${x} ${y} H ${u}` : `M ${x} ${y} H ${x + gap} V ${track} H ${u - gap} V ${v} H ${u}`;
+      return `<path data-source="${esc(edge.from)}" data-target="${esc(edge.to)}" data-tensors="${esc(edge.tensors.join(" "))}" d="${d}"><title>${esc(edge.fromName)} → ${esc(edge.toName)} · ${esc(edge.labels.join(", "))}</title></path>`;
+    }).join("");
+    svg.setAttribute("viewBox", `0 0 ${frame.width} ${frame.height}`);
+    svg.setAttribute("width", String(frame.width));
+    svg.setAttribute("height", String(frame.height));
+    fadeEdges(svg, strip.dataset.activeNode || "", strip.dataset.activeTensor || "");
+  }
+  draw();
+  edgeObserver = new ResizeObserver(draw);
+  edgeObserver.observe(strip);
+  for (const button of buttons.values()) edgeObserver.observe(button);
+}
+function wireHighlights(level, nodeKey) {
+  const root = document.querySelector(".rel");
+  const strip = root?.querySelector(".strip");
+  if (!strip) return;
+  const options = viewOptions[level];
+  const buttons = [...strip.querySelectorAll("[data-node]"), ...document.querySelectorAll(".layer-data button")];
+  const edges = strip._edges || [];
+  let hovered = null;
+  let focused = null;
+  function update() {
+    const pinned = options.selected
+      ? buttons.find(button => button.dataset.do === "pick-data" && button.dataset.v === options.selected)
+      : buttons.find(button => button.dataset.node === nodeKey);
+    const active = hovered || focused || pinned || null;
+    const dataActive = active?.dataset.do === "pick-data" ? active : null;
+    const id = dataActive ? "" : active?.dataset.node || "";
+    const tensor = dataActive?.dataset.v || "";
+    strip.dataset.activeNode = id;
+    strip.dataset.activeTensor = tensor;
+    fadeEdges(strip.querySelector("svg"), id, tensor);
+    const item = dataActive?.closest("li");
+    for (const button of strip.querySelectorAll("[data-node]")) {
+      button.classList.toggle("preview", button === active);
+      const reads = item && item.dataset.read.split(" ").includes(button.dataset.node);
+      const writes = item && item.dataset.write.split(" ").includes(button.dataset.node);
+      const predecessor = edges.some(edge => edge.to === id && edge.from === button.dataset.node);
+      const successor = edges.some(edge => edge.from === id && edge.to === button.dataset.node);
+      button.dataset.relation = reads && writes ? "Produces and consumes" : reads ? "Consumes" : writes ? "Produces" : predecessor ? "Predecessor" : successor ? "Successor" : "";
+    }
+    const owner = dataActive ? nodeKey : id;
+    for (const row of document.querySelectorAll(".layer-data li")) {
+      const read = Boolean(owner) && row.dataset.read.split(" ").includes(owner);
+      const write = Boolean(owner) && row.dataset.write.split(" ").includes(owner);
+      row.dataset.role = read && write ? "both" : read ? "read" : write ? "write" : "";
+      const role = row.querySelector("small");
+      if (role) role.textContent = read && write ? "Reads and writes" : read ? "Reads" : write ? "Writes" : "";
+      row.querySelector("button")?.classList.toggle("preview", row.querySelector("button") === active);
+    }
+  }
+  for (const button of buttons) {
+    button.onpointermove = (event) => { if (event.pointerType !== "touch" && hovered !== button) { hovered = button; update(); } };
+    button.onmouseleave = () => { if (hovered === button) { hovered = null; update(); } };
+    button.onfocus = () => { focused = button; update(); };
+    button.onblur = () => { if (focused === button) { focused = null; update(); } };
+  }
+  for (const card of document.querySelectorAll("[data-do='layer-type'], [data-do='operator-type']")) {
+    card.onpointerenter = (event) => {
+      if (event.pointerType === "touch") return;
+      for (const button of strip.querySelectorAll("[data-type]")) button.classList.toggle("type-preview", button.dataset.type === card.dataset.v);
+    };
+    card.onpointerleave = () => { for (const button of strip.querySelectorAll("[data-type]")) button.classList.remove("type-preview"); };
+  }
+  update();
+}
+
+function applyForm(form) {
+  const next = structuredClone(doc);
+  for (const input of form.querySelectorAll("[data-dim]")) {
+    const key = input.dataset.dim;
+    const label = doc.model.dimensionLabels?.[key] || key;
+    const value = Number(input.value);
+    if (!Number.isSafeInteger(value) || value < 1 || value > 16777216) {
+      fail(`${label} must be a whole number from 1 to 16,777,216.`);
+      return;
+    }
+    next.model.dimensions[key] = value;
+  }
+  if (view.layer) {
+    const layer = next.layers.find(item => item.id === view.layer);
+    const family = form.querySelector("#family")?.value;
+    if (family) layer.family = family;
+    const bindings = {};
+    for (const input of form.querySelectorAll("[data-port]")) {
+      const value = input.value.trim();
+      if (value) bindings[input.dataset.port] = value;
+    }
+    layer.bindings = bindings;
+  }
+  try { compile(next); }
+  catch (error) { fail(error.message); return; }
+  doc = next;
+  edits += 1;
+  syncView();
+  ok("Model updated. Save a copy to keep this revision.");
+}
+
+function saveCopy() {
+  const blob = new Blob([JSON.stringify(doc, null, 2) + "\n"], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName.replace(/\.json$/i, "") + "-copy.json";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+$("save").onclick = saveCopy;
+$("open-file").onchange = (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      doc = readModel(String(reader.result));
+      origin = structuredClone(doc);
+      fileName = file.name;
+      edits = 0;
+      marked = null;
+      viewOptions.model.selected = null;
+      viewOptions.layer.selected = null;
+      viewOptions.operator.selected = null;
+      viewOptions.operator.step = null;
+      view = { level: "model", layer: null, operator: null };
+      ok(`Opened ${file.name}`);
+    } catch (error) { fail(error.message); }
+  };
+  reader.readAsText(file);
+};
+
+$("app").addEventListener("submit", (event) => {
+  if (event.target.id !== "edit") return;
+  event.preventDefault();
+  applyForm(event.target);
+});
+$("app").addEventListener("change", (event) => {
+  if (event.target.id === "family") $("binds").innerHTML = bindingFields(event.target.value);
+  if (event.target.dataset.opt) {
+    const level = event.target.dataset.level;
+    const key = event.target.dataset.opt;
+    viewOptions[level][key] = event.target.checked;
+    if ((key === "data" || key === "relevant") && event.target.checked) {
+      viewOptions[level][key === "data" ? "relevant" : "data"] = false;
+      viewOptions[level].selected = null;
+    }
+    focusOpt = `${level}:${key}`;
+    render();
+    return;
+  }
+  if (event.target.id === "jump") {
+    marked = null;
+    view = event.target.value ? { level: "layer", layer: event.target.value, operator: null } : { level: "model", layer: null, operator: null };
+    render();
+  }
+});
+function deselectBlock() {
+  const level = view.level;
+  let changed = false;
+  if (level === "model" && (view.layer || view.operator)) {
+    view = { level: "model", layer: null, operator: null };
+    viewOptions.operator.step = null;
+    viewOptions.operator.selected = null;
+    changed = true;
+  } else if (level === "layer" && view.operator) {
+    view.operator = null;
+    viewOptions.operator.step = null;
+    viewOptions.operator.selected = null;
+    changed = true;
+  } else if (level === "operator" && viewOptions.operator.step) {
+    viewOptions.operator.step = null;
+    changed = true;
+  }
+  if (viewOptions[level]?.selected) {
+    viewOptions[level].selected = null;
+    changed = true;
+  }
+  const markLevel = level === "operator" ? null : level;
+  if (markLevel && marked?.level === markLevel) {
+    marked = null;
+    changed = true;
+  }
+  if (changed) render();
+}
+$("app").addEventListener("click", (event) => {
+  const pane = event.target.closest("#panel");
+  if (pane && !event.target.closest("button, a, input, select, textarea, summary, label, .snippet")) {
+    deselectBlock();
+    return;
+  }
+  const button = event.target.closest("button");
+  if (!button || button.type === "submit") return;
+  const action = button.dataset.do;
+  if (!action) return;
+  if (action === "copy-snippet") {
+    const text = button.closest(".snippet")?.querySelector("pre")?.textContent || "";
+    const done = () => { button.textContent = "Copied"; };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(done);
+    else done();
+    return;
+  }
+  if (action === "config") { configOpen = !configOpen; render(); return; }
+  if (action === "reset") {
+    if (!origin) return;
+    doc = structuredClone(origin);
+    edits = 0;
+    marked = null;
+    syncView();
+    ok("Configuration restored to the opened model.");
+    return;
+  }
+  if (action === "layer-type" || action === "operator-type") {
+    const next = { level: action === "layer-type" ? "model" : "layer", id: button.dataset.v };
+    marked = marked && marked.level === next.level && marked.id === next.id ? null : next;
+    render();
+    return;
+  }
+  if (action === "pick-data") {
+    const level = button.dataset.level;
+    viewOptions[level].selected = viewOptions[level].selected === button.dataset.v ? null : button.dataset.v;
+    render();
+    return;
+  }
+  if (button.dataset.node && (action === "layer" || action === "operator" || action === "step")) {
+    const jump = event.detail >= 2 && action !== "step";
+    marked = null;
+    if (action === "layer") {
+      if (view.layer !== button.dataset.v) {
+        view.operator = null;
+        viewOptions.operator.step = null;
+        viewOptions.operator.selected = null;
+      }
+      view.layer = button.dataset.v;
+      if (jump) view.level = "layer";
+    } else if (action === "operator") {
+      if (view.operator !== button.dataset.v) {
+        viewOptions.operator.step = null;
+        viewOptions.operator.selected = null;
+      }
+      view.operator = button.dataset.v;
+      if (jump) view.level = "operator";
+    } else {
+      viewOptions.operator.step = button.dataset.v;
+      viewOptions.operator.selected = null;
+    }
+    syncView();
+    render();
+    return;
+  }
+  marked = null;
+  if (action === "model") view = { level: "model", layer: null, operator: null };
+  else if (action === "layer" || action === "crumb-layer") {
+    viewOptions.operator.step = null;
+    viewOptions.operator.selected = null;
+    view = { level: "layer", layer: action === "layer" ? button.dataset.v : view.layer, operator: null };
+  } else if (action === "operator") {
+    if (view.operator !== button.dataset.v) {
+      viewOptions.operator.step = null;
+      viewOptions.operator.selected = null;
+    }
+    view = { level: "operator", layer: view.layer, operator: button.dataset.v };
+  }
+  else if (action === "tab") view.level = button.dataset.v;
+  else if (action === "back") {
+    if (view.level === "operator" && view.layer) view = { level: "layer", layer: view.layer, operator: null };
+    else view = { level: "model", layer: null, operator: null };
+  } else if (action === "apply-json") {
+    try {
+      doc = readModel($("json-text").value);
+      edits += 1;
+      syncView();
+      ok("Model updated. Save a copy to keep this revision.");
+    } catch (error) { fail(error.message); }
+    return;
+  } else return;
+  syncView();
+  render();
+});
+$("app").addEventListener("keydown", (event) => {
+  const tab = event.target.closest?.("[role='tab']");
+  if (!tab) return;
+  const tabs = [...tab.parentElement.children];
+  const index = tabs.indexOf(tab);
+  const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 }[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  const target = tabs[(next + tabs.length) % tabs.length];
+  view.level = target.dataset.v;
+  syncView();
+  render();
+  $("tab-" + view.level)?.focus();
+});
+fetch("dsv41-flash.json").then(async (response) => {
+  if (!response.ok) throw new Error("Could not open dsv41-flash.json.");
+  const parsed = await response.json();
+  compile(parsed);
+  doc = parsed;
+  origin = structuredClone(parsed);
+  baseline = signature(parsed);
+  ok("Opened dsv41-flash.json");
+  const q=new URLSearchParams(location.search),layer=q.get("layer"),operator=q.get("op");
+  if(graph.layers.some(l=>l.id===layer)){
+    view={level:operator?"operator":"layer",layer,operator};
+    viewOptions[view.level].dependencies=true;
+    syncView(); render();
+  }
+}).catch((error) => fail(error.message || "Could not open dsv41-flash.json."));
+render();
+</script>
+</body>
+</html>

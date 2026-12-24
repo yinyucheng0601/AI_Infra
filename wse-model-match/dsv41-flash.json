@@ -1,0 +1,3163 @@
+{
+  "repository": {
+    "name": "wse-kernel-lib",
+    "url": "https://github.com/zhusy54/wse-kernel-lib",
+    "revision": "18c9a399f1ece448f012828d9d27b76f922724be"
+  },
+  "model": {
+    "name": "DSv4.1 flash",
+    "source": "examples/dsv41/golden/layer_math.py \u00b7 wse-kernel-lib 18c9a399",
+    "note": "Shapes multiply the named dimensions. Pooled rows, KV scale groups, and candidate blocks are their own values.",
+    "dimensions": {
+      "B": 8,
+      "R": 4,
+      "H": 5120,
+      "A": 1280,
+      "J": 64,
+      "D": 512,
+      "I": 32,
+      "E": 128,
+      "F": 2304,
+      "V": 384,
+      "L": 6,
+      "Voc": 129280,
+      "W": 128,
+      "T": 512,
+      "S": 131072,
+      "G": 8,
+      "Z": 1024,
+      "Half": 4,
+      "Sg": 32,
+      "Cand": 2048
+    },
+    "dimensionLabels": {
+      "B": "Tokens",
+      "R": "Residual streams",
+      "H": "Hidden width",
+      "A": "QA width",
+      "J": "Attention heads",
+      "D": "Head width",
+      "I": "Index heads",
+      "E": "Index width",
+      "F": "Expert width",
+      "V": "Experts scored",
+      "L": "Routes per token",
+      "Voc": "Vocabulary",
+      "W": "Window positions",
+      "T": "Selected positions",
+      "S": "History length",
+      "G": "Output groups",
+      "Z": "Group width",
+      "Half": "Pooled rows",
+      "Sg": "KV scale groups",
+      "Cand": "Candidate blocks"
+    },
+    "inputs": [
+      "tokens"
+    ],
+    "outputs": [
+      "logits"
+    ],
+    "parameters": [
+      "embedding_table",
+      "ngram_memory",
+      "final_norm_weight",
+      "vocab_weight"
+    ],
+    "sources": [
+      {
+        "label": "Golden modules",
+        "path": "examples/dsv41/golden"
+      },
+      {
+        "label": "Layer reference",
+        "path": "examples/dsv41/golden/layer_math.py"
+      }
+    ]
+  },
+  "tensors": {
+    "tokens": {
+      "label": "Token IDs",
+      "dtype": "I32",
+      "kind": "activation",
+      "shape": [
+        "B"
+      ]
+    },
+    "embedding_table": {
+      "label": "Embedding table",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "Voc",
+        "H"
+      ]
+    },
+    "embed": {
+      "label": "Embeddings",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "H"
+      ]
+    },
+    "streams": {
+      "label": "Residual streams",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "R",
+        "H"
+      ]
+    },
+    "mix": {
+      "label": "Mixing coefficients",
+      "dtype": "FP32",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "R"
+      ]
+    },
+    "ngram_memory": {
+      "label": "N-gram memory",
+      "dtype": "BF16",
+      "kind": "parameter"
+    },
+    "ngram_features": {
+      "label": "Retrieved n-gram features",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "R",
+        "H"
+      ]
+    },
+    "residual": {
+      "label": "Attention residual",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "R",
+        "H"
+      ]
+    },
+    "pre_gamma": {
+      "label": "Attention RMS weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "H"
+      ]
+    },
+    "mixed": {
+      "label": "Mixed hidden",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "H"
+      ]
+    },
+    "hidden": {
+      "label": "Normalized hidden",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "H"
+      ]
+    },
+    "attnPre": {
+      "label": "Pre-expert mix",
+      "dtype": "FP32",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "R"
+      ]
+    },
+    "post": {
+      "label": "Post mix weights",
+      "dtype": "FP32",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "R"
+      ]
+    },
+    "comb": {
+      "label": "Residual mix matrix",
+      "dtype": "FP32",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "R",
+        "R"
+      ]
+    },
+    "window0": {
+      "label": "Prior window",
+      "dtype": "FP8",
+      "kind": "cache",
+      "supplied": true,
+      "shape": [
+        "B",
+        "W",
+        "D"
+      ]
+    },
+    "kv_weight": {
+      "label": "KV weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "D",
+        "H"
+      ]
+    },
+    "kv_gamma": {
+      "label": "KV RMS weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "D"
+      ]
+    },
+    "qa_weight": {
+      "label": "QA weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "A",
+        "H"
+      ]
+    },
+    "qa_gamma": {
+      "label": "QA RMS weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "A"
+      ]
+    },
+    "q_weight": {
+      "label": "Q weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "J",
+        "D",
+        "A"
+      ]
+    },
+    "kv_proj": {
+      "label": "KV projection",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "D"
+      ]
+    },
+    "kv_norm": {
+      "label": "Normalized KV",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "D"
+      ]
+    },
+    "rotated_kv": {
+      "label": "Rotated KV",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "D"
+      ]
+    },
+    "win": {
+      "label": "Updated window",
+      "dtype": "FP8",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "W",
+        "D"
+      ]
+    },
+    "qa_proj": {
+      "label": "QA projection",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "A"
+      ]
+    },
+    "qa": {
+      "label": "Normalized QA",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "A"
+      ]
+    },
+    "q_proj": {
+      "label": "Q projection",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "J",
+        "D"
+      ]
+    },
+    "query": {
+      "label": "Window queries",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "J",
+        "D"
+      ]
+    },
+    "sink": {
+      "label": "Attention sink",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "J"
+      ]
+    },
+    "ctx": {
+      "label": "Attention heads",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "J",
+        "D"
+      ]
+    },
+    "oldkv": {
+      "label": "Prior compressed KV",
+      "dtype": "FP4",
+      "kind": "cache",
+      "supplied": true,
+      "shape": [
+        "S",
+        "D"
+      ]
+    },
+    "c2_kv_weight": {
+      "label": "C2 KV weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "D",
+        "H"
+      ]
+    },
+    "c2_gate_weight": {
+      "label": "C2 gate weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "H"
+      ]
+    },
+    "c2_gamma": {
+      "label": "C2 RMS weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "D"
+      ]
+    },
+    "c2_kv_proj": {
+      "label": "C2 KV projection",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "D"
+      ]
+    },
+    "gate_logits": {
+      "label": "Compression gate logits",
+      "dtype": "FP32",
+      "kind": "activation",
+      "shape": [
+        "B"
+      ]
+    },
+    "pool_weights": {
+      "label": "Pooling weights",
+      "dtype": "FP32",
+      "kind": "activation",
+      "shape": [
+        "B"
+      ]
+    },
+    "pooled": {
+      "label": "Pooled projection",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "Half",
+        "D"
+      ]
+    },
+    "pair": {
+      "label": "Pooled latent",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "Half",
+        "D"
+      ]
+    },
+    "kv": {
+      "label": "Compressed KV",
+      "dtype": "FP4",
+      "kind": "cache",
+      "shape": [
+        "S",
+        "D"
+      ]
+    },
+    "kscale": {
+      "label": "KV group scales",
+      "dtype": "BF16",
+      "kind": "cache",
+      "shape": [
+        "S",
+        "Sg"
+      ]
+    },
+    "c1_kv_weight": {
+      "label": "C1 KV weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "D",
+        "H"
+      ]
+    },
+    "c1_gamma": {
+      "label": "C1 RMS weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "D"
+      ]
+    },
+    "c1_proj": {
+      "label": "C1 projection",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "D"
+      ]
+    },
+    "latent": {
+      "label": "Compressed latent",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "D"
+      ]
+    },
+    "history": {
+      "label": "Historical index keys",
+      "dtype": "FP4",
+      "kind": "cache",
+      "supplied": true,
+      "shape": [
+        "S",
+        "E"
+      ]
+    },
+    "index_weight": {
+      "label": "Index weight projection",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "I",
+        "H"
+      ]
+    },
+    "index_q_weight": {
+      "label": "Index query weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "I",
+        "E",
+        "A"
+      ]
+    },
+    "index_k_weight": {
+      "label": "Index key weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "E",
+        "D"
+      ]
+    },
+    "index_weights": {
+      "label": "Index head weights",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "I"
+      ]
+    },
+    "index_q": {
+      "label": "Index query",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "I",
+        "E"
+      ]
+    },
+    "index_q_rot": {
+      "label": "Rotated index query",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "I",
+        "E"
+      ]
+    },
+    "index_k": {
+      "label": "Index keys",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "E"
+      ]
+    },
+    "ids": {
+      "label": "Selected positions",
+      "dtype": "I32",
+      "kind": "cache",
+      "shape": [
+        "B",
+        "T"
+      ]
+    },
+    "cand": {
+      "label": "Candidate blocks",
+      "dtype": "I32",
+      "kind": "cache",
+      "shape": [
+        "B",
+        "Cand"
+      ]
+    },
+    "selected": {
+      "label": "Retrieved records",
+      "dtype": "FP4",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "T",
+        "D"
+      ]
+    },
+    "gathered": {
+      "label": "Gathered records",
+      "dtype": "FP4",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "T",
+        "D"
+      ]
+    },
+    "wo_a_weight": {
+      "label": "Output projection A",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "G",
+        "Z",
+        "J",
+        "D"
+      ]
+    },
+    "wo_b_weight": {
+      "label": "Output projection B",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "H",
+        "G",
+        "Z"
+      ]
+    },
+    "unrotated": {
+      "label": "Unrotated heads",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "J",
+        "D"
+      ]
+    },
+    "wo_mid": {
+      "label": "Output group projection",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "G",
+        "Z"
+      ]
+    },
+    "projected": {
+      "label": "Projected attention",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "H"
+      ]
+    },
+    "moe_gamma": {
+      "label": "Expert RMS weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "H"
+      ]
+    },
+    "mixed_ffn": {
+      "label": "Mixed expert input",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "H"
+      ]
+    },
+    "res2": {
+      "label": "Saved residual",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "R",
+        "H"
+      ]
+    },
+    "ffnin": {
+      "label": "Normalized expert input",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "H"
+      ]
+    },
+    "gate_weight": {
+      "label": "Expert gate weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "V",
+        "H"
+      ]
+    },
+    "expert_logits": {
+      "label": "Expert logits",
+      "dtype": "FP32",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "V"
+      ]
+    },
+    "route": {
+      "label": "Route IDs",
+      "dtype": "I32",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "L"
+      ]
+    },
+    "rw": {
+      "label": "Route weights",
+      "dtype": "FP32",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "L"
+      ]
+    },
+    "shared_up_weight": {
+      "label": "Shared gate and up weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        2,
+        "F",
+        "H"
+      ]
+    },
+    "shared_down_weight": {
+      "label": "Shared down weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "H",
+        "F"
+      ]
+    },
+    "shared_planes": {
+      "label": "Shared gate and up",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        2,
+        "F"
+      ]
+    },
+    "shared_mid": {
+      "label": "Shared SwiGLU output",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "F"
+      ]
+    },
+    "sharedY": {
+      "label": "Shared expert output",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "H"
+      ]
+    },
+    "routed_up_weight": {
+      "label": "Routed gate and up weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        2,
+        "F",
+        "H"
+      ]
+    },
+    "routed_down_weight": {
+      "label": "Routed down weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "H",
+        "F"
+      ]
+    },
+    "routed_planes": {
+      "label": "Routed gate and up",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "L",
+        2,
+        "F"
+      ]
+    },
+    "routed_mid": {
+      "label": "Routed SwiGLU output",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "L",
+        "F"
+      ]
+    },
+    "routedY": {
+      "label": "Routed expert rows",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "L",
+        "H"
+      ]
+    },
+    "routed_mix": {
+      "label": "Weighted routed rows",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "L",
+        "H"
+      ]
+    },
+    "combined": {
+      "label": "Combined expert output",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "H"
+      ]
+    },
+    "out": {
+      "label": "Updated residual streams",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "R",
+        "H"
+      ]
+    },
+    "nextmix": {
+      "label": "Next mixing coefficients",
+      "dtype": "FP32",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "R"
+      ]
+    },
+    "final_norm_weight": {
+      "label": "Final RMS weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "H"
+      ]
+    },
+    "collapsed": {
+      "label": "Collapsed streams",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "H"
+      ]
+    },
+    "final": {
+      "label": "Final hidden",
+      "dtype": "BF16",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "H"
+      ]
+    },
+    "vocab_weight": {
+      "label": "Vocabulary weight",
+      "dtype": "BF16",
+      "kind": "parameter",
+      "shape": [
+        "Voc",
+        "H"
+      ]
+    },
+    "logits": {
+      "label": "Vocabulary logits",
+      "dtype": "FP32",
+      "kind": "activation",
+      "shape": [
+        "B",
+        "Voc"
+      ]
+    }
+  },
+  "operators": {
+    "input": {
+      "name": "Token embeddings",
+      "summary": "Look up a hidden row for each token id.",
+      "inputs": [
+        "tokens",
+        "embedding_table"
+      ],
+      "outputs": [
+        "embed"
+      ],
+      "steps": [
+        {
+          "name": "Embedding lookup",
+          "inputs": [
+            "tokens",
+            "embedding_table"
+          ],
+          "outputs": [
+            "embed"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Input fixture",
+          "path": "examples/dsv41/golden/mhc.py"
+        }
+      ]
+    },
+    "initMix": {
+      "name": "Initialize residual streams",
+      "summary": "Repeat the embedding across residual streams and set the initial mix.",
+      "inputs": [
+        "embed"
+      ],
+      "outputs": [
+        "streams",
+        "mix"
+      ],
+      "steps": [
+        {
+          "name": "Broadcast embedding to streams",
+          "inputs": [
+            "embed"
+          ],
+          "outputs": [
+            "streams"
+          ]
+        },
+        {
+          "name": "Initialize mixing coefficients",
+          "inputs": [],
+          "outputs": [
+            "mix"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Stream mix",
+          "path": "examples/dsv41/golden/mix.py"
+        }
+      ]
+    },
+    "engram": {
+      "name": "Engram",
+      "summary": "Apply learned n-gram features to the residual streams.",
+      "inputs": [
+        "streams",
+        "tokens",
+        "ngram_memory"
+      ],
+      "outputs": [
+        "residual"
+      ],
+      "steps": [
+        {
+          "name": "Retrieve n-gram features",
+          "inputs": [
+            "tokens",
+            "ngram_memory"
+          ],
+          "outputs": [
+            "ngram_features"
+          ]
+        },
+        {
+          "name": "Apply features to residual streams",
+          "inputs": [
+            "streams",
+            "ngram_features"
+          ],
+          "outputs": [
+            "residual"
+          ]
+        }
+      ]
+    },
+    "pre": {
+      "name": "Pre-attention mix",
+      "summary": "Mix the residual streams, then normalize the attention input.",
+      "inputs": [
+        "residual",
+        "mix",
+        "pre_gamma"
+      ],
+      "outputs": [
+        "hidden",
+        "attnPre",
+        "post",
+        "comb"
+      ],
+      "steps": [
+        {
+          "name": "Mix streams before attention",
+          "inputs": [
+            "residual",
+            "mix"
+          ],
+          "outputs": [
+            "mixed",
+            "attnPre",
+            "post",
+            "comb"
+          ]
+        },
+        {
+          "name": "RMSNorm",
+          "inputs": [
+            "mixed",
+            "pre_gamma"
+          ],
+          "outputs": [
+            "hidden"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "hc_qa",
+          "path": "examples/dsv41/operators/hc_qa/golden.py"
+        }
+      ]
+    },
+    "window": {
+      "name": "Queries and window",
+      "summary": "Project QA and Q, and rotate the new KV rows into this layer's window.",
+      "inputs": [
+        "hidden",
+        "window0",
+        "kv_weight",
+        "kv_gamma",
+        "qa_weight",
+        "qa_gamma",
+        "q_weight"
+      ],
+      "outputs": [
+        "qa",
+        "query",
+        "win"
+      ],
+      "steps": [
+        {
+          "name": "Project KV",
+          "inputs": [
+            "hidden",
+            "kv_weight"
+          ],
+          "outputs": [
+            "kv_proj"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              "D"
+            ]
+          }
+        },
+        {
+          "name": "RMSNorm KV",
+          "inputs": [
+            "kv_proj",
+            "kv_gamma"
+          ],
+          "outputs": [
+            "kv_norm"
+          ]
+        },
+        {
+          "name": "Rotate KV",
+          "inputs": [
+            "kv_norm"
+          ],
+          "outputs": [
+            "rotated_kv"
+          ]
+        },
+        {
+          "name": "Pack window",
+          "inputs": [
+            "rotated_kv",
+            "window0"
+          ],
+          "outputs": [
+            "win"
+          ]
+        },
+        {
+          "name": "Project QA",
+          "inputs": [
+            "hidden",
+            "qa_weight"
+          ],
+          "outputs": [
+            "qa_proj"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              "A"
+            ]
+          }
+        },
+        {
+          "name": "RMSNorm QA",
+          "inputs": [
+            "qa_proj",
+            "qa_gamma"
+          ],
+          "outputs": [
+            "qa"
+          ]
+        },
+        {
+          "name": "Project Q",
+          "inputs": [
+            "qa",
+            "q_weight"
+          ],
+          "outputs": [
+            "q_proj"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "A"
+            ],
+            "n": [
+              "J",
+              "D"
+            ]
+          }
+        },
+        {
+          "name": "Rotate Q",
+          "inputs": [
+            "q_proj"
+          ],
+          "outputs": [
+            "query"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "hc_qa",
+          "path": "examples/dsv41/operators/hc_qa/golden.py"
+        },
+        {
+          "label": "qa_norm",
+          "path": "examples/dsv41/operators/qa_norm/golden.py"
+        },
+        {
+          "label": "window_qkv",
+          "path": "examples/dsv41/operators/window_qkv/golden.py"
+        },
+        {
+          "label": "window_cache",
+          "path": "examples/dsv41/operators/window_cache/golden.py"
+        }
+      ]
+    },
+    "swa": {
+      "name": "Sliding-window attention",
+      "summary": "Attend over this layer's window and include the sink.",
+      "inputs": [
+        "query",
+        "win",
+        "sink"
+      ],
+      "outputs": [
+        "ctx"
+      ],
+      "steps": [
+        {
+          "name": "Attend over the window",
+          "inputs": [
+            "query",
+            "win",
+            "sink"
+          ],
+          "outputs": [
+            "ctx"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B",
+              "J"
+            ],
+            "k": [
+              "D"
+            ],
+            "n": [
+              "W"
+            ],
+            "copies": 2
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "swa",
+          "path": "examples/dsv41/operators/swa/golden.py"
+        }
+      ]
+    },
+    "c2": {
+      "name": "Pair compressor",
+      "summary": "Pool token pairs into a compressed cache and keep the pooled latent.",
+      "inputs": [
+        "hidden",
+        "oldkv",
+        "c2_kv_weight",
+        "c2_gate_weight",
+        "c2_gamma"
+      ],
+      "outputs": [
+        "pair",
+        "kv",
+        "kscale"
+      ],
+      "steps": [
+        {
+          "name": "Project compressor KV",
+          "inputs": [
+            "hidden",
+            "c2_kv_weight"
+          ],
+          "outputs": [
+            "c2_kv_proj"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              "D"
+            ]
+          }
+        },
+        {
+          "name": "Project compression gate",
+          "inputs": [
+            "hidden",
+            "c2_gate_weight"
+          ],
+          "outputs": [
+            "gate_logits"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              1
+            ]
+          }
+        },
+        {
+          "name": "Softmax pooling weights",
+          "inputs": [
+            "gate_logits"
+          ],
+          "outputs": [
+            "pool_weights"
+          ]
+        },
+        {
+          "name": "Pool pairs",
+          "inputs": [
+            "c2_kv_proj",
+            "pool_weights"
+          ],
+          "outputs": [
+            "pooled"
+          ]
+        },
+        {
+          "name": "RMSNorm compressed latent",
+          "inputs": [
+            "pooled",
+            "c2_gamma"
+          ],
+          "outputs": [
+            "pair"
+          ]
+        },
+        {
+          "name": "Update compressed cache",
+          "inputs": [
+            "pair",
+            "oldkv"
+          ],
+          "outputs": [
+            "kv",
+            "kscale"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "c2_compressor",
+          "path": "examples/dsv41/operators/c2_compressor/golden.py"
+        },
+        {
+          "label": "c2_retrieval",
+          "path": "examples/dsv41/operators/c2_retrieval/golden.py"
+        }
+      ]
+    },
+    "c1": {
+      "name": "Token compressor",
+      "summary": "Write one compressed record per token.",
+      "inputs": [
+        "hidden",
+        "oldkv",
+        "c1_kv_weight",
+        "c1_gamma"
+      ],
+      "outputs": [
+        "latent",
+        "kv",
+        "kscale"
+      ],
+      "steps": [
+        {
+          "name": "Project latent",
+          "inputs": [
+            "hidden",
+            "c1_kv_weight"
+          ],
+          "outputs": [
+            "c1_proj"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              "D"
+            ]
+          }
+        },
+        {
+          "name": "RMSNorm latent",
+          "inputs": [
+            "c1_proj",
+            "c1_gamma"
+          ],
+          "outputs": [
+            "latent"
+          ]
+        },
+        {
+          "name": "Update compressed cache",
+          "inputs": [
+            "latent",
+            "oldkv"
+          ],
+          "outputs": [
+            "kv",
+            "kscale"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "c1_compressor",
+          "path": "examples/dsv41/operators/c1_compressor/golden.py"
+        },
+        {
+          "label": "c1_index_qw",
+          "path": "examples/dsv41/operators/c1_index_qw/golden.py"
+        },
+        {
+          "label": "c1_retrieval",
+          "path": "examples/dsv41/operators/c1_retrieval/golden.py"
+        }
+      ]
+    },
+    "qw2": {
+      "name": "C2 index selection",
+      "summary": "Score the pooled latent against index history and keep the selected positions.",
+      "inputs": [
+        "qa",
+        "hidden",
+        "pair",
+        "history",
+        "index_weight",
+        "index_q_weight",
+        "index_k_weight"
+      ],
+      "outputs": [
+        "ids"
+      ],
+      "steps": [
+        {
+          "name": "Project index weights",
+          "inputs": [
+            "hidden",
+            "index_weight"
+          ],
+          "outputs": [
+            "index_weights"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              "I"
+            ]
+          }
+        },
+        {
+          "name": "Project index query",
+          "inputs": [
+            "qa",
+            "index_q_weight"
+          ],
+          "outputs": [
+            "index_q"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "A"
+            ],
+            "n": [
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "name": "Rotate index query",
+          "inputs": [
+            "index_q"
+          ],
+          "outputs": [
+            "index_q_rot"
+          ]
+        },
+        {
+          "name": "Project index keys",
+          "inputs": [
+            "pair",
+            "index_k_weight"
+          ],
+          "outputs": [
+            "index_k"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "Half"
+            ],
+            "k": [
+              "D"
+            ],
+            "n": [
+              "E"
+            ]
+          }
+        },
+        {
+          "name": "Select positions",
+          "inputs": [
+            "index_q_rot",
+            "index_weights",
+            "index_k",
+            "history"
+          ],
+          "outputs": [
+            "ids"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B",
+              "I"
+            ],
+            "k": [
+              "E"
+            ],
+            "n": [
+              "S"
+            ]
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "c2_index_qw",
+          "path": "examples/dsv41/operators/c2_index_qw/golden.py"
+        },
+        {
+          "label": "c2_retrieval",
+          "path": "examples/dsv41/operators/c2_retrieval/golden.py"
+        }
+      ]
+    },
+    "li": {
+      "name": "Lightning indexer",
+      "summary": "Select positions from the per-token latent and publish candidate blocks.",
+      "inputs": [
+        "qa",
+        "hidden",
+        "latent",
+        "history",
+        "index_weight",
+        "index_q_weight",
+        "index_k_weight"
+      ],
+      "outputs": [
+        "ids",
+        "cand"
+      ],
+      "steps": [
+        {
+          "name": "Project index weights",
+          "inputs": [
+            "hidden",
+            "index_weight"
+          ],
+          "outputs": [
+            "index_weights"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              "I"
+            ]
+          }
+        },
+        {
+          "name": "Project index query",
+          "inputs": [
+            "qa",
+            "index_q_weight"
+          ],
+          "outputs": [
+            "index_q"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "A"
+            ],
+            "n": [
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "name": "Rotate index query",
+          "inputs": [
+            "index_q"
+          ],
+          "outputs": [
+            "index_q_rot"
+          ]
+        },
+        {
+          "name": "Project index keys",
+          "inputs": [
+            "latent",
+            "index_k_weight"
+          ],
+          "outputs": [
+            "index_k"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "D"
+            ],
+            "n": [
+              "E"
+            ]
+          }
+        },
+        {
+          "name": "Select positions and candidate blocks",
+          "inputs": [
+            "index_q_rot",
+            "index_weights",
+            "index_k",
+            "history"
+          ],
+          "outputs": [
+            "ids",
+            "cand"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B",
+              "I"
+            ],
+            "k": [
+              "E"
+            ],
+            "n": [
+              "S"
+            ]
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "q",
+          "path": "examples/dsv41/operators/q/golden.py"
+        },
+        {
+          "label": "weights",
+          "path": "examples/dsv41/operators/weights/golden.py"
+        },
+        {
+          "label": "k",
+          "path": "examples/dsv41/operators/k/golden.py"
+        },
+        {
+          "label": "qli",
+          "path": "examples/dsv41/operators/qli/golden.py"
+        }
+      ]
+    },
+    "reindex": {
+      "name": "Reindex candidates",
+      "summary": "Rescore the candidate blocks and publish new positions.",
+      "inputs": [
+        "qa",
+        "hidden",
+        "history",
+        "cand",
+        "index_weight",
+        "index_q_weight"
+      ],
+      "outputs": [
+        "ids"
+      ],
+      "steps": [
+        {
+          "name": "Project index weights",
+          "inputs": [
+            "hidden",
+            "index_weight"
+          ],
+          "outputs": [
+            "index_weights"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              "I"
+            ]
+          }
+        },
+        {
+          "name": "Project index query",
+          "inputs": [
+            "qa",
+            "index_q_weight"
+          ],
+          "outputs": [
+            "index_q"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "A"
+            ],
+            "n": [
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "name": "Rotate index query",
+          "inputs": [
+            "index_q"
+          ],
+          "outputs": [
+            "index_q_rot"
+          ]
+        },
+        {
+          "name": "Rescore candidate blocks",
+          "inputs": [
+            "index_q_rot",
+            "index_weights",
+            "history",
+            "cand"
+          ],
+          "outputs": [
+            "ids"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B",
+              "I"
+            ],
+            "k": [
+              "E"
+            ],
+            "n": [
+              8,
+              "Cand"
+            ]
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "c1_reindex_qw",
+          "path": "examples/dsv41/operators/c1_reindex_qw/golden.py"
+        },
+        {
+          "label": "c1_reindex_fa",
+          "path": "examples/dsv41/operators/c1_reindex_fa/golden.py"
+        }
+      ]
+    },
+    "reuse2": {
+      "name": "Reuse C2 selections",
+      "summary": "Gather compressed records at the positions selected earlier.",
+      "inputs": [
+        "ids",
+        "kv",
+        "kscale"
+      ],
+      "outputs": [
+        "selected"
+      ],
+      "steps": [
+        {
+          "name": "Gather selected cache records",
+          "inputs": [
+            "ids",
+            "kv",
+            "kscale"
+          ],
+          "outputs": [
+            "selected"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "c2_reuse_fa",
+          "path": "examples/dsv41/operators/c2_reuse_fa/golden.py"
+        }
+      ]
+    },
+    "reuse1": {
+      "name": "Reuse C1 selections",
+      "summary": "Gather compressed records at the positions selected earlier.",
+      "inputs": [
+        "ids",
+        "kv",
+        "kscale"
+      ],
+      "outputs": [
+        "selected"
+      ],
+      "steps": [
+        {
+          "name": "Gather selected cache records",
+          "inputs": [
+            "ids",
+            "kv",
+            "kscale"
+          ],
+          "outputs": [
+            "selected"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "c1_reuse_fa",
+          "path": "examples/dsv41/operators/c1_reuse_fa/golden.py"
+        }
+      ]
+    },
+    "sparse_build": {
+      "name": "Sparse attention",
+      "summary": "Attend over this layer's window and the records just selected.",
+      "inputs": [
+        "query",
+        "win",
+        "ids",
+        "kv",
+        "kscale",
+        "sink"
+      ],
+      "outputs": [
+        "ctx"
+      ],
+      "steps": [
+        {
+          "name": "Gather records by position",
+          "inputs": [
+            "ids",
+            "kv",
+            "kscale"
+          ],
+          "outputs": [
+            "gathered"
+          ]
+        },
+        {
+          "name": "Attend over window and retrieved records",
+          "inputs": [
+            "query",
+            "win",
+            "gathered",
+            "sink"
+          ],
+          "outputs": [
+            "ctx"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B",
+              "J"
+            ],
+            "k": [
+              "D"
+            ],
+            "n": [
+              "W"
+            ],
+            "copies": 2,
+            "nSum": [
+              "T"
+            ]
+          }
+        }
+      ]
+    },
+    "sparse_reuse": {
+      "name": "Sparse attention",
+      "summary": "Attend over this layer's window and the retrieved records.",
+      "inputs": [
+        "query",
+        "win",
+        "selected",
+        "sink"
+      ],
+      "outputs": [
+        "ctx"
+      ],
+      "steps": [
+        {
+          "name": "Attend over window and retrieved records",
+          "inputs": [
+            "query",
+            "win",
+            "selected",
+            "sink"
+          ],
+          "outputs": [
+            "ctx"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B",
+              "J"
+            ],
+            "k": [
+              "D"
+            ],
+            "n": [
+              "W"
+            ],
+            "copies": 2,
+            "nSum": [
+              "T"
+            ]
+          }
+        }
+      ]
+    },
+    "wo": {
+      "name": "Output projection",
+      "summary": "Undo the query rotation and project the heads back to the hidden width.",
+      "inputs": [
+        "ctx",
+        "wo_a_weight",
+        "wo_b_weight"
+      ],
+      "outputs": [
+        "projected"
+      ],
+      "steps": [
+        {
+          "name": "Inverse rotate heads",
+          "inputs": [
+            "ctx"
+          ],
+          "outputs": [
+            "unrotated"
+          ]
+        },
+        {
+          "name": "Project output groups",
+          "inputs": [
+            "unrotated",
+            "wo_a_weight"
+          ],
+          "outputs": [
+            "wo_mid"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "J",
+              "D"
+            ],
+            "n": [
+              "Z"
+            ]
+          }
+        },
+        {
+          "name": "Project hidden width",
+          "inputs": [
+            "wo_mid",
+            "wo_b_weight"
+          ],
+          "outputs": [
+            "projected"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "G",
+              "Z"
+            ],
+            "n": [
+              "H"
+            ]
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "wo_input",
+          "path": "examples/dsv41/operators/wo_input/golden.py"
+        },
+        {
+          "label": "wo_projection",
+          "path": "examples/dsv41/operators/wo_projection/golden.py"
+        }
+      ]
+    },
+    "residual": {
+      "name": "Post-attention mix",
+      "summary": "Mix attention into the residual streams and normalize the expert input.",
+      "inputs": [
+        "residual",
+        "projected",
+        "attnPre",
+        "post",
+        "comb",
+        "moe_gamma"
+      ],
+      "outputs": [
+        "res2",
+        "ffnin"
+      ],
+      "steps": [
+        {
+          "name": "Mix attention into residual streams",
+          "inputs": [
+            "residual",
+            "projected",
+            "post",
+            "comb"
+          ],
+          "outputs": [
+            "res2"
+          ]
+        },
+        {
+          "name": "Mix before experts",
+          "inputs": [
+            "res2",
+            "attnPre"
+          ],
+          "outputs": [
+            "mixed_ffn"
+          ]
+        },
+        {
+          "name": "RMSNorm",
+          "inputs": [
+            "mixed_ffn",
+            "moe_gamma"
+          ],
+          "outputs": [
+            "ffnin"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "hc_ffn",
+          "path": "examples/dsv41/operators/hc_ffn/golden.py"
+        }
+      ]
+    },
+    "router": {
+      "name": "Expert gate",
+      "summary": "Score every expert and keep the routed set for each token.",
+      "inputs": [
+        "ffnin",
+        "gate_weight"
+      ],
+      "outputs": [
+        "route",
+        "rw"
+      ],
+      "steps": [
+        {
+          "name": "Project expert logits",
+          "inputs": [
+            "ffnin",
+            "gate_weight"
+          ],
+          "outputs": [
+            "expert_logits"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              "V"
+            ]
+          }
+        },
+        {
+          "name": "Select routes",
+          "inputs": [
+            "expert_logits"
+          ],
+          "outputs": [
+            "route",
+            "rw"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "gate",
+          "path": "examples/dsv41/operators/gate/golden.py"
+        }
+      ]
+    },
+    "shared": {
+      "name": "Shared expert",
+      "summary": "Run the shared feed-forward on every token.",
+      "inputs": [
+        "ffnin",
+        "shared_up_weight",
+        "shared_down_weight"
+      ],
+      "outputs": [
+        "sharedY"
+      ],
+      "steps": [
+        {
+          "name": "Gate and up projection",
+          "inputs": [
+            "ffnin",
+            "shared_up_weight"
+          ],
+          "outputs": [
+            "shared_planes"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              "F"
+            ],
+            "copies": 2
+          }
+        },
+        {
+          "name": "SwiGLU",
+          "inputs": [
+            "shared_planes"
+          ],
+          "outputs": [
+            "shared_mid"
+          ]
+        },
+        {
+          "name": "Down projection",
+          "inputs": [
+            "shared_mid",
+            "shared_down_weight"
+          ],
+          "outputs": [
+            "sharedY"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "F"
+            ],
+            "n": [
+              "H"
+            ]
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "ffn",
+          "path": "examples/dsv41/operators/ffn/golden.py"
+        }
+      ]
+    },
+    "routed": {
+      "name": "Routed experts",
+      "summary": "Run the selected experts on their routed rows.",
+      "inputs": [
+        "ffnin",
+        "route",
+        "routed_up_weight",
+        "routed_down_weight"
+      ],
+      "outputs": [
+        "routedY"
+      ],
+      "steps": [
+        {
+          "name": "Gate and up projection",
+          "inputs": [
+            "ffnin",
+            "route",
+            "routed_up_weight"
+          ],
+          "outputs": [
+            "routed_planes"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B",
+              "L"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              "F"
+            ],
+            "copies": 2
+          }
+        },
+        {
+          "name": "SwiGLU",
+          "inputs": [
+            "routed_planes"
+          ],
+          "outputs": [
+            "routed_mid"
+          ]
+        },
+        {
+          "name": "Down projection",
+          "inputs": [
+            "routed_mid",
+            "routed_down_weight"
+          ],
+          "outputs": [
+            "routedY"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B",
+              "L"
+            ],
+            "k": [
+              "F"
+            ],
+            "n": [
+              "H"
+            ]
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "ffn",
+          "path": "examples/dsv41/operators/ffn/golden.py"
+        }
+      ]
+    },
+    "exit": {
+      "name": "Combine and residual",
+      "summary": "Add the shared and weighted routed outputs, then update the residual streams.",
+      "inputs": [
+        "res2",
+        "rw",
+        "sharedY",
+        "routedY"
+      ],
+      "outputs": [
+        "out",
+        "nextmix"
+      ],
+      "steps": [
+        {
+          "name": "Weight routed rows",
+          "inputs": [
+            "routedY",
+            "rw"
+          ],
+          "outputs": [
+            "routed_mix"
+          ]
+        },
+        {
+          "name": "Add shared expert",
+          "inputs": [
+            "routed_mix",
+            "sharedY"
+          ],
+          "outputs": [
+            "combined"
+          ]
+        },
+        {
+          "name": "Mix into residual streams",
+          "inputs": [
+            "res2",
+            "combined"
+          ],
+          "outputs": [
+            "out",
+            "nextmix"
+          ]
+        }
+      ]
+    },
+    "finalMix": {
+      "name": "Collapse streams",
+      "summary": "Mix the residual streams and apply the final normalization.",
+      "inputs": [
+        "out",
+        "nextmix",
+        "final_norm_weight"
+      ],
+      "outputs": [
+        "final"
+      ],
+      "steps": [
+        {
+          "name": "Mix residual streams",
+          "inputs": [
+            "out",
+            "nextmix"
+          ],
+          "outputs": [
+            "collapsed"
+          ]
+        },
+        {
+          "name": "Final RMSNorm",
+          "inputs": [
+            "collapsed",
+            "final_norm_weight"
+          ],
+          "outputs": [
+            "final"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Stream mix",
+          "path": "examples/dsv41/golden/mix.py"
+        }
+      ]
+    },
+    "head": {
+      "name": "Vocabulary projection",
+      "summary": "Project the final hidden rows across the vocabulary.",
+      "inputs": [
+        "final",
+        "vocab_weight"
+      ],
+      "outputs": [
+        "logits"
+      ],
+      "steps": [
+        {
+          "name": "Vocabulary projection",
+          "inputs": [
+            "final",
+            "vocab_weight"
+          ],
+          "outputs": [
+            "logits"
+          ],
+          "compute": {
+            "kind": "gemm",
+            "m": [
+              "B"
+            ],
+            "k": [
+              "H"
+            ],
+            "n": [
+              "Voc"
+            ]
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "lm_head",
+          "path": "examples/dsv41/operators/lm_head/golden.py"
+        }
+      ]
+    }
+  },
+  "families": {
+    "Input": {
+      "title": "Token embedding",
+      "operators": [
+        "input",
+        "initMix"
+      ],
+      "sources": [
+        {
+          "label": "Input fixture",
+          "path": "examples/dsv41/golden/mhc.py"
+        }
+      ]
+    },
+    "SWA": {
+      "title": "Sliding-window attention",
+      "operators": [
+        "pre",
+        "window",
+        "swa",
+        "wo",
+        "residual",
+        "router",
+        "shared",
+        "routed",
+        "exit"
+      ],
+      "sources": [
+        {
+          "label": "l0_swa",
+          "path": "examples/dsv41/layers/l0_swa/golden.py"
+        }
+      ]
+    },
+    "SWA-Engram": {
+      "title": "Sliding-window attention with Engram",
+      "operators": [
+        "engram",
+        "pre",
+        "window",
+        "swa",
+        "wo",
+        "residual",
+        "router",
+        "shared",
+        "routed",
+        "exit"
+      ],
+      "sources": [
+        {
+          "label": "l0_swa",
+          "path": "examples/dsv41/layers/l0_swa/golden.py"
+        }
+      ]
+    },
+    "C2S-Full": {
+      "title": "Pair-compressed cache build and selection",
+      "operators": [
+        "pre",
+        "window",
+        "c2",
+        "qw2",
+        "sparse_build",
+        "wo",
+        "residual",
+        "router",
+        "shared",
+        "routed",
+        "exit"
+      ],
+      "sources": [
+        {
+          "label": "l2_c2_full",
+          "path": "examples/dsv41/layers/l2_c2_full/golden.py"
+        }
+      ],
+      "operatorSources": {
+        "sparse_build": [
+          {
+            "label": "c2_retrieval",
+            "path": "examples/dsv41/operators/c2_retrieval/golden.py"
+          }
+        ]
+      }
+    },
+    "C2S-Full-Engram": {
+      "title": "Pair-compressed cache build with Engram",
+      "operators": [
+        "engram",
+        "pre",
+        "window",
+        "c2",
+        "qw2",
+        "sparse_build",
+        "wo",
+        "residual",
+        "router",
+        "shared",
+        "routed",
+        "exit"
+      ],
+      "sources": [
+        {
+          "label": "l2_c2_full",
+          "path": "examples/dsv41/layers/l2_c2_full/golden.py"
+        }
+      ],
+      "operatorSources": {
+        "sparse_build": [
+          {
+            "label": "c2_retrieval",
+            "path": "examples/dsv41/operators/c2_retrieval/golden.py"
+          }
+        ]
+      }
+    },
+    "C2F": {
+      "title": "Pair-compressed cache reuse",
+      "operators": [
+        "pre",
+        "window",
+        "reuse2",
+        "sparse_reuse",
+        "wo",
+        "residual",
+        "router",
+        "shared",
+        "routed",
+        "exit"
+      ],
+      "sources": [
+        {
+          "label": "l3_c2_reuse",
+          "path": "examples/dsv41/layers/l3_c2_reuse/golden.py"
+        }
+      ],
+      "operatorSources": {
+        "sparse_reuse": [
+          {
+            "label": "c2_reuse_fa",
+            "path": "examples/dsv41/operators/c2_reuse_fa/golden.py"
+          }
+        ]
+      }
+    },
+    "C1KS": {
+      "title": "Per-token cache build and selection",
+      "operators": [
+        "pre",
+        "window",
+        "c1",
+        "li",
+        "sparse_build",
+        "wo",
+        "residual",
+        "router",
+        "shared",
+        "routed",
+        "exit"
+      ],
+      "sources": [
+        {
+          "label": "l20_c1_full",
+          "path": "examples/dsv41/layers/l20_c1_full/golden.py"
+        },
+        {
+          "label": "Indexer front end",
+          "path": "examples/dsv41/layers/li_frontend/golden.py"
+        }
+      ],
+      "operatorSources": {
+        "sparse_build": [
+          {
+            "label": "c1_retrieval",
+            "path": "examples/dsv41/operators/c1_retrieval/golden.py"
+          }
+        ]
+      }
+    },
+    "C1S": {
+      "title": "Per-token cache reindexing",
+      "operators": [
+        "pre",
+        "window",
+        "reindex",
+        "sparse_build",
+        "wo",
+        "residual",
+        "router",
+        "shared",
+        "routed",
+        "exit"
+      ],
+      "sources": [
+        {
+          "label": "l24_c1_reindex",
+          "path": "examples/dsv41/layers/l24_c1_reindex/golden.py"
+        }
+      ],
+      "operatorSources": {
+        "sparse_build": [
+          {
+            "label": "c1_reindex_fa",
+            "path": "examples/dsv41/operators/c1_reindex_fa/golden.py"
+          }
+        ]
+      }
+    },
+    "C1F": {
+      "title": "Per-token cache reuse",
+      "operators": [
+        "pre",
+        "window",
+        "reuse1",
+        "sparse_reuse",
+        "wo",
+        "residual",
+        "router",
+        "shared",
+        "routed",
+        "exit"
+      ],
+      "sources": [
+        {
+          "label": "l25_c1_reuse",
+          "path": "examples/dsv41/layers/l25_c1_reuse/golden.py"
+        }
+      ],
+      "operatorSources": {
+        "sparse_reuse": [
+          {
+            "label": "c1_reuse_fa",
+            "path": "examples/dsv41/operators/c1_reuse_fa/golden.py"
+          }
+        ]
+      }
+    },
+    "Output": {
+      "title": "Vocabulary projection head",
+      "operators": [
+        "finalMix",
+        "head"
+      ],
+      "sources": [
+        {
+          "label": "lm_head",
+          "path": "examples/dsv41/layers/lm_head/golden.py"
+        }
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "input",
+      "label": "Input",
+      "family": "Input",
+      "bindings": {}
+    },
+    {
+      "id": "L0",
+      "label": "L0",
+      "family": "SWA",
+      "bindings": {
+        "mix": "input.mix",
+        "residual": "input.streams"
+      }
+    },
+    {
+      "id": "L1",
+      "label": "L1",
+      "family": "SWA-Engram",
+      "bindings": {
+        "mix": "L0.nextmix",
+        "streams": "L0.out"
+      }
+    },
+    {
+      "id": "L2",
+      "label": "L2",
+      "family": "C2S-Full",
+      "bindings": {
+        "mix": "L1.nextmix",
+        "residual": "L1.out"
+      }
+    },
+    {
+      "id": "L3",
+      "label": "L3",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L2.nextmix",
+        "residual": "L2.out",
+        "kv": "L2.kv",
+        "kscale": "L2.kscale",
+        "ids": "L2.ids"
+      }
+    },
+    {
+      "id": "L4",
+      "label": "L4",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L3.nextmix",
+        "residual": "L3.out",
+        "kv": "L2.kv",
+        "kscale": "L2.kscale",
+        "ids": "L2.ids"
+      }
+    },
+    {
+      "id": "L5",
+      "label": "L5",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L4.nextmix",
+        "residual": "L4.out",
+        "kv": "L2.kv",
+        "kscale": "L2.kscale",
+        "ids": "L2.ids"
+      }
+    },
+    {
+      "id": "L6",
+      "label": "L6",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L5.nextmix",
+        "residual": "L5.out",
+        "kv": "L2.kv",
+        "kscale": "L2.kscale",
+        "ids": "L2.ids"
+      }
+    },
+    {
+      "id": "L7",
+      "label": "L7",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L6.nextmix",
+        "residual": "L6.out",
+        "kv": "L2.kv",
+        "kscale": "L2.kscale",
+        "ids": "L2.ids"
+      }
+    },
+    {
+      "id": "L8",
+      "label": "L8",
+      "family": "C2S-Full",
+      "bindings": {
+        "mix": "L7.nextmix",
+        "residual": "L7.out"
+      }
+    },
+    {
+      "id": "L9",
+      "label": "L9",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L8.nextmix",
+        "residual": "L8.out",
+        "kv": "L8.kv",
+        "kscale": "L8.kscale",
+        "ids": "L8.ids"
+      }
+    },
+    {
+      "id": "L10",
+      "label": "L10",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L9.nextmix",
+        "residual": "L9.out",
+        "kv": "L8.kv",
+        "kscale": "L8.kscale",
+        "ids": "L8.ids"
+      }
+    },
+    {
+      "id": "L11",
+      "label": "L11",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L10.nextmix",
+        "residual": "L10.out",
+        "kv": "L8.kv",
+        "kscale": "L8.kscale",
+        "ids": "L8.ids"
+      }
+    },
+    {
+      "id": "L12",
+      "label": "L12",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L11.nextmix",
+        "residual": "L11.out",
+        "kv": "L8.kv",
+        "kscale": "L8.kscale",
+        "ids": "L8.ids"
+      }
+    },
+    {
+      "id": "L13",
+      "label": "L13",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L12.nextmix",
+        "residual": "L12.out",
+        "kv": "L8.kv",
+        "kscale": "L8.kscale",
+        "ids": "L8.ids"
+      }
+    },
+    {
+      "id": "L14",
+      "label": "L14",
+      "family": "C2S-Full-Engram",
+      "bindings": {
+        "mix": "L13.nextmix",
+        "streams": "L13.out"
+      }
+    },
+    {
+      "id": "L15",
+      "label": "L15",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L14.nextmix",
+        "residual": "L14.out",
+        "kv": "L14.kv",
+        "kscale": "L14.kscale",
+        "ids": "L14.ids"
+      }
+    },
+    {
+      "id": "L16",
+      "label": "L16",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L15.nextmix",
+        "residual": "L15.out",
+        "kv": "L14.kv",
+        "kscale": "L14.kscale",
+        "ids": "L14.ids"
+      }
+    },
+    {
+      "id": "L17",
+      "label": "L17",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L16.nextmix",
+        "residual": "L16.out",
+        "kv": "L14.kv",
+        "kscale": "L14.kscale",
+        "ids": "L14.ids"
+      }
+    },
+    {
+      "id": "L18",
+      "label": "L18",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L17.nextmix",
+        "residual": "L17.out",
+        "kv": "L14.kv",
+        "kscale": "L14.kscale",
+        "ids": "L14.ids"
+      }
+    },
+    {
+      "id": "L19",
+      "label": "L19",
+      "family": "C2F",
+      "bindings": {
+        "mix": "L18.nextmix",
+        "residual": "L18.out",
+        "kv": "L14.kv",
+        "kscale": "L14.kscale",
+        "ids": "L14.ids"
+      }
+    },
+    {
+      "id": "L20",
+      "label": "L20",
+      "family": "C1KS",
+      "bindings": {
+        "mix": "L19.nextmix",
+        "residual": "L19.out"
+      }
+    },
+    {
+      "id": "L21",
+      "label": "L21",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L20.nextmix",
+        "residual": "L20.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L20.ids"
+      }
+    },
+    {
+      "id": "L22",
+      "label": "L22",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L21.nextmix",
+        "residual": "L21.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L20.ids"
+      }
+    },
+    {
+      "id": "L23",
+      "label": "L23",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L22.nextmix",
+        "residual": "L22.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L20.ids"
+      }
+    },
+    {
+      "id": "L24",
+      "label": "L24",
+      "family": "C1S",
+      "bindings": {
+        "mix": "L23.nextmix",
+        "residual": "L23.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "cand": "L20.cand"
+      }
+    },
+    {
+      "id": "L25",
+      "label": "L25",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L24.nextmix",
+        "residual": "L24.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L24.ids"
+      }
+    },
+    {
+      "id": "L26",
+      "label": "L26",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L25.nextmix",
+        "residual": "L25.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L24.ids"
+      }
+    },
+    {
+      "id": "L27",
+      "label": "L27",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L26.nextmix",
+        "residual": "L26.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L24.ids"
+      }
+    },
+    {
+      "id": "L28",
+      "label": "L28",
+      "family": "C1S",
+      "bindings": {
+        "mix": "L27.nextmix",
+        "residual": "L27.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "cand": "L20.cand"
+      }
+    },
+    {
+      "id": "L29",
+      "label": "L29",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L28.nextmix",
+        "residual": "L28.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L28.ids"
+      }
+    },
+    {
+      "id": "L30",
+      "label": "L30",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L29.nextmix",
+        "residual": "L29.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L28.ids"
+      }
+    },
+    {
+      "id": "L31",
+      "label": "L31",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L30.nextmix",
+        "residual": "L30.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L28.ids"
+      }
+    },
+    {
+      "id": "L32",
+      "label": "L32",
+      "family": "C1S",
+      "bindings": {
+        "mix": "L31.nextmix",
+        "residual": "L31.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "cand": "L20.cand"
+      }
+    },
+    {
+      "id": "L33",
+      "label": "L33",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L32.nextmix",
+        "residual": "L32.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L32.ids"
+      }
+    },
+    {
+      "id": "L34",
+      "label": "L34",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L33.nextmix",
+        "residual": "L33.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L32.ids"
+      }
+    },
+    {
+      "id": "L35",
+      "label": "L35",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L34.nextmix",
+        "residual": "L34.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L32.ids"
+      }
+    },
+    {
+      "id": "L36",
+      "label": "L36",
+      "family": "C1S",
+      "bindings": {
+        "mix": "L35.nextmix",
+        "residual": "L35.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "cand": "L20.cand"
+      }
+    },
+    {
+      "id": "L37",
+      "label": "L37",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L36.nextmix",
+        "residual": "L36.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L36.ids"
+      }
+    },
+    {
+      "id": "L38",
+      "label": "L38",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L37.nextmix",
+        "residual": "L37.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L36.ids"
+      }
+    },
+    {
+      "id": "L39",
+      "label": "L39",
+      "family": "C1F",
+      "bindings": {
+        "mix": "L38.nextmix",
+        "residual": "L38.out",
+        "kv": "L20.kv",
+        "kscale": "L20.kscale",
+        "ids": "L36.ids"
+      }
+    },
+    {
+      "id": "output",
+      "label": "Output",
+      "family": "Output",
+      "bindings": {
+        "out": "L39.out",
+        "nextmix": "L39.nextmix"
+      }
+    }
+  ]
+}
