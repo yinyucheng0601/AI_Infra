@@ -52,13 +52,15 @@ aside{margin:76px 14px 14px 0;border-radius:22px}
 [data-theme=light] :is(#explain b,#explain p,code,footer){color:#333}
 [data-theme=light] #explain a{color:#1368a8}
 @media(max-width:720px){#modelName{font-size:0}}
+#mappingToggle{position:relative;display:grid;place-items:center;height:34px}
+#mappingToggle:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;top:44px;padding:6px 10px;border-radius:10px;background:#000d;backdrop-filter:blur(12px);color:white;font-size:12px}
 </style>
 <header><div><button id="modelName" data-menu="models">DeepSeek V4.1 Flash ﹀</button> <small id="versions">左 · 现版　右 · WSE</small></div>
-<nav data-liquid-glass="control"><button data-mode="original">现版</button><button data-mode="wse">WSE 新版</button><button data-mode="diff">Diff 对照</button></nav><div class="line"><div class="tools" data-liquid-glass="control"><button data-menu="layers">图层</button><button data-menu="more">更多</button><button id="themeBtn" aria-label="切换主题">☼</button><a href="model.html" target="_blank">Inspect model ↗</a></div><button data-liquid-glass="icon" id="info" aria-label="版本差异说明" title="版本差异说明" popovertarget="explain">i</button></div></header>
+<nav data-liquid-glass="control"><button data-mode="original">现版</button><button data-mode="wse">WSE 新版</button><button data-mode="diff">Diff 对照</button></nav><div class="line"><div class="tools" data-liquid-glass="control"><button id="mappingToggle" hidden aria-label="节点映射" aria-controls="mapping" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v14" stroke="currentColor" stroke-width="1.5"/></svg></button><button data-menu="layers">图层</button><button data-menu="more">更多</button><button id="themeBtn" aria-label="切换主题">☼</button><a href="model.html" target="_blank">Inspect model ↗</a></div><button data-liquid-glass="icon" id="info" aria-label="版本差异说明" title="版本差异说明" popovertarget="explain">i</button></div></header>
 <div popover data-liquid-glass="panel" id="choices"></div><section popover data-liquid-glass="panel" id="explain"><div class="line"><b>为什么两侧节点不同？</b><button popovertarget="explain" aria-label="关闭">✕</button></div>
 <p><b>现版</b> 展示完整架构，包含视觉输入、采样和 DSpark 草稿生成。</p>
 <p><b>WSE 新版</b> 只展示能关联到工程定义的部分。文本输入经 Embedding 初始化残差流，L39 之后经 finalMix 和 head 输出 logits。工程文件没有定义视觉分支、采样和 DSpark。</p>
 <p><b>Diff 对照</b> 左侧为现版，右侧为 WSE。切换步骤时两侧联动。选择 DSpark 时右侧保留主干输出。多个架构节点可能对应同一个 WSE 算子的内部步骤。</p>
 <a href="dsv41-flash.json" target="_blank">查看工程定义 · 18c9a399 ↗</a></section>
-<main><article id="left"><iframe title="现版模型架构"></iframe></article><article id="right"><iframe title="WSE 工程计算图"></iframe></article><aside data-liquid-glass="panel"><div class="line"><h2 id="heading"></h2><small id="count"></small></div><div id="filters"></div><div id="list"></div><section id="detail"></section><footer><a href="dsv41-flash.json" target="_blank">WSE · 18c9a399 ↗</a><span>⌥ 点击图节点查看映射</span></footer></aside></main><div id="transport"></div>
-<script type="module" src="match.js?v=glass9"></script></html>
+<main><article id="left"><iframe title="现版模型架构"></iframe></article><article id="right"><iframe title="WSE 工程计算图"></iframe></article><aside hidden id="mapping" data-liquid-glass="panel"><div class="line"><h2 id="heading"></h2><small id="count"></small></div><div id="filters"></div><div id="list"></div><section id="detail"></section><footer><a href="dsv41-flash.json" target="_blank">WSE · 18c9a399 ↗</a><span>⌥ 点击图节点查看映射</span></footer></aside></main><div id="transport"></div>
+<script type="module" src="match.js?v=panel10"></script></html>

@@ -133,7 +133,7 @@ frame.onload=()=>{
  doc.addEventListener('pointerover',e=>{
   if(mode==='original')return
   const r=rows.find(r=>r.el===e.target.closest('[data-node]'))
-  if(!r||selected)return
+  if(!r||selected||$('aside').hidden)return
   const b=[...$('#list').children].find(b=>b.dataset.id===r.id)
   if(b){b.scrollIntoView({block:'nearest'});b.setAttribute('aria-pressed',true)}
  })
@@ -141,7 +141,7 @@ frame.onload=()=>{
  doc.addEventListener('click',e=>{
   if(mode==='original'||!e.altKey)return
   const r=rows.find(r=>r.el===e.target.closest('[data-node]'))
-  if(r){e.stopPropagation();e.preventDefault();select(r)}
+  if(r){e.stopPropagation();e.preventDefault();if(mode==="wse")toggleMapping(true);select(r)}
  },true)
  refresh(true)
 }
@@ -325,13 +325,23 @@ for(const f of [left,frame])f.addEventListener('load',()=>{
   f.contentWindow.addEventListener('pagehide',()=>observer.disconnect(),{once:true})
  }
 })
+function toggleMapping(open){
+ const b=$('#mappingToggle')
+ $('aside').hidden=!open
+ b.setAttribute('aria-expanded',open)
+ b.setAttribute('aria-pressed',open)
+ b.setAttribute('aria-label',open?'收起节点映射':'展开节点映射')
+ if(!open&&selected)select(null)
+}
+$('#mappingToggle').onclick=()=>toggleMapping($('aside').hidden)
 function switchMode(next){
  const old=mode
  mode=next
  $('#left').hidden=mode==='wse'
  $('#right').hidden=mode==='original'
  $('main').classList.toggle('split',mode==='diff')
- $('aside').hidden=mode!=='wse'
+ $('#mappingToggle').hidden=mode!=='wse'
+ toggleMapping(false)
  for(const f of [left,frame])if(f.onloadReady)layoutGuide(f)
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
  if(mode!=='wse'&&(!left.src||old==='wse'))show(left,q)
@@ -366,7 +376,15 @@ function populate(kind){
   a.href=el.href;a.textContent=el.textContent;a.target='_blank';a.rel='noopener'
   menu.append(a)
  }
- if(kind==='models')d.querySelectorAll('.v41-identity a').forEach(link)
+ if(kind==='models'){
+  for(const el of d.querySelectorAll('.v41-identity a')){
+   if(el.textContent.includes('DS 4.1 WSE'))continue
+   if(el.textContent.includes('V4.1 Flash')){
+    action(el.textContent,()=>{closeMenu();switchMode('original')})
+    action('推理 · DS 4.1 WSE',()=>{closeMenu();switchMode('wse')})
+   }else link(el)
+  }
+ }
  if(kind==='layers')for(const input of d.querySelectorAll('[data-info-layer]')){
   const b=action(input.getAttribute('aria-label'),()=>{
    input.click()

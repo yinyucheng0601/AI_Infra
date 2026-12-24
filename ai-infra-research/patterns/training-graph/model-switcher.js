@@ -4,6 +4,7 @@
   const entries = {
     training: ['训练 · 分布式 Transformer', 'training-graph/index.html'],
     flash: ['推理 · DeepSeek V4.1 Flash', 'deepseek-v41-walkthrough/index.html'],
+    wse: ['推理 · DS 4.1 WSE', '../../wse-model-match/?mode=wse&step=1'],
     v4flash: ['推理 · DeepSeek V4 Flash', 'model-architecture-v41/vendor/patterns/model-architecture-v41/pattern.html?model=v4flash&guide=architecture&rev=flash-native-2'],
     pro: ['推理 · DeepSeek V4 Pro', 'deepseek-v4-walkthrough/index.html'],
   };
