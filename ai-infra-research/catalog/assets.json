@@ -2,6 +2,55 @@
   "version": 1,
   "assets": [
     {
+      "id": "wse-kitchen-guide",
+      "title": "芯片里的中央厨房 · WSE 计算入门",
+      "type": "knowledge",
+      "form": "交互图解 · 8 节",
+      "summary": "跟随一个 PE，看 DeepSeek V4.1 FFN 如何分配 5120 列输出、分 18 轮累加，再由 80 个核拼齐结果。",
+      "designValue": "通过空间分解和可调时间线，解释输入共享、输出分片与同步等待。",
+      "outline": [
+        "120 个核和 480 个 PE 的分工",
+        "共享 SRAM 与列分片",
+        "18 轮分块计算与 BF16 写回",
+        "AllGather、Gather 和 Reduce",
+        "同步等待与全链路回放"
+      ],
+      "domains": [
+        "WSE",
+        "DeepSeek V4.1",
+        "FFN"
+      ],
+      "topics": [
+        "operators",
+        "inference",
+        "visual"
+      ],
+      "media": [
+        "web"
+      ],
+      "status": "reviewed",
+      "visibility": "public",
+      "publicationReview": "2026-12-24：用户授权将 WSE 计算入门 v3 收录至 Library 知识库并发布。",
+      "content": "reports/wse-kitchen-guide/index.html",
+      "cover": "reports/wse-kitchen-guide/cover.png",
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "path": "ai-infra-research/reports/wse-kitchen-guide/index.html",
+          "sha256": "eeef64374f2ed7b776914054ece38735ed8f63665827071008ad324af735879e",
+          "url": null,
+          "revision": null
+        }
+      ],
+      "validation": [
+        "本地 Chrome 已检查四个 PE 的分片选择与写回列号。时间线使用自设时间，未进行硬件实测。"
+      ],
+      "related": [],
+      "reviewedAt": "2026-12-24",
+      "addedAt": "2026-12-24",
+      "author": "Yucheng"
+    },
+    {
       "id": "harmonyos-ai-development-research",
       "title": "鸿蒙应用＋端侧模型：开发工具探索",
       "type": "knowledge",

@@ -1,0 +1,392 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>芯片里的中央厨房 · WSE 计算入门 · 空间版 v3</title>
+<style>
+*{box-sizing:border-box}body,button,input,select{font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#eee;background:#111;margin:0}body{grid-template-columns:minmax(0,1fr);--g:#b1ef6b;--d:#adadad;--p:#bca0f3;display:grid;height:100dvh;grid-template-rows:68px 1fr 72px;color-scheme:dark}header,footer,.row,nav,.tools,.states{display:flex;align-items:center;gap:12px}header,footer{justify-content:space-between;padding:0 3.2vw}header{border-bottom:1px solid #292929}footer{border-top:1px solid #303030}button,select,input{cursor:pointer;border:1px solid #393939;border-radius:8px;padding:6px 14px;font-size:14px}button:hover,button:focus-visible,select:hover{border-color:var(--g);color:var(--g)}.on,.start,.on:hover,.start:hover{background:var(--g);color:#151515;border-color:var(--g);font-weight:650}button:disabled{opacity:.35;cursor:default}small,.muted{color:var(--d);font-size:14px}.num,.label{font:13px/1.5 ui-monospace,Consolas,monospace;letter-spacing:1.5px;color:var(--g)}.mark{display:grid;grid-template-columns:repeat(3,6px);gap:3px;transform:skewY(-15deg)}.mark i{height:6px;background:var(--g)}.mark i:nth-child(3n){opacity:.5}
+main{min-height:0;display:grid;grid-template-columns:61fr 39fr}.scene{background:#131313;min-width:0;position:relative;overflow:hidden;display:grid;grid-template-rows:60px minmax(0,1fr) 64px}.tools{justify-content:space-between;padding:0 4%}.tools button,footer .row button{padding:3px 11px;font-size:16px}.tools .row{gap:6px}.states{justify-content:center;gap:7px}.states button{padding:4px 13px}svg{width:100%;height:100%;touch-action:none;user-select:none}svg text{font-family:inherit}g[data-k]{cursor:pointer}g[data-k]:hover{filter:brightness(1.26)}g[data-k]:focus-visible{outline:2px solid white}.op{fill:#505050;stroke:#858585;stroke-width:1.5}.op-label{fill:white;font-size:18px;font-weight:650;dominant-baseline:middle}
+article{overflow:auto;min-height:0;padding:clamp(25px,4vw,84px) 4vw;background:#191919;display:flex;flex-direction:column}article>div{margin:auto 0}h1,h2,h3{line-height:1.36;margin:14px 0 20px;letter-spacing:-.03em;text-wrap:balance}h2{font-size:clamp(24px,2.2vw,38px)}h1{font-size:clamp(44px,4.7vw,82px);line-height:1.2}p{color:#d3d3d3;line-height:1.88;margin:14px 0}b{color:white}em{color:var(--g);font-style:normal}aside{padding:0 0 0 17px;border-left:2px solid #e6b482;margin:24px 0;color:#e9dfd5}aside small{display:block;color:#f7b080;margin-bottom:5px}details{margin-top:22px;color:#bbb;font-size:14px;overflow-wrap:anywhere}summary{cursor:pointer}code{color:#ccc;font-size:13px}.start{margin:18px 0;padding:10px 22px;font-size:16px}nav{overflow:auto;scrollbar-width:none;gap:4px}nav button{border:0;background:none;color:#aaa;white-space:nowrap;padding:6px 12px}nav .now{color:var(--g);background:#242922}dialog{padding:26px 32px;max-width:min(1120px,95vw);width:95vw;max-height:88dvh;border-radius:16px;background:#191919;border:1px solid #444;color:#eee}dialog::backdrop{background:#000b}#popup{max-width:540px}#dict[open]{display:flex;flex-direction:column}dialog .row{justify-content:space-between}input{cursor:text;min-width:0;flex:1}#list{overflow:auto;margin-top:15px}table{border-collapse:collapse;width:100%;text-align:left;font-size:15px}td,th{vertical-align:top;padding:14px 16px;border-bottom:1px solid #383838}th{position:sticky;top:0;background:#242424;color:#bbb}th:first-child{width:23%}th:nth-child(2){width:42%}td:first-child{color:var(--g)}td:last-child,th:last-child{color:#efc499}#quiz button{margin:4px 5px 0 0}#quiz{margin-top:20px}#reply{font-size:15px;color:var(--g)}.bar{height:2px;position:fixed;background:var(--g);bottom:0}
+@media(max-width:900px){body{grid-template-rows:56px 1fr 60px}main{display:block;overflow:auto}.scene{height:clamp(375px,76vw,580px);grid-template-rows:50px minmax(0,1fr) 52px}article{padding:24px 6vw;overflow:visible}header small,footer .num,.hide{display:none}.states button{padding:4px 8px;font-size:13px}footer .row{gap:4px;flex-shrink:0}footer{min-width:0}nav{min-width:0}nav button{padding:5px 9px}.tools .label{font-size:11px}.tools button{padding:1px 8px}h1{font-size:40px}dialog{padding:16px}#dict h2{font-size:20px}td,th{padding:9px 6px;font-size:13px;overflow-wrap:anywhere}header .row{gap:8px}header button{padding:4px 9px}h2{margin-top:8px}.states{gap:4px}}
+@keyframes dash{to{stroke-dashoffset:-100}}.flow{animation:dash 1.85s linear infinite}@keyframes intro{from{opacity:.05}to{opacity:1}}.enter{animation:intro .25s ease-out}#world g[id^=pe]{cursor:pointer}#world g[data-k] g[data-k]:hover{filter:none}
+#play{color:#b1ef6b;border-color:#526343;min-width:79px}#play[aria-pressed=true]{background:#27311d}
+@media(max-width:900px){#play{font-size:13px;min-width:65px}.states button{padding:5px 7px}.scene{height:clamp(365px,86vw,600px)}}
+@media(max-width:370px){.states button{padding:4px}.tools .label{font-size:10px;letter-spacing:.4px}}
+@media(prefers-reduced-motion:reduce){.flow,.enter{animation:none}}
+.go{color:#b1ef6b}.scene{isolation:isolate}#canvas{overflow:hidden}#canvas g[data-k]:hover{filter:brightness(1.13)}#canvas #field g:hover{filter:none}
+@media(max-width:540px){.states{gap:5px}.states button{font-size:12px;padding:5px 7px}#canvas{touch-action:pan-y}.scene{grid-template-rows:46px minmax(0,1fr) 44px;height:clamp(330px,91vw,520px)}}
+header,footer,button,select,input,aside,dialog,td,th{border:0}button,select,input{background:#292929;border-radius:40px}button:hover,nav button:hover{background:#383838;color:white}nav .now,.on,.on:hover{background:#eee;color:#111}aside{background:#27231f;padding:13px 18px;border-radius:12px}input[type=range]{cursor:pointer;accent-color:var(--g);max-width:200px;padding:0}nav button{padding-inline:10px}.states{flex-wrap:wrap}.trail{display:flex;gap:4px;margin:0 0 24px;flex-wrap:wrap}.trail button{font-size:12px;padding:3px 9px}.trail .on{background:white;color:#111}#play{background:#263120}td{background:#202020}article{padding:3vw}#states small{font-size:13px}
+@media(max-width:900px){article{padding:24px}.scene{grid-template-rows:46px minmax(0,1fr) 62px}.states{align-content:center}.tools .label{letter-spacing:0}.trail{margin-bottom:14px}}
+
+body,header,footer,.scene,main{background:#0a0b0c}article{background:linear-gradient(110deg,#111214,#151618);padding:3.5vw}
+button,select,input{background:#202123}nav button{background:transparent}nav .now,.states button.on,.trail .on{background:#e1e1e3;color:#101012}
+header small,.label,.num{color:#abacb0}aside{background:transparent;padding:0;color:#bbbcc1}aside small{color:#ddd;font-weight:650}
+h1 em{color:#dbdbe0}h1{font-weight:550}h2{font-weight:550}header b{letter-spacing:-.5px}
+#play,.start,.start:hover{background:#e4e4e6;color:#111}#play[aria-pressed=true]{color:#eee;background:#333}
+.bar{background:#9b97dd}.mark i{background:#ddd}
+#world .lit>[data-k=PE] polygon:first-child{fill:#918aef}
+#world .lit>[data-k=PE] polygon:nth-child(2){fill:#6863aa}
+#world .lit>[data-k=PE] polygon:nth-child(3){fill:#747474}
+#world .lit>:is([data-k=Cube],[data-k=Vector],[data-k=Scalar]) polygon:first-child{fill:#999}
+#world .lit>:is([data-k=Cube],[data-k=Vector],[data-k=Scalar]) polygon:nth-child(2){fill:#474747}
+#world .lit>:is([data-k=Cube],[data-k=Vector],[data-k=Scalar]) polygon:last-child{fill:#747474}
+#world .lit .rim{stroke:#c3c4c9}
+#world .lit .band{display:block}
+#world .lit>[data-k=PE] text{fill:#111122}
+#world g[data-k] [data-k=Cube]:hover polygon:last-child{fill:#b1ef6b}
+#world g[data-k] [data-k=Vector]:hover polygon:last-child{fill:#bca0f3}
+#world g[data-k] [data-k=Scalar]:hover polygon:last-child{fill:#ddd}
+@media(max-width:900px){article{padding:24px}}
+</style>
+<header><div class="row"><span class="mark"></span><b>AI Infra</b><small>计算图解系列　/　WSE</small></div><div class="row"><button id="play" onclick="play()">▷ 连播</button><button onclick="dictionary()">查术语 <span id="count"></span></button><button class="hide" onclick="info()">阅读说明</button></div></header>
+<main><section class="scene"><div class="tools"><span id="kicker" class="label"></span><div class="row"><button aria-label="缩小" onclick="zoom(.8)">−</button><button onclick="fit()">适配</button><button aria-label="放大" onclick="zoom(1.25)">＋</button><button aria-label="图例" onclick="info()">ⓘ</button></div></div>
+<svg viewBox="0 0 760 490" id="canvas"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#bababa" stroke-width="1.4"/></marker></defs><g id="world"></g></svg><div class="states" id="states"></div></section><article id="article"></article></main>
+<footer><nav></nav><div class="row"><span id="page" class="num"></span><button id="prev" onclick="move(-1)" aria-label="上一步">←</button><button id="next" onclick="move(1)" aria-label="下一步">→</button></div></footer><div class="bar"></div>
+<dialog id="popup"></dialog><dialog id="dict"><div class="row"><h2>术语表 <small id="hits"></small></h2><button onclick="dict.close()">关闭 ×</button></div><div class="row"><input id="search" placeholder="搜索 PE、厨师、带宽…" oninput="filterWords()"><select id="category" onchange="filterWords()"></select></div><div id="list"></div></dialog>
+<!-- data-4.svg · activation / weight · inline · fd2e5b883fa8d57d33aa5a9e61d5ab704a09e4b6e9a4d40a3c2343dc3aa4c846 · reference-guide matrix() -->
+<script>
+const $=q=>document.querySelector(q),el=id=>$('#'+id),dict=el('dict'),popup=el('popup'),canvas=el('canvas'),world=el('world'),G='#B1EF6B',W='#BCA0F3',O='#f7b080',D='#bbb',F='#ededed';
+$('.mark').innerHTML='<i></i>'.repeat(9);
+const words=[["硬件", "WSE 晶圆级引擎", "Wafer-Scale Engine。把计算和存储扩展到晶圆尺度的架构概念。本文沿用项目名，代码只确认示例的执行规模。", "大型中央厨房的整体设计，不能从排班表推断建筑有几层。"], ["硬件", "Device 设备", "计算框架识别和调度的一台计算设备。", "一座可以独立接单的厨房。"], ["硬件", "Die 裸片", "晶圆上制造出的一个集成电路单元。设备可以包含多块裸片。", "安装工作站的实体厂房。"], ["硬件", "Reticle 光刻区域", "光刻中指掩模版，项目用 reticle 标识一组 Core 所在的区域。", "按厨房区域给工作站分组。"], ["硬件", "Core 计算核心", "组织计算和存储的单元。本例中每个 Core 有 4 个 PE，共用本核 SRAM 地址空间。", "一个工作站，四位厨师共用一张备菜台。"], ["硬件", "PE 处理单元", "Processing Element。执行一份具体计算的硬件单元。本例用 thread_id 区分核内的四个 PE。", "工作站里实际动手的厨师，每人负责一部分出品。"], ["硬件", "Cube 矩阵单元", "擅长矩阵乘法和乘累加的计算单元。", "能按配方成批混合原料的机器。"], ["硬件", "Vector 向量单元", "用一条操作处理多个数据元素，常用于逐元素运算。", "一次能切一整排蔬菜的机器。"], ["硬件", "Scalar 标量单元", "执行标量运算、条件判断和地址计算等操作。", "看单、计数和决定下一步的厨师。"], ["硬件", "NoC 片上网络", "Network on Chip。连接芯片中计算、存储等节点的互联网络。", "工作站之间的运送通道。"], ["存储", "Memory 存储", "用来保存数据或程序的硬件资源。", "厨房里存放原料、配方和半成品的地方。"], ["存储", "HBM 高带宽内存", "High Bandwidth Memory。用堆叠 DRAM 和宽接口提供高带宽。此处为通用概念。", "有很多并行出货口的大型冷库。"], ["存储", "SRAM 静态随机存取存储器", "Static Random Access Memory。通电时无需周期刷新即可保留数据。本例中软件按核分配其中的空间。", "备菜台，取用方便，台面有限。"], ["存储", "Stacked SRAM 堆叠式存储", "多个 SRAM 存储层沿垂直方向堆叠。物理层数本身无法说明访问顺序。", "三层置物架，拿顶层的碗未必需要在下面两层中转。"], ["存储", "Shared SRAM 共享存储", "多个处理单元能够访问的同一片 SRAM 空间。", "四位厨师都能取用的公共备菜台。"], ["存储", "Local Memory 本地存储", "相对当前执行者而言，归属本地的存储。这里以 Core 为界。", "自己工作站内的食材区。"], ["存储", "Remote Memory 远端存储", "相对当前执行者而言，归属其他核心或设备的存储。", "邻站的备菜台，需要跨站取用。"], ["存储", "Bank 存储体", "存储内部能相对独立地提供访问的分区。并行能力还受端口和控制器限制。", "可分别打开的抽屉，大家不必全挤在一起。"], ["存储", "Buffer 缓冲区", "分配给某类数据的一段地址空间，常用于临时保存输入、输出或中间值。", "装一批食材的托盘。"], ["存储", "Cache 高速缓存", "保存部分数据副本，减少重复访问远端存储的代价。", "把常用调料留一份在手边。"], ["存储", "Register 寄存器", "处理器内部用于快速保存操作数和结果的小容量存储。", "厨师手中正拿着的材料。"], ["存储", "Accumulator 累加器", "保留连续乘加产生的部分结果，本例按 FP32 精度累计 18 轮。", "一锅持续添加原料的汤，最后才盛出来。"], ["存储", "Memory Hierarchy 存储层级", "按访问方式、容量和延迟等特征组织的存储资源层次。", "冷库、备菜台和手边的小碗各有用处。"], ["存储", "Capacity 容量", "某个存储资源能同时容纳的数据总量，通常以字节计。", "台面同时放得下多少食材。"], ["存储", "Bandwidth 带宽", "单位时间可以传输的数据量。平均有效带宽用有效字节数除以时间。", "每分钟能送多少公斤食材。"], ["存储", "Latency 延迟", "从请求发出到目标数据可用所经历的时间。", "下单取料后，第一份食材多久送到。"], ["计算", "Model 模型", "由多个计算层和参数共同构成的整体。", "完成整套宴席的制作方案。"], ["计算", "Layer 网络层", "模型中承担一段计算的结构单元，可能包含多个算子。", "宴席制作中的一个环节。"], ["计算", "Operator 算子", "具有确定输入、输出和数学规则的操作，简称 Op。", "需要完成的工序，例如切丝。"], ["计算", "Kernel 计算内核", "在目标硬件上执行一段计算的程序，可融合多个算子。", "具体怎么拿刀、分批、切丝的操作规程。"], ["计算", "FFN 前馈网络", "Feed-Forward Network。对各个位置的特征做变换。这里观察其中一个专家的输出投影。", "负责把半成品加工成指定出品的一组工序。"], ["计算", "Expert 专家", "混合专家模型中承担特定计算的子网络，通常由路由选择或按规则共享。", "一道订单可能交给若干专门的菜品组加工。"], ["计算", "Down 输出投影", "本例把每行的 2304 个中间特征映射到 5120 个输出特征。Down 是模块名。", "将一组半成品按最终出品要求重新组合。"], ["计算", "Tensor 张量", "按多个维度组织的数值集合，矩阵是二维张量。", "一整批按行列摆放的食材。"], ["计算", "Shape 形状", "按顺序列出每个维度的长度，如 8 × 64 表示 8 行 64 列。", "托盘上有几排，每排有几份。"], ["计算", "Shard 分片", "将完整数据按分工分配给某个参与者的部分。", "分配给一个工作站的那批食材。"], ["计算", "Tile 分块", "内核按计算和存储能力划定的一个处理块。也可指保存这块数据的局部对象。", "每次放进锅里加工的一份食材。"], ["计算", "Tiling 分块策略", "规定数据块的形状、遍历顺序及其与计算资源的对应关系。", "按锅的大小决定分几锅、每锅多少。"], ["计算", "Weight 权重", "模型学到的参数。矩阵乘法里，每列权重决定怎样组合输入得到该列输出。", "不同菜品所用的固定配方。"], ["计算", "Activation 激活", "随本次输入变化的特征值。这里用 H 表示送入输出投影的激活。", "这份订单带来的实际食材。"], ["计算", "Intermediate 中间数据", "上一步产生、下一个计算步骤继续使用的数据。", "切好的蔬菜、腌好的肉。"], ["计算", "Output 输出", "某段计算完成时产生的结果。", "一道工序交出的成品或半成品。"], ["计算", "Panel 面板", "沿矩阵某一维分批处理的子矩阵。本例沿 K 每轮处理 128 项。", "一锅菜分批加入的其中一批原料。"], ["计算", "K 归约维度", "矩阵乘法中左矩阵的列数和右矩阵的行数。每个输出元素都要沿它做乘积求和。", "一份配方里要逐一加入并混合的原料项数。"], ["计算", "KV Cache 键值缓存", "保存历史位置的 Key 和 Value，以便后续注意力计算复用。", "提前处理并保留的配料，后续订单能接着用。"], ["计算", "FP32 单精度浮点", "每个数占 32 位，即 4 字节。本例用于累计中间结果。", "厨房内部用刻度较细的秤记录中间用量。"], ["计算", "BF16 脑浮点格式", "每个数占 16 位，即 2 字节。本例用于保存最终输出分片，精度低于 FP32。", "出品单用更少的位数记录最终用量。"], ["计算", "Scale 缩放因子", "低精度表示中用来确定一组数值量级的系数。", "标签上的单位，写着一勺对应多少克。"], ["搬运", "Data Movement 数据搬运", "数据在计算、存储或设备之间转移的过程。", "从仓库到台面再到锅里的运输过程。"], ["搬运", "TLOAD 加载", "把存储中的数据读入计算使用的局部 Tile。", "从台面上取一份原料下锅。"], ["搬运", "TSTORE 写回", "把局部计算结果保存到目标地址。", "从锅里把成品盛回托盘。"], ["搬运", "DMA 直接存储器访问", "专用硬件按照描述执行数据传输，减少计算单元对搬运工作的参与。", "专职配送员送货，厨师可以同时做菜。"], ["搬运", "Prefetch 预取", "在某次计算开始前提前请求所需数据。", "上一道菜还在炒，就开始备下一道菜的料。"], ["搬运", "Residency 驻留", "数据保留在哪个存储资源中，以及保留多久。", "一个托盘从几点到几点占着台面。"], ["搬运", "Reuse 复用", "同一份数据参与多次计算，减少重复准备或搬运。", "同一批酱汁供多道菜使用。"], ["搬运", "Double Buffer 双缓冲", "两块缓冲区交替承担填充和消费角色，便于重叠搬运与计算。", "一盘正在用，另一盘正在备。"], ["搬运", "Bank Conflict 存储体冲突", "并发访问同一存储体超过其服务能力，部分请求需要等待。", "几个人同时要用只能一人打开的抽屉。"], ["搬运", "Read 读取", "从指定地址获取数据，通常保留原数据。", "查看公用配方，配方仍留在台面上。"], ["搬运", "Write 写入", "把数值保存到指定的存储地址。", "把新用量记录在指定的表格中。"], ["搬运", "Traffic 流量", "一段时间内指定边界上传输的字节总量，需注明计数范围。", "一小时总共运了多少公斤。"], ["搬运", "Throughput 吞吐量", "单位时间实际完成的工作量，如每秒处理的样本数。", "厨房每小时实际做出多少份菜。"], ["部署", "Rank 成员编号", "某个通信组或并行执行域内的成员编号，具体指代随上下文变化。", "在某个协作小组内排第几号。"], ["部署", "Block ID 逻辑核编号", "本例中标识部署计划里的逻辑 Core。", "排班表上的工作站编号。"], ["部署", "Owner 物理归属", "承载逻辑任务或数据的实际 Core，本例用 owners 表维护对应关系。", "实际接到任务的工作站。"], ["部署", "Thread ID 线程编号", "线程在当前执行块内的编号，本例中 0 至 3 对应四个 PE。", "同一个工作站里的厨师编号。"], ["部署", "Placement 部署", "将计算任务安置在某个硬件资源上。", "决定哪位厨师负责哪道菜。"], ["部署", "Mapping 映射", "记录两个集合中对象的对应关系，例如数据分片与核心的对应。", "菜品、厨师和食材位置的对照表。"], ["部署", "Partition 切分", "按一定规则把数据或任务分成若干部分。", "把一份大订单拆成小订单。"], ["部署", "Parallelism 并行度", "在给定范围内可同时推进的任务数量或程度。", "有多少位厨师可以同时开工。"], ["部署", "Load Balance 负载均衡", "各计算资源承担的工作量和完成时间是否接近。", "是否有人忙不过来，有人却早已收工。"], ["部署", "Utilization 利用率", "在给定时间内实际使用资源的程度，需说明分母和统计方式。", "一小时中有多少分钟在实际做菜。"], ["部署", "Idle 空闲", "资源在观察期间没有进行有效工作。", "厨师手上暂时没活。"], ["部署", "Scheduling 调度", "决定任务在何时、何处、按什么顺序执行。", "安排人手和出菜先后。"], ["部署", "Pipeline 流水线", "把处理过程分为若干阶段，使不同批次能在不同阶段同时推进。", "切菜、炒菜和装盘同时处理不同订单。"], ["协作", "Communication 通信", "参与者之间交换数据的过程。", "工作站之间传递半成品。"], ["协作", "Intra-core 核内", "同一 Core 内部的资源访问或协作。", "同一工作站四位厨师协作。"], ["协作", "Inter-core 核间", "不同 Core 之间的协作或数据交换。", "工作站之间互送食材。"], ["协作", "Inter-device 设备间", "多个硬件设备之间交换数据。", "不同厨房之间配送食材。"], ["协作", "P2P 点对点", "指定的两个参与者直接进行数据传递。", "一位厨师给另一位厨师单独送一盘菜。"], ["协作", "Broadcast 广播", "一个成员把同一份数据发送给组内所有成员。", "主厨把相同的配方发给全组。"], ["协作", "Gather 收集", "把多个成员各自贡献的数据按顺序拼到指定成员。", "每站各送一盘，送到一个总装盘台。"], ["协作", "AllGather 全收集", "所有参与者都获得拼合后的完整数据。", "每个工作站都拿到一份全套配方。"], ["协作", "Reduce 归约", "把各成员的数据按求和、最大值等规则合并到目标成员。", "把各站报出的用料数字相加，算出总用量。"], ["协作", "AllReduce 全归约", "每个参与者都获得同一个归约结果。", "各站都拿到汇总后的总用量。"], ["协作", "Synchronization 同步", "协调不同参与者的执行进度，保证必要的先后关系。", "配菜准备好才开炒。"], ["协作", "Barrier 屏障", "参与者到齐后才允许继续执行的集合式同步。", "规定全组备好料，才能一起开火。"], ["协作", "Dependency 依赖", "一个操作开始或完成所需的前置条件。", "肉切好，后面的人才能下锅。"], ["协作", "Stall 停顿", "执行因资源或依赖条件未满足而暂时无法推进。", "厨师已经就位，食材还没送到。"], ["协作", "Overlap 重叠执行", "计算或搬运等活动的执行时间存在交集。", "一边炒菜，一边配送下一批原料。"], ["地址", "Address 地址", "标识数据在可寻址空间中位置的数值。", "一个托盘的存放坐标。"], ["地址", "Base Address 基地址", "某个存储区域的起始地址。", "一个工作站的起始门牌号。"], ["地址", "Offset 偏移量", "目标位置相对于基地址的距离，本例按字节计算。", "进门之后向右数几个格子。"], ["地址", "Stride 步长", "连续两个对象起始位置之间的间隔。", "相邻工作站入口之间的距离。"], ["地址", "Alignment 对齐", "让起始地址落在指定整数倍的边界上。", "托盘从整格的边缘开始摆放。"], ["地址", "Allocation 分配", "为数据预留一段存储空间。", "给一批食材腾出一只托盘。"], ["地址", "Binding 绑定", "把程序中的参数和实际资源地址关联起来。", "在订单上填好原料存在哪个位置。"], ["地址", "Layout 布局", "数据在地址空间中的排列规则，例如按行连续存放。", "按种类排，或按每道菜的配方排。"], ["地址", "Scope 资源范围", "限定一个任务可以使用的核心及相关资源。", "规定哪些工作站可以参与这份订单。"], ["地址", "ABI 应用二进制接口", "约定参数字段顺序、数据表示和传递方式。", "前台和后厨约定的订单格式。"]],lex=Object.fromEntries(words.map(([c,k,v,a])=>[k.split(/ [\u4e00-\u9fa5]/)[0],[k,v,a]]));
+el('count').textContent=words.length;
+el('category').innerHTML=['全部分类',...new Set(words.map(r=>r[0]))].map(t=>'<option>'+t+'</option>').join('');
+function dictionary(q=''){popup.close();el('search').value=q;el('category').selectedIndex=0;dict.showModal();filterWords()}
+function filterWords(){let q=el('search').value.toLowerCase().trim(),c=el('category'),r=words.filter(x=>(!c.selectedIndex||x[0]==c.value)&&x.join(' ').toLowerCase().includes(q));el('hits').textContent=r.length+' 个词条';el('list').innerHTML='<table><thead><tr><th>术语</th><th>专业解释</th><th>中央厨房类比</th></tr></thead><tbody>'+r.map(([c,k,d,a])=>'<tr><td>'+k+'</td><td>'+d+'</td><td>'+a+'</td></tr>').join('')+'</tbody></table>'+(!r.length?'<p>没有找到匹配的词，试试其他关键词。</p>':'');el('list').scrollTop=0}
+function pop(t,body){popup.innerHTML='<div class="row"><h2>'+t+'</h2><button onclick="popup.close()">×</button></div>'+body;popup.showModal()}
+function term(k){let [t,v,a]=lex[k];pop(t,'<p>'+v+'</p><aside><small>放到厨房里看</small>'+a+'</aside><button onclick="dictionary()">全部术语 →</button>')}
+for(const d of [dict,popup])d.addEventListener('click',e=>{if(e.target===d&& !d.getBoundingClientRect().toJSON().width)return;if(e.target===d){let b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}})
+let chosen=2,p=0,s=0,scale=1,dx=0,dy=0,drag,moved=false;
+function transform(){canvas.style.touchAction=scale>1?'none':'pan-y';world.setAttribute('transform','translate('+(380+dx)+' '+(245+dy)+') scale('+scale+') translate(-380 -245)')}
+function fit(){scale=1;dx=dy=0;transform()}
+function zoom(r){let n=Math.max(1,Math.min(5,scale*r));dx*=n/scale;dy*=n/scale;scale=n;n===1?fit():transform()}
+canvas.onpointerdown=e=>{moved=false;drag=[e.clientX,e.clientY,dx,dy]}
+window.addEventListener('pointerup',()=>drag=null)
+canvas.onpointermove=e=>{if(!drag||scale<=1)return;let a=e.clientX-drag[0],b=e.clientY-drag[1],u=canvas.getScreenCTM().a;if(Math.abs(a)+Math.abs(b)>4)moved=true;dx=drag[2]+a/u;dy=drag[3]+b/u;transform()}
+function act(e){let t=e.target.closest('[data-k]');if(!t||moved&&e.type=='click')return;let k=t.dataset.k;if(motion)return;if(k.startsWith('#')){jump(+k.slice(1));if(k==="#5"&&t.textContent.includes("Gather")&&!t.textContent.includes("All"))change(1);if(k==="#4"&&t.textContent.includes("BF16"))change(17);return}if(p===7&&k.startsWith('@'))return change(+k.slice(1));if((p===1||p===7)&&!s){change(1);return}if(p===3&&t.closest('[id^=pe]'))k='@'+t.closest('[id^=pe]').id.slice(2);k.startsWith('@')?change(+k.slice(1)):term(k)}
+canvas.onclick=act;canvas.onkeydown=e=>{if(e.key=='Enter')act(e)}
+const group=(k,a)=>'<g tabindex="0" role="button" aria-label="'+(k.startsWith('@')?'选择 '+k.slice(1):k)+'" data-k="'+k+'">'+a+'</g>',T=(x,y,t,c=F,n=19,w=500,a='middle')=>'<text x="'+x+'" y="'+y+'" font-size="'+n+'" fill="'+c+'" font-weight="'+w+'" text-anchor="'+a+'">'+t+'</text>',R=(x,y,w,h,c='#232323',st='#555',r=8)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'" stroke="'+st+'"/>',path=(d,arrow=true,c='#aaa')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="1.6" '+(arrow?'marker-end="url(#a)"':'')+'/>',each=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),op=(x,y,t,k)=>group(k,R(x-70,y-24,140,48,'#505050','#858585',24)+T(x,y+6,t,'#fff',18,650));
+const B=G;
+function matrix(x,y,w=190,h=54,key='x',color=B,rows=3,cols=12,seed=0){const pitch=Math.min(w/cols,h/rows),gw=pitch*cols,gh=pitch*rows,sx=x+(w-gw)/2,sy=y+(h-gh)/2,cell=pitch-2;let a=`<rect x="${sx-3}" y="${sy-3}" width="${gw+6}" height="${gh+6}" fill="#111" stroke="${color}" stroke-opacity=".5"/>`;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const o=.22+((r*17+c*7+seed*3)%11)/15;a+=`<rect class="grid-cell" x="${sx+c*pitch}" y="${sy+r*pitch}" width="${cell}" height="${cell}" fill="${color}" opacity="${o}"/>`}return group(key,a)}
+const M=(x,y,k,c=G)=>group(k,'<g transform="translate('+(x-42)+' '+(y-24)+')">'+(c==G?"<rect width=\"84\" height=\"48\" rx=\"4\" fill=\"#111\" stroke=\"#B1EF6B\"/><rect x=\"6\" y=\"6\" width=\"15\" height=\"15\" fill=\"#B1EF6B\" fill-opacity=\".25\"/><rect x=\"25\" y=\"6\" width=\"15\" height=\"15\" fill=\"#B1EF6B\" fill-opacity=\".25\"/><rect x=\"44\" y=\"6\" width=\"15\" height=\"15\" fill=\"#B1EF6B\" fill-opacity=\".25\"/><rect x=\"63\" y=\"6\" width=\"15\" height=\"15\" fill=\"#B1EF6B\" fill-opacity=\".25\"/><rect x=\"6\" y=\"25\" width=\"15\" height=\"15\" fill=\"#B1EF6B\" fill-opacity=\".25\"/><rect x=\"25\" y=\"25\" width=\"15\" height=\"15\" fill=\"#B1EF6B\" fill-opacity=\".25\"/><rect x=\"44\" y=\"25\" width=\"15\" height=\"15\" fill=\"#B1EF6B\" fill-opacity=\".25\"/><rect x=\"63\" y=\"25\" width=\"15\" height=\"15\" fill=\"#B1EF6B\" fill-opacity=\".25\"/>":"<rect width=\"84\" height=\"48\" rx=\"4\" fill=\"#111\" stroke=\"#BCA0F3\"/><rect x=\"6\" y=\"6\" width=\"15\" height=\"15\" fill=\"#BCA0F3\" fill-opacity=\".25\"/><rect x=\"25\" y=\"6\" width=\"15\" height=\"15\" fill=\"#BCA0F3\" fill-opacity=\".25\"/><rect x=\"44\" y=\"6\" width=\"15\" height=\"15\" fill=\"#BCA0F3\" fill-opacity=\".25\"/><rect x=\"63\" y=\"6\" width=\"15\" height=\"15\" fill=\"#BCA0F3\" fill-opacity=\".25\"/><rect x=\"6\" y=\"25\" width=\"15\" height=\"15\" fill=\"#BCA0F3\" fill-opacity=\".25\"/><rect x=\"25\" y=\"25\" width=\"15\" height=\"15\" fill=\"#BCA0F3\" fill-opacity=\".25\"/><rect x=\"44\" y=\"25\" width=\"15\" height=\"15\" fill=\"#BCA0F3\" fill-opacity=\".25\"/><rect x=\"63\" y=\"25\" width=\"15\" height=\"15\" fill=\"#BCA0F3\" fill-opacity=\".25\"/>")+'</g>');
+const Q=(x,y,w,h,t,k,sel=false)=>group(k,R(x,y,w,h,sel?'#303831':'#242424',sel?'#fff':'#606060',9)+T(x+w/2,y+h/2+6,t,sel?G:F,19,600));
+function iso(x,y,w,h,depth,top,left,right,edge='#83858b',weight=.72){
+ const point=(a,b)=>[x+a-b,y+(a+b)*.49],a=point(0,0),b=point(w,0),c=point(w,h),d=point(0,h),down=([u,v])=>[u,v+depth];
+ const poly=(f,...ps)=>'<polygon points="'+ps.join(' ')+'" fill="'+f+'" stroke="'+edge+'" stroke-width="'+weight+'" stroke-linejoin="round"/>';
+ return poly(left,d,c,down(c),down(d))+poly(right,b,c,down(c),down(b))+poly(top,a,b,c,d)
+}
+const tones={graphite:'#333334',wall:'#555557',shade:'#1b1b1d',baseTop:'#28282a',baseSide:'#49494c',routedFace:'#493a30',sharedFace:'#2d3d4a'};
+const ink=id=>tones[id];
+const materials='<filter id="footLight" x="-60%" y="-130%" width="220%" height="360%"><feGaussianBlur stdDeviation="9"/></filter><linearGradient id="spectrum"><stop stop-color="#db47ff"/><stop offset=".48" stop-color="#36cef8"/><stop offset="1" stop-color="#cdff23"/></linearGradient>';
+// All camera positions share the original cover projection and the same four PE instances.
+const wrap=(id,v)=>'<g id="'+id+'">'+v+'</g>',sub=(x,y,z,v)=>'<g transform="translate('+x+' '+y+') scale('+z+')">'+v+'</g>';
+const blue='#92c9f3',gray='#a8a8a8',mint='#6fe6ca', off='#394c5a';
+const part=(k,v)=>'<g data-k="'+k+'">'+v+'</g>', flat=(v)=>'<g pointer-events="none">'+v+'</g>';
+function plate(){
+ return iso(0,0,250,250,42,ink('baseTop'),ink('baseSide'),ink('shade'),'#96989d',1)
+ +each(12,i=>each(12,j=>iso((i-j)*20,5+(i+j)*9.8,18.8,18.8,1.5,ink('graphite'),'#222327','#18181a','#505156',.45)))
+ +'<text transform="translate(-231 146) skewY(26)" fill="#c6c7cb" font-size="14" letter-spacing="2">SRAM</text>'
+ +'<path d="M-250 141L0 263L250 141" fill="none" stroke="#65666b" stroke-width=".8"/>'
+}
+function unit(i){
+ let body=part('PE',iso(0,0,110,110,60,ink('graphite'),'#48484e','#1e1e24','#29292c',1)
+ +'<g class="band" display="none"><path d="M-110 102L0 156L0 167.8L-110 114Z" fill="#cf82d5"/><path d="M0 156L110 102V114L0 167.8Z" fill="#995ab1"/></g><path d="M-110 55L0 109L110 55M-110 58L0 112L110 58M-110 102L0 156L110 102" fill="none" stroke="#17171a" stroke-opacity=".7" stroke-width="1.6"/>')
+ +part('Cube',iso(0,-32,69,70,32,ink('graphite'),ink('wall'),ink('shade'),'#272729',.65))
+ +part('Vector',iso(72,3.28,38,70,32,ink('graphite'),ink('wall'),ink('shade'),'#272729',.65))
+ +part('Scalar',iso(-73,3.77,110,37,32,ink('graphite'),ink('wall'),ink('shade'),'#272729',.65))
+ +'<path class="rim" d="M0 -40L114 16V116L0 172L-114 116V16ZM-114 16L0 72L114 16M0 72V172" fill="none" stroke="#898a8f" stroke-width="1.6" pointer-events="none"/>'
+ +part('PE','<text transform="translate(-98 91) skewY(26)" font-size="21" font-weight="600" fill="#f3f3f4">PE '+i+'</text>');
+ return wrap('pe'+i,body+wrap('fx'+i,''))
+}
+function miniature(type=0){
+ const cap=ink(['graphite','routedFace','sharedFace'][type]);
+ return iso(0,75,250,250,42,ink('baseTop'),ink('wall'),ink('shade'),'#72747a',3)+each(4,i=>{
+ let x=(i%2-(i>>1))*119,y=(i%2+(i>>1))*58.31;
+ return iso(x,y-10,110,110,70,cap,ink('wall'),ink('shade'),'#88898e',3)
+ })
+}
+const use=(id,x,y,z)=>'<use href="#'+id+'" transform="translate('+x+' '+y+') scale('+z+')"/>';
+let die='',n=0;
+for(let d=-10;d<=10;d++)for(let i=-5;i<=4;i++){let j=d-i;if(j< -5||j>6)continue;let shared=j>=3;if(i||j)die+=use(shared?'shared':'routed',(i-j)*36,(i+j)*17.64,.128);n++}
+const deck=iso(0,-155,360,432,17,'#252627','#414141','#303030');
+world.innerHTML='<defs>'+materials+wrap('tiny',miniature())+wrap('routed',miniature(1))+wrap('shared',miniature(2))+wrap('tray',plate())+'</defs>'+wrap('field',group('@1',deck+die))+wrap('peer',each(3,i=>wrap('neighbor'+i,group('Core',use('tiny',0,0,1)))))+wrap('layerB',group('Stacked SRAM',use('tray',0,0,1)))+wrap('layerA',group('Stacked SRAM',use('tray',0,0,1)))+wrap('base',group('SRAM',use('tray',0,0,1))+wrap('tiles',''))+wrap('under','')+each(4,unit)+wrap('notes','');
+const leader=(x,y,lx,ly,label,k,c=F,side=1)=>group(k,
+ '<line x1="'+(lx+side*11)+'" y1="'+(ly-6)+'" x2="'+x+'" y2="'+y+'" stroke="#c8c9cc" stroke-width="1.45"/>'+
+ '<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+c+'"/>'+T(lx,ly,label,c,18,600,side===1?'end':'start'));
+
+function wire(d,c,delay=0){
+return flat('<path d="'+d+'" fill="none" stroke="#121212" stroke-width="5" opacity=".6"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-opacity=".66" stroke-width="1.8"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="4.6" stroke-linecap="round" stroke-dasharray="8 92" pathLength="100" class="flow" style="animation-delay:-'+delay+'s"/>')}
+const silver='#c1c7d0',iris='#a69af5',ice='#81bcf4';
+function cell(i,j,c,h=5){
+ const side=c===iris?['#766dba','#504982']:c===ice?['#4c83bb','#355581']:c===silver?['#828791','#555965']:['#32343b','#222329'];
+ return iso((i-j)*20,5+(i+j)*9.8-h,18.7,18.7,h,c,...side,'none',0)
+}
+function route(x,y,X,Y,c,delay){
+ const d='M'+x+' '+y+'L'+X+' '+Y;
+ const dot=still.matches?'':'<circle r="2.9" fill="'+c+'"><animateMotion dur="2.4s" repeatCount="indefinite" begin="-'+delay+'s" path="'+d+'"/></circle>';
+ return flat('<path d="'+d+'" stroke="#090a0c" stroke-width="3.6" opacity=".55"/><path d="'+d+'" stroke="'+c+'" stroke-width="1.45"/><circle cx="'+X+'" cy="'+Y+'" r="3.5" fill="'+c+'"/>'+dot)
+}
+function region(a,b,w,h,c){return each(w,i=>each(h,j=>cell(a+i,b+j,c)))}
+function cubeGrid(step){return part('Cube',each(8,i=>each(8,j=>iso((i-j)*8.25,-16+(i+j)*4.04,7.9,7.9,2,(i+2*j+step)%6==0?'#f1ffcc':(i*3+j+step)%5==0?'#80ba44':G,'#679248','#597734'))))}
+function tag(x,y,t,c=F){return T(x,y,t,c,18,570)}
+function arrangement(mode,u){
+let v={},note='',back='',cells='',extra=['','','',''],x=381,y=47,z=1,gap=119,lift=0,plateY=122,plateZ=1;
+let stack=mode===2&&u===1,focused=mode===4,slot=mode===3?u:chosen;
+let line=mode===3||mode===5;
+if(mode===0){
+x=380;y=51;z=1;gap=148;plateY=163;plateZ=1.03;
+
+note=leader(229,123,158,69,'4 × PE','PE')+leader(535,370,604,400,'共享 SRAM','Shared SRAM',F,-1)
+}
+if(mode===1&&u===0){
+x=412.04;y=211;z=.11392;plateZ=z;plateY=y+75*z;
+note=leader(412,213,553,65,'放大 Core 0  ↗','@1',F,-1)+group('Device',T(86,69,'120 核',F,26,650)+T(86,97,'480 个 PE',D,17))+T(379,465,'逻辑排布示意',D,16)+T(169,465,'80 核  ·  路由专家',O,18,620)+T(595,465,'40 核  ·  共享专家',blue,18,620);
+}
+if(mode===1&&u===1){
+x=380;y=52;z=.89;gap=162;plateY=155;plateZ=1;
+note=leader(373,58,148,49,'PE 0','PE')+leader(553,146,626,100,'PE 1','PE',F,-1)+leader(224,128,91,157,'PE 2','PE')+leader(432,276,625,345,'PE 3','PE',F,-1)+T(380,476,'Core 0    /    4 个 PE 共用一块本地 SRAM',F,18)
+}
+if(mode===2){
+x=380;y=stack?25:27;z=stack?.48:.66;gap=151;plateZ=stack?.57:.85;plateY=stack?143:217;
+if(stack){note=T(123,49,'结构假设',O,19,650)+T(123,76,'无物理层号证据',D,15)+each(3,i=>leader(508,218+76*i,605,195+76*i,'平面 '+(i+1),'Stacked SRAM',blue,-1))+T(380,479,'物理层数与访问顺序是两个问题',D,17)}
+else{
+cells=group('Activation',region(3,4,6,4,G));
+back=each(4,i=>{let ax=380+(i%2-(i>>1))*gap*z,ay=y+((i%2+(i>>1))*gap*.49+143)*z;let end=[336,474,286,410][i],pin=[363,405,348,390][i];return wire('M'+pin+' 313 Q'+end+' 261 '+end+' '+ay,G,i*.25)});
+note=leader(340,310,151,311,'共享输入 H','Activation',G)+leader(529,361,608,345,'本核 SRAM','Shared SRAM',blue,-1)+leader(505,116,630,79,'4 个 PE','PE',F,-1)+T(380,482,'本轮输入块  ·  8 × 128',G,17)}
+}
+if(mode===3){
+x=380;y=46;z=.625;plateY=205;plateZ=.85;
+cells=group('Activation',region(0,0,4,8,silver))+each(4,i=>group('@'+i,region(4+i*2,0,2,5,i===u?iris:'#484654')+region(4+i*2,7,2,5,i===u?ice:'#36414c')));
+const a=137+u*162,wx=439.5+34*u,wy=254.98+16.66*u;
+back=route(295,263,u?a-48:a,u?149:172,silver,0)+route(wx,wy,a+48,149,iris,.35)+route(u?a:a-48,u?172:149,wx-119,wy+58.31,ice,1.2);
+note=each(4,i=>group('@'+i,T(137+i*162,21,'PE '+i+'   ·   '+i*16+'–'+(i*16+15),i===u?F:'#999',17,600)))+leader(278,280,153,288,'共用输入 H','Activation',F)+leader(421+34*u,280+16.66*u,604,u===3?321:269,'分读权重 W','Weight',F,-1)+leader(303+34*u,330+16.66*u,151,398,'分写输出','Output',F)+T(380,478,'Core 0    /    64 列 ÷ 4 个 PE = 每人 16 列',F,18,600)
+}
+if(mode===5){
+let all=u===0;x=131;y=269;z=.303;plateZ=z;plateY=y+75*z;
+note=group(all?'AllGather':'Gather',T(380,33,all?'AllGather  ·  每个成员拼齐 H':'Gather  ·  根核拼齐输出',F,22,600));
+for(let i=0;i<4;i++){
+let xx=131+166*i;
+note+=group('Shard',T(xx,81,all?'输入片段 '+(i+1):'输出分片 '+(i+1),D,17)+each(4,j=>sub(xx-46+j*23,99,1,iso(10,0,18,13,7,i===j?colors[j]:'#40474a','#4e623c','#30362d'))));
+back+=wire('M'+xx+' 126L'+xx+' 174',colors[i],i*.22);
+if(all||!i)back+=wire('M'+xx+' 174V257',G,.36+i*.2);
+note+=group('Core',T(xx,402,i?'成员 '+i:all?'Core 0':'Core 0  ·  根核',i?D:F,17,600));
+if(all||!i)note+=group('Output',each(4,j=>R(xx-44+23*j,418,20,12,colors[j],'none',1)));
+}
+back+=wire('M629 174H131',G)+(all?wire('M131 180H629',G,.3):'');
+note+=T(380,468,all?'每行 2304 个特征  ·  仅画 4 个代表成员':'80 × 64 列 = 5120 列  ·  仅画 4 个代表成员',D,17);
+}
+v.field=[412.04,211,mode===1&&!u?.89:6,+(mode===1&&!u)];
+v.base=[x,plateY,plateZ,focused?0:1];
+v.layerA=[x,plateY+(stack?76:0),plateZ,+stack];v.layerB=[x,plateY+(stack?152:0),plateZ,+stack];
+for(let i=0;i<3;i++)v['neighbor'+i]=mode===5?[x+(i+1)*166,y,z,1]:[x+(i+1)*490*z,y+190*z,z,0];
+for(let i=0;i<4;i++){
+let X=x+((i%2)-(i>>1))*gap*z,Y=y+((i%2)+(i>>1))*gap*.49*z,Z=z,alpha=1;
+if(mode===2&&!stack){X+=[-40,0,0,40][i]}
+if(line){if(mode===3){X=137+i*162;Y=i===slot?64:74;alpha=i===slot?1:.76}}
+if(focused){X=x+(i-slot)*420;Y=y;alpha=+(i===slot)}
+v['pe'+i]=[X,Y,Z,alpha]
+}
+return {v,note,back,cells,extra}
+}
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let last={},raf=0,what='',motion=0,token=0;
+function updateView(){if(special())return;
+let mode=p,u=s;
+
+const {v,note,back,cells,extra}=arrangement(mode,u);
+let old=last,start=performance.now(),dur=what===''||still.matches?0:what===String(mode)?340:970;
+what=String(mode);cancelAnimationFrame(raf);
+let key=++token, nodes=Object.keys(v);
+const morph=nodes.some(id=>!old[id]||v[id].some((val,j)=>old[id][j]!==val));
+if(!morph)dur=0;
+for(let i=0;i<4;i++)el('pe'+i).style.transition='none';
+const place=()=>{const slot=mode===3?u:chosen;
+world.querySelectorAll('.reflection').forEach(node=>node.remove());
+el('under').innerHTML=back;el('notes').innerHTML=note;el('tiles').innerHTML=cells;
+for(let i=0;i<4;i++){let pe=el('pe'+i);el('fx'+i).innerHTML=extra[i];
+if(mode===4&&i===chosen){
+el('fx'+i).innerHTML+=part('Vector',each(6,j=>iso(73-11*j,19+5.39*j,35,8,1,j%2?'#b895ee':'#d7c1ff','#8677a0','#6c5788')))+part('Scalar',each(4,j=>iso(-74+j*7,30+3.43*j,4,16,1,'#989898','#888','#999')))}
+let label=pe.querySelector('text');label.setAttribute('font-size','21');
+label.style.display=mode===5||mode===1&&!u||mode===1&&u||mode!==3&&i===0?'none':'';
+if(i===0&&[0,2].includes(mode)){
+ label.style.display=''; label.setAttribute('font-size','15');label.setAttribute('transform','translate(-18 -4) skewY(26)');
+}else label.setAttribute('transform',i===1&&mode!==3?'translate(39 120) skewY(-26)':'translate(-98 91) skewY(26)');
+pe.classList.toggle('lit',mode===1&&!u||i===slot);
+if(i===slot&&[0,1].includes(mode)&&!(mode===1&&!u)){
+ pe.insertAdjacentHTML('afterbegin','<g class="reflection" pointer-events="none" fill="none" stroke="url(#spectrum)"><path d="M-114 116L0 172L114 116" stroke-width="17" filter="url(#footLight)"/><path d="M-114 116L0 172L114 116" stroke-width="4"/></g>')
+}
+pe.dataset.k=mode===3?'@'+i:mode===1&&u===0&&p===1?'@1':'PE';pe.setAttribute('aria-label','PE '+i);pe.setAttribute('role','button');pe.tabIndex=0}
+for(let id of ['notes','under','tiles','fx0','fx1','fx2','fx3'])el(id).setAttribute('class',dur?'enter':'');
+};
+if(dur){for(let id of ['notes','under','tiles','fx0','fx1','fx2','fx3'])el(id).innerHTML=''}
+function tick(now){
+if(key!==token)return;
+let q=dur?Math.max(0,Math.min(1,(now-start)/dur)):1,e=q*q*q*(q*(q*6-15)+10),next={};
+for(let id of nodes){
+let to=v[id],a=old[id]||to,[x,y,z,opacity]=next[id]=to.map((b,i)=>a[i]+(b-a[i])*e);
+if(q===1){[x,y,z,opacity]=next[id]=to}
+if(id==='field'&&q<1&&(a[3]||to[3])){
+let base=old.pe0||v.pe0,core=v.pe0;
+x=base[0]+(core[0]-base[0])*e;y=base[1]+(core[1]-base[1])*e;z=(base[2]+(core[2]-base[2])*e)/.128;
+opacity=Math.max(0,1-(z-1)/3.2);
+}
+let node=el(id);
+node.setAttribute('transform','translate('+x+' '+y+') scale('+z+')');node.setAttribute('opacity',opacity);node.style.visibility=opacity<.005?'hidden':'visible';node.style.pointerEvents=opacity<.02?'none':'';
+}
+last=next;
+if(q<1)raf=requestAnimationFrame(tick);else {place();motion=0}
+}
+motion=1;tick(start)
+}
+let timer=0,playing=false;
+const routes=[[0,0],[8,0],[1,0],[1,1],[3,0],[2,0],[2,1],...Array.from({length:18},(_,j)=>[4,j]),[5,0],[5,1],[6,0],[6,1],[6,2],...[0,1,2,3,4,5,6].map(i=>[7,i])];
+function stop(){playing=false;clearTimeout(timer);el('play').textContent='▷ 连播';el('play').setAttribute('aria-pressed','false')}
+function schedule(){
+clearTimeout(timer);
+if(!playing)return;
+let i=routes.findIndex(([a,b])=>order.indexOf(a)>order.indexOf(p)||a===p&&b>s);
+if(i<0){stop();return}
+timer=setTimeout(()=>{if(!playing)return;let a=routes[i];if(p!==a[0]){fit();$('main').scrollTop=0}p=a[0];s=p===3?chosen:a[1];render();schedule()},p===7?3400:p===4?(s===0||s===17?5200:950):p===3&&s?2300:p===6&&s?3200:7600)
+}
+function play(){
+if(playing)return stop();
+playing=true;el('play').textContent='Ⅱ 暂停';el('play').setAttribute('aria-pressed','true');
+if(p===7&&s===6){s=0;fit();render()}else if(!p){p=8;s=0;fit();render()}
+schedule()
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#play'))stop()},true);
+document.addEventListener('keydown',e=>{if(e.key!==' ')stop()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+function hotKey(e){if(e.key===' '&&!e.repeat&&!e.target.closest('input,select,button,summary')&&!dict.open&&!popup.open){e.preventDefault();play()}}
+document.addEventListener('keydown',hotKey);
+function info(){pop('读图指南','<p>点击「连播」自动推进镜头，空格键暂停或继续。左右键依次查看本节状态和相邻章节。选中 PE 后，按右箭头查看共享存储，或点「放大」直接进入计算。放大后拖动画布，点「适配」复位。</p><p>一个深灰底座代表一个核内共享的 SRAM。紫色侧面标记正在追踪的 PE。点选顶面的三个区域可查看 Cube、Vector 和 Scalar 的分工。</p><p>数据分片页用银灰表示共用输入，淡紫表示权重，浅蓝表示输出。沿线的亮点表示数据传递方向。同步页的颜色随执行状态变化。</p><p>依据 WSE-SRAM.zip 内的 DSv4.1 FFN 部署与内核源码。空间位置与连线表示逻辑关系。等待时间由滑块设定，未采集硬件计时。</p>')}
+const pages=[
+['封面','WSE   /   FIELD GUIDE',null,[],'芯片里的<br><em>中央厨房</em>','把一块芯片想成中央厨房，计算核心是工作站，处理单元是厨师，片上存储是备菜台。','480 位厨师一起开工，怎样分菜、取料、出餐？跟着其中一位，看看芯片怎样完成一次计算。遇到陌生词，点图查词，或用右上角的连播跟随镜头。','',''],
+['计算资源','01   /   COMPUTE',null,['120 核全景','放大 Core 0'],'一个 Core 里的四个 PE 如何分工？','计算核心（Core）是一组计算与存储资源。处理单元（PE）在其中执行具体任务。模型中的前馈网络（FFN）负责把每行输入变成一组新特征。本例使用 120 个 Core，每个 Core 有 4 个 PE，一共 480 个。','最后一步把特征组合成输出，叫作输出投影。在这一步，前 80 个核依次处理三个路由专家，后 40 个核处理共享专家。我们跟着第一个路由专家，放大逻辑核 0。','把模型里负责不同计算的子网络叫作专家。就像不同菜品组可以轮流使用同一批工作站，每个工作站里有四位厨师。','ffn/kernel.cpp · 303–326 行，ffn/_down.py · DOWN_GROUPS。阵列按分工分区绘制，真实物理位置由 owners 表决定。'],
+['共享存储','02   /   MEMORY',null,['共享访问','容量对比'],'四个 PE 怎样读到同一份输入？','静态随机存取存储器（SRAM）用来保存正在处理的数据。本例中，四个 PE 从同一个 Core 的存储基地址出发，加上相同的偏移量，就能找到同一块输入 H。','每轮四个 PE 都读取这份输入，再读取各自的权重。权重是一组决定怎样组合输入的数，就像每道菜有自己的配方。源码能说明它们读了什么，硬件是否合并读取请求还要看存储控制器。','四位厨师看同一张配料表，各自再取自己的配方。配料表放在哪个架子上，不影响它可以被四个人共用。','include/wse/sram.h · local_sram_base，tools/binding.py · local_buffer，ffn/kernel.cpp · 191–209 行。'],
+['数据分片','03   /   SHARDING',null,['PE 0','PE 1','PE 2','PE 3'],'5120 列输出怎样分到一个 PE？','张量（Tensor）是按维度排列的数据。取 8 行为例，第一个路由专家要生成 8 × 5120 个数。80 个核按列分工，每核得到 64 列，这份任务叫分片（Shard）。','逻辑核 0 负责第 0–63 列，核内四个 PE 每人负责 16 列。切换 PE，观察负责的列如何变化。','工作站收到 64 份餐，四位厨师各做 16 份。大家都看同一张订单，但每人只往自己负责的盘子里装菜。','ffn/_down.py · DOWN_GROUPS、DOWN_WIDTHS，ffn/kernel.cpp · 193–220 行。这里固定专家 0、第一组 8 行，用零起始列号。'],
+['分块计算','04   /   TILING',null,Array.from({length:18},(_,i)=>i+1),'为什么算 16 列要做 18 轮？','现在跟着 PE 0。每个结果都要把 2304 对输入和权重相乘再相加。程序沿这个方向（K）每轮取 128 项，所以总共需要 2304 ÷ 128 = 18 轮。','每轮把一块输入和一块权重从 SRAM 读入 PE，这种计算小块叫 Tile。每轮都更新同一组 8 × 16 个结果。累加器用 32 位浮点数（FP32）保留部分和，最后才转为 16 位（BF16）写回。','厨师分 18 批往同一锅里加料。锅里的汤一直保留着，最后才盛到盘子里。','ffn/kernel.cpp · project_tile，第 190–222 行。Cube 表面格子只示意矩阵运算，图中略去量化缩放因子，128 是每轮 K 的长度。'],
+['核间通信','05   /   COMMUNICATION',null,['计算前','计算后'],'数据拼齐之后，谁拿到结果？','输出投影开始前，多个生产核各有一部分中间结果 H。参与收集的每个成员都要拿到拼好的 H，才能用自己的权重计算输出列。这种效果叫全收集（AllGather）。','输出投影完成后，各核把自己的输出列交给指定的根核拼起来。点击「计算后」对比接收者的数量。','开工前，每个工作站都要拿到整张配料表。出餐时，所有餐盘只需送到一个总装盘台。','ffn/kernel.cpp · gather_hidden 与 publish_rows，ffn/README.md。两处都调用 gather_rows，目标参数分别为 −1 和 0。仅画四个代表成员，连线表示逻辑交换。'],
+['同步等待','06   /   SYNCHRONIZATION',null,['计算中','等待中','一起继续'],'为什么先做完的 PE 还在等？','通信负责交付数据，同步负责协调进度。屏障（Barrier）规定，所有参与者都到达后，大家才能继续。图中 PE 2 最晚到，其他三个 PE 先完成的时间就变成了等待。','这个 FFN 的阶段屏障覆盖全部 480 个 PE。源码能告诉我们谁要等谁。要判断哪一个 PE 实际拖慢了进度，还需要每个参与者的到达时间。','主厨要求全组备好料再开火。有人提前切完菜，也得等最后一位厨师就绪。','ffn/kernel.cpp · phase_sync 与 ffn_entry。时间线采用自设的相对时间。'],
+['全程回顾','07   /   RECAP',null,[0,1,2,3,4,5,6],'从一份输入到完整输出','','','','ffn/README.md、ffn/kernel.cpp、ffn/_down.py。点击图中任一行可切换步骤。']
+];
+const order=[0,8,1,3,2,4,5,6,7],colors=[G,W,O,blue];
+let finish=85;
+const box=(x,y,w,h,c,r=3)=>R(x,y,w,h,c,"none",r);
+const fade=(a,v)=>'<g opacity="'+a+'">'+v+'</g>';
+const cols=()=>16*chosen+"–"+(16*chosen+15);
+function overview(step){
+ const source=['#e0e1e4','#aaacb5','#757881','#51545e'];
+ const row=(i,t,label,shape)=>group(p===7?"@"+i:"#"+[5,5,2,3,4,4,5][i],
+ fade(step<0||step===i?1:.57,box(30,10+68*i,698,55,step===i?"#202127":"transparent",10)+T(58,45+68*i,"0"+(i+1),D,15)+T(92,45+68*i,t,F,18,600,"start")+shape+T(707,45+68*i,label,F,17,550,"end")));
+ const segments=(i,n,c,h=20,gap=4)=>each(n,j=>box(252+j*(250+gap)/n,38+68*i-h/2,(250+gap)/n-gap,h,c(j),Math.min(3,gap/2)));
+ const active=j=>j===chosen?iris:'#393b43';
+ const round=step===4?10:18;
+ return ["输入分片","AllGather","共享 H","分配输出列","沿 K 累加","写回 BF16","Gather"].map((t,i)=>row(i,t,["多个生产核","每核 8 × 2304","4 个 PE 读取","PE "+chosen+" · "+cols(),"18 轮 × 128 项","每核 4 × 16 列","80 核 → 8 × 5120"][i],
+ [segments(0,4,j=>source[j],20,10),
+ each(4,j=>each(4,k=>box(252+j*65+k*14,96,13,20,source[k],1))),
+ box(252,156,250,5,silver)+each(4,j=>T(279+j*65,188,"↓ PE "+j,j===chosen?iris:D,15)),
+ segments(3,4,active,21,10),
+ segments(4,18,j=>j===round-1?iris:j<round?"#888995":"#33353e",18,3),
+ segments(5,4,j=>j===chosen?ice:"#393b43",21,10),
+ segments(6,80,j=>j===0?ice:"#60636c",18,1)][i])).join("")
+}
+function tiling(){
+ let n=s+1;
+ const shade=(i,c)=>i===s?c:i<s?(c===G?"#597c38":"#736395"):"#303133";
+ return T(380,35,"PE "+chosen+"    /    第 "+n+" 轮    ·    K = "+s*128+"–"+(128*n-1),F,23,620)
+ +group("Activation",T(174,111,"H    8 × 2304",G,19,600)+each(18,i=>each(8,j=>box(31+16*i,132+j*12,14,10,shade(i,G),1)))+T(174,262,"取 8 × 128",G))
+ +T(357,188,"×",F,30)
+ +group("Weight",T(451,78,"W   2304 × 16",W,18,600)+each(18,i=>box(395,93+i*10,112,8,shade(i,W),1))+T(451,303,"取 128 × 16",W))
+ +T(546,187,"→",F,24)
+ +group("Accumulator",T(653,112,"累加   8 × 16",mint,18,600)+each(8,j=>each(16,i=>box(581+i*9,145+j*9,7,7,mint,1)))+T(652,257,"列 "+cols(),mint,18))
+ +each(18,i=>box(65+35*i,356,31,10,i<n?mint:"#303333"))
+ +T(380,407,"每个结果已累加 "+128*n+" / 2304 项",mint,23,600)
+ +T(380,451,n===18?"转为 BF16    →    写回第 "+cols()+" 列    ·    256 B":"保留 128 个 FP32 部分和，下一轮继续累加",D,18)
+}
+function capacity(){
+ return T(380,38,"同一块 H    ·    8 × 128 × 1 B",G,23,600)+each(2,i=>{
+ let y=95+i*195;
+ return T(120,y+48,i?"共享保存":"独立保存",F,20,600)+T(120,y+83,i?"1 KiB":"4 KiB",i?G:D,26,600)+each(4,j=>{
+ let x=268+123*j;
+ return T(x,y,"PE "+j,F,17)+wire("M"+(i?452:x)+" "+(y+68)+" L"+x+" "+(y+14),G)+(!i||j===0?group("Activation",box((i?452:x)-50,y+68,100,48,G)+T(i?452:x,y+99,"H","#121212",18,700)):"")
+ })})+T(380,468,"仅比较 FP8 输入占用，未计缩放因子",D,17)
+}
+function timing(){
+ const ends=[40,65,finish,50],last=Math.max(...ends),work=155+finish;
+ const t=[30,last,last][s];
+ return T(380,40,"计算",G,19)+T(464,40,"等待",O,19)+T(562,40,"下一段",blue,19)+T(107,40,"相对时间",D,17)
+ +each(4,i=>{
+ let y=96+i*66,b=ends[i];
+ return T(84,y+6,"PE "+i,i===2?F:D,20,600)+box(147,y-15,480,30,"#262828")+box(147,y-15,4*Math.min(t,b),30,G)+box(147+4*b,y-15,4*Math.max(t-b,0),30,O)+(s===2?box(147+4*last,y-15,76,30,blue):"")+T(687,y+6,"等 "+Math.max(t-b,0),O,17)
+ })+group("Barrier",path("M"+(147+4*last)+" 68v260",false,F)+T(147+4*last,350,"屏障 "+last,F,17))
+ +each(3,i=>T(150+230*i,402,["阶段用时","总等待时间","计算利用率"][i],D,17)+T(150+230*i,447,[last,4*last-work,(25*work/last).toFixed(1)+"%"][i],i===1?O:G,29,640))
+ +T(380,482,"下方统计覆盖完整阶段，仅计这 4 个 PE",D,15)
+}
+function reduceExample(){
+ return T(380,59,"Reduce    /    对同一位置求和",F,24,600)+each(4,i=>{
+ let x=113+i*178;
+ return box(x-54,125,108,60,colors[i])+T(x,163,[2,5,4,7][i],"#111",24,650)+wire("M"+x+" 185L380 306",colors[i])
+ })+box(323,303,114,63,mint)+T(380,345,"18","#111",27,650)+T(380,430,"假设 4 个核分别计算同一结果的一部分",D)
+}
+
+pages.push(['全局任务','01   /   OVERVIEW',null,[],'8 行输入怎样变成 5120 列输出？','跟着第一个路由专家看一次输出投影。每行输入有 2304 个特征。用它和权重矩阵相乘，就得到每行 5120 个结果。','点图中各行可查看细节。先把输入拼齐，再让 80 个核分头计算。每个核的 4 个 PE 共享输入，各写 16 列。这里选择启用输出发布的路径，最后由 Core 0 拼齐结果。','每个工作站拿到完整订单，分头做好各自的菜。最后按桌号把菜摆齐。','ffn/kernel.cpp · ffn_entry、project_tile、publish_rows。图中用四档灰度区分代表性输入片段。']);
+pages[2][3]=['共享访问','容量对比'];
+pages[5][3].push('对照 Reduce');
+pages[6][3]=['计算中','等待中','一起继续'];
+pages[7][0]='全链路回放';
+for(let i=2;i<8;i++)pages[i][1]='0'+(i===3?3:i===2?4:i+1)+pages[i][1].slice(2);
+pages[0][6]='这次 DSv4.1 前馈网络（FFN）部署安排了 120 个工作站，每站 4 位厨师。跟着其中一位，看他怎样做完自己负责的 16 列。';
+pages[5][6]='蓝、紫、橙、绿分别追踪不同来源的片段。本例有些成员只接收、不贡献输入。看下方每个核拿到的内容，再切换到「计算后」比较接收者。';
+pages[4][6]='绿色竖条取出 H 的 128 列，紫色横条取出 W 对应的 128 行。两块相乘，更新右侧同一组 128 个数。前 17 轮保留 FP32 部分和，第 18 轮结束才转为 BF16。';
+pages[4][8]+='本例 H 为 FP8，W 为打包的 FP4。格子表示分块和位置，亮度区分已读、当前与未读。';
+const diagram=document.createElementNS('http://www.w3.org/2000/svg','g');
+world.append(diagram);
+function special(){
+ let custom=p===8||p===7||p===4||p===6||p===2&&s===1||p===5&&s===2;
+ for(const g of world.children)if(g!==diagram&&g.tagName!=='defs')g.style.display=custom?'none':'';
+ diagram.innerHTML=!custom?'':p===8?overview(-1):p===7?overview(s):p===4?tiling():p===6?timing():p===2?capacity():reduceExample();
+ if(custom){cancelAnimationFrame(raf);motion=0;last={};what=''}
+ return custom
+}
+function contextText(){
+ if(p===1)return '<details><summary>对比路由专家与共享专家</summary><table><tr><th>每个专家</th><th>路由</th><th>共享</th></tr>'+[['核数',80,40],['列 / 核',64,128],['列 / PE',16,32],['权重','FP4','FP8'],['输出列',5120,5120]].map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table><p>三个路由专家依次使用同一组 80 个核。共享专家用另外 40 个核，每核负责两倍的列。</p></details>';
+ if(p===2)return '<details><summary>扩展阅读 · SRAM 有几层？</summary><p>程序能确认本核基地址和偏移量，无法确定物理层数。即使假设有三层，也需要地址映射和访问路径才能判断数据是否逐层搬运。</p></details>';
+ if(p===6)return '<details><summary>怎样计算利用率？</summary><p>设四个 PE 同时开工，分别计算 40、65、可调值和 50 个时间单位，其余参与者已就绪。阶段用时取最大值。计算利用率等于四段计算时间之和除以阶段用时的 4 倍。总等待时间按四人分别累加。</p></details>';
+ return ''
+}
+
+const recap=['输入 H 分散在不同生产核中，每个核只贡献自己负责的有效部分。','参与收集的核获得完整的 H 和缩放因子。接下来它们可以分别计算不同的输出列。','本核四个 PE 读取相同的 H 分块，并按各自列号找到对应的权重。','本例固定逻辑核 0 的 PE 0。它只生成第 0–15 列，其余列交给同核的另外三位伙伴。','每轮沿 K 处理 128 项，连续 18 轮把结果累加在同一个 8 × 16 的局部块中。','最终结果从 FP32 转为 BF16。PE 0 把 8 × 16 个数写回自己的列区间，另外三个 PE 也各有自己的写入位置。','第一个路由专家的 80 个核各产出 64 列，根核按顺序拼齐 5120 列。每列的求和已在各 PE 本地完成。'];
+function change(i){s=i;render()}
+function jump(i,last=false){p=i;s=p===3?chosen:(last?Math.max(0,pages[p][3].length-1):0);fit();$('main').scrollTop=0;render()}
+function move(d){
+ if(p!==3&&s+d>=0&&s+d<pages[p][3].length)return change(s+d);
+ let dest=order[order.indexOf(p)+d];if(dest!==undefined)jump(dest,d<0)
+}
+function render(){
+let [nav,k,fig,opts,title,a,b,c,src]=pages[p];el('kicker').textContent=k;if(p===3)chosen=s;updateView();
+
+if(p===1&&!s){title='120 个核怎样分工？'}
+if(p===1&&s){title='放大一个 Core，里面有什么？';a='逻辑核 0 里有四个处理单元（PE）。四人可以同时处理各自的部分。下方深灰色的底座表示同一个核内共享的存储空间。';b='点选彩色组件查看分工。顶面最大的区域是 Cube，负责矩阵运算。右侧的 Vector 并行处理多个数，前侧的 Scalar 负责控制。';c='四位厨师各有自己的锅和加工工具，共用一张备菜台。接下来，抬起计算单元看看台面上放了什么。'}
+if(p===6){
+ title='一个 PE 慢下来，大家要等多久？';
+ a='阶段屏障要求全部 480 个 PE 到齐才能继续。这里看其中 4 个，假定其他人已就绪。绿色表示计算，橙色表示等待，蓝色表示进入下一段。';
+ b='拖动 PE 2 的完成时间，观察总等待和利用率。把它从 85 降到 65，再降到 50。后一次提速能让整组更早出发吗？图中使用自设时间单位。';
+}
+if(p===2&&s){title='共用一份 H 能省多少空间？';a='一轮读取 8 × 128 个 FP8 数，每个占 1 字节。一份 H 占 1024 字节，也就是 1 KiB。';b='假设每个 PE 单独保存输入，一共要 4 KiB。共享同一块地址只需 1 KiB，少占 3 KiB。四个 PE 仍分别发起读取，实际流量取决于硬件如何处理请求。';c='四位厨师共用一张配料表，能省下三份打印纸。每个人仍得看一遍。'}
+if(p===4)a=a.replace("PE 0","PE "+chosen);if(p===3)b='当前高亮 PE '+s+'，它读取共享输入 H，只取权重中对应的 16 列，写入第 '+s*16+'–'+(s*16+15)+' 列。点选上方任意一个 PE，看银灰色输入保持原位，淡紫色权重和浅蓝色输出随选择移动。';
+if(p===5&&s===1){title='80 份输出如何拼成一份？';a='每个核都已经把本地 64 列的全部计算做完。启用输出发布时，第一个路由专家指定逻辑核 0 接收这 80 份结果，按列依次拼成 5120 列。';b='这样的收集叫 Gather。不同核负责不同的列，所以只需拼接，无须把各核的结果相加。';}
+if(p===7){title=['输入分散在哪些核上？','收齐每一份输入','共用一张备菜台','各自负责 16 列','保留每轮的部分和','写回自己的输出','80 份结果拼回一张表'][s];a=s===0?'多个生产核各自持有 H 的一部分。接下来，参与第一个路由专家输出投影的 80 个核都需要完整的输入。':recap[s];if(s===3)a='逻辑核 0 的 PE '+chosen+' 负责第 '+(chosen*16)+'–'+(chosen*16+15)+' 列。其余 48 列由同核的三个伙伴完成。';if(s===5)a='每个 PE 把自己的 8 × 16 个结果转为 BF16，写回约定的位置。同核的四份结果正好组成 64 列。';b='第 '+(s+1)+' / 7 步　·　'+['逻辑编号决定分工，图中位置仅作示意。','完整输入会送到每个需要它的工作站。','同一片输入可以由四个 PE 分别读取。','四份权重对应四段不同的输出列。','图中高亮前 10 轮，剩余 8 轮仍会更新同一组结果。','每个结果占 2 字节。8 行乘 16 列，共写回 256 字节。','各核负责不同的列，收齐后按顺序拼接即可。'][s]}
+if(p===5&&s===2){title='什么时候才需要相加？';a='本例按输出列 N 分工。每个核已经算完自己那几列，Gather 只要按列拼接。';b='换一种分法，假设四个核各算同一个结果的部分和，分别得到 2、5、4、7。沿 K 分工需要把这些数相加，Reduce 求和得到 18。本例的 18 轮累加在 PE 内完成。';c='四盘不同的菜直接摆上桌。同一锅汤分头煮出的四份汤底则要合在一起。'}
+if(p===7&&s===6)b='启用输出发布时，Core 0 收齐 80 份结果。沿 K 切开的部分和要相加，分给各核的不同列只需拼接。';
+const trail=p&&p!==8&&p!==7?'<div class="trail">'+[[8,'全局'],[5,'收齐 H'],[2,'共享'],[3,'分列'],[4,'累加'],[6,'同步'],[5,'拼合']].map(([id,t],i)=>'<button class="'+(id===p&&(p!==5||i===(s?6:1))?'on':'')+'" onclick="jump('+id+');'+(i===6?'change(1)':'')+'">'+t+'</button>').join('')+'</div>':'';
+el('article').innerHTML='<div>'+trail+'<span class="label">'+(p?'WSE  /  '+nav:'01   ·   芯片计算入门')+'</span><'+(p?'h2':'h1')+'>'+title+'</'+(p?'h2':'h1')+'><p>'+a+'</p><p>'+b+'</p>'+(c?'<aside><small>中央厨房</small>'+c+'</aside>':'')+(!p?'<button class="start" onclick="jump(8)">开始阅读　→</button><br><small>8 节图解　·　'+words.length+' 个术语　·　约 8 分钟</small>':'')+(p===7&&s===6?'<div id="quiz"><b>试一试，四个 PE 都读 H，为什么不互相覆盖？</b><br><button onclick="answer(false)">轮流访问 SRAM</button><button onclick="answer(true)">写入不同的列</button><div id="reply" aria-live="polite"></div></div>':'')+contextText()+(src?'<details><summary>查看源码依据</summary><p>'+src+'</p><code>WSE-SRAM.zip / repo /<br>models/dsv41/operators/ffn/</code></details>':'')+'</div>';
+el('article').scrollTop=0;
+let buttons=opts.map((v,i)=>'<button class="'+(i==s?'on':'')+'" onclick="change('+i+')">'+v+'</button>').join('');
+if(p===8)buttons='<small>点选任一行，进入对应章节</small>';
+if(p===6)buttons+='<small>PE 2</small><input type="range" min="35" max="100" value="'+finish+'" aria-label="PE 2 完成时间" oninput="finish=+this.value;this.nextSibling.value=finish;updateView()"><output>'+finish+'</output>';
+if(p===3)buttons+='<button class="go" onclick="jump(4)">放大 →</button>';
+if(p===4)buttons='<button onclick="change(0)">首轮</button><input style="max-width:210px;accent-color:#b1ef6b" type="range" aria-label="计算轮次" min="1" max="18" value="'+(s+1)+'" oninput="s=this.value-1;updateView()" ><button onclick="change(17)">末轮</button>';
+if(p===7)buttons=['分工','收集','共享','分片','累加','写回','拼合'].map((v,i)=>'<button class="'+(i===s?'on':'')+'" onclick="change('+i+')">'+v+'</button>').join('');
+el('states').innerHTML=buttons||'<small>点击组件查看释义　·　按 → 开始阅读</small>';
+$('nav').innerHTML=order.map(i=>'<button class="'+(p===i?'now':'')+'" onclick="jump('+i+')">'+pages[i][0]+'</button>').join('');
+let now=$('.now');$('nav').scrollLeft=now.offsetLeft-$('nav').offsetLeft-$('nav').clientWidth/2+now.clientWidth/2;el('page').textContent='0'+(order.indexOf(p)+1)+' / 09';el('prev').disabled=!p&&!s;el('next').textContent=p===7&&s===6?'↺':'→';el('next').onclick=()=>p===7&&s===6?jump(0):move(1);$('.bar').style.width=(order.indexOf(p)+1)/9*100+'%';
+}
+function answer(ok){el('reply').textContent=ok?'答对了。读的是同一片输入，写的是各自的输出列。':'再想想，轮流写同一个位置也会覆盖。看看每位厨师的餐盘编号。'}
+document.onkeydown=e=>{if(dict.open||popup.open||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}};render();
+</script></html>
