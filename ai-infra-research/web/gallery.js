@@ -90,6 +90,10 @@
     return frame(arts[a.id]||arts['hardware-native-systems']);
   }
   function renderCard(a) {
+    if(a.locked)return `<article class="card-demo report-card locked-card" aria-disabled="true">
+      <div class="card-demo-header"><h3 class="card-demo-title">${esc(a.title)}</h3><span class="card-kind">${esc(a.form)}</span></div>
+      <div class="card-visual-link"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div>
+      <div class="card-demo-footer card-footer"><span class="card-source">已锁定</span></div></article>`;
     const source=`${a.author} · ${a.sources[0].url?'官网':C.projects[a.sources[0].repository]}`;
     const href=a.type==='method'&&!/^https?:\/\//i.test(a.sources[0].url||'')?detailHref(a):C.sourceHref(a,config);
     const entries=a.entries||[];
@@ -109,6 +113,7 @@
   }
   function renderDetail() {
     const a=assets.find(a=>a.id===state.asset);
+    if(a?.locked){$('detailView').innerHTML='<a class="skill-back" href="patterns.html">← Pattern 库</a>'+renderCard(a);return;}
     if(a?.type==='method'){
       document.title=a.title+' · AI Infra Skill';
       const readme=config.skillReadmes?.[a.id]||`<h1 id="detailTitle">${esc(a.title)}</h1><p>${esc(a.summary)}</p>`;

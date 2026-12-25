@@ -147,7 +147,8 @@ a { color: inherit; text-decoration: none; }
   transition: transform var(--duration-base) var(--easing-out), background var(--duration-fast) var(--easing-default);
 }
 
-.report-card:hover { transform: translateY(-2px); background: var(--surface-1); box-shadow: var(--shadow-md); }
+.report-card.locked-card {cursor:default;color:var(--foreground-secondary)}
+.report-card:not(.locked-card):hover { transform: translateY(-2px); background: var(--surface-1); box-shadow: var(--shadow-md); }
 .report-card:focus-within { box-shadow: 0 0 0 3px var(--focus-ring); }
 
 .report-card .card-demo-header {
