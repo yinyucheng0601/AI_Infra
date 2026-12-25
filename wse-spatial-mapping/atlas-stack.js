@@ -8,6 +8,7 @@ const atlasStack=(()=>{
  const names=()=>['Supernode ('+state.hwScale+')','S'+state.hwServer,'Chip #'+state.hwChip,state.hwCore,'PE'+state.hwPe]
  const note=()=>names().slice(1).join(' / ')
  let detail=true,active='core',focused='',operand=0
+ let drill=false,current='supernode'
  const handlers=new WeakMap()
  const cache=new Map()
  function interactive(node,label,tip,fn){
@@ -510,8 +511,9 @@ const atlasStack=(()=>{
      cell.setAttribute('tabindex',on?0:-1)
     }
    }
-  }else if(id==='core'){
+  }else if(id==='core'||id==='pe'){
    coreStack(g,P,operands)
+   if(id==='pe')g.replaceChildren(g.querySelector('[data-pe][aria-pressed=true]'))
   }
   // Keep object labels and use the host's stage headers.
   for(const n of g.querySelectorAll('text[font-size="19"],text[font-size="21"]')){
@@ -544,7 +546,35 @@ const atlasStack=(()=>{
   const width=box.width*k,height=box.height*k
   right.focus({x:p.x-width/2,y:p.y-height/2,width,height},id==='pe'?.72:.91)
  }
+ function enter(id,node){
+  stopSpatial();hide()
+  const back=levels.indexOf(id)<levels.indexOf(current)
+  if(!node&&!back&&id!==current){
+   const selected={supernode:'data-server',server:'data-chip',chip:'data-core',core:'data-pe'}
+   node=right.world.querySelector('['+selected[current]+'][aria-pressed=true]')
+  }
+  const box=(node||right.world).getBoundingClientRect()
+  const source={x:box.x+box.width/2,y:box.y+box.height/2,width:box.width,back}
+  current=active=id
+  spatialUpdate()
+  right.focus(undefined,1,node||back?source:null)
+ }
+ function up(){
+  if(!drill||current==='supernode')return false
+  enter(levels[levels.indexOf(current)-1])
+  return true
+ }
+ function switchLayout(next){
+  if(next===drill)return
+  stopSpatial();hide()
+  drill=next;focused='';detail=true
+  active=drill?current:'core'
+  spatialUpdate()
+  right.focus()
+ }
  function zoom(id){
+  if(drill)return enter(id)
+
   stopSpatial();hide()
   active=id
   const expand=id==='core'||id==='pe'||(detail&&id!=='chip')
@@ -561,7 +591,7 @@ const atlasStack=(()=>{
  }
  function home(){
   focused=''
-  active=detail?'core':'chip'
+  active=drill?current:detail?'core':'chip'
   updateCrumbs()
  }
  function updateCrumbs(){
@@ -575,15 +605,35 @@ const atlasStack=(()=>{
     nav.append(b)
    })
   }
+  for(const b of document.querySelectorAll('#hardware-view button')){
+   const next=b.dataset.layout==='drill'
+   b.setAttribute('aria-pressed',next===drill)
+   b.onclick=()=>switchLayout(next)
+  }
   const path=names()
   nav.querySelectorAll('button').forEach((b,i)=>{
    b.textContent=path[i]
    b.setAttribute('aria-pressed',b.dataset.level===active)
-   const action=!detail&&b.dataset.level==='core'?'展开核内结构':
+   const action=drill?'查看 '+titles[i+1]:!detail&&b.dataset.level==='core'?'展开核内结构':
     detail&&b.dataset.level==='chip'?'收起核内结构':
     focused===b.dataset.level?'返回总览':'聚焦 '+titles[i+1]
    b.dataset.tip=action+' · '+path[i]
   })
+ }
+ function goldLinks(item){
+   // Copper needs attached SVG paths for port styles and gradient bounds.
+   if(!item.querySelector('[data-ep-copper-overlay]')){
+    LingquHardware.applyCopper(item.querySelector('.atlas-native'),'[data-incident=true]')
+    // Keep the shared port geometry and shade only the selected seven links.
+    for(const gradient of item.querySelectorAll('[data-ep-copper-defs] linearGradient'))
+     Array.from(gradient.children).forEach((stop,j)=>stop.setAttribute('stop-color',
+      [gold.light,gold.body,gold.glint,gold.body,gold.mid][j]||gold.body))
+    for(const link of item.querySelectorAll('[data-ep-copper-overlay]')){
+     link.firstElementChild.style.setProperty('stroke',gold.shadow,'important')
+     link.children[2].style.setProperty('stroke',gold.glint,'important')
+    }
+    item.querySelector('[data-ep-copper-defs] circle')?.setAttribute('fill',gold.light)
+   }
  }
  function draw(data,tensors){
   const items=[]
@@ -602,6 +652,15 @@ const atlasStack=(()=>{
   world.style.setProperty('--atlas-silver',silver.body)
   world.style.setProperty('--atlas-silver-dark',silver.shadow)
 
+  if(drill){
+   const item=svg('g',{'data-plane':current,'data-atlas-stage':current})
+   item.append(buildPlane(current,paint,data.tensors))
+   world.append(item)
+   if(current==='server')goldLinks(item)
+   if(right.view===0)appendVolumes(items,current,1,0,0)
+   showMaterial(items)
+   return
+  }
   // One vertical stack at every aspect ratio. Wide panes use the empty
   // side margins for labels rather than wrapping into a second column.
   const portrait=portraitStack()
@@ -616,19 +675,7 @@ const atlasStack=(()=>{
    if(i===0)item.innerHTML=tensors.body.replace('data-plane="tensor"','data-atlas-tensor=""')
    else item.append(buildPlane(id,paint,data.tensors))
    box.append(item);world.append(box)
-   // Copper needs attached SVG paths for port styles and gradient bounds.
-   if(id==='server'&&!item.querySelector('[data-ep-copper-overlay]')){
-    LingquHardware.applyCopper(item.querySelector('.atlas-native'),'[data-incident=true]')
-    // Keep the shared port geometry and shade only the selected seven links.
-    for(const gradient of item.querySelectorAll('[data-ep-copper-defs] linearGradient'))
-     Array.from(gradient.children).forEach((stop,j)=>stop.setAttribute('stop-color',
-      [gold.light,gold.body,gold.glint,gold.body,gold.mid][j]||gold.body))
-    for(const link of item.querySelectorAll('[data-ep-copper-overlay]')){
-     link.firstElementChild.style.setProperty('stroke',gold.shadow,'important')
-     link.children[2].style.setProperty('stroke',gold.glint,'important')
-    }
-    item.querySelector('[data-ep-copper-defs] circle')?.setAttribute('fill',gold.light)
-   }
+   if(id==='server')goldLinks(item)
    const b=item.getBBox(),[w,h]=limits[i]
    // Hidden panes report an empty SVG box until the next resize.
    const fit=b.width&&b.height?Math.min(w/b.width,h/b.height):1
@@ -701,8 +748,16 @@ const atlasStack=(()=>{
   handlers.get(hit)()
   const slot=n.closest('[data-slot]')
   if(slot)state.hwChip=Number(slot.dataset.slot)
+  if(drill){
+   if(key!=='cursor'&&active!==current){
+    enter(active,n.closest('[data-pe],[data-core]')||hit)
+    if(key)right.world.querySelector('[data-atlas-hit][tabindex="0"]')?.focus({preventScroll:true})
+    return true
+   }
+   active=current
+  }
   const id=hit.dataset.atlasHit
-  const openCore=active==='core'&&key!=='cursor'
+  const openCore=!drill&&active==='core'&&key!=='cursor'
   const refit=openCore&&(!detail||!!focused||!coreInView())
   if(openCore){detail=true;focused=''}
   spatialUpdate()
@@ -726,5 +781,12 @@ const atlasStack=(()=>{
   for(const [i,path] of [...right.world.querySelectorAll('[data-mapping]')].entries())
    path.animate([{strokeDashoffset:24},{strokeDashoffset:0}],{delay:i*100,duration:320})
  }
- return {draw,home,pick,note,pulse,key,operand:i=>{operand=i},reset(){focused='';updateCrumbs()}}
+ // Use the same compiled layer families while the graph is still unloaded.
+ const kinds=Array.from({length:40},(_,i)=>{
+  const {family}=layers.get('L'+i)
+  if(family.startsWith('SWA'))return 'SWA'
+  if(family.startsWith('C2S')||family==='C1KS')return 'Full'
+  return family==='C1S'?'Reindex':'Reuse'
+ })
+ return {kinds,draw,home,up,pick,note,pulse,key,operand:i=>{operand=i},reset(){focused='';updateCrumbs()}}
 })()

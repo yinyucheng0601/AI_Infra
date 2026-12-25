@@ -30,14 +30,14 @@ const fabric=(()=>{
  }
  function sync(){
   const show=device==='wse'&&!comparison&&!inspection
-  $('#mapping-kind').hidden=!show
+  $('#mapping-kind').hidden=!show||usingAtlas
   if(!show)open=false
   wafer.dataset.content=open?'fabric':'compute'
   $('#exchange').hidden=!open
   const compute=!open&&device==='wse'&&inspection!=='mesh'
   for(const id of ['#wse-controls','#depth','#playback'])$(id).hidden=!compute
   const atlasOn=usingAtlas&&!open
-  $('#hardware-path').hidden=!atlasOn
+  $('#hardware-nav').hidden=!atlasOn
   $('#depth-title').hidden=atlasOn
   $('#rank-choice').hidden=atlasOn
   $('#position-trigger').dataset.tip=atlasOn?'查看层、算子和张量分块':'查看层级、Rank 和 Block'

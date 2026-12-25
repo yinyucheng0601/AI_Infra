@@ -341,7 +341,7 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
  }
  function syncLayer(v,atlasLayer){
    const index=v.overview?atlasLayer:v.layer
-   if(document.body.dataset.ready&&index!==layer&&(v.overview||(v.step>0&&v.step<5)||v.step===5&&!v.open?.includes('v41/vision')))chooseLayer(index,false)
+   if(document.body.dataset.ready&&!graph.hasAttribute('aria-busy')&&index!==layer&&(v.overview||(v.step>0&&v.step<5)||v.step===5&&!v.open?.includes('v41/vision')))chooseLayer(index,false)
    else highlight()
  }
  architecture={kinds,stop(){pause();finish();stop()},locate,highlight:paint}

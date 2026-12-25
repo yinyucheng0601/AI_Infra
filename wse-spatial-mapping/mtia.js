@@ -2,19 +2,21 @@
 const mtiaFrame=document.querySelector('#mtia')
 let bridgePorts
 let device='wse', board, binding, projection
-const mtiaReady=new Promise((resolve,reject)=>{
+let mtiaReady
+function loadMTIA(){return mtiaReady??=new Promise((resolve,reject)=>{
  mtiaFrame.onload=()=>{
   const doc=mtiaFrame.contentDocument,script=doc.createElement('script')
   script.src=new URL('mtia-adapter.js?v=surface-1',location.href)
   script.onerror=reject
   script.onload=()=>{
    board=mtiaFrame.contentWindow.mtiaBoard
+   enableBoardCamera(right)
    resolve()
   }
   doc.body.append(script)
  }
  mtiaFrame.src='mtia-source.html'
-})
+})}
 function projectBoard(){
  if(!projection||mtiaFrame.hidden)return
  const camera=right.world.transform.baseVal.consolidate().matrix

@@ -1,12 +1,15 @@
-#hardware-path{
+#hardware-nav{
  left:50%;transform:translateX(-50%);top:var(--edge);border-radius:32px;
  background:#242426;max-width:calc(100% - 20px);overflow:auto;scrollbar-width:none;
- padding:4px 8px;gap:3px
+ padding:4px;gap:8px
 }
-#hardware-path button{height:31px;min-width:0;flex:none;color:#aaa;font-weight:580;padding:0 10px}
-#hardware-path button:hover{background:#363638;color:white}
-#hardware-path button[aria-pressed=true]{color:white;background:#444446}
-#hardware-path i{font:15px system-ui;color:#717174}
+#hardware-path,#hardware-view{display:flex;align-items:center;gap:2px}
+#hardware-view{background:#19191b;border-radius:32px}
+#hardware-nav #hardware-view button[aria-pressed=true]{background:#eee;color:#19191b}
+#hardware-nav button{height:31px;min-width:0;flex:none;color:#aaa;font-weight:580;padding:0 10px}
+#hardware-nav button:hover{background:#363638;color:white}
+#hardware-nav button[aria-pressed=true]{color:white;background:#444446}
+#hardware-nav i{font:15px system-ui;color:#717174}
 #wafer [data-atlas-hit]{cursor:pointer}
 #wafer [data-atlas-hit]:is(:hover,:focus-visible){filter:brightness(1.32);outline:none}
 #wafer [data-atlas-hit]:focus-visible text{text-decoration:underline}
@@ -17,21 +20,27 @@
 #wafer .atlas-label:focus-visible text{text-decoration:underline}
 #wafer .atlas-wire{pointer-events:none}
 @container (width < 1150px){
- #hardware-path{top:calc(var(--edge) + 60px)}
+ #hardware-nav{top:calc(var(--edge) + 60px)}
 }
 @container (width < 890px){
- #hardware-path{top:calc(var(--edge) + 58px);left:12px;transform:none}
- #hardware-path button{padding:0 7px}
- #wafer:has(#hardware-path:not([hidden])) #scene{top:var(--edge);left:12px}
- #wafer:has(#hardware-path:not([hidden])) header{display:none}
+ #hardware-nav{top:calc(var(--edge) + 58px);left:12px;transform:none}
+ #hardware-nav button{padding:0 7px}
+ #wafer:has(#hardware-nav:not([hidden])) #scene{top:var(--edge);left:12px}
+ #wafer:has(#hardware-nav:not([hidden])) header{display:none}
 }
 @container (width < 630px){
- #hardware-path{top:calc(var(--edge) + 110px);left:9px;gap:1px;padding:3px 5px}
- #wafer:has(#hardware-path:not([hidden])) #scene{top:calc(var(--edge) + 52px);left:9px}
- #hardware-path button{font-size:11px;padding:0 5px}
+ #hardware-nav{flex-direction:column;align-items:flex-start;background:transparent;border-radius:0}
+ #hardware-path,#hardware-view{background:#242426;border-radius:24px;padding:3px;max-width:100%;overflow:auto;scrollbar-width:none}
+ #hardware-nav{top:calc(var(--edge) + 48px);left:9px;gap:1px;padding:3px 5px}
+ #wafer:has(#hardware-nav:not([hidden])) #scene{top:calc(var(--edge) + 52px);left:9px}
+ #hardware-nav button{font-size:11px;padding:0 5px}
 }
-@container (height < 540px) and (width >= 890px){
- #hardware-path{top:12px}
+@container (width < 460px){
+ #hardware-path{max-width:calc(100cqw - 114px);gap:0}
+ #hardware-path button{padding:0 3px}
+}
+@container (height < 540px) and (width >= 1150px){
+ #hardware-nav{top:12px}
 }
 #wafer .atlas-wire.quiet{opacity:0}
 #wafer [data-core][data-deployed]{cursor:pointer}

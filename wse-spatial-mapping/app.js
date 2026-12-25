@@ -5,8 +5,8 @@ let layer=0, op, atlas, inspection, comparison=false
 const views=['2.5D','Front','Side']
 const projections=[['query','Query 投影','Wq','X','Q'],['kvproj','KV 投影','Wkv','X','KV'],['output','输出投影','Wo','H','O']]
 const sparse=[['qk','QK','K','Q','Score'],['pv','PV','Vᵀ','P','O'],...projections]
-function choices(){return architecture.kinds[layer]==='SWA'?projections:sparse}
-function label(){return 'L'+layer+' · '+architecture.kinds[layer]+' / '+op[1]}
+function choices(){return (architecture?.kinds||atlasStack.kinds)[layer]==='SWA'?projections:sparse}
+function label(){return 'L'+layer+' · '+(architecture?.kinds||atlasStack.kinds)[layer]+' / '+op[1]}
 let tipNode
 const hide=()=>{tip.hidden=true;tipNode=null}
 const tipSelector='[data-tip],[data-tooltip]'
@@ -56,7 +56,7 @@ function controls(root){
  root.querySelectorAll('[title]').forEach(b=>{b.dataset.tip=b.title;if(!b.ariaLabel)b.ariaLabel=b.title;b.removeAttribute('title')})
 }
 document.addEventListener('pointerover',e=>{
- if(e.buttons||e.pointerType==='touch')return
+ if(e.buttons||e.pointerType==='touch'||e.target.closest('[data-travel]'))return
  const n=e.target.closest(tipSelector)
  if(n&&n!==tipNode)showTip(n,e.clientX,e.clientY)
 })
@@ -83,7 +83,10 @@ function camera(pane,view,draw,activate){
   if(pane===wafer&&skin==='wire')materialGrid()
   pct.textContent=Math.round(z*100)+'%'
  }
- function focus(box=world.getBBox(),factor=1){
+ let travel=0
+ function cancelTravel(){cancelAnimationFrame(travel);travel=0;delete world.dataset.travel}
+ function focus(box=world.getBBox(),factor=1,source=null){
+  cancelTravel()
   const w=pane.clientWidth,h=pane.clientHeight
   if(!w||!h||!box.width||!box.height)return
   const vertical=document.body.classList.contains('vertical')&&document.body.dataset.mode==='both'
@@ -97,7 +100,7 @@ function camera(pane,view,draw,activate){
    top=Math.max(top,$('#atlas').getBoundingClientRect().top-panel.top+(innerWidth<=820?104:154))
   }
   if(usingAtlas&&!fabric.enabled()){
-   const crumbs=$('#hardware-path').getBoundingClientRect()
+   const crumbs=$('#hardware-nav').getBoundingClientRect()
    top=Math.max(top,crumbs.bottom-panel.top+12)
   }
   const bottom=(stacked?132:94)+(device==='mtia'||inspection==='mesh'?28:0)
@@ -107,21 +110,39 @@ function camera(pane,view,draw,activate){
   base=Math.min((w-inset)/full.width,height/full.height)
   z=Math.min(32,Math.min((w-inset)/box.width,height/box.height)*factor/base)
   x=w/2-(box.x+box.width/2)*base*z;y=top+height/2-(box.y+box.height/2)*base*z
-  paint()
+  if(source&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   world.dataset.travel=''
+   const end={x,y,z},cx=w/2,cy=top+height/2
+   const from=source.back?1.35:Math.min(.65,Math.max(.12,source.width/(box.width*base*z)))
+   const start=performance.now()
+   function step(){
+    const t=Math.min(1,(performance.now()-start)/420),r=(1-t)**3
+    const scale=1+(from-1)*r
+    x=cx+(source.x-panel.left-cx)*r+(end.x-cx)*scale
+    y=cy+(source.y-panel.top-cy)*r+(end.y-cy)*scale
+    z=end.z*scale
+    paint()
+    if(t<1)travel=requestAnimationFrame(step)
+    else cancelTravel()
+   }
+   step()
+  }else paint()
  }
  function zoom(n,cx=pane.clientWidth/2,cy=pane.clientHeight/2){
+  cancelTravel()
   const k=Math.max(.08,Math.min(32,z*n))/z
   x=cx+(x-cx)*k;y=cy+(y-cy)*k;z*=k;paint();hide()
  }
  function change(v){
   view=v;pane.dataset.view=views[v]
-  if(atlas){draw();if(usingAtlas)atlasStack.reset();focus()}
+  if(op){draw();if(usingAtlas)atlasStack.reset();focus()}
  }
  minus.onclick=()=>zoom(.5);plus.onclick=()=>zoom(2);pct.onclick=()=>{if(usingAtlas&&!fabric.enabled())atlasStack.home();focus()}
  svg.onwheel=e=>{
   e.preventDefault();const r=svg.getBoundingClientRect()
   zoom(Math.exp(-Math.max(-350,Math.min(350,e.deltaY))*.002),e.clientX-r.left,e.clientY-r.top)
  }
+ svg.addEventListener('pointerdown',cancelTravel)
  const pointers=new Map()
  let start,moved,holdTimer,held
  function center(){
@@ -163,6 +184,7 @@ function camera(pane,view,draw,activate){
  svg.onclick=e=>{if(!e.detail)activate(e.target)}
  svg.onkeydown=e=>{
   if(['Enter',' '].includes(e.key)){e.preventDefault();activate(e.target,true);return}
+  if(e.key==='Escape'&&usingAtlas&&atlasStack.up())return
   if(e.key==='0'||e.key==='Escape'&&usingAtlas){if(usingAtlas&&!fabric.enabled())atlasStack.home();focus()}
   if(['+','=','-'].includes(e.key))zoom(e.key==='-'?.5:2)
   if(pane===wafer&&device==='wse'&&inspection!=='mesh'){
@@ -178,10 +200,10 @@ function camera(pane,view,draw,activate){
    const portrait=narrow&&pane.clientHeight>=640
    if(portrait!==pane.classList.contains('portrait')||usingAtlas&&!fabric.enabled()){
     pane.classList.toggle('portrait',portrait)
-    if(atlas&&op&&device==='wse')drawWSE()
+    if(op&&device==='wse')drawWSE()
    }
   }
-  if(!atlas)return
+  if(!op)return
   if(usingAtlas)atlasStack.reset()
   focus()
  }).observe(pane)
@@ -223,8 +245,9 @@ document.addEventListener('keydown',e=>{
 function switchView(v){
  atlas.setProjection(v);right.change(v)
 }
-function locate(){
+async function locate(){
  if(document.body.dataset.mode==='wafer')mode('both')
+ await architectureReady
  architecture.locate(layer)
 }
 function setOp(id,focus=true){
@@ -246,11 +269,12 @@ function chooseLayer(i,focus=true){
  setOp(op?.[0],focus)
 }
 
+let hardwareRequest=0,rankReady
 async function hardware(id){
+ const request=++hardwareRequest
+ if(id!=='atlas')await Promise.all([rankReady,id==='compare'||id==='mtia'?loadMTIA():null])
+ if(request!==hardwareRequest)return
  if(usingAtlas)atlasStack.reset()
- if(id==='mtia'&&!board){
-  await mtiaReady
- }
  inspection=null;wafer.dataset.inspect='';$('#overview').hidden=true
  usingAtlas=id==='atlas'
  device=id==='compare'||usingAtlas?'wse':id
@@ -309,6 +333,7 @@ function arrange(){
  toggle.ariaLabel=toggle.dataset.tip=document.body.dataset.mode==='both'?(vertical?'切换为左右分屏':'切换为上下分屏'):'同时查看两张画布'
 }
 function mode(name){
+ if(name!=='wafer')loadGraph()
  const glass=$('#architecture').contentWindow.LiquidGlassControls
  if(name==='wafer'){architecture?.stop();glass?.disconnect()}
 
@@ -332,35 +357,60 @@ divider.ondblclick=()=>resize(50)
 divider.onkeydown=e=>{if(e.key.startsWith('Arrow'))resize(split+(['ArrowRight','ArrowDown'].includes(e.key)?2:-2))}
 window.onresize=arrange
 if(innerWidth<850)document.body.classList.add('vertical')
+const frame=$('#atlas')
+let stackReady
+function loadStack(){
+ return stackReady??=new Promise(resolve=>{
+  frame.style.visibility='hidden'
+  frame.onload=()=>{
+   const script=frame.contentDocument.createElement('script')
+   script.src=new URL('atlas-adapter.js?v=v41',location.href)
+   script.onload=()=>{
+    atlas=frame.contentWindow.wseAtlas
+    atlas.mountDial(switchView)
+    atlas.setProjection(right.view)
+    frame.style.visibility=''
+    resolve()
+   }
+   frame.contentDocument.body.append(script)
+  }
+  frame.src='../layer_stack/inference-layer-stack.html?atlasModel=v41&layer=20'
+ })
+}
+function loadGraph(){
+ const el=$('#architecture')
+ if(el.hasAttribute('src'))return
+ loadStack()
+ graph.setAttribute('aria-busy','true')
+ el.src='../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/step1.html?guide=architecture&embed=wse&context=flow12&step=1&phase=decode&theme=dark'
+ Promise.all([architectureReady,stackReady]).then(()=>{
+  graph.removeAttribute('aria-busy')
+  highlight()
+ })
+}
+layer=20
 const initialMode=new URLSearchParams(location.search).get('mode')
 mode(['graph','both'].includes(initialMode)?initialMode:'wafer');controls(document)
 $('#readout').textContent='正在加载 DeepSeek V4.1 Flash…'
-const frame=$('#atlas')
-frame.onload=()=>{
- const script=frame.contentDocument.createElement('script')
- script.src=new URL('atlas-adapter.js?v=v41',location.href)
- script.onload=async()=>{
-  atlas=frame.contentWindow.wseAtlas
-  if(!atlas){$('#readout').textContent='未能加载 Layer Stack';return}
-  await architectureReady
-  $('#layers').replaceChildren(...architecture.kinds.map((s,i)=>new Option('L'+i+' · '+s,i)))
+async function boot(){
+  const materialReady=mountMaterial()
+  rankReady=loadRankSpans()
+  if(initialMode==='graph'||initialMode==='both')await Promise.all([architectureReady,stackReady])
+  await materialReady
+  $('#layers').replaceChildren(...atlasStack.kinds.map((s,i)=>new Option('L'+i+' · '+s,i)))
   $('#layers').onchange=e=>chooseLayer(+e.target.value)
   $('#locate').onclick=()=>{document.querySelector(':popover-open')?.hidePopover();locate()}
   $('#ops').onchange=e=>setOp(e.target.value)
-  atlas.mountDial(switchView)
-  atlas.setProjection(0)
   for(const b of document.querySelectorAll('[data-device]'))b.onclick=()=>{
    $('#devices').hidePopover()
    if(b.ariaPressed!=='true')hardware(b.dataset.device)
   }
-  await Promise.all([mtiaReady,loadRankSpans(),mountMaterial()])
   materialDefinitions()
   installSkins()
   fabric.install()
-  enableBoardCamera(right)
   const params=new URLSearchParams(location.search)
   const ascend=params.get('device')==='ascend'||params.get('mapping')==='fabric'
-  layer=20;await hardware(ascend?'wse':'atlas')
+  await hardware(ascend?'wse':'atlas')
   const autoplay=params.get('autoplay')!=='0'&&document.body.dataset.mode!=='graph'
   if(params.get('mapping')==='fabric')fabric.switchTo(true,autoplay)
   else if(autoplay){
@@ -368,9 +418,8 @@ frame.onload=()=>{
    $('#step-play').click()
   }
   document.body.dataset.ready='true'
- }
- frame.contentDocument.body.append(script)
+  // The original projection dial lives in Layer Stack. Start it after
+  // the first interactive frame, independently of graph and MTIA.
+  requestAnimationFrame(()=>requestAnimationFrame(loadStack))
 }
-frame.src='../layer_stack/inference-layer-stack.html?atlasModel=v41&layer=20'
-
-$('#architecture').src='../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/step1.html?guide=architecture&embed=wse&context=flow12&step=1&phase=decode&theme=dark'
+boot()

@@ -3,15 +3,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
+<link rel="modulepreload" href="../atlas-950-explorer/dist/vendor/three.core.js">
+<link rel="modulepreload" href="../atlas-950-explorer/dist/vendor/three.module.js">
+<link rel="modulepreload" href="../layer_stack/box-3d.js?v=plane-axes-1">
 <title>DeepSeek V4.1 Flash · WSE Spatial Mapping</title>
 <link rel="stylesheet" href="../ai-infra-research/patterns/liquid-glass-controls/liquid-glass.css">
 <link rel="stylesheet" href="style.css?v=stack-3">
 <link rel="stylesheet" href="skins.css?v=stack-3">
-<link rel="stylesheet" href="architecture.css?v=stack-3">
+<link rel="stylesheet" href="architecture.css?v=fast1">
 <link rel="stylesheet" href="../layer_stack/lingqu-hardware.css">
 <link rel="stylesheet" href="fabric.css?v=tiers3-stack-3">
 <link rel="stylesheet" href="controls.css?v=stack-3">
-<link rel="stylesheet" href="atlas-stack.css?v=silver4">
+<link rel="stylesheet" href="atlas-stack.css?v=drill1">
 <body data-mode="wafer">
 <main>
 <section id="graph" data-view="Front">
@@ -28,7 +31,10 @@
 <div role="group" id="mapping-kind" hidden aria-label="映射内容"><span aria-hidden="true"></span><button data-content="compute" aria-pressed="true">计算映射</button><button data-content="fabric" aria-pressed="false">通信映射</button></div>
 <button id="overview" hidden>‹　返回总览</button>
 </nav>
-<nav id="hardware-path" hidden aria-label="硬件层级"></nav>
+<nav id="hardware-nav" hidden aria-label="硬件视图与层级">
+ <div id="hardware-view" role="group" aria-label="硬件视图"><button data-layout="stack" aria-pressed="true">爆炸图</button><button data-layout="drill" aria-pressed="false">下钻图</button></div>
+ <div id="hardware-path" role="group" aria-label="硬件层级"></div>
+</nav>
 <div id="transport">
 <nav id="playback" data-liquid-glass="control" aria-label="归约分块回放">
 <button id="step-back" title="上一归约分块">‹</button><button id="step-play" title="播放归约分块">▶</button><button id="step-next" title="下一归约分块">›</button>
@@ -94,6 +100,6 @@
 <p>「MTIA 300」将同一份逻辑切片分给 4 个 PE，按每份输入的元素数和精度估算单播代价。点击 C 分块再点空闲 PE 即可换位，最下层显示所选 PE 内的运算。展开 Chip 可调整切分、查看全部路径和播放阶段。该布局没有 MTIA 实机采集数据。</p>
 <p>「MTIA 原图」保留独立的 128 × 128 FP16 例子。它与四层视图共用分块位置，计算量和代价分别计算。Front 视角可拖动任务比较代价。<a href="https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/" target="_blank" rel="noreferrer">Meta 芯片与 PE 结构 ↗</a></p></dialog>
 <iframe id="atlas" aria-label="Layer Atlas 全局视角拨盘"></iframe>
-<script src="../pass-explorer/vendor/tensor-role-glyph.js"></script><script src="mapping.js?v=atlas8"></script><script src="ascend.js?v=silver4"></script><script src="skins.js?v=four-1"></script><script src="surfaces.js?v=four-1"></script><script src="blocks.js?v=mono4"></script><script src="rank.js?v=front-1"></script><script src="chip.js?v=front-1"></script><script src="pe.js?v=four-1"></script><script src="mesh-plane.js?v=front-1"></script><script src="mtia.js?v=four-1"></script><script src="architecture.js?v=flow12"></script><script src="../layer_stack/lingqu-hardware.js"></script><script src="fabric.js?v=atlas8"></script><script src="atlas-hardware.js?v=mono4"></script><script src="atlas-stack.js?v=silver5"></script><script src="app.js?v=mono4"></script>
+<script src="../pass-explorer/vendor/tensor-role-glyph.js"></script><script src="mapping.js?v=drill1"></script><script src="ascend.js?v=silver4"></script><script src="skins.js?v=four-1"></script><script src="surfaces.js?v=four-1"></script><script src="blocks.js?v=drill1"></script><script src="rank.js?v=front-1"></script><script src="chip.js?v=front-1"></script><script src="pe.js?v=four-1"></script><script src="mesh-plane.js?v=front-1"></script><script src="mtia.js?v=fast1"></script><script src="architecture.js?v=fast1"></script><script src="../layer_stack/lingqu-hardware.js"></script><script src="fabric.js?v=drill1"></script><script src="atlas-hardware.js?v=mono4"></script><script src="atlas-stack.js?v=fast1"></script><script src="app.js?v=fast1"></script>
 <script src="../ai-infra-research/patterns/liquid-glass-controls/liquid-glass.js"></script>
 </body></html>
