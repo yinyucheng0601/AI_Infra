@@ -1,12 +1,27 @@
-# 空间映射 · 昇腾 910B 与 MTIA 300
+# 空间映射 · WSE Atlas、昇腾 910B 与 MTIA 300
 
 在 AI_Infra 根目录执行 `rtk python3 -m http.server 8816 --bind 127.0.0.1`，打开 http://127.0.0.1:8816/wse-spatial-mapping/ 。需要同源访问 layer_stack、pass-explorer 和 ai-infra-research。
 
-## 画布控件
+## WSE Atlas 默认视图
+
+顶部路径为 Tensor 之后的 Supernode (128) → S1 → Chip #1 → c0 → PE0。单屏和分屏沿同一条竖轴依次显示 Tensor、Supernode、Server、Chip 和所选 Core。默认展开 c0，切换视角保留选择。
+
+- Supernode 的 8 台 Server 各有两组 8 卡 Full Mesh。总览按 Rank Material 的双列堆叠呈现，每列对应一个 Frame，左列 1–8，右列 9–16。点击卡号会同步下方的 Server。列和编号用于表达分组，不代表实测槽位。Server 视图使用训练图共享的 CPU 和加速器外形（`deployment-hw-cpu`、`deployment-hw-npu`），设备、编号和专家归属仍来自 WSE Atlas。上排是 1:1 配对的 Kunpeng CPU，下排是 WSE 芯片。点任一设备切换芯片。金色标出所选芯片在本组内的 7 个直连关系，不表示实测流量。
+- 整片视图将一层 L2 SRAM 按 120 个 Core 的位置分区，与下方 Logic Die 使用同一套 Reticle 坐标。分区和层间距用于表达对应关系，不代表实测尺寸或物理版图。
+- 点上方分区、下方核内格子或路径中的核号，从选中的 Core 引出连线到下方的 L1 Shared Tile。整片 L2 SRAM 只显示一次，4 个 PE 共用核内 L1，各自包含 L0、Cube、Vector 和 Scalar。2.5D 和 Side 使用 Atlas 原生 Core 封装，PE0 到 PE3 对应 Chip 上的 2×2 象限。Front 沿用原生正视剖面。L1 顶面显示 TLOAD、左右操作数与四个 PE 的读取关系。它们表示逻辑视图，不代表物理分区或端口数量。纵向虚线从共享层下沿接到对应 PE 的 L0。Cube、Vector 和 Scalar 是同一 PE 的并列单元，排列顺序不表示执行时序。点路径中的 PE 直接放大所在位置。点 Chip 收起 Core，点缩放百分比复位到总览，保留选中的核和 PE。
+
+服务器内的芯片号从 1 开始，芯片内核号从 0 开始。浅灰表示部署核，深灰表示未部署核。银色金属标出当前选中的硬件，金色标出对应的连线和端点。Tensor 保留角色色，绿色为激活，紫色为权重，金黄色为累加结果。未部署当前算子时保留查看位置并置灰下游连线。
+
+- 2.5D 硬件复用 Rank Material 基础 Mono 的 `layer_stack/box-3d.js`，以 `createBox3D` 绘制材质，以 `projectBox` 计算可见轮廓和连线遮挡。标签和命中区域共享同一相机。Front、Side 和无 WebGL2 的环境使用 SVG。
+- 参考入口为 WSE Atlas 的芯片页。用 `rtk node wse-spatial-mapping/sync-atlas.cjs "$HOME/wse-ide/Design/wse-atlas-ui"` 提取原 SVG、编译器、硬件与部署表，追加 `--check` 比对。原工程无需运行。atlas-stack.js 适配画布坐标、点击和路径，不修改源工程。
+- Tensor 保留原编译样本的矩阵窗口与 K 播放。Query 和 KV 对应 window，QK 和 PV 对应 sparse_build 或 sparse_reuse，输出投影对应 wo。部署范围由 dsv41-deploy.json 的层和算子决定。Server、Chip 和 PE 选择用于查看硬件内部，连线表示所选层级关系，不能从样本 Block 编号、K 分段推导单 PE 执行记录。
+- 在项目根启动上述服务后，运行 `rtk node wse-spatial-mapping/verify-atlas.cjs` 检查选择、播放、单屏和分屏。设置里可切回昇腾与 MTIA。通信映射继续使用独立的昇腾样本。
+
+## 昇腾和 MTIA 画布控件
 
 左上切换计算或通信，顶部选择模型层与算子，右上设置集中管理硬件、皮肤和说明。点分屏进入双画布，再次点分屏切换方向。直接点图中的 Block 选择计算位置，点击层标题下钻。点击底部 K 进度可直接定位层级和编号。选中 Tensor 后显示切片入口。分屏、键盘选择、切片反查和控件遮挡检查见 `verify-controls.cjs`。
 
-## 四层画布
+## 昇腾和 MTIA 四层画布
 
 默认 L20 · Full / QK。每层标题及旁边的展开图标可展开查看。展开 Rank 时保留 Chip 和 Core 便于追踪，Esc 返回总览。各层在自己的二维坐标里排版，映射到同一个 SVG 世界。Front 使用等比正投影，只绘制一个平面，状态行和分块共面，按原始高度为各层及连线留出空间。2.5D 倾斜，Side 从另一侧展开。Tensor、Rank、Chip、Core 平面以 planeAxes 的两个基向量投影。不同层允许分别设置宽和深，不能单独旋转其中一个方向。文字、命中区域和映射线共享相机。滚轮缩放，拖动平移，点百分比复位。悬停查看对象卡片。键盘可聚焦操作项，触屏支持长按。卡片优先放在当前层外侧，受分屏边界约束。
 

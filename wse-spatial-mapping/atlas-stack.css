@@ -1,0 +1,64 @@
+#hardware-path{
+ left:50%;transform:translateX(-50%);top:var(--edge);border-radius:32px;
+ background:#242426;max-width:calc(100% - 20px);overflow:auto;scrollbar-width:none;
+ padding:4px 8px;gap:3px
+}
+#hardware-path button{height:31px;min-width:0;flex:none;color:#aaa;font-weight:580;padding:0 10px}
+#hardware-path button:hover{background:#363638;color:white}
+#hardware-path button[aria-pressed=true]{color:white;background:#444446}
+#hardware-path i{font:15px system-ui;color:#717174}
+#wafer [data-atlas-hit]{cursor:pointer}
+#wafer [data-atlas-hit]:is(:hover,:focus-visible){filter:brightness(1.32);outline:none}
+#wafer [data-atlas-hit]:focus-visible text{text-decoration:underline}
+#wafer [data-plane] .atlas-native{--font-mono:ui-monospace,Menlo,monospace}
+#wafer .atlas-label:hover text{fill:white}
+#wafer .atlas-label{cursor:pointer;outline:none}
+#wafer .atlas-label:focus-visible{outline:none}
+#wafer .atlas-label:focus-visible text{text-decoration:underline}
+#wafer .atlas-wire{pointer-events:none}
+@container (width < 1150px){
+ #hardware-path{top:calc(var(--edge) + 60px)}
+}
+@container (width < 890px){
+ #hardware-path{top:calc(var(--edge) + 58px);left:12px;transform:none}
+ #hardware-path button{padding:0 7px}
+ #wafer:has(#hardware-path:not([hidden])) #scene{top:var(--edge);left:12px}
+ #wafer:has(#hardware-path:not([hidden])) header{display:none}
+}
+@container (width < 630px){
+ #hardware-path{top:calc(var(--edge) + 110px);left:9px;gap:1px;padding:3px 5px}
+ #wafer:has(#hardware-path:not([hidden])) #scene{top:calc(var(--edge) + 52px);left:9px}
+ #hardware-path button{font-size:11px;padding:0 5px}
+}
+@container (height < 540px) and (width >= 890px){
+ #hardware-path{top:12px}
+}
+#wafer .atlas-wire.quiet{opacity:0}
+#wafer [data-core][data-deployed]{cursor:pointer}
+#wafer [data-frame] :is([data-chip],[data-cpu])[aria-pressed=false] use{opacity:.72}
+#wafer [data-frame] :is([data-chip],[data-cpu]):hover use{opacity:1}
+#wafer [data-frame] [data-cpu][aria-pressed=true] use{filter:brightness(1.3)}
+
+/* Rank material supplies the solid faces. Keep SVG picking, engraved
+   details, device labels and ports aligned with that same camera. */
+#wafer.lit [data-atlas-stage] .atlas-face{fill-opacity:0;pointer-events:all}
+#wafer [data-atlas-stage] .chip-fallback{display:none}
+#wafer [data-atlas-stage] [data-core] .atlas-face{stroke:none}
+#wafer [data-atlas-stage] [data-core] text{fill:#f6f6f6}
+#wafer [data-atlas-stage] [data-core][aria-pressed=true] text{fill:#17191d}
+#wafer [data-core] g[pointer-events=none] rect{fill:#222326;fill-opacity:.88}
+#wafer [data-core][aria-pressed=true] g[pointer-events=none] rect{fill:var(--atlas-silver)}
+/* The Rank shader supplies all three face values. Cast only silhouettes. */
+#wafer.lit:has([data-atlas-stage]) #rank-material{filter:drop-shadow(2px 4px 5px rgb(0 0 0 / .46))}
+#wafer [data-atlas-tensor]{filter:drop-shadow(2px 3px 4px rgb(0 0 0 / .34))}
+#wafer[data-view="Side"] [data-pe][aria-pressed=true]>polygon:first-of-type{fill:var(--atlas-silver)}
+#wafer[data-view="Side"] [data-pe][aria-pressed=true]>polygon:nth-of-type(2){fill:var(--atlas-silver-dark)}
+#wafer[data-view="Front"] [data-core]>polygon:not([data-die-pe]){fill:#414245;stroke:none}
+#wafer.lit [data-atlas-hit]:is(:hover,:focus-visible) .atlas-face{fill:#fff;fill-opacity:.16}
+
+#wafer [data-atlas-stage=core] :is(polygon,rect){stroke:none}
+#wafer [data-atlas-stage=chip] [data-volume] polygon{stroke:none}
+#wafer [data-slot]:hover{filter:brightness(1.2)}
+#wafer [data-atlas-stage] [data-hw-unit][aria-pressed=false] rect{fill:#55565a}
+#wafer [data-atlas-stage] [data-hw-unit][aria-pressed=false] rect+text{fill:#eeeef0}
+#wafer [data-atlas-stage] rect[data-shared-tile]{stroke:none}

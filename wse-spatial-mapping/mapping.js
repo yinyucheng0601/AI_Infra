@@ -118,12 +118,14 @@ function spatialClick(n,key){
  const button=n.closest('[data-action]')
  if(!button)return
  spatial.tensorSelected=button.hasAttribute('data-operand')
+ if(usingAtlas&&spatial.tensorSelected)atlasStack.operand(+button.dataset.operand)
  selectSpatial(button.dataset.action,key)
 }
 // A single pulse follows the rendered conductors for one reduction step.
 // Inputs converge first. Only the output leaves the selected Block.
 function pulseStep(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(usingAtlas)return atlasStack.pulse()
  for(const line of right.world.querySelectorAll('[data-operand-route] :is(polyline,path),[data-leg="cube"] > :is(polyline,path),[data-leg="cube"]:is(path,polyline),[data-leg="result"],[data-chip-flow] > :is(polyline,path),[data-route]')){
   const role=line.parentNode.dataset.operandRoute
   const d=line.getAttribute('d')||'M'+line.getAttribute('points').trim().split(/\s+/).join('L')

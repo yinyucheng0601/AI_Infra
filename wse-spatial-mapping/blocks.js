@@ -1,6 +1,6 @@
 // The same fixed-volume material as the Rank Pattern. Keep SVG picking,
 // typography and non-WebGL projection paths independent of the renderer.
-let material,materialItems=[],available=true
+let projectMaterialBox,material,materialItems=[],available=true
 const litCanvas=document.querySelector('#rank-material')
 function showMaterial(items){
  materialItems=items
@@ -11,7 +11,8 @@ function showMaterial(items){
 }
 async function mountMaterial(){
  try{
-  const {createBox3D}=await import('../layer_stack/box-3d.js?v=plane-axes-1')
+  const {createBox3D,projectBox}=await import('../layer_stack/box-3d.js?v=plane-axes-1')
+  projectMaterialBox=projectBox
   if(!litCanvas.getContext('webgl2',{antialias:true,alpha:true}))return
   material=createBox3D({canvas:litCanvas,world:right.world,scale:160,axes:planeAxes[0],onAvailability(ok){
    available=ok;showMaterial(materialItems)

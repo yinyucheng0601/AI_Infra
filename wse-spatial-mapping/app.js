@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s)
 const graph=$('#graph'), wafer=$('#wafer'), divider=$('#divider'), tip=$('#tip')
+let usingAtlas=false
 let layer=0, op, atlas, inspection, comparison=false
 const views=['2.5D','Front','Side']
 const projections=[['query','Query 投影','Wq','X','Q'],['kvproj','KV 投影','Wkv','X','KV'],['output','输出投影','Wo','H','O']]
@@ -95,6 +96,10 @@ function camera(pane,view,draw,activate){
   if(pane.classList.contains('portrait')||device==='mtia'||inspection&&inspection!=='rank'){
    top=Math.max(top,$('#atlas').getBoundingClientRect().top-panel.top+(innerWidth<=820?104:154))
   }
+  if(usingAtlas&&!fabric.enabled()){
+   const crumbs=$('#hardware-path').getBoundingClientRect()
+   top=Math.max(top,crumbs.bottom-panel.top+12)
+  }
   const bottom=(stacked?132:94)+(device==='mtia'||inspection==='mesh'?28:0)
   const height=Math.max(60,h-top-bottom)
   const inset=pane.classList.contains('portrait')?18:48
@@ -110,9 +115,9 @@ function camera(pane,view,draw,activate){
  }
  function change(v){
   view=v;pane.dataset.view=views[v]
-  if(atlas){draw();focus()}
+  if(atlas){draw();if(usingAtlas)atlasStack.reset();focus()}
  }
- minus.onclick=()=>zoom(.5);plus.onclick=()=>zoom(2);pct.onclick=()=>focus()
+ minus.onclick=()=>zoom(.5);plus.onclick=()=>zoom(2);pct.onclick=()=>{if(usingAtlas&&!fabric.enabled())atlasStack.home();focus()}
  svg.onwheel=e=>{
   e.preventDefault();const r=svg.getBoundingClientRect()
   zoom(Math.exp(-Math.max(-350,Math.min(350,e.deltaY))*.002),e.clientX-r.left,e.clientY-r.top)
@@ -158,9 +163,12 @@ function camera(pane,view,draw,activate){
  svg.onclick=e=>{if(!e.detail)activate(e.target)}
  svg.onkeydown=e=>{
   if(['Enter',' '].includes(e.key)){e.preventDefault();activate(e.target,true);return}
-  if(e.key==='0')focus()
+  if(e.key==='0'||e.key==='Escape'&&usingAtlas){if(usingAtlas&&!fabric.enabled())atlasStack.home();focus()}
   if(['+','=','-'].includes(e.key))zoom(e.key==='-'?.5:2)
-  if(pane===wafer&&device==='wse'&&inspection!=='mesh')fabric.enabled()?fabric.key(e):spatialKey(e)
+  if(pane===wafer&&device==='wse'&&inspection!=='mesh'){
+   if(fabric.enabled())fabric.key(e)
+   else if(!usingAtlas||!atlasStack.key(e))spatialKey(e)
+  }
  }
  change(view)
  new ResizeObserver(()=>{
@@ -168,12 +176,13 @@ function camera(pane,view,draw,activate){
    const narrow=pane.clientWidth<680
    placeFlyouts()
    const portrait=narrow&&pane.clientHeight>=640
-   if(portrait!==pane.classList.contains('portrait')){
+   if(portrait!==pane.classList.contains('portrait')||usingAtlas&&!fabric.enabled()){
     pane.classList.toggle('portrait',portrait)
     if(atlas&&op&&device==='wse')drawWSE()
    }
   }
   if(!atlas)return
+  if(usingAtlas)atlasStack.reset()
   focus()
  }).observe(pane)
  return {world,focus,change,zoom,pan(dx,dy){x+=dx;y+=dy;paint()},get view(){return view}}
@@ -181,17 +190,19 @@ function camera(pane,view,draw,activate){
 
 function drawMesh(){
  fabric.sync()
+ window.LiquidGlassControls?.refresh()
  hide()
  if(device==='mtia')return drawMTIA()
  projection=null;mtiaFrame.hidden=true;$('#mt-controls').hidden=inspection!=='mesh';board?.pause()
  drawWSE()
 }
 function highlight(){
- if(op)architecture?.highlight(layer,op[0],device==='mtia'?binding?.partName:spatialNote()+(comparison&&binding?' · '+binding.partName:''),finish)
+ if(op)architecture?.highlight(layer,op[0],device==='mtia'?binding?.partName:usingAtlas&&!fabric.enabled()?atlasStack.note():spatialNote()+(comparison&&binding?' · '+binding.partName:''),finish)
 }
 const right=camera(wafer,0,drawMesh,(n,key)=>{const hit=n.closest('[data-mt]')
  if(hit){stopSpatial();board.select(hit.dataset.mt);if(key)right.world.querySelector('[data-mt="'+hit.dataset.mt+'"]')?.focus({preventScroll:true});return}
  if(fabric.enabled())return fabric.activate(n,key)
+ if(usingAtlas&&atlasStack.pick(n,key))return
  if(device==='wse')spatialClick(n,key)
 })
 function inspectPlane(name){
@@ -236,14 +247,16 @@ function chooseLayer(i,focus=true){
 }
 
 async function hardware(id){
+ if(usingAtlas)atlasStack.reset()
  if(id==='mtia'&&!board){
   await mtiaReady
  }
  inspection=null;wafer.dataset.inspect='';$('#overview').hidden=true
- device=id==='compare'?'wse':id
+ usingAtlas=id==='atlas'
+ device=id==='compare'||usingAtlas?'wse':id
  comparison=id==='compare'
  $('#device-label').textContent=id==='mtia'?'MTIA 300 · 12 × 6 PE':'DEEPSEEK V4.1 FLASH'
- if(id!=='mtia')$('#device-label').textContent=(comparison?'MTIA 300':'ASCEND')+' · DEEPSEEK V4.1 FLASH'
+ if(id!=='mtia')$('#device-label').textContent=(comparison?'MTIA 300':usingAtlas?'WSE ATLAS':'ASCEND')+' · DEEPSEEK V4.1 FLASH'
  wafer.querySelector('svg').ariaLabel=id==='mtia'?'MTIA 300 计算与存储映射':'Tensor、Rank、'+(comparison?'MTIA 300':'昇腾')+' 芯片及核内映射'
  for(const b of document.querySelectorAll('[data-device]'))b.ariaPressed=String(b.dataset.device===id)
  chooseLayer(layer,false)
@@ -296,12 +309,15 @@ function arrange(){
  toggle.ariaLabel=toggle.dataset.tip=document.body.dataset.mode==='both'?(vertical?'切换为左右分屏':'切换为上下分屏'):'同时查看两张画布'
 }
 function mode(name){
- if(name==='wafer')architecture?.stop()
+ const glass=$('#architecture').contentWindow.LiquidGlassControls
+ if(name==='wafer'){architecture?.stop();glass?.disconnect()}
 
  if(name==='graph'){stopSpatial();board?.pause()}
  document.body.dataset.mode=name
+ if(name!=='wafer')glass?.start()
  document.querySelectorAll('#modes [data-mode]').forEach(b=>b.ariaPressed=String(b.dataset.mode===name))
  arrange()
+ window.LiquidGlassControls?.refresh()
 }
 document.querySelectorAll('#modes [data-mode]').forEach(b=>b.onclick=()=>{
  if(b.dataset.mode==='both'&&document.body.dataset.mode==='both')document.body.classList.toggle('vertical')
@@ -337,14 +353,14 @@ frame.onload=()=>{
    $('#devices').hidePopover()
    if(b.ariaPressed!=='true')hardware(b.dataset.device)
   }
-  await Promise.all([mtiaReady,loadRankSpans()])
+  await Promise.all([mtiaReady,loadRankSpans(),mountMaterial()])
   materialDefinitions()
   installSkins()
   fabric.install()
   enableBoardCamera(right)
-  mountMaterial()
-  layer=20;await hardware('wse')
   const params=new URLSearchParams(location.search)
+  const ascend=params.get('device')==='ascend'||params.get('mapping')==='fabric'
+  layer=20;await hardware(ascend?'wse':'atlas')
   const autoplay=params.get('autoplay')!=='0'&&document.body.dataset.mode!=='graph'
   if(params.get('mapping')==='fabric')fabric.switchTo(true,autoplay)
   else if(autoplay){
@@ -357,4 +373,4 @@ frame.onload=()=>{
 }
 frame.src='../layer_stack/inference-layer-stack.html?atlasModel=v41&layer=20'
 
-$('#architecture').src='../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/step1.html?guide=architecture&embed=wse&context=block5&step=1&phase=decode&theme=dark'
+$('#architecture').src='../ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/step1.html?guide=architecture&embed=wse&context=flow12&step=1&phase=decode&theme=dark'

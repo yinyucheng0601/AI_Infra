@@ -6,7 +6,7 @@ try{
  p.setDefaultTimeout(5000)
  const errors=[]
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
- await p.goto('http://127.0.0.1:8816/wse-spatial-mapping/?autoplay=0')
+ await p.goto('http://127.0.0.1:8816/wse-spatial-mapping/?device=ascend&autoplay=0')
  await p.waitForSelector('body[data-ready]',{state:'attached',timeout:15000})
  const shot=async name=>{await p.mouse.move(5,5);await p.waitForTimeout(220);await p.screenshot({path:'/private/tmp/content-'+name+'.png'})}
  const click=q=>p.locator(q).first().click()

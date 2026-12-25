@@ -36,6 +36,13 @@ const fabric=(()=>{
   $('#exchange').hidden=!open
   const compute=!open&&device==='wse'&&inspection!=='mesh'
   for(const id of ['#wse-controls','#depth','#playback'])$(id).hidden=!compute
+  const atlasOn=usingAtlas&&!open
+  $('#hardware-path').hidden=!atlasOn
+  $('#depth-title').hidden=atlasOn
+  $('#rank-choice').hidden=atlasOn
+  $('#position-trigger').dataset.tip=atlasOn?'查看层、算子和张量分块':'查看层级、Rank 和 Block'
+  if(atlasOn)$('#depth').hidden=true
+  if(usingAtlas)$('#device-label').textContent=(open?'ASCEND':'WSE ATLAS')+' · DEEPSEEK V4.1 FLASH'
   const picker=compute?$('#position-panel'):$('#devices')
   if($('#model-picker').parentNode!==picker)picker.prepend($('#model-picker'))
   const host=compute?$('#position-trigger'):$('#transport')
@@ -407,6 +414,13 @@ const fabric=(()=>{
  function switchTo(next,play=true){
   if(!op||next===open&&progress===Number(next)&&!dragging)return
   stopSpatial();hide();cancelAnimationFrame(frame)
+  if(usingAtlas){
+   if(next===open){progress=Number(open);return}
+   atlasStack.reset()
+   open=next;slot=slots[spatial.rank];drawMesh();right.focus();highlight()
+   if(next&&play)replay()
+   return
+  }
   if(!scene){
    slot=slots[spatial.rank]
    build()
@@ -442,8 +456,17 @@ const fabric=(()=>{
    down={x:e.clientX,t:progress}
   }
   strip.onpointermove=e=>{
-   if(!down||!e.buttons||!scene&&dragging)return
+   if(!down||!e.buttons||!usingAtlas&&!scene&&dragging)return
    if(!dragging&&Math.abs(e.clientX-down.x)<5)return
+   if(usingAtlas){
+    if(!dragging){
+     stopSpatial();hide();strip.setPointerCapture(e.pointerId)
+     dragging=true;strip.classList.add('scrubbing');pill.style.transition='none'
+    }
+    progress=clamp(down.t+(e.clientX-down.x)/pill.offsetWidth)
+    pill.style.transform='translateX('+100*progress+'%)'
+    return
+   }
    if(!dragging){
     stopSpatial();hide();cancelAnimationFrame(frame)
     strip.setPointerCapture(e.pointerId)
@@ -461,7 +484,7 @@ const fabric=(()=>{
    if(!dragging)return
    ignore=true
    pill.style.transition='';pill.style.transform='';strip.classList.remove('scrubbing')
-   if(scene)switchTo(e.type==='pointercancel'?open:progress>=.5)
+   if(usingAtlas||scene)switchTo(e.type==='pointercancel'?open:progress>=.5)
    dragging=false
   }
   strip.addEventListener('click',e=>{

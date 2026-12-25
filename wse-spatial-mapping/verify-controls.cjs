@@ -7,7 +7,7 @@ const assert=require('node:assert/strict')
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.setDefaultTimeout(6000)
-  await p.goto('http://127.0.0.1:8816/wse-spatial-mapping/?autoplay=0')
+  await p.goto('http://127.0.0.1:8816/wse-spatial-mapping/?device=ascend&autoplay=0')
   await p.waitForSelector('body[data-ready]',{state:'attached',timeout:20000})
   const click=s=>p.click(s)
   const shot=async name=>{

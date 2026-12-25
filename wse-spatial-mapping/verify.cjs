@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--disable-background-networking']});try{
-const p=await b.newPage({viewport:{width:1440,height:900}, reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400) console.log(r.url())});await p.goto('http://127.0.0.1:8816/wse-spatial-mapping/?autoplay=0');await p.waitForSelector('body[data-ready]',{state:"attached",timeout:10000});
+const p=await b.newPage({viewport:{width:1440,height:900}, reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400) console.log(r.url())});await p.goto('http://127.0.0.1:8816/wse-spatial-mapping/?device=ascend&autoplay=0');await p.waitForSelector('body[data-ready]',{state:"attached",timeout:10000});
 p.setDefaultTimeout(5000)
 const arch=p.frameLocator('#architecture')
 const rail=arch.locator('#stage-labels')
@@ -78,6 +78,29 @@ await p.click('#position-trigger');await p.click('[data-depth="0"]')
 assert.equal(await p.locator('#layers option').count(),40)
 assert.equal(await arch.locator('#stage-labels button').count(),7)
 await stage(1)
+const ticks=arch.locator('.layer-player .layer-button')
+assert.equal(await ticks.count(),40)
+for(const [i,node] of [[0,'attn/window'],[1,'engram'],[2,'attn/compress'],[19,'attn/shared_indices'],[20,'attn/index/candidate_mask'],[24,'attn/index/shared_k']]){
+ await ticks.nth(i).click()
+ assert.equal(await p.inputValue('#layers'),String(i))
+ assert.equal(await arch.locator('.layer-frame strong').textContent(),String(i).padStart(2,'0'))
+ assert.equal(await arch.locator('[data-node-id="v41/layer/'+i+'/'+node+'"]').count(),1)
+ assert.equal(await arch.locator('[data-node-id="v41/embed"]').count(),0)
+ const base='v41/layer/'+i+'/'
+ if(node==='attn/shared_indices'){
+  const bounds=part=>arch.locator('[data-node-id="'+base+part+'"]').boundingBox()
+  const [op,kv,top]=await Promise.all(['attn','attn/shared_kv','attn/shared_indices'].map(bounds))
+  assert(kv.x>op.x+op.width && top.x>op.x+op.width && kv.y+kv.height<top.y)
+ }
+ for(const [src,sub,out] of [['input','attention','middle'],['middle','ffn','output']]){
+  const post=base+sub+'/post'
+  const mark=arch.locator('[data-node-id="'+post+'"] [data-residual-variant="add"] .add-mark')
+  assert.equal(await mark.getAttribute('d'),'M4 12h16M12 4v16')
+  const lanes=arch.locator('.pto-dv4-mhc-bundle-line[data-report-residual="true"][data-source="'+base+src+'"][data-target="'+post+'"]')
+  assert.equal(await lanes.count(),4,'L'+i+' '+sub+' residual')
+  assert(await arch.locator('[data-source="'+post+'"][data-target="'+base+out+'"]').count()>0)
+ }
+}
 assert.equal(await arch.locator('#play').isVisible(),false)
 assert.equal(await arch.locator('.details').count(),0)
 const firstRow=await rail.locator('button').first().boundingBox()
@@ -140,6 +163,7 @@ async function drag(x,y,dx,dy){
 }
 async function verify(pane,v,rank=false){
  const sel='#'+pane, g=pane==='graph'
+ if(g&&await arch.locator('.stack-layer.chosen').isVisible()){await arch.locator('.stack-layer.chosen').click();await stage(3)}
  await assertView(v)
  await (g?arch.locator('#fit'):p.locator(sel+' .pct')).click()
  for(let i=0;i<2;i++)await (g?arch.locator('#zoom-in'):p.locator(sel+' .zoom button:last-of-type')).click()

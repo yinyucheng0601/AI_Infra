@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']});try{
 const errors=[],assert=require('node:assert/strict')
-const p=await browser.newPage({viewport:{width:1440,height:900}});p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>console.log(r.url().slice(0,90)));p.setDefaultTimeout(5500);await p.goto('http://127.0.0.1:8816/wse-spatial-mapping/?autoplay=0');await p.waitForSelector('body[data-ready]',{state:'attached',timeout:15000})
+const p=await browser.newPage({viewport:{width:1440,height:900}});p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>console.log(r.url().slice(0,90)));p.setDefaultTimeout(5500);await p.goto('http://127.0.0.1:8816/wse-spatial-mapping/?device=ascend&autoplay=0');await p.waitForSelector('body[data-ready]',{state:'attached',timeout:15000})
 const shot=async(name)=>{await p.mouse.move(4,4);await p.waitForTimeout(300);await p.screenshot({path:'/private/tmp/planes4-'+name+'.png'})}
 const skin=async name=>{await p.click('#device-trigger');await p.click('#skin-trigger');await p.click('[data-finish="'+name+'"]')}
 await p.waitForLoadState('networkidle')

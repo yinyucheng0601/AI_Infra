@@ -7,7 +7,7 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
    !r?'SWA':i===k?'Full':i===j?'Reindex':'Reuse')
  const styles=doc.createElement('link')
  styles.rel='stylesheet'
- styles.href=new URL('architecture-frame.css',location.href)
+ styles.href=new URL('architecture-frame.css?v=residual10',location.href)
  styles.onload=()=>{if(viewport.clientWidth)refit()}
  doc.head.append(styles)
  const rail=doc.querySelector('.deepseek-guide-transport')
@@ -20,6 +20,7 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
  sheet.rel='stylesheet';sheet.href=new URL('architecture-rail.css',location.href)
  shadow.append(sheet)
  for(const b of labels.children){
+   b.textContent=['单层架构','Block','Attention','KV 缓存','MoE','层输入','层输出'][+b.dataset.stage]
    const number=doc.createElement('span')
    number.textContent=pad2(+b.dataset.stage+1)
    number.setAttribute('aria-hidden','true')
@@ -110,9 +111,6 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
  labels.addEventListener('click',e=>{
    if(skipPointerClick&&e.detail){e.preventDefault();e.stopPropagation();return}
    const index=Number(e.target.closest('[data-stage]')?.dataset.stage)
-   if(index===0&&current?.step===0){
-     e.stopPropagation();stackMode=!stackMode;stack();refit();return
-   }
    if(index===guide.state.step&&(current?.overview||current?.lens&&current.lens!=='all'||guide.state.choice!==(stages[index].initialChoice??0))){
      e.stopPropagation()
      if(current.lens&&current.lens!=='all')all()
@@ -126,10 +124,109 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
    if(next){next.click();next.focus()}
  }
  let stackMode=true
+ const frameTitle=doc.createElement('section')
+ frameTitle.className='layer-frame'
+ frameTitle.innerHTML='<strong></strong><span></span><button class="stack-return" title="关闭当前层，返回 2.5D" aria-label="关闭当前层，返回 2.5D">×</button>'
+ // Keep the fill behind the camera. Only the viewport clips the scene.
+ const surface=doc.createElement('div')
+ surface.className='layer-surface'
+ viewport.prepend(surface)
+ const player=doc.createElement('nav')
+ player.className='layer-player'
+ player.setAttribute('aria-label','Layer 播放器')
+ const css=doc.createElement('link')
+ css.rel='stylesheet'
+ css.href=new URL('../ai-infra-research/patterns/training-graph/layer-stack-progress.css',location.href)
+ doc.head.append(css)
+ player.innerHTML='<button class="layer-play" aria-label="播放层"><svg viewBox="0 0 24 24"><path/></svg></button><div class="layer-list"></div>'
+ rail.after(frameTitle,player)
+ const play=player.firstElementChild, track=player.lastElementChild
+ track.style.gridTemplateColumns='repeat('+layers.length+',minmax(0,1fr))'
+ const ticks=layers.map((attrs,i)=>{
+   const tick=doc.createElement('button')
+   tick.className='layer-button'
+   tick.dataset.layer=i
+   tick.innerHTML='<span class="bar-track"></span><span class="layer-number">'+i+'</span>'
+   const description='L'+i+' · '+(i<20?'Causal Encoder':'Decoder')+' · '+kinds[i]
+   tick.setAttribute('aria-label',description)
+   tick.onclick=e=>{if(!e.detail)seek(i)}
+   track.append(tick)
+   return tick
+ })
+ let timer
+ function playing(on){
+   const title=on?'暂停播放':'播放层'
+   play.setAttribute('aria-label',title)
+   play.title=title
+   play.querySelector('path').setAttribute('d',on?'M6 5h4v14H6zm8 0h4v14h-4z':'M7 4l13 8-13 8z')
+ }
+ function pause(){
+   clearInterval(timer);timer=null
+   playing(false)
+ }
+ playing(false)
+ function changeLayer(i){
+   finish();stop()
+   chooseLayer(i,false)
+   if(stackMode){stack();return}
+   guide.update()
+   refit()
+ }
+ function seek(i){
+   pause()
+   if(i!==layer)changeLayer(i)
+ }
+ function dragLayer(e){
+   const {left,width}=track.getBoundingClientRect()
+   seek(Math.max(0,Math.min(ticks.length-1,Math.floor((e.clientX-left)*ticks.length/width))))
+ }
+ track.onpointerdown=e=>{
+   if(e.button!==0)return
+   e.preventDefault()
+   track.setPointerCapture(e.pointerId)
+   dragLayer(e)
+ }
+ track.onpointermove=e=>{if(track.hasPointerCapture(e.pointerId))dragLayer(e)}
+ track.onkeydown=e=>{
+   const pos={ArrowLeft:layer-1,ArrowRight:layer+1,Home:0,End:ticks.length-1}[e.key]
+   if(pos===undefined)return
+   e.preventDefault()
+   if(ticks[pos]){seek(pos);ticks[pos].focus({preventScroll:true})}
+ }
+ play.onclick=()=>{
+   if(timer)return pause()
+   if(layer===layers.length-1)changeLayer(0)
+   playing(true)
+   timer=setInterval(()=>{
+     if(layer>=layers.length-1)return pause()
+     changeLayer(layer+1)
+     if(layer===layers.length-1)pause()
+   },1400)
+ }
+ frameTitle.querySelector('button').onclick=()=>{
+   pause();finish();stop()
+   stackMode=true
+   guide.openChoice(0,0)
+   stack();refit()
+ }
+ doc.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!stackMode&&!e.defaultPrevented&&!doc.querySelector('dialog[open]'))frameTitle.querySelector('button').click()
+ })
  function stack(){
    const base=canvas.querySelector('svg:not(.model-stack)')
    const prior=canvas.querySelector('.model-stack')
    const visible=stackMode&&current?.step===0&&atlas
+   rail.style.display=visible?'none':''
+   frameTitle.hidden=surface.hidden=!!visible
+   player.hidden=!atlas
+   frameTitle.querySelector('strong').textContent=pad2(layer)
+   frameTitle.querySelector('span').textContent=layer<20?'Causal Encoder':'Decoder'
+   for(let i=0;i<ticks.length;i++){
+     ticks[i].setAttribute('aria-pressed',i===layer)
+     ticks[i].tabIndex=i===layer?0:-1
+   }
+   document.querySelector('#graph header').hidden=!visible
+   root.classList.toggle('stack-open',!!visible)
    if(!base)return
    base.style.visibility=visible?'hidden':''
    if(!visible){prior?.remove();return}
@@ -153,9 +250,11 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
      node.setAttribute('aria-label',name)
      node.setAttribute('aria-pressed',active)
      const title=doc.createElementNS(svg.namespaceURI,'title')
-     title.textContent=name+' · '+(active?'展开 Attention':'选择该层')
+     title.textContent=name+' · 进入 Front 模型架构'
      node.prepend(title)
-     const select=()=>active?locate(i):chooseLayer(i,false)
+     const select=()=>{
+       pause();stackMode=false;changeLayer(i)
+     }
      node.onclick=e=>{if(!e.defaultPrevented){e.stopPropagation();select()}}
      node.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select()}}
      node.style.cursor='pointer'
@@ -180,6 +279,7 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
  const attention=stages[2].choices
  const customIndex=attention.length
  function locate(i){
+   stackMode=false
    finish()
    stop()
    let index=[24,0,2].indexOf(i)
@@ -215,12 +315,13 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
    for(const [id,key,label] of [['query','query','Query 投影'],['window/proj','kvproj','KV 投影'],['output','output','输出投影']])bind(find(id),key,label)
    const sparseNode=find('sparse')
    if(!sparseNode||kinds[v.layer]==='SWA'||v.lens!=='all')return
+   const belowInputs=kinds[v.layer]==='Reuse'
    // These are the two matmuls of the same sparse op, in its local coordinates.
    const ns='http://www.w3.org/2000/svg'
    const box=sparseNode.getBBox()
    for(const [i,key] of ['qk','pv'].entries()){
      const g=doc.createElementNS(ns,'g'),r=doc.createElementNS(ns,'rect'),t=doc.createElementNS(ns,'text')
-     g.setAttribute('transform','translate('+(box.x+(v.step===3?-248:box.width+50)+100*i)+' '+(box.y+box.height/2-21)+')')
+     g.setAttribute('transform','translate('+(box.x+(v.step===3&&!belowInputs?-248:box.width+50)+100*i)+' '+(box.y+box.height/2-21+(belowInputs?76:0))+')')
      r.setAttribute('width',90);r.setAttribute('height',42);r.setAttribute('rx',21)
      t.setAttribute('x',45);t.setAttribute('y',27);t.setAttribute('text-anchor','middle')
      t.textContent=key.toUpperCase()
@@ -243,8 +344,9 @@ function mountArchitecture({canvas,viewport,guide,stages,layers,refit,zoom,stop,
    if(document.body.dataset.ready&&index!==layer&&(v.overview||(v.step>0&&v.step<5)||v.step===5&&!v.open?.includes('v41/vision')))chooseLayer(index,false)
    else highlight()
  }
- architecture={kinds,stop(){finish();stop()},locate,highlight:paint}
+ architecture={kinds,stop(){pause();finish();stop()},locate,highlight:paint}
  return {
+   selectedLayer:()=>layer,
    ready(){signalArchitecture()},
    scale(k){fit.textContent=Math.round(k*100)+'%'},
    draw(v,atlasLayer){

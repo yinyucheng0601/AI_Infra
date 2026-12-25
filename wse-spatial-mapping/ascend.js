@@ -70,8 +70,8 @@ function heading(y,no,title,plane,summary){
 }
 // system-value roles are independent of the hardware finish.
 const tensorPalette={activation:'#B1EF6B',weight:'#BCA0F3',aggregate:'#F2C45F'}
-function tensorFace(id,x,y,width,height,role,active){
- const svg=PtoTensorRoleGlyph.render({id,variant:'tensor',label:'',color:tensorPalette[role],width,height})
+function tensorFace(id,x,y,width,height,role,active,color=tensorPalette[role]){
+ const svg=PtoTensorRoleGlyph.render({id,variant:'tensor',label:'',color,width,height})
  return group(svg,`class="tensor-face nohit" transform="${translate(x,y)}" data-role="${role}" opacity="${active?1:.31}"`)
 }
 // A tensor and its current L0 window occupy consecutive rows of one
@@ -86,7 +86,7 @@ function tensorDrawing(data){
   const x=pos*411,t=data.tensors[i],output=i===2
   const role=output?'aggregate':i===1&&!data.attn?'weight':'activation'
   const color=tensorPalette[role]
-  const buffer=comparison?['Tile A','Tile B','Tile C'][i]:t.buffer
+  const buffer=usingAtlas&&!fabric.enabled()?['Tile A','Tile B','Tile C'][i]:comparison?['Tile A','Tile B','Tile C'][i]:t.buffer
   const count=output?1:data.steps
   const box=j=>i===1?[x,j*h/count,w,h/count]:[x+j*w/count,0,w/count,h]
   chassisArt+=fascia(p,x,0,w,h,5)+fascia(p,x,yTile,w,depth-yTile,5)
@@ -100,7 +100,7 @@ function tensorDrawing(data){
    if(dense){
     if(!active)art+=rect(u,v,a,b,'#111317',0,'opacity=".72"')
     if(j)art+=rect(u,v,i===1?a:1,i===1?1:b,'#141619')
-   }else art+=tensorFace('tensor-'+i+'-'+j,u+1,v+1,a-2,b-2,role,active)
+   }else art+=tensorFace('tensor-'+i+'-'+j,u+1,v+1,a-2,b-2,role,active,color)
    const start=data.kBase+j*data.dk
    const slice=output?t.slice:t.name+'['+(i===0?data.row+', '+start+':'+(start+data.dk):start+':'+(start+data.dk)+', '+data.col)+']'
    const title=[t.name+'  ·  '+(output?'累加结果':'K'+(j+1)),slice,(output?data.acc:data.dtype)+'  ·  '+buffer+'  ·  '+amount(t,data),
@@ -118,10 +118,10 @@ function tensorDrawing(data){
    const on=output?k<=spatial.slice:k===spatial.slice
    rail+=rect(x+15+k*pitch,yTile+49,pitch-2,7,on?color:'#ffffff24',1)
   }
-  const tip=[buffer+'  ·  '+(comparison?'当前分块':output?'累加缓冲':i===0?'左矩阵缓冲':'右矩阵缓冲'),t.slice,
-   t.tile.join(' × ')+'  ·  '+(output?data.acc:data.dtype)+'  ·  '+amount(t,data),comparison?'Rank '+spatial.rank+' · '+blockName(spatial.block)+' · MTIA 300':output?'Cube → L0C':'MTE1 → '+t.buffer+' → Cube'].join('\n')
+  const tip=[buffer+'  ·  '+(comparison||usingAtlas?'当前分块':output?'累加缓冲':i===0?'左矩阵缓冲':'右矩阵缓冲'),t.slice,
+   t.tile.join(' × ')+'  ·  '+(output?data.acc:data.dtype)+'  ·  '+amount(t,data),usingAtlas?'WSE Atlas · '+atlasStack.note():comparison?'Rank '+spatial.rank+' · '+blockName(spatial.block)+' · MTIA 300':output?'Cube → L0C':'MTE1 → '+t.buffer+' → Cube'].join('\n')
   tiles+=clickable(output?'stage/cube':'stage/mte1',tip,p.wrap(rail)+faceLabel(p,x+19,yTile+33,buffer,19,color,'start')+
-   faceLabel(p,x+w/2,yTile+33,output?data.acc:data.dtype,16,dim)+faceLabel(p,x+w-14,yTile+33,t.tile.join(' × '),17,ink,'end'),spatial.focus===(output?'cube':'mte1'),'data-hue="'+color+'" data-buffer="'+t.buffer+'"')
+   faceLabel(p,x+w/2,yTile+33,output?data.acc:data.dtype,16,dim)+faceLabel(p,x+w-14,yTile+33,t.tile.join(' × '),17,ink,'end'),spatial.focus===(output?'cube':'mte1'),'data-hue="'+color+'" data-buffer="'+buffer+'"')
  }
  return {body:group(group(chassisArt+p.wrap(art)+labels,'data-surface="tensor"')+group(tiles,'data-surface="tile"'),'data-plane="tensor"'),ports}
 }
@@ -217,6 +217,7 @@ function drawWSE(){
  $('#rank-choice').value=s.rank
  for(const b of document.querySelectorAll('[data-depth]'))b.ariaPressed=String(b.dataset.depth===(inspection==='core'?'2':inspection==='chip'||inspection==='mesh'?'chip':String(s.depth)))
  const tensors=tensorDrawing(data)
+ if(usingAtlas&&!fabric.enabled())return atlasStack.draw(data,tensors)
  const ranks=rankDrawing(data,tensors.ports)
  const isolated=inspection&&inspection!=='rank'
  const source=isolated?null:ranks.outlet
