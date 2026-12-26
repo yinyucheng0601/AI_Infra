@@ -1,0 +1,158 @@
+/* Shared component metrics. Panels own placement; adapters own data and camera state. */
+:root {
+  --ui-size:36px;
+  --ui-tab:32px;
+  --ui-pad:3px;
+  --ui-gap:2px;
+  --ui-icon:18px;
+  --ui-inset:18px;
+  --ui-label:500 12px/18px var(--font-sans);
+  --ui-dial:112px;
+  --ui-dock:calc(var(--ui-size) + 2 * var(--ui-pad));
+}
+body.is-split {--ui-dial:96px}
+@media (pointer:coarse) { :root {--ui-size:44px;--ui-tab:44px} }
+@media (max-width:900px) { body.is-split {--ui-dial:80px} }
+@media (max-width:580px) { body {--ui-dial:80px} }
+
+body button svg.ui-icon {
+  width:var(--ui-icon);height:var(--ui-icon);flex:none;display:block;
+  stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round;
+  pointer-events:none;
+}
+body :is(button[data-ui-action],.pane-mini-actions button,.ui-zoom button:not(.ct-layers-btn),
+       #top-chrome .top-actions>button,#capture-info) {
+  display:inline-grid;place-items:center;flex:none;box-sizing:border-box;
+  min-width:0;width:var(--ui-size);height:var(--ui-size);min-height:var(--ui-size);
+  padding:0;border:0;border-radius:50%;box-shadow:none;line-height:1;cursor:pointer;
+}
+#top-chrome .top-actions>button svg,#more-actions button svg {width:var(--ui-icon);height:var(--ui-icon)}
+#more-actions button {height:var(--ui-size);font:var(--ui-label)}
+#workspace-stage .pane-mini-actions {display:flex;align-items:center;gap:var(--ui-gap)}
+#workspace-stage .pane-mini-actions button,body button[data-ui-action] {
+  background:var(--tool-fill,var(--wash));color:var(--ink)
+}
+body button[data-ui-action]:disabled {opacity:.4;cursor:default}
+body button[data-ui-action]:enabled:hover,#workspace-stage .pane-mini-actions button:hover {background:var(--over)}
+#workspace-stage .pane-subbar .pane-subbar-right:not(:empty) {
+  padding:0;gap:6px;background:none;box-shadow:none;min-height:var(--ui-dock)
+}
+#workspace-stage .pane-subbar .pane-subbar-left {min-height:var(--ui-dock);padding-block:0}
+#workspace-stage .pane-subbar .crumbs :is(button,select) {height:var(--ui-tab);font:var(--ui-label)}
+#workspace-stage .pane-subbar .crumbs [aria-current=location]{font-weight:600}
+#workspace-stage .pane-subbar .crumbs {align-items:center}
+
+/* Zoom is the same four items everywhere. Layer options are a leading slot. */
+#workspace-stage .ui-zoom {
+  display:inline-flex;align-items:center;flex:none;gap:var(--ui-gap);padding:var(--ui-pad);
+  box-sizing:border-box;height:var(--ui-dock);width:max-content;border-radius:999px;
+  color:var(--ink);border:0;box-shadow:none;
+}
+#workspace-stage .ui-zoom button {background:transparent;color:var(--ink);font:var(--ui-label)}
+#workspace-stage .ui-zoom .ct-layers-btn {height:var(--ui-size);padding:0 10px}
+#workspace-stage .ui-zoom .ct-layers-btn svg {width:16px;height:16px}
+#workspace-stage .ui-zoom button:hover {background:var(--over)}
+#workspace-stage .ui-zoom button[aria-expanded=true] {background:var(--ui-active);color:var(--ui-on-active)}
+#workspace-stage .ui-zoom output,.hw-sibling-nav .sib-readout {
+  display:inline-grid;place-items:center;min-width:46px;height:var(--ui-tab);
+  font:var(--ui-label);font-variant-numeric:tabular-nums;color:var(--ink);user-select:none
+}
+#workspace-stage .ui-zoom output {width:46px}
+#workspace-stage .sw-bottom-bar {right:var(--ui-inset);bottom:var(--ui-inset);height:var(--ui-dock)}
+#workspace-stage #chip-footer {bottom:var(--ui-inset);padding-inline:var(--ui-inset)}
+#workspace-stage #chip-footer .ui-zoom {margin-left:auto}
+#workspace-stage #pane-graph .canvas-tools {bottom:var(--ui-inset);right:var(--ui-inset)}
+#workspace-stage #pane-graph .view-layers-popover {bottom:calc(var(--ui-inset) + var(--ui-dock) + 8px)}
+@container(max-width:440px) {
+  #workspace-stage .ui-zoom #view-layers-label {display:none}
+  #workspace-stage .ui-zoom .ct-layers-btn {width:var(--ui-size);padding:0;justify-content:center}
+}
+
+/* Projection dials use the same SVG, dimensions and caption in all panes. */
+#workspace-stage .view-dial {position:absolute;gap:2px;pointer-events:none}
+#workspace-stage :is(#view-dial,#projection-dial) {top:var(--dial-y,112px)}
+#workspace-stage .view-dial .dial-btn {
+  width:var(--ui-dial);height:var(--ui-dial);padding:0;pointer-events:auto;background:transparent;
+}
+#workspace-stage .view-dial .dial-btn:hover {background:var(--tool-fill);transform:none}
+#workspace-stage .view-dial .dial-btn svg {display:block;width:100%;height:100%;overflow:visible}
+#workspace-stage .view-dial .dial-caption {font:500 11px/16px var(--font-mono);letter-spacing:1px}
+@container(max-width:800px) {
+  #pane-graph:has(#op-inspector:not([hidden])) #view-dial {left:12px;right:auto}
+}
+
+/* Keep a single padded surface per switch. Inner segments remain unframed. */
+#workspace-stage .ui-switch {
+  display:inline-flex;align-items:center;gap:var(--ui-gap);border-radius:999px;
+  padding:var(--ui-pad);background:var(--tool-fill);border:none;box-shadow:none;font:var(--ui-label)
+}
+#workspace-stage .ui-switch :is(.seg,.hw-mode-seg) {padding:0;background:none;border:0}
+#workspace-stage .ui-switch :is(button:not([data-ui-action],.sw-gap-dropdown *),[data-sib-step]),
+#workspace-stage :is(.comm-options,.fit-panel,.ts-role-switch) .seg button,
+#workspace-stage .ts-role-switch button,#top-chrome .view-toggles .view-toggle-btn {
+  box-sizing:border-box;min-height:var(--ui-tab);height:var(--ui-tab);
+  padding:0 12px;border-radius:999px;border:none;box-shadow:none;font:var(--ui-label);white-space:nowrap
+}
+#workspace-stage .ui-switch button[data-sib-step] {width:var(--ui-tab);padding:0}
+#workspace-stage .ui-switch button:not(:disabled):hover {background:var(--over);color:var(--ink)}
+#workspace-stage .ui-switch button:is([aria-pressed=true],[aria-selected=true]) {font-weight:600}
+#workspace-stage #graph-bar .graph-mode-seg button[aria-pressed=true] {font-weight:600}
+#workspace-stage .sw-select-pill {height:calc(var(--ui-tab) + 2 * var(--ui-pad));border:none;box-shadow:none}
+#workspace-stage .sw-select-pill .sw-select {height:var(--ui-tab);font:var(--ui-label)}
+#workspace-stage .sw-select-group {flex-wrap:wrap;max-width:100%}
+#workspace-stage .sw-tools-right {flex-wrap:wrap}
+#workspace-stage .ui-switch[hidden],#workspace-stage .ui-switch button[hidden] {display:none}
+@container(max-width:840px) {
+  #workspace-stage .ui-switch button:not([data-ui-action],.sw-gap-dropdown *) {padding-inline:8px}
+}
+@container(max-width:560px) {
+  #workspace-stage #graph-bar .pane-subbar-right {max-width:100%;margin-left:auto}
+  #workspace-stage #graph-bar .graph-mode-seg {flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+  #workspace-stage .graph-mode-seg .mode-link {width:5px;flex:none}
+  #workspace-stage .pane-mini-actions {flex:none}
+}
+
+/* Local actions use the same switch and icon sizes, including dynamically
+   created inspectors. Data marks, table rows and progress stops keep their scale. */
+:root[data-theme=light] .ui-zoom {--glass-fill:rgb(255 255 255 / 96%)}
+#workspace-stage .sw-select-pill {background-color:var(--tool-fill)}
+#workspace-stage .sw-root .sw-reading {padding:7px 12px;gap:6px}
+#workspace-stage .sw-root #swim-bar {align-self:flex-start;margin-top:2px}
+#workspace-stage .sw-tools-right {max-width:100%}
+#workspace-stage .sw-tools-right .sw-gap-wrap {flex:none}
+#workspace-stage .ui-switch .sw-gap-dropdown button {white-space:normal}
+#workspace-stage .ui-switch.sab-seg button {padding-inline:8px}
+#workspace-stage .data-dock-head {flex-wrap:wrap}
+#workspace-stage :is(.data-dock-head,.panel-section,.vl-group) .ui-switch {background:var(--wash)}
+#workspace-stage :is(.data-dock-head .pill-toggle,.vl-row,.ts-core-nav button,#btn-drill-open-chip),
+body :is(.ask-object,.diag-cta,.diag-ai-btn,.diag-chip,.ai-inline-btn,.sw-l3-ai-btn,.sw-gap-ai-fab,.sw-banner-actions button) {
+  min-height:var(--ui-tab);font:var(--ui-label);border:none;box-shadow:none
+}
+#config-drawer .field :is(select,input),.fit-panel :is(.sw-l3-title-select,.sw-l3-block-select) {
+  height:var(--ui-size);border-radius:10px;padding-inline:10px;font:var(--ui-label)
+}
+:is(.artifact-modal,.help-modal,#config-drawer) button.ui-action {min-height:var(--ui-size)}
+#workspace-stage .ui-zoom button:focus-visible,body button[data-ui-action]:focus-visible,
+#workspace-stage .pane-mini-actions button:focus-visible {
+  background:var(--ui-active);color:var(--ui-on-active);outline:none
+}
+@container (min-width:600px) and (max-width:1040px) {
+  #workspace-stage .sw-reading-left {flex-basis:100%;order:2}
+  #workspace-stage .sw-tools-right {margin-left:auto}
+}
+
+/* Keep the Front dial clear of the graph, even when SRAM adds a row next door. */
+#pane-graph.architecture-open #view-dial {top:var(--graph-dial-y,112px)}
+@container(max-width:760px) {
+  #pane-graph.architecture-open #view-dial {left:8px;right:auto}
+}
+#agent-panel :is(.ag-head-actions .pane-icon-btn,.ag-mini-btn,.ag-send-btn) {
+  display:grid;place-items:center;flex:none;width:var(--ui-size);height:var(--ui-size);padding:0;border-radius:50%
+}
+#agent-panel :is(.ag-quick-pill,.ag-mode-pill,.ag-action-chip),#diag-panel :is(.diag-cta,.diag-ai-btn,.diag-chip),
+#workspace-stage :is(.pane-subbar-right>[data-gmode],.ts-step-pill,#chip-comm-bar button[data-bar-jump]) {
+  height: auto; min-height:var(--ui-tab);padding-block:5px;font:var(--ui-label)
+}
+#workspace-stage .sw-gap-dropdown {box-sizing:border-box;border:0;box-shadow:none}
+#workspace-stage .sw-gap-dropdown .sw-gap-ai-mini {align-self:center;width:var(--ui-size);height:var(--ui-size);padding:0}
+#workspace-stage .sw-gap-dropdown .sw-gap-head button {min-height:var(--ui-tab);padding-inline:10px}

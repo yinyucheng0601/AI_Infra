@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-skin="glow">
+<head>
+<meta charset="UTF-8">
+<script>
+  try {
+    if (localStorage.getItem('wse-atlas.skin') === 'flat') document.documentElement.dataset.skin = 'flat';
+  } catch { /* Storage may be disabled. */ }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek V4.1-Flash · WSE Atlas</title>
+<link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="swimlane-panel.css">
+<link rel="stylesheet" href="glass/liquid-glass.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="visual.css">
+<link rel="stylesheet" href="panel-ui.css">
+<link rel="stylesheet" href="controls.css">
+<script defer src="glass/liquid-glass.js"></script>
+<script defer src="frame.js"></script>
+</head>
+<body class="is-locked">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ui-settings" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+  <symbol id="ui-send" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+  <symbol id="ui-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="ui-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="ui-fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="ui-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></symbol>
+  <symbol id="ui-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="ui-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="ui-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+</svg>
+
+<!-- Full-Viewport Login Gate -->
+<section id="login-screen" class="login-screen" aria-label="登录 WSE Atlas">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="28" height="28">
+          <path d="M18 4 31 11.5 18 19 5 11.5Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M5 11.5 18 19 18 32 5 24.5Z" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M18 19 31 11.5 31 24.5 18 32Z" fill="color-mix(in srgb, var(--token-blue) 42%, var(--panel))" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>DeepSeek V4.1-Flash <span>WSE Atlas</span></h1>
+        <p class="login-sub">算子架构与硬件部署分析工作台</p>
+      </div>
+    </div>
+    <form id="login-form" class="login-form" novalidate>
+      <label class="login-field">
+        <span>账号</span>
+        <input id="login-user" type="text" autocomplete="username" spellcheck="false" autofocus>
+      </label>
+      <label class="login-field">
+        <span>密码</span>
+        <input id="login-pass" type="password" autocomplete="current-password">
+      </label>
+      <div id="login-error" class="login-error" role="alert" hidden></div>
+      <button type="submit" id="btn-login-submit" class="primary-btn login-submit">登录</button>
+    </form>
+  </div>
+</section>
+
+<!-- Global Top Chrome: Brand | Unified Object Scope + 3 Equal View Toggles | Actions -->
+<header id="top-chrome" aria-label="全局导航栏">
+  <div class="compact-header">
+    <h1>DeepSeek V4.1-Flash <span>WSE Atlas</span></h1>
+    <button id="ref-badge" class="status-badge" aria-expanded="false" title="版本对比">Reference</button>
+  </div>
+
+  <nav id="global-nav" aria-label="对象作用域与视角切换"></nav>
+
+  <div class="top-actions">
+    <button type="button" id="btn-diag" data-liquid-glass="icon" title="全局诊断中心" aria-label="全局诊断中心" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4 6.5v5.2c0 4.8 3.4 9.1 8 10.3 4.6-1.2 8-5.5 8-10.3V6.5L12 3Z"/><path d="M12 8.2v4.3M12 15.8h.01"/></svg><em id="diag-badge" class="top-action-badge" hidden></em></button>
+    <button type="button" id="btn-agent" data-liquid-glass="icon" title="WSE 在线助手" aria-label="WSE 在线助手" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg></button>
+    <button type="button" id="btn-details" data-liquid-glass="icon" aria-label="详情" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14 4v16"/><rect x="16" y="7" width="3" height="10" rx="1" fill="currentColor" stroke="none"/></svg></button>
+    <button id="btn-more" type="button" data-liquid-glass="icon" aria-label="更多操作" popovertarget="more-actions">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></svg>
+    </button>
+    <div id="more-actions" popover role="group" aria-label="更多操作">
+    <button type="button" id="btn-upload-artifacts" title="上传运行产物" aria-label="上传运行产物" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5"/></svg>上传运行产物</button>
+    <button type="button" id="btn-config" title="业务配置" aria-label="业务配置" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>业务配置</button>
+    <button type="button" id="btn-export" title="导出 JSON" aria-label="导出 JSON"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 15v5h16v-5"/></svg>导出 JSON</button>
+    <button type="button" id="btn-theme" title="切换亮暗主题" aria-label="切换亮暗主题"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18Z"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg><span>浅色模式</span></button>
+    <div class="skin-picker" role="group" aria-labelledby="skin-label">
+      <div id="skin-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>皮肤</div>
+      <div class="skin-options">
+        <button type="button" data-skin-choice="glow">3D 发光</button>
+        <button type="button" data-skin-choice="flat">简约</button>
+      </div>
+    </div>
+    <button type="button" id="btn-help" title="使用指南" aria-label="使用指南" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.1-2.5 3.6"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg>使用指南</button>
+    <button type="button" id="btn-logout" title="退出登录" aria-label="退出登录"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>退出登录</button>
+    </div>
+  </div>
+</header>
+
+<!-- Unified Multi-Pane Workspace Stage (supports any 1 or 2 of: Graph, Chip, Swimlane) -->
+<main id="workspace-stage" aria-label="多视角联动工作区">
+
+  <!-- Pane 1: Model & Layer Compute Graph -->
+  <section id="pane-graph" class="ws-pane is-solo" aria-label="模型与计算图视图">
+    <div id="graph-bar" class="pane-subbar"></div>
+    <div id="graph-canvas-wrap">
+      <canvas id="stack-slabs" aria-hidden="true" hidden></canvas>
+      <svg id="atlas-svg" role="group" aria-label="交互式模型与层内计算图画布"></svg>
+      <iframe id="architecture-frame" hidden title="WSE 单层架构"></iframe>
+      <section id="architecture-detail" hidden aria-label="算子步骤与张量"></section>
+      <section id="tensor-drill-pane" class="tensor-drill-pane" aria-label="张量详情视图" hidden>
+        <div id="tensor-drill-head" class="to-head is-unified"></div>
+        <div id="tensor-drill-body" class="to-drill-body"></div>
+        <div id="tensor-spec" class="td-spec-line"></div>
+      </section>
+      <section id="task-dag-pane" class="task-dag-pane" aria-label="Orchestrator 真实下发 Task 与冗余依赖诊断视图" hidden></section>
+
+      <!-- Top-Left Frameless Big-Number + Micro-Chart HUD -->
+      <aside id="metrics-hud" class="metrics-hud" aria-label="关键数据与计算量" hidden></aside>
+
+      <!-- Top-Right View Dial (2.5D / Front / Side Camera Switcher) -->
+      <div id="view-dial" class="view-dial">
+        <button type="button" id="dial-btn" class="dial-btn" title="切换视角：2.5D 整网 / Front 层内计算图 / Side 侧视">
+          <svg viewBox="0 0 148 148" aria-hidden="true">
+            
+<path class="dial-ring" d="M86 19 A56 56 0 0 1 129 62 M129 86 A56 56 0 0 1 86 129 M62 129 A56 56 0 0 1 19 86 M19 62 A56 56 0 0 1 62 19"/>
+<text class="dial-label" x="74" y="21">0°</text><text class="dial-label" x="135" y="77">90°</text><text class="dial-label" x="74" y="134">180°</text><text class="dial-label" x="13" y="77">-90°</text>
+<g id="dial-marker" transform="rotate(-35 74 74)"><rect class="dial-marker" x="70" y="14" width="8" height="8"/></g>
+
+            <g id="dial-cube" class="dial-cube">
+              <path d="M74 45 99 59 74 74 49 59Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M49 59 74 74 74 103 49 88Z" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M74 74 99 59 99 88 74 103Z" fill="var(--line)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </button>
+        <span id="dial-caption" class="dial-caption">2.5D</span>
+      </div>
+
+      <!-- Floating Operator / Config Snippet Inspector inside Graph Pane -->
+      <aside id="op-inspector" class="fit-panel float-panel right" aria-label="算子详情面板" hidden></aside>
+
+      <!-- Bottom-Left Layer Types Subtle Legend -->
+      <div id="layer-types-dock" class="layer-types-dock" role="group" aria-label="层类型筛选" hidden></div>
+
+      <!-- Bottom-Left Identity Block -->
+      <section id="identity" class="identity" aria-live="polite" hidden>
+        <h2 id="identity-title">L24</h2>
+        <h3 id="identity-sub">加载业务数据中…</h3>
+      </section>
+
+      <!-- Bottom Aggregated Data Observation Dock (for 2.5D Model Stack) -->
+      <section id="data-dock" class="data-dock" aria-label="聚合数据张量观察坞" hidden></section>
+
+      <!-- Bottom Layer Progress Scrubber -->
+      <div id="layer-scrubber" class="layer-scrubber training-progress" hidden>
+        <span id="layer-mapping" hidden></span>
+        <span id="layer-count" hidden></span>
+        <input id="layer-range" type="range" min="0" max="39" value="24" aria-label="选择模型层">
+      </div>
+
+      <!-- Bottom-Right View & Layer Popover -->
+      <aside id="view-layers-popover" class="view-layers-popover" aria-label="视图与图层控制" hidden></aside>
+
+      <!-- Bottom-Right Canvas View & Zoom Controls -->
+      <div class="canvas-tools ui-zoom" role="group" aria-label="画布工具" data-liquid-glass="control">
+        <button type="button" id="btn-view-layers" class="ct-layers-btn" aria-expanded="false" aria-controls="view-layers-popover" title="视图与图层显示选项 (L)">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2 14 5.5 8 9 2 5.5Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M2.5 8.6 8 11.8 13.5 8.6M2.5 11.3 8 14.5 13.5 11.3" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="view-layers-label">图层</span>
+          <i id="view-layers-dot" class="ct-layers-dot" hidden></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shared Draggable Split Divider (shown whenever 2 views are open) -->
+  <div id="ws-divider" role="separator" aria-orientation="vertical" aria-label="调整左右分屏比例" hidden></div>
+
+  <!-- Pane 2: Unified Hardware & Chip Deployment Ladder -->
+  <section id="pane-chip" class="ws-pane" aria-label="芯片与硬件拓扑视图" hidden>
+    <div id="chip-top-stack" class="chip-top-stack">
+      <div id="chip-bar" class="pane-subbar"></div>
+      <div id="chip-comm-bar" class="chip-comm-bar" popover="auto" role="dialog" aria-label="搬运子场景" hidden></div>
+      <div id="sram-alert-bar" class="sram-alert-bar" aria-label="40 层累加 SRAM 红线告警" hidden></div>
+    </div>
+    <div id="chip-canvas-wrap">
+      <svg id="chip-svg" role="group" aria-label="交互式集群、芯片与物理核部署画布"></svg>
+      <aside id="hw-inspector" class="fit-panel float-panel" aria-label="硬件与核详情面板" hidden></aside>
+    </div>
+    <div id="chip-footer" class="chip-footer"></div>
+  </section>
+
+  <!-- Pane 3: 480-PE Execution Swimlane -->
+  <section id="pane-swimlane" class="ws-pane" aria-label="执行泳道视图" hidden>
+    <div id="swimlane-mount"></div>
+  </section>
+
+</main>
+
+<!-- Upload Run Artifacts Modal -->
+<div id="artifact-modal" class="artifact-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="artifact-modal-title" hidden>
+  <section class="artifact-modal">
+    <header class="artifact-modal-head">
+      <div>
+        <h3 id="artifact-modal-title">上传运行产物</h3>
+        <p class="artifact-modal-sub">拖入单个或多个产物文件，系统会自动识别类型并生成对应的计算图、芯片落点与执行泳道</p>
+      </div>
+      <button type="button" id="btn-close-artifact-modal" class="pane-icon-btn" aria-label="关闭上传弹窗" data-ui-action="close"><svg class="ui-icon" aria-hidden="true"><use href="#ui-close"/></svg></button>
+    </header>
+    <label id="artifact-dropzone" class="artifact-dropzone">
+      <input id="file-input" type="file" accept="application/json,.json,.js,.html" multiple>
+      <div class="artifact-drop-icon" aria-hidden="true">↑</div>
+      <div class="artifact-drop-title">拖拽运行产物到这里，或点击选择文件</div>
+      <div class="artifact-drop-hint">支持验收报告、模型计算图、部署与切分映射、硬件拓扑、仿真执行记录、Level 3 Core 诊断报告（HTML/JSON）、跨核搬运报告或合集 JSON</div>
+    </label>
+    <div id="artifact-error" class="login-error" role="alert" hidden></div>
+    <div id="artifact-slots" class="artifact-slots"></div>
+    <footer class="artifact-modal-foot">
+      <button type="button" id="btn-artifact-clear" class="pill-toggle" hidden>清空待导入</button>
+      <div class="artifact-foot-right">
+        <button type="button" id="btn-artifact-cancel" class="secondary-btn ui-action" style="width:auto;padding:0 14px;">取消</button>
+        <button type="button" id="btn-artifact-apply" class="primary-btn ui-action" style="width:auto;padding:0 16px;" disabled>开始分析</button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<!-- Help / Quick Usage Guide Modal -->
+<aside id="diff-popover" class="diff-popover" aria-label="版本对比" hidden></aside>
+<aside id="diag-panel" class="diag-panel" aria-label="全局诊断中心" hidden></aside>
+<div id="help-modal" class="artifact-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" hidden>
+  <section class="help-modal">
+    <header class="artifact-modal-head">
+      <div>
+        <h3 id="help-modal-title">WSE Atlas 使用指南</h3>
+        <p class="artifact-modal-sub">单屏或双屏联动查看模型计算图、芯片部署与执行泳道</p>
+      </div>
+      <button type="button" id="btn-close-help-modal" class="pane-icon-btn" aria-label="关闭使用指南" data-ui-action="close"><svg class="ui-icon" aria-hidden="true"><use href="#ui-close"/></svg></button>
+    </header>
+    <div class="help-grid">
+      <article class="help-card">
+        <h4>1. 视图切换与分屏</h4>
+        <p>顶部居中可在<strong>计算图</strong>、<strong>芯片</strong>、<strong>泳道</strong>间任意选 1 个全屏或选 2 个左右分屏对照；拖动中间分隔条调宽，双击恢复对半。</p>
+      </article>
+      <article class="help-card">
+        <h4>2. 计算图逐级下钻</h4>
+        <p>选中层后点下钻按钮或双击进入单层计算图；双击张量默认打开<strong>切分与落核</strong>，点<strong>演示切分</strong>可看落核动画，切换<strong>计算过程</strong>可看逐步计算依赖。</p>
+      </article>
+      <article class="help-card">
+        <h4>3. 芯片 5 级缩放</h4>
+        <p>画布上单击选中，双击从集群、服务器、芯片、物理核逐级下钻到执行单元；点 <code>D0–D3</code> 可原地聚焦对应 Device，右下角支持切换 2.5D 与俯视。</p>
+      </article>
+      <article class="help-card">
+        <h4>4. 执行泳道找瓶颈</h4>
+        <p>顶部可切 6 个实测代表层，未采集层自动以同类型代表层示意；左侧楼层开关与芯片视图双向联动，点<strong>空白</strong>菜单可一键定位最长空闲区间。</p>
+      </article>
+      <article class="help-card">
+        <h4>5. 上传运行产物</h4>
+        <p>点顶部<strong>上传</strong>图标拖入模型、部署映射、硬件拓扑或仿真执行记录，系统会自动识别分类并刷新三张视图。</p>
+      </article>
+      <article class="help-card">
+        <h4>6. 在线助手联动</h4>
+        <p>点顶部<strong>助手</strong>图标打开右下角对话，会自动带入当前层、算子或张量；输入 <code>@</code> 可引用对象，回复中的按钮可直接切屏定位。</p>
+      </article>
+    </div>
+    <div class="help-shortcuts">
+      <span><kbd>Esc</kbd> 关闭弹窗 / 返回上一级</span>
+      <span><kbd>[</kbd> <kbd>]</kbd> 芯片同级切换</span>
+      <span><kbd>Backspace</kbd> 芯片返回上一级</span>
+      <span><kbd>L</kbd> 计算图图层选项</span>
+    </div>
+    <footer class="artifact-modal-foot">
+      <span class="help-foot-note">默认登录账号密码：admin / admin</span>
+      <button type="button" id="btn-help-done" class="primary-btn ui-action" style="width:auto;padding:0 16px;">知道了</button>
+    </footer>
+  </section>
+</div>
+
+<!-- Online Agent Chat Panel -->
+<aside id="agent-panel" class="fit-panel agent-panel" aria-label="WSE 在线助手" hidden></aside>
+
+<!-- Config & Business Input Drawer -->
+<aside id="config-drawer" class="fit-panel config-drawer" hidden></aside>
+
+<!-- Toast & Tooltip -->
+<div id="toast" class="toast glass" hidden></div>
+<div id="ui-tooltip" hidden></div>
+<svg id="shard-anim-overlay" class="shard-anim-overlay" aria-hidden="true"></svg>
+
+<script src="data/pr3778-6layers-capture.js"></script>
+<script src="data/l0-capture-data.js"></script>
+<script src="data/l0-level3-detail.js"></script>
+<script src="data/l0-mapping.js"></script>
+<script src="data/l25-comm-data.js"></script>
+<script src="modules/controls.js"></script>
+<script src="swimlane-panel.js"></script>
+<script src="atlas-engine.js"></script>
+<script src="atlas-comm.js"></script>
+<script src="tensor-role-glyph.js"></script>
+<script src="chip-material.js"></script>
+<script src="architecture/bindings.js"></script>
+<script src="architecture-tensor.js"></script>
+<script src="architecture/patterns/deepseek-v41-walkthrough/op-styles.js"></script>
+<script src="architecture-host.js"></script>
+<script src="architecture-detail.js"></script>
+<script type="module" src="stack/atlas-stack.js"></script>
+<script src="hardware/hw-glyphs-v2.js"></script>
+<script src="hardware/approved-icons.js"></script>
+<script src="atlas-views.js"></script>
+<script src="atlas-tensor-observe.js"></script>
+<script src="atlas-tensor-split.js"></script>
+<script src="architecture/reports/llm-compute/diagram-legend-library/op-icons.js"></script>
+<script src="architecture/reports/llm-compute/diagram-legend-library/op-glyph.js"></script>
+<script src="atlas-task-dag.js"></script>
+<script src="modules/task-motion.js"></script>
+<script src="modules/rule-engine.js"></script>
+<script src="modules/diagnostics.js"></script>
+<script src="modules/graph-controller.js"></script>
+<script src="modules/chip-controller.js"></script>
+<script src="modules/swimlane-controller.js"></script>
+<script src="modules/tensor-controller.js"></script>
+<script src="modules/config-drawer.js"></script>
+<script src="modules/artifact-loader.js"></script>
+<script src="modules/atlas-ai-bridge.js"></script>
+<script src="modules/track-a-data.js"></script>
+<script src="atlas-agent.js"></script>
+<script>
+(() => {
+  'use strict';
+  const E = window.WseAtlasEngine;
+  const V = window.WseAtlasViews;
+  const TO = window.WseTensorObserve;
+  const TS = window.WseTensorSplit;
+  const C = window.WseAtlasComm;
+
+  const VIEW_ORDER = ['graph', 'chip', 'swimlane'];
+  const HW_ORDER = ['supernode', 'server', 'chip', 'core', 'pe'];
+
+  const state = {
+    // Unified Equal-View Model: 1 active = full screen, 2 active = side-by-side split
+    // Supports: ['graph'], ['chip'], ['swimlane'], ['graph','chip'], ['graph','swimlane'], ['chip','swimlane']
+    views: ['graph'],
+    splitShare: 50,
+
+    // View-internal runtime.camera & hardware zoom states
+    showDiffOverlay:false,diffPopoverOpen:false,showHandoffCard:false,
+    taskInline:false, selectedTaskId:null, selectedTaskEdgeId:null, taskEdgeFilter:'all',
+    graphMode: 'logic',       // 'logic' | 'tasks' (Orchestrator real-dispatched Task DAG)
+    activeTaskCores: null,    // Array of core IDs when a Task is selected in Task DAG
+    modelCamera: 'iso',       // 'iso' | 'front' | 'side'
+    hwLevel: 'supernode',     // 'supernode' | 'server' | 'chip' | 'core' | 'pe'
+    hwProjection: '2.5d',
+    hwAngle: -35,
+    chipOverlay: 'deploy',    // 'deploy' | 'sram' (40-layer cumulative SRAM heatmap)
+    sramLimitMB: 128,         // 100 | 128 | 142
+    sramQuantMode: 'fp8',     // 'fp8' | 'bf16'
+    hwScale: 128,
+    hwServer: 1,
+    hwChip: 1,
+    hwHost: '1:1',
+    hwReticle: 'R0',
+    hwReticleFilter: null,
+    hwCore: 'c0',
+    hwPe: 0,
+    hwUnit: 'cube',
+    hwOverlayMode: 'deploy',  // 'deploy' | 'task'
+    hwLabelMode: 'core',      // 'core' | 'block'
+    commKernelId: 134,
+    commTrafficDir: 'recv',   // 'recv' (接收) | 'send' (外发) for 收发 cores
+
+    // Loaded business JSON documents
+    modelDoc: null,
+    modelOrigin: null,
+    modelBaselineSig: '',
+    graph: null,
+    dieDoc: null,
+    hwDoc: null,
+    hwPreset: 'package',
+    deployDoc: null,
+
+    // Shared Object Scope (always visible & synced across Graph, Chip, Swimlane)
+    layerId: null,            // null (Full Model) | 'L0'..'L39'
+    operatorId: null,
+    stepIndex: null,
+    tensorId: null,
+    focusCore: null,
+    openOps: new Set(),
+
+    // Graph overlays & filters
+    filterFamily: null,
+    previewFamily: null,
+    dataMode: 'off',          // 'off' | 'relevant' | 'all' (2.5D bottom data dock)
+    frontDataMode: 'relevant',// 'off' | 'relevant' | 'all' (single-layer inline IN/OUT trays)
+    dataCat: 'all',           // 'all' | 'parameter' | 'cache' | 'activation'
+    tensorGroups: new Map(),
+    selectedTensorKey: null,
+    previewTensorKey: null,
+    showDeps: true,
+    showConfigSnippet: false,
+
+    // Auxiliary panels & Unified 4th-Level Tensor Detail View (inside Graph pane)
+    opInspectorOpen: false,
+    hwInspectorOpen: false,
+    tensorViewOpen: false,
+    tensorViewTab: 'sharding', // 'sharding' | 'compute'
+    tensorViewStepIdx: null,
+    tensorViewRole: 'auto',
+    tensorAutoPlay: false,
+    opModeMap: { pre: 'mix', residual: 'mix', wo: 'compute' },
+    configOpen: false,
+    viewMenuOpen: false
+  };
+
+  const runtime = {};
+  runtime.camera = null;
+  runtime.hwCamera = null;
+  runtime.swimPanel = null;
+  let agentApi = null;
+  runtime.lastGraphSceneKey = '';
+  runtime.lastChipSceneKey = '';
+  let lastLayoutKey = '';
+  runtime.lastSyncedSwimOp = undefined;
+  runtime.suppressSwimOpPush = false;
+  runtime.lastTensorClick = { id: null, at: 0 };
+  let toastTimer = null;
+
+  const $ = id => document.getElementById(id);
+  const hasView = v => state.views.includes(v);
+  const isSplit = () => state.views.length === 2;
+  const isGraphChipSplit = () => hasView('graph') && hasView('chip');
+  const isTensorViewActive = () => Boolean(hasView('graph') && state.graphMode !== 'tasks' && state.modelCamera === 'front' && state.tensorViewOpen && state.tensorId && currentLayer());
+  const inlineTasks = () => isTaskDagActive() && state.taskInline;
+  function clearTask() {
+    state.selectedTaskId = state.selectedTaskEdgeId = state.activeTaskCores = null;
+    window.WseTaskDag?.clearSelection();
+  }
+  const isTaskDagActive = () => Boolean(hasView('graph') && state.graphMode === 'tasks');
+  let cachedSramKey = '';
+  let cachedSramProfile = null;
+  function getSramProfile() {
+    if (!state.modelDoc || !state.deployDoc || !E?.computeSramProfile) return null;
+    const key = `${state.hwPreset}|${E.modelSignature(state.modelDoc)}|${state.sramQuantMode}|${state.hwScale}|${state.sramLimitMB}`;
+    if (key !== cachedSramKey) {
+      cachedSramKey = key;
+      cachedSramProfile = E.computeSramProfile(state.modelDoc, state.deployDoc, {
+        hwDoc:state.hwDoc,
+        quantMode: state.sramQuantMode,
+        hwScale: state.hwScale,
+        limitMB: state.sramLimitMB
+      });
+    }
+    return cachedSramProfile;
+  }
+  const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+  function capturedLayerIdSet() {
+    const multi = window.DSV41_PR3778_CAPTURE;
+    if (multi && Array.isArray(multi.data) && multi.data.length) {
+      return new Set(multi.data.map(d => `L${d.layer}`));
+    }
+    return new Set(['L0']);
+  }
+
+  function showToast(msg, isError = false) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast glass' + (isError ? ' error' : '');
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+  }
+
+  function backboneLayers() {
+    if (!state.graph) return [];
+    const bb = state.graph.layers.filter(l => l.family !== 'Input' && l.family !== 'Output');
+    return bb.length ? bb : state.graph.layers;
+  }
+
+  function defaultStackLayer() {
+    const layers = backboneLayers();
+    return layers.find(layer => layer.id === 'L20')?.id ?? layers[0]?.id ?? null;
+  }
+
+  function currentLayer() {
+    if (!state.graph || !state.layerId) return null;
+    return state.graph.layers.find(l => l.id === state.layerId) || null;
+  }
+
+  function currentOperator(layer) {
+    if (!layer || !state.operatorId) return null;
+    return layer.operators.find(o => o.id === state.operatorId) || null;
+  }
+
+  function currentTensorLabel() {
+    if (!state.tensorId) return '';
+    const layer = currentLayer();
+    if (layer) {
+      for (const op of layer.operators) {
+        for (const t of [...op.inputs, ...op.outputs]) {
+          if (t.id === state.tensorId) return t.label || t.port || state.tensorId;
+        }
+        for (const st of (op.steps || [])) {
+          for (const t of [...(st.inputs || []), ...(st.outputs || [])]) {
+            if (t.id === state.tensorId) return t.label || t.port || state.tensorId;
+          }
+        }
+      }
+    }
+    const parts = state.tensorId.split('.');
+    return parts[parts.length - 1] || state.tensorId;
+  }
+
+  function computePaintSets() {
+    const layer = currentLayer();
+    const op = currentOperator(layer);
+    const run = new Set();
+    const hold = new Set();
+    let peActivity = null;
+    const sramProfile = getSramProfile();
+    if (state.graphMode === 'tasks' && state.hwOverlayMode==='deploy' && Array.isArray(state.activeTaskCores) && state.activeTaskCores.length) {
+      state.activeTaskCores.forEach(c => run.add(c));
+      return { run, hold, layer, op, peActivity: null, sramProfile };
+    }
+    if (state.deployDoc) {
+      if (TO && state.modelDoc && state.graph) {
+        peActivity = TO.computeDiePeActivity(state.modelDoc, state.deployDoc, state.graph, layer, op, state.tensorId, state.opModeMap);
+        peActivity.runCores.forEach(c => run.add(c));
+        peActivity.holdCores.forEach(c => hold.add(c));
+      } else {
+        if (layer) {
+          if (op) E.placementOf(state.deployDoc, layer.id, op.id).forEach(c => run.add(c));
+          else E.layerCores(state.deployDoc, layer).forEach(c => run.add(c));
+        } else {
+          Object.values(state.deployDoc.operators || {}).forEach(arr => arr.forEach(c => run.add(c)));
+        }
+        if (state.tensorId) (state.deployDoc.tensors?.[state.tensorId]?.cores || []).forEach(c => hold.add(c));
+      }
+    }
+    let commOverlay = null;
+    if (C && state.hwLevel === 'chip' && state.chipOverlay !== 'sram' && state.hwOverlayMode === 'task') {
+      const ds = C.getDataset();
+      if (ds) {
+        const roleOv = C.computeRoleOverlay(ds, state.commKernelId);
+        if (state.focusCore && roleOv?.hasRoute) {
+          const hit = C.findCoreInRoute(ds, state.commKernelId, state.focusCore);
+          if (hit && (hit.hasRecv || hit.hasSend)) {
+            const effDir = (hit.hasRecv && hit.hasSend)
+              ? state.commTrafficDir
+              : (hit.hasSend ? 'send' : 'recv');
+            const peerIdx = effDir === 'send' ? hit.sendIdx : hit.recvIdx;
+            const trOv = C.computeTrafficOverlay(ds, state.commKernelId, peerIdx, effDir);
+            if (trOv) {
+              trOv.coreRoleHit = hit;
+              trOv.roleOverlay = roleOv;
+              commOverlay = trOv;
+            }
+          }
+        }
+        if (!commOverlay) commOverlay = roleOv;
+      }
+    }
+    return { run, hold, layer, op, peActivity, sramProfile, commOverlay };
+  }
+
+  function syncGraphToComm(opId, stepIdx = null) {
+    if (!C || !opId) return;
+    const ds = C.getDataset();
+    if (!ds) return;
+    const nextK = C.resolveKernelForOp(ds, opId, state.commKernelId, stepIdx);
+    if (nextK !== state.commKernelId) {
+      state.commKernelId = nextK;
+      state.focusCore = null;
+    }
+  }
+
+  function syncCommToGraph(opId, { openLayerIfFull = true } = {}) {
+    const ds = C?.getDataset();
+    const targetLayerId = ds?.layerId || 'L25';
+    let enteredLayer = false;
+    if (openLayerIfFull && !state.layerId) {
+      state.layerId = targetLayerId;
+      enteredLayer = true;
+    }
+    if (hasView('graph') && state.layerId && state.modelCamera !== 'front') {
+      state.modelCamera = 'front';
+      enteredLayer = true;
+    }
+    if (opId) {
+      const layer = currentLayer();
+      const matched = layer?.operators?.find(o => o.id === opId)
+        || (opId === 'sparse_reuse' ? layer?.operators?.find(o => o.id.startsWith('sparse') || o.id === 'attn') : null)
+        || (opId === 'reuse1' ? layer?.operators?.find(o => o.id.startsWith('reuse') || o.id === 'window') : null);
+      if (matched) {
+        state.operatorId = matched.id;
+        state.stepIndex = null;
+        state.tensorViewOpen = false;
+      }
+    }
+    renderAll(enteredLayer);
+  }
+
+  function linkEpGraph(clear) {
+    $('ui-tooltip').hidden = true;
+    if (clear) {
+      state.operatorId = state.stepIndex = state.tensorId = state.architectureGroup = state.focusCore = null;
+      renderAll(false);
+      return;
+    }
+    const hasEp = layer => layer?.operators.some(op => V.isEpOperator(op.id));
+    const layer = hasEp(currentLayer()) ? currentLayer() : backboneLayers().find(hasEp);
+    if (!layer) return showToast('当前模型没有可联动的 EP 算子');
+    const op = layer.operators.find(o => o.id === 'routed') || layer.operators.find(o => V.isEpOperator(o.id));
+
+    // setScopeLayer would also drill the hardware pane down to Chip.
+    TO?.stopAnimation?.();
+    TS?.stop?.();
+    clearTask();
+    state.taskInline = state.pendingTaskFocus = state.tensorViewOpen = state.restoreInspector = false;
+    state.showHandoffCard = state.opInspectorOpen = false;
+    state.graphMode = 'logic';
+    state.modelCamera = 'front';
+    state.layerId = layer.id;
+    state.operatorId = op.id;
+    state.tensorViewStepIdx = state.stepIndex = state.tensorId = state.architectureGroup = state.focusCore = null;
+    state.portOverview = null;
+    state.openOps.clear();
+    if (state.frontDataMode === 'all') state.frontDataMode = 'relevant';
+    syncGraphToComm(op.id);
+    if (hasView('graph')) renderAll(false);
+    else setViews(['graph', 'chip'], { syncHardware: false });
+    architecture.revealOperator(op.id);
+  }
+
+  function syncStepTensor(op, idx) {
+    const step = op?.steps[idx];
+    if (step && state.tensorId && ![...step.inputs, ...step.outputs].some(t => t.id === state.tensorId)) {
+      state.tensorId = state.focusCore = null;
+    }
+  }
+
+  function alignOpForTensor(tensorId) {
+    const layer = currentLayer();
+    if (!layer || !tensorId) return;
+    const op = currentOperator(layer);
+    const hasInOp = o => [...o.inputs, ...o.outputs].some(t => t.id === tensorId)
+      || (o.steps || []).some(st => [...st.inputs, ...st.outputs].some(t => t.id === tensorId));
+    const related = op && hasInOp(op);
+    const port = tensorId.split('.').pop();
+    if (!related) {
+      const producer = layer.operators.find(o => o.outputs.some(t => t.id === tensorId) || (o.steps || []).some(st => st.outputs.some(t => t.id === tensorId)));
+      const consumer = layer.operators.find(o => o.inputs.some(t => t.id === tensorId));
+      const picked = producer || consumer || null;
+      if (picked) state.operatorId = picked.id;
+    }
+    if (state.operatorId) syncGraphToComm(state.operatorId, state.stepIndex);
+    if (port === 'projected' && state.operatorId === 'wo') state.opModeMap.wo = 'reduce';
+    else if (port === 'ctx' && state.operatorId === 'wo') state.opModeMap.wo = 'compute';
+    else if (['residual', 'streams', 'hidden', 'res2', 'ffnin'].includes(port) && (state.operatorId === 'pre' || state.operatorId === 'residual')) {
+      state.opModeMap[state.operatorId] = 'mix';
+    }
+    const tDesc = TO ? TO.describeTensor(state.modelDoc, state.deployDoc, state.graph, layer, tensorId) : null;
+    if (tDesc && tDesc.owners.length && (!state.focusCore || !tDesc.owners.includes(state.focusCore))) {
+      state.focusCore = tDesc.owners[0];
+    }
+  }
+
+  function syncChipToSwimlane() {
+    if (!runtime.swimPanel) return;
+    let dev = -1, core = -1, focusPe = -1;
+    if (state.hwLevel === 'core' || state.hwLevel === 'pe') {
+      const m = /^c(\d+)$/.exec(state.hwCore || '');
+      if (m) {
+        const idx = Number(m[1]);
+        if (idx >= 0 && idx < 120) { dev = Math.floor(idx / 30); core = idx % 30; }
+      }
+      if (state.hwLevel === 'pe') focusPe = state.hwPe ?? 0;
+    } else if (state.hwLevel === 'chip') {
+      if (state.focusCore && /^c(\d+)$/.test(state.focusCore)) {
+        const idx = Number(state.focusCore.slice(1));
+        if (idx >= 0 && idx < 120) { dev = Math.floor(idx / 30); core = idx % 30; }
+      } else if (/^R(\d+)$/.test(state.hwReticleFilter || '')) {
+        dev = Number(state.hwReticleFilter.slice(1));
+      }
+    }
+    runtime.swimPanel.setHardwareLevel(dev, core, focusPe);
+  }
+
+  function applySwimlaneLevelToChip(dev, core) {
+    const prevLevel = state.hwLevel;
+    if (dev >= 0) {
+      state.hwReticle = 'R' + dev;
+      if (core >= 0) {
+        const cid = 'c' + (dev * 30 + core);
+        state.hwReticleFilter = 'R' + dev;
+        state.hwCore = cid;
+        state.focusCore = cid;
+        if (state.hwLevel !== 'pe') state.hwLevel = 'core';
+      } else {
+        state.hwReticleFilter = 'R' + dev;
+        state.focusCore = null;
+        state.hwLevel = 'chip';
+      }
+    } else {
+      state.hwReticleFilter = null;
+      state.focusCore = null;
+      state.hwLevel = 'chip';
+    }
+    return prevLevel !== state.hwLevel;
+  }
+
+  // ==================== Unified View & Scope Controllers ====================
+
+  function setViews(nextViews, { syncHardware = true } = {}) {
+    const unique = [];
+    for (const v of VIEW_ORDER) {
+      if (nextViews.includes(v)) unique.push(v);
+    }
+    if (!unique.length) unique.push('graph');
+    const clamped = unique.slice(0, 2);
+
+    const openedChip = clamped.includes('chip') && !hasView('chip');
+    const openedSwim = clamped.includes('swimlane') && !hasView('swimlane');
+    state.views = clamped;
+
+    // Stop any running animation when layout changes; keep Tensor View alive inside Graph pane if Graph remains open
+    TO?.stopAnimation?.();
+    if (!hasView('graph') && state.tensorViewOpen) {
+      TS?.stop?.();
+    }
+
+    if (openedChip && syncHardware) {
+      if (clamped.includes('swimlane') && runtime.swimPanel) {
+        const { dev, core } = runtime.swimPanel.getHardwareLevel();
+        applySwimlaneLevelToChip(dev, core);
+      } else {
+        state.hwLevel = state.layerId ? 'chip' : 'supernode';
+        state.hwReticleFilter = null;
+      }
+      // With no selected core there is no object to inspect.
+      state.hwInspectorOpen = clamped.length === 1 && !!state.focusCore;
+    } else if (clamped.length === 2) {
+      state.opInspectorOpen = false;
+      state.hwInspectorOpen = false;
+    }
+
+    if (openedSwim) {
+      const sp = ensureSwimlaneMounted();
+      if (sp) {
+        syncChipToSwimlane();
+        runtime.lastSyncedSwimOp = undefined;
+      }
+    }
+
+    renderAll(true);
+  }
+
+  function toggleView(viewId) {
+    if (hasView(viewId)) {
+      if (state.views.length === 1) return; // keep at least one view open
+      setViews(state.views.filter(v => v !== viewId));
+      return;
+    }
+    if (state.views.length === 1) {
+      setViews([...state.views, viewId]);
+    } else {
+      // Replace the secondary (right) pane with the newly clicked view
+      setViews([state.views[0], viewId]);
+    }
+  }
+
+  function soloView(viewId) {
+    setViews([viewId]);
+  }
+
+  function closeView(viewId) {
+    if (state.views.length <= 1) return;
+    setViews(state.views.filter(v => v !== viewId));
+  }
+
+  function setScopeFullModel() {
+    state.showHandoffCard=false;
+    TO?.stopAnimation?.();
+    TS?.stop?.();
+    state.layerId = null;
+    state.operatorId = null;
+    state.stepIndex = null;
+    state.tensorId = null;
+    state.tensorViewOpen = false;
+    state.tensorViewStepIdx = null;
+    state.focusCore = null;
+    state.portOverview = null; state.openOps.clear();
+    state.modelCamera = 'iso';
+    if (state.hwLevel === 'chip' || state.hwLevel === 'core' || state.hwLevel === 'pe') {
+      state.hwLevel = 'supernode';
+    }
+    runtime.lastSyncedSwimOp = undefined;
+    renderAll(true);
+  }
+
+  function setScopeLayer(layerId, { openFront = true } = {}) {
+    if (!layerId) {
+      setScopeFullModel();
+      return;
+    }
+    const prevLayer = state.layerId;
+    state.layerId = layerId;
+    if (prevLayer !== layerId) {
+      state.activeTaskCores = null;
+      window.WseTaskDag?.clearSelection?.();
+      TO?.stopAnimation?.();
+      TS?.stop?.();
+      state.operatorId = null;
+      state.stepIndex = null;
+      state.tensorId = null;
+      state.tensorViewOpen = false;
+      state.tensorViewStepIdx = null;
+      state.focusCore = null;
+      state.portOverview = null; state.openOps.clear();
+      runtime.lastSyncedSwimOp = undefined;
+    }
+    if (openFront && hasView('graph')) {
+      state.showHandoffCard=false;
+      state.modelCamera = 'front';
+    }
+    if (state.hwLevel === 'supernode' || state.hwLevel === 'server') {
+      state.hwLevel = 'chip';
+    }
+    renderAll(prevLayer !== layerId || openFront);
+  }
+
+  function setScopeOperator(opId) {
+    state.operatorId = opId || null;
+    state.stepIndex = null;
+    state.focusCore = null;
+    renderAll(false);
+  }
+
+  function enterTensorView(tensorId, { tab = null, autoPlay = null } = {}) {
+    if (!tensorId) return;
+    TO?.stopAnimation?.();
+    TS?.stop?.();
+    if (!state.layerId && state.graph) {
+      const m = /^(L\d+)\./.exec(tensorId);
+      if (m) state.layerId = m[1];
+    }
+    if (!hasView('graph')) {
+      state.views = state.views.includes('chip') ? ['graph', 'chip'] : ['graph'];
+    }
+    state.modelCamera = 'front';
+    state.tensorId = tensorId;
+    state.hwOverlayMode = 'deploy';
+    alignOpForTensor(tensorId);
+    state.restoreInspector = state.opInspectorOpen;
+    state.chipOverlay = 'deploy';
+    state.tensorViewOpen = true;
+    state.tensorViewStepIdx = null;
+    state.tensorViewRole = 'auto';
+    state.opInspectorOpen = false;
+    const chipOn = hasView('chip');
+    state.tensorViewTab = tab || 'sharding';
+    state.tensorAutoPlay = autoPlay || false;
+    if (chipOn && state.tensorViewTab === 'sharding' && state.hwLevel !== 'chip') {
+      state.hwLevel = 'chip';
+      state.hwReticleFilter = null;
+    }
+    renderAll(false);
+  }
+
+  function exitTensorView({ clearTensor = false } = {}) {
+    TO?.stopAnimation?.();
+    TS?.stop?.();
+    state.tensorViewOpen = false;
+    state.tensorViewStepIdx = null;
+    if (clearTensor) state.tensorId = null;
+    if (state.restoreInspector) state.opInspectorOpen = true;
+    state.restoreInspector = false;
+    renderAll(false);
+  }
+
+  // ==================== Global Top Navigation Bar ====================
+
+  function paneActions(id, label) {
+    return `<div class="pane-mini-actions">
+      <button type="button" class="pane-icon-btn" id="btn-solo-${id}" title="全屏查看${label}" aria-label="全屏查看${label}">
+        <svg class="ui-icon" aria-hidden="true"><use href="#ui-fit"/></svg>
+      </button>
+      <button type="button" class="pane-icon-btn" id="btn-close-${id}" title="关闭${label}分屏" aria-label="关闭${label}分屏">
+        <svg class="ui-icon" aria-hidden="true"><use href="#ui-close"/></svg>
+      </button>
+    </div>`;
+  }
+
+  function updateReferenceBadge() {
+    const badge = $('ref-badge');
+    const pop = $('diff-popover');
+    if (!state.modelDoc || !badge) return;
+    const TA = window.WseTrackA;
+    const diff = TA?.computeDiffSummary?.(state, getSramProfile) || null;
+    const isRef = diff ? !diff.isChanged : (E.modelSignature(state.modelDoc) === state.modelBaselineSig);
+
+    if (isRef) {
+      badge.textContent = 'Reference ▾';
+      badge.className = 'status-badge reference';
+    } else {
+      badge.textContent = 'Custom ▾';
+      badge.className = 'status-badge custom' + ((diff?.sramOverDelta > 0 || diff?.estLatencyDeltaPct > 1) ? ' is-regress' : '');
+    }
+    badge.setAttribute('aria-expanded', String(Boolean(state.diffPopoverOpen)));
+
+    if (!pop) return;
+    pop.hidden = !state.diffPopoverOpen;
+    if (!state.diffPopoverOpen) return;
+
+    const latCls = (diff?.estLatencyDeltaPct || 0) > 0.5 ? 'is-bad' : ((diff?.estLatencyDeltaPct || 0) < -0.5 ? 'is-good' : '');
+    const sramCls = (diff?.sramOverDelta || 0) > 0 ? 'is-bad' : ((diff?.sramOverDelta || 0) < 0 ? 'is-good' : '');
+    const flopsCls = (diff?.flopsDeltaPct || 0) > 0.5 ? 'is-bad' : ((diff?.flopsDeltaPct || 0) < -0.5 ? 'is-good' : '');
+
+    pop.innerHTML = `
+      <div class="diff-pop-head">
+        <div>
+          <h4>Reference 与当前配置</h4>
+          <p>${isRef ? '当前为基线配置。修改维度或切换量化后可查看变化。' : '已检测到配置相对 Reference 基线发生变更，支持在计算图叠加 Δ 增量层。'}</p>
+        </div>
+        <button type="button" class="pane-icon-btn" id="btn-close-diff-pop" aria-label="关闭版本对比" data-ui-action="close"><svg class="ui-icon" aria-hidden="true"><use href="#ui-close"/></svg></button>
+      </div>
+      <div class="diff-pop-grid">
+        <div class="diff-stat-box">
+          <span>估算耗时变化</span>
+          <strong class="${latCls}">${diff ? `${diff.estLatencyDeltaPct >= 0 ? '+' : ''}${diff.estLatencyDeltaPct.toFixed(1)}%` : '0.0%'}</strong>
+        </div>
+        <div class="diff-stat-box">
+          <span>SRAM 超限核 (${state.sramLimitMB}M)</span>
+          <strong class="${sramCls}">${diff ? `${diff.sramOverCount} 核 (${diff.sramOverDelta >= 0 ? '+' : ''}${diff.sramOverDelta})` : '—'}</strong>
+        </div>
+        <div class="diff-stat-box">
+          <span>整网 FLOPs 变化</span>
+          <strong class="${flopsCls}">${diff ? `${diff.flopsDeltaPct >= 0 ? '+' : ''}${diff.flopsDeltaPct.toFixed(1)}%` : '0.0%'}</strong>
+        </div>
+        <div class="diff-stat-box">
+          <span>验收通过 · 当前报告</span>
+          <strong>${diff ? `${diff.verifyPassCount} / ${diff.verifyTotalCount}` : '—'}</strong>
+        </div>
+        <div class="diff-stat-box"><span>SRAM 峰值变化</span><strong>${diff.sramPeakDeltaMB.toFixed(2)} MiB</strong></div>
+        <div class="diff-stat-box"><span>当前量化</span><strong>${state.sramQuantMode.toUpperCase()}</strong></div>
+      </div>
+      ${!isRef?`<div class="diff-pop-actions">
+        <button data-compare="chip">芯片 · ${diff.coreChanges.length} 核占用变化</button>
+        <button data-compare="swim">泳道 · 核对时序</button>
+      </div>`:''}
+      <small>耗时按 FLOPs 和量化配置估算，Trace 保持原值。</small>
+      <div class="diff-pop-actions">
+        <button type="button" class="pill-toggle" id="btn-toggle-diff-overlay" aria-pressed="${state.showDiffOverlay}">${state.showDiffOverlay ? '✓ 已开启计算图 Δ 层' : '开启计算图 Δ 对比层'}</button>
+        ${isRef
+          ? `<button type="button" class="diag-cta" id="btn-sim-bf16-diff">切换到 BF16 →</button>`
+          : `${diff?.worstOp ? `<button type="button" class="diag-cta" id="btn-jump-worst-diff">定位最大退化 (${esc(diff.worstOp.opName)}) →</button>` : ''}
+             <button type="button" class="pill-toggle" id="btn-reset-to-ref">回滚至 Reference</button>`}
+      </div>`;
+
+    pop.querySelectorAll('[data-compare]').forEach(b=>b.onclick=()=>{
+      state.showDiffOverlay=true;state.diffPopoverOpen=false;state.tensorViewOpen=false;
+      if(b.dataset.compare==='chip'){
+        Object.assign(state,{hwLevel:'chip',chipOverlay:'sram',hwOverlayMode:'deploy',hwInspectorOpen:true,hwReticleFilter:null,focusCore:diff.coreChanges[0]?.id||null});
+        setViews(['chip'],{syncHardware:false});
+      }else{
+        if(diff.worstOp){state.layerId=diff.worstOp.layerId;state.operatorId=diff.worstOp.opId;}
+        setViews(['swimlane'],{syncHardware:false});
+      }
+    });
+    $('btn-close-diff-pop').onclick = () => { state.diffPopoverOpen = false; updateReferenceBadge(); };
+    $('btn-toggle-diff-overlay').onclick = () => {
+      state.showDiffOverlay = !state.showDiffOverlay;
+      renderAll(false);
+    };
+    if ($('btn-sim-bf16-diff')) {
+      $('btn-sim-bf16-diff').onclick = () => {
+        state.sramQuantMode = 'bf16';
+        state.showDiffOverlay = true;
+        if (!state.layerId) state.layerId = 'L0';
+        state.tensorViewOpen=false;state.openOps.clear();state.stepIndex=null;state.modelCamera = 'front';
+        state.graphMode = 'logic';
+        showToast('已切换至 BF16 口径并开启计算图 Δ 回归对比层');
+        renderAll(true);
+      };
+    }
+    if ($('btn-jump-worst-diff') && diff?.worstOp) {
+      $('btn-jump-worst-diff').onclick = () => {
+        state.showDiffOverlay = true;
+        state.diffPopoverOpen = false;
+        state.layerId = diff.worstOp.layerId;
+        state.operatorId = diff.worstOp.opId;
+        state.tensorViewOpen=false;state.openOps.clear();state.stepIndex=null;state.modelCamera = 'front';
+        state.graphMode = 'logic';
+        state.opInspectorOpen = true;
+        if (!hasView('graph')) setViews(['graph'], { syncHardware: false });
+        else renderAll(true);
+      };
+    }
+    if ($('btn-reset-to-ref')) {
+      $('btn-reset-to-ref').onclick = () => {
+        if (state.modelOrigin) {
+          state.referenceDoc = state.modelDoc = structuredClone(state.modelOrigin);
+          state.graph = E.compileModel(state.modelDoc);
+        }
+        const base = TA?.getBaseline?.();
+        if (base) {
+          state.sramQuantMode = base.sramQuantMode;
+          state.sramLimitMB = base.sramLimitMB;
+          state.hwScale = base.hwScale;
+        }
+        state.showDiffOverlay = false;state.openOps.clear();state.stepIndex=null;state.operatorId=null;state.opInspectorOpen=false;
+        showToast('已回滚至 Reference 基线配置');
+        renderAll(false);
+      };
+    }
+  }
+
+  $('ref-badge').onclick = () => {
+    state.diffPopoverOpen = !state.diffPopoverOpen;
+    updateReferenceBadge();
+  };
+
+  function renderGlobalNav() {
+    const nav = $('global-nav');
+    if (!nav || !state.graph) return;
+
+    const viewDefs = [
+      { id: 'graph', label: '计算图' },
+      { id: 'chip', label: '芯片' },
+      { id: 'swimlane', label: '泳道' }
+    ];
+    const togglesHtml = viewDefs.map(vd => {
+      const active = hasView(vd.id);
+      const tip = active
+        ? (state.views.length === 2 ? `点击关闭「${vd.label}」，另一视图自动全屏` : `当前全屏视图：${vd.label}`)
+        : (state.views.length === 1 ? `点击分屏打开「${vd.label}」` : `点击将右侧分屏切换为「${vd.label}」`);
+      return `<button type="button" class="view-toggle-btn" data-view="${vd.id}" aria-pressed="${active}" title="${tip}">
+        <i class="vt-dot" aria-hidden="true"></i>
+        <span>${vd.label}</span>
+        ${!active && state.views.length === 1 ? '<span class="vt-plus" aria-hidden="true">+</span>' : ''}
+      </button>`;
+    }).join('');
+
+    nav.innerHTML = `<div class="view-toggles" data-liquid-glass="control" role="group" aria-label="视角单屏或双屏开关">${togglesHtml}</div>`;
+    nav.querySelectorAll('[data-view]').forEach(btn => {
+      btn.onclick = () => toggleView(btn.dataset.view);
+    });
+  }
+
+  function renderGraphBar() {
+    const bar = $('graph-bar');
+    if (!bar || !hasView('graph') || !state.graph) return;
+
+    const layer = currentLayer();
+    const op = currentOperator(layer);
+    const inTensorView = isTensorViewActive();
+
+    let layerCrumbHtml = '';
+    if (layer) {
+      const isLoc = !op && !inTensorView;
+      layerCrumbHtml = `
+        <span class="sep" aria-hidden="true">›</span>
+        <button type="button" id="btn-scope-layer" ${isLoc ? 'aria-current="location"' : ''} title="${esc(layer.label)} · ${esc(layer.family)}（点击回到整层视图）">${esc(layer.label)}</button>`;
+    }
+
+    let opCrumbHtml = '';
+    if (layer && op) {
+      opCrumbHtml = `
+        <span class="sep" aria-hidden="true">›</span>
+        <button type="button" id="btn-scope-op" class="scope-op-btn" ${!inTensorView ? 'aria-current="location"' : ''} title="${esc(op.name)}（${inTensorView ? '点击返回层内算子图' : '点击清除当前算子选中'}）">${esc(op.name)}</button>`;
+    }
+
+    const path = !inTensorView && !isTaskDagActive() && state.modelCamera==='front' && state.modelDoc===state.referenceDoc && op && state.openOps.size===1 && state.openOps.has(op.id) ? operatorPath(op.id) : null;
+    if(path) opCrumbHtml = '<span class="sep">›</span><button id="scope-module">'+path.label+'</button>'+opCrumbHtml;
+    const group=state.architectureGroup;
+    if(op && !inTensorView && !isTaskDagActive() && state.modelCamera==='front' && group?.lid===layer.id && group.ids.length>1 && group.ids.includes(op.id)){
+      const choices=layer.operators.filter(o=>group.ids.includes(o.id));
+      opCrumbHtml+='<select id="scope-member" aria-label="切换组内算子">'+choices.map(o=>'<option value="'+esc(o.id)+'" '+(op===o?'selected':'')+'>'+esc(o.name)+'</option>').join('')+'</select>';
+    }
+    const verification = window.WseTrackA.getVerificationData();
+    const reportLayers=Object.keys(verification.layers).filter(id=>state.graph.layers.some(l=>l.id===id));
+    const reportNav = !isTaskDagActive() && !inTensorView && reportLayers.length ? `<select id="verification-nav" aria-label="逐层验收"><option value="">层验收</option>${reportLayers.map(id=>`<option value="${esc(id)}">${esc(id)} · ${window.WseTrackA.getLayerStatusCode(id)}</option>`).join('')}</select>`:'';
+    const dagInfo = window.WseTaskDag?.analyzeCapture?.(layer?.id || null, layer?.family || null) || null;
+    const redCount = dagInfo?.redundantEdges?.length || 0;
+    const modeSwitchHtml = `
+      <div class="seg graph-mode-seg ui-switch" role="group" aria-label="计算图分析模式">
+        <button type="button" data-gmode="logic" aria-pressed="${state.graphMode !== 'tasks'}" data-tooltip="模型要算什么？&#10;沿算子和 Tensor 的连线，查看数据怎样流过这一层。">算子</button>
+        <span class="mode-link" aria-hidden="true"></span>
+        <button type="button" data-gmode="inline" aria-pressed="${inlineTasks()}" data-tooltip="一个算子拆成了哪些任务？&#10;保留算子分组，展开查看下发的 Task、核数和耗时。">算子 × Task</button>
+        <span class="mode-link" aria-hidden="true"></span>
+        <button type="button" data-gmode="tasks" aria-pressed="${isTaskDagActive() && !inlineTasks()}" data-tooltip="任务之间如何协作？&#10;按执行依赖重排同一批 Task，追踪跨算子的前驱和后继。${redCount?'&#10;发现 '+redCount+' 条冗余依赖，可查看替代路径。':''}">
+          <span>Task DAG</span>
+          ${redCount > 0 ? `<em class="mode-alert-pill is-warn">${redCount} 冗</em>` : ''}
+        </button>
+      </div>`;
+
+    bar.innerHTML = `
+      <div class="pane-subbar-left">
+        <div class="crumbs" role="group" aria-label="计算图导航路径">
+          <button type="button" id="btn-scope-model" ${!layer && !isTaskDagActive() ? 'aria-current="location"' : ''} title="回到整网模型总览">模型</button>
+          ${layerCrumbHtml}
+          ${opCrumbHtml}
+          ${reportNav}
+          ${inTensorView ? '<span class="sep">›</span><span class="scope-current">张量分析</span>' : ''}
+        </div>
+      </div>
+      <div class="pane-subbar-right">
+        ${inTensorView ? '<button type="button" data-gmode="tasks" title="切换至 Orchestrator Task">任务图 →</button>' : modeSwitchHtml}
+        ${isSplit() ? `
+        ${paneActions('graph', '计算图')}` : ''}
+      </div>`;
+
+    if($('verification-nav'))$('verification-nav').onchange=e=>{
+      if(!e.target.value)return;
+      state.modelCamera='iso';state.showHandoffCard=true;state.showDeps=true;
+      setScopeLayer(e.target.value,{openFront:false});
+    };
+    bar.querySelector('.graph-mode-seg [aria-pressed=true]')?.insertAdjacentHTML('afterbegin','<span class="mode-fill" aria-hidden="true"></span>');
+    bar.querySelectorAll('[data-gmode]').forEach(btn => {
+      btn.onclick = () => {
+        const inline = btn.dataset.gmode==='inline';
+        const next = inline ? 'tasks' : btn.dataset.gmode;
+        if (next === state.graphMode && inline===state.taskInline) return;
+        const selectedOp=state.operatorId;
+        const keyboard=btn.matches(':focus-visible');
+        $('ui-tooltip').hidden=true;
+        state.taskInline=inline;
+        if(next==='tasks' && !isTaskDagActive()){
+          state.hwOverlayMode='deploy';state.operatorId=null;state.stepIndex=null;state.tensorId=null;
+        }
+        if(inline){
+          state.modelCamera='front';
+          state.opInspectorOpen=true;
+          const edge=dagInfo?.edges.find(e=>e.id===state.selectedTaskEdgeId);
+          state.openOps=new Set([edge?.from,edge?.to,...(edge?.coveringPath||[]),state.selectedTaskId].map(id=>dagInfo?.taskById.get(id)?.opId).filter(Boolean));
+          if(!state.openOps.size && dagInfo?.tasks.length){
+            const focus=dagInfo.tasks.find(t=>t.opId && t.opId===selectedOp) || dagInfo.tasks.find(t=>t.opId);
+            if(focus)state.openOps.add(focus.opId);
+          }
+        } else {
+          state.openOps.clear();
+          state.opInspectorOpen=false;
+        }
+        TO?.stopAnimation?.();
+        TS?.stop?.();
+        state.graphMode = next;
+        if (next === 'tasks') {
+          state.tensorViewOpen = false;
+          state.viewMenuOpen = false;
+          if (!state.layerId) state.layerId = 'L0';
+        } else {
+          clearTask();
+        }
+        renderAll(true);
+        if(keyboard)bar.querySelector('[data-gmode="'+btn.dataset.gmode+'"]')?.focus({preventScroll:true});
+      };
+    });
+
+    $('btn-scope-model').onclick = () => {
+      state.graphMode = 'logic';
+      state.activeTaskCores = null;
+      window.WseTaskDag?.clearSelection?.();
+      setScopeFullModel();
+    };
+    if ($('scope-member')) $('scope-member').onchange=e=>architecture.operator(e.target.value);
+    if ($('scope-module')) $('scope-module').onclick=()=>architecture.go(path.stage);
+    if ($('btn-scope-layer')) {
+      $('btn-scope-layer').onclick = () => {
+        if (!inTensorView && !isTaskDagActive() && (architecture.active() || $('atlas-svg').classList.contains('port-flow'))) return architecture.go(0);
+        TO?.stopAnimation?.();
+        TS?.stop?.();
+        state.tensorViewOpen = false;
+        state.tensorId = null;
+        state.operatorId = null;
+        state.stepIndex = null;
+        state.modelCamera = 'front';
+        renderAll(false);
+      };
+    }
+    if ($('btn-scope-op')) {
+      $('btn-scope-op').onclick = () => {
+        if(path)return architecture.operator(op.id);
+        if (state.tensorViewOpen) {
+          exitTensorView({ clearTensor: false });
+        } else if (state.tensorId) {
+          state.tensorId = null;
+          renderAll(false);
+        } else {
+          setScopeOperator(null);
+        }
+      };
+    }
+
+    if ($('btn-solo-graph')) $('btn-solo-graph').onclick = () => soloView('graph');
+    if ($('btn-close-graph')) $('btn-close-graph').onclick = () => closeView('graph');
+  }
+
+  // ==================== Multi-Pane Layout Orchestrator ====================
+
+  function applyWorkspaceLayout() {
+    const graphPane = $('pane-graph');
+    const chipPane = $('pane-chip');
+    const swimPane = $('pane-swimlane');
+    const divider = $('ws-divider');
+    const paneMap = { graph: graphPane, chip: chipPane, swimlane: swimPane };
+
+    document.body.classList.toggle('is-split', isSplit());
+    document.body.style.setProperty('--split-share', state.splitShare + '%');
+
+    for (const [id, el] of Object.entries(paneMap)) {
+      const idx = state.views.indexOf(id);
+      el.hidden = idx < 0;
+      el.classList.remove('is-solo', 'is-left', 'is-right');
+      if (idx >= 0) {
+        if (state.views.length === 1) el.classList.add('is-solo');
+        else el.classList.add(idx === 0 ? 'is-left' : 'is-right');
+      }
+    }
+
+    divider.hidden = !isSplit();
+  }
+
+  const { renderViewLayersControl, renderMetricsHud, renderIdentityAndDial, drawDial, renderLayerTypesDock, renderDataDock, renderLayerScrubber, renderOpInspector, computeGraphSafeInsets, renderTaskDagPane, architecture, renderGraphCanvas } = window.WseGraphController.mount({
+    getAgentApi:()=>agentApi,
+    $, E, V, TO, TS, C, state, runtime, hasView, isSplit, isTensorViewActive, inlineTasks, clearTask, isTaskDagActive, esc, showToast, backboneLayers, currentLayer, currentOperator, syncGraphToComm, syncStepTensor, alignOpForTensor, setViews, setScopeFullModel, setScopeLayer, enterTensorView, renderChipPane: (...args) => renderChipPane(...args), renderSwimlanePane: (...args) => renderSwimlanePane(...args), renderAll
+  });
+
+  const { triggerHwZoomAnim, stepUpHwLevel, stepHwSibling, renderChipPane } = window.WseChipController.mount({
+    ask:prompt=>agentApi?.ask(prompt),
+    loadHardwarePreset,
+    $, E, V, C, HW_ORDER, state, runtime, hasView, isSplit, getSramProfile, esc, showToast, linkEpGraph, computePaintSets, syncGraphToComm, syncCommToGraph, syncChipToSwimlane, soloView, closeView, setScopeLayer, paneActions, renderGraphCanvas, syncProjectionDial: (...args) => syncProjectionDial(...args), renderTensorDrillPane: (...args) => renderTensorDrillPane(...args), renderAll
+  });
+
+  const { ensureSwimlaneMounted, renderSwimlanePane } = window.WseSwimlaneController.mount({
+    ask:prompt=>agentApi?.ask(prompt),
+    $, C, HW_ORDER, state, runtime, hasView, isSplit, esc, currentLayer, getSramProfile, syncGraphToComm, applySwimlaneLevelToChip, setViews, soloView, closeView, setScopeLayer, paneActions, renderGraphCanvas, triggerHwZoomAnim, renderChipPane, renderAll
+  });
+
+  const { syncProjectionDial, renderTensorDrillPane } = window.WseTensorController.mount({
+    ask:prompt=>agentApi?.ask(prompt),
+    $, V, TO, TS, state, runtime, hasView, isTensorViewActive, esc, currentLayer, currentOperator, alignOpForTensor, syncChipToSwimlane, setViews, exitTensorView, drawDial, renderChipPane, renderAll
+  });
+
+  const { renderConfigDrawer } = window.WseConfigDrawer.mount({
+    $, E, state, esc, showToast, renderAll
+  });
+
+  // ==================== Master Render ====================
+
+  function renderAll(forceFit = false) {
+    if((state.taskLayer!==state.layerId && !state.pendingTaskFocus) || state.graphMode!=='tasks' && state.taskInline){
+      clearTask();
+      state.taskLayer=state.layerId;
+      if(state.graphMode!=='tasks') state.taskInline=false;
+    }
+    if(state.pendingTaskFocus){
+      state.hwOverlayMode='deploy';state.chipOverlay='deploy';
+      state.pendingTaskFocus=false;
+      state.taskLayer=state.layerId;
+      const dag=window.WseTaskDag.analyzeCapture(state.layerId,currentLayer()?.family);
+      const edge=dag?.edges.find(e=>e.id===state.selectedTaskEdgeId);
+      state.openOps=new Set([edge?.from,edge?.to,...(edge?.coveringPath||[]),state.selectedTaskId].map(id=>dag?.taskById.get(id)?.opId).filter(Boolean));
+    }
+    const animateTasks=WseTaskMotion.prepare(state.layerId,inlineTasks()?'inline':state.graphMode,state.openOps);
+    const layoutKey = state.views.join('|');
+    const layoutChanged = layoutKey !== lastLayoutKey;
+    lastLayoutKey = layoutKey;
+
+    applyWorkspaceLayout();
+    renderGlobalNav();
+    updateReferenceBadge();
+    renderConfigDrawer();
+
+    if (hasView('graph')) {
+      renderGraphBar();
+      renderViewLayersControl();
+      renderMetricsHud();
+      renderIdentityAndDial();
+      renderLayerTypesDock();
+      renderDataDock();
+      renderLayerScrubber();
+      renderOpInspector();
+      renderGraphCanvas(forceFit || layoutChanged);
+    }
+    if (!hasView('graph') && architecture.active()) architecture.sync(false);
+    renderTaskDagPane();
+    animateTasks?.();
+    renderTensorDrillPane();
+    if (hasView('chip')) {
+      renderChipPane(forceFit || layoutChanged);
+    }
+    if (hasView('swimlane')) {
+      renderSwimlanePane();
+    }
+    agentApi?.syncContext();
+    renderDiagnosticsCenter();
+  }
+
+  // ==================== Data Loading & Event Wiring ====================
+
+  async function loadHardwarePreset(key) {
+    const urls = { package: 'data/wse-lite-package.json', sites: 'data/wse-lite-sites.json', die: 'data/dsv41-die.json' };
+    try {
+      const res = await fetch(urls[key]);
+      if (!res.ok) throw new Error(`无法加载 ${urls[key]}`);
+      const doc = await res.json();
+      E.validateHardware(doc.parts.hardware);
+      state.hwDoc = doc; state.hwPreset = key;
+      state.hwReticle = doc.parts.hardware.packages[0].reticles[0]?.id || 'R0';
+      showToast(`已切换硬件输入：${doc.displayName || key}`);
+      renderAll(false);
+    } catch (err) { showToast(err.message, true); }
+  }
+
+  async function boot() {
+    try {
+      const [mRes, dRes, mapRes, pkgRes] = await Promise.all([
+        fetch('data/dsv41-flash.json'), fetch('data/dsv41-die.json'),
+        fetch('data/dsv41-deploy.json'), fetch('data/wse-lite-package.json')
+      ]);
+      const [mDoc, dDoc, mapDoc, pkgDoc] = await Promise.all([mRes.json(), dRes.json(), mapRes.json(), pkgRes.json()]);
+      state.referenceDoc = state.modelDoc = mDoc; state.modelOrigin = structuredClone(mDoc);
+      state.modelBaselineSig = E.modelSignature(mDoc);
+      state.graph = E.compileModel(mDoc);
+      state.dieDoc = dDoc; state.deployDoc = mapDoc; state.hwDoc = pkgDoc;
+      window.WseTrackA.captureBaseline(state,getSramProfile);
+      state.hwReticle = pkgDoc.parts.hardware.packages[0].reticles[0]?.id || 'R0';
+      state.layerId = defaultStackLayer();
+      renderAll(true);
+    } catch (err) { showToast('加载业务 JSON 失败：' + err.message, true); }
+  }
+
+  // Shared draggable split divider
+  (() => {
+    const div = $('ws-divider');
+    let dragging = false;
+    div.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      dragging = true;
+      div.setPointerCapture(e.pointerId);
+      div.classList.add('dragging');
+    });
+    div.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const pct = Math.max(28, Math.min(72, Math.round((e.clientX / window.innerWidth) * 100)));
+      if (pct !== state.splitShare) {
+        state.splitShare = pct;
+        document.body.style.setProperty('--split-share', pct + '%');
+      }
+    });
+    const refitActive = () => {
+      if (runtime.tensorCamera) renderTensorDrillPane();
+      else if (hasView('graph')) architecture.active() ? architecture.fit() : runtime.camera?.fit(computeGraphSafeInsets());
+      if (hasView('chip')) {
+        const rightPad = state.hwInspectorOpen ? 336 : 24;
+        runtime.hwCamera?.fit({ left: 24, right: rightPad, top: 112, bottom: 82 });
+      }
+      if (hasView('swimlane')) runtime.swimPanel?.resize();
+    };
+    const stopDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      div.classList.remove('dragging');
+      refitActive();
+    };
+    div.addEventListener('pointerup', stopDrag);
+    div.addEventListener('pointercancel', stopDrag);
+    div.addEventListener('dblclick', () => {
+      state.splitShare = 50;
+      document.body.style.setProperty('--split-share', '50%');
+      refitActive();
+    });
+  })();
+
+  // View Dial (2.5D / Front / Side)
+  $('dial-btn').onclick = () => {
+    const order = ['iso', 'front', 'side'];
+    const next = order[(order.indexOf(state.modelCamera) + 1) % order.length];
+    if (next === 'front' && !state.layerId) {
+      state.layerId = defaultStackLayer();
+      if (state.hwLevel === 'supernode' || state.hwLevel === 'server') state.hwLevel = 'chip';
+    } else if (next !== 'front' && state.tensorViewOpen) {
+      TO?.stopAnimation?.();
+      TS?.stop?.();
+      state.tensorViewOpen = false;
+      state.tensorViewStepIdx = null;
+    }
+    state.modelCamera = next;
+    renderAll(true);
+  };
+
+  // Click empty canvas background in 2.5D model view to deselect layer
+  $('atlas-svg').addEventListener('click', e => {
+    if (hasView('graph') && state.modelCamera !== 'front' && state.layerId && e.target === $('atlas-svg')) {
+      setScopeFullModel();
+    }
+  });
+
+  // Click empty chip canvas background to clear Device focus / selected core
+  $('chip-svg').addEventListener('click', e => {
+    if (hasView('chip') && state.hwLevel === 'chip' && e.target === $('chip-svg') && (state.hwReticleFilter || state.focusCore)) {
+      state.hwReticleFilter = null;
+      state.focusCore = null;
+      if(state.hwOverlayMode==='deploy')state.hwInspectorOpen=false;
+      if (hasView('swimlane')) syncChipToSwimlane();
+      renderAll(false);
+    }
+  });
+
+  // Bottom Layer Scrubber
+  function switchLayerKeepCamera(nextLayerId) {
+    setScopeLayer(nextLayerId, { openFront: state.modelCamera === 'front' });
+  }
+  $('layer-range').oninput = ev => {
+    const id = JSON.parse(ev.target.dataset.ids || '[]')[Number(ev.target.value)];
+    if (id) switchLayerKeepCamera(id);
+  };
+  // Graph Layers Popover & Zoom
+  $('btn-view-layers').onclick = e => {
+    e.stopPropagation();
+    state.viewMenuOpen = !state.viewMenuOpen;
+    renderViewLayersControl();
+  };
+  document.addEventListener('pointerdown', e => {
+    if (!state.viewMenuOpen) return;
+    if (e.target.closest('#view-layers-popover') || e.target.closest('#btn-view-layers')) return;
+    state.viewMenuOpen = false;
+    renderViewLayersControl();
+  });
+
+  $('btn-zoom-in').onclick = () => runtime.tensorCamera ? runtime.tensorCamera.zoomIn() : architecture.active() ? architecture.zoom(1.2) : runtime.camera?.zoomIn();
+  $('btn-zoom-out').onclick = () => runtime.tensorCamera ? runtime.tensorCamera.zoomOut() : architecture.active() ? architecture.zoom(1/1.2) : runtime.camera?.zoomOut();
+  $('btn-fit').onclick = () => runtime.tensorCamera ? runtime.tensorCamera.fit() : architecture.active() ? architecture.fit() : runtime.camera?.fit(computeGraphSafeInsets());
+
+  let resizeRaf = 0;
+  window.addEventListener('resize', () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      if (runtime.tensorCamera) renderTensorDrillPane();
+      else if (hasView('graph')) architecture.active() ? architecture.fit() : runtime.camera?.fit(computeGraphSafeInsets());
+      if (hasView('chip')) {
+        const rightPad = state.hwInspectorOpen ? 336 : 24;
+        runtime.hwCamera?.fit({ left: 24, right: rightPad, top: 112, bottom: 82 });
+      }
+      if (hasView('swimlane')) runtime.swimPanel?.resize();
+    });
+  });
+
+  // The header button follows the last interacted pane, including the embedded graph.
+  let detailPane;
+  const details=$('btn-details');
+  function inspectorTarget(){
+    const pane=state.views.includes(detailPane)?detailPane:state.views[0];
+    if(pane==='chip' && !state.focusCore && !['core','pe'].includes(state.hwLevel) &&
+       !(state.hwLevel==='chip' && state.hwOverlayMode==='task' && state.commKernelId!=null))return ['芯片',null];
+    if(pane==='chip')return ['芯片',$('hw-inspector'),()=>{state.hwInspectorOpen=!state.hwInspectorOpen;renderChipPane(false)}];
+    if(pane==='swimlane'){
+      const drawer=document.querySelector('[data-l3drawer-toggle]');
+      if(drawer?.getClientRects().length)return ['泳道',document.querySelector('.sw-l3-drawer'),()=>drawer.click()];
+      const banner=document.querySelector('[data-sw="banner"]');
+      if(!banner?.hasAttribute('data-selected'))return ['泳道',null];
+      return ['泳道',banner,()=>runtime.swimPanel?.toggleBanner()];
+    }
+    if(isTaskDagActive() && state.selectedTaskId==null && !state.selectedTaskEdgeId)return ['任务',null];
+    if(isTaskDagActive()&&!inlineTasks())return ['任务',$('dag-inspector'),()=>{
+      state.dagClosed=!state.dagClosed;
+      $('dag-inspector').hidden=state.dagClosed;
+    }];
+    const op=$('op-inspector');
+    if(isTensorViewActive())return ['张量',null];
+    if(!isTaskDagActive() && !(state.modelCamera==='front'?state.operatorId:state.layerId))return ['计算图',null];
+    return ['计算图',op,()=>{
+      if(!op.hidden){
+        op.querySelector('#btn-close-op-panel,#btn-close-handoff,#btn-close-snip')?.click();
+        return;
+      }
+      if(state.modelCamera!=='front'){
+        const layer=currentLayer();
+        if(layer && WseTrackA.getLayerVerification(layer.id))state.showHandoffCard=true;
+        else state.showConfigSnippet=true;
+      }else{
+        if(!inlineTasks()&&!state.operatorId){showToast('请先选择一个算子');return}
+        state.opInspectorOpen=true;
+      }
+      renderAll(false);
+    }];
+  }
+  function syncDetails(){
+    const [name,panel]=inspectorTarget();
+    const open=!!panel && (panel.hasAttribute('popover')?panel.matches(':popover-open'):!panel.hidden);
+    const label=panel?(open?'收起':'打开')+name+'详情':'选中对象后查看详情';
+    details.disabled=!panel;
+    details.title=label;
+    details.setAttribute('aria-label',label);
+    details.setAttribute('aria-expanded',String(open));
+    if(panel?.id)details.setAttribute('aria-controls',panel.id);
+    else details.removeAttribute('aria-controls');
+  }
+  details.onclick=()=>{if(!details.disabled)inspectorTarget()[2]?.();syncDetails()};
+  function activatePane(pane){detailPane=pane;syncDetails()}
+  for(const pane of ['chip','graph','swimlane']){
+    const root=$('pane-'+pane);
+    root.addEventListener('pointerdown',()=>activatePane(pane),true);
+    root.addEventListener('focusin',()=>activatePane(pane));
+  }
+  const frame=$('architecture-frame');
+  function watchFrame(){frame.contentDocument?.addEventListener('pointerdown',()=>activatePane('graph'),true)}
+  frame.addEventListener('load',watchFrame);
+  watchFrame();
+
+  const detailObserver=new MutationObserver(syncDetails);
+  for(const el of [$('op-inspector'),$('hw-inspector'),$('pane-chip'),$('pane-graph'),$('pane-swimlane'),$('tensor-drill-pane')])
+    detailObserver.observe(el,{attributes:true,attributeFilter:['hidden']});
+  for(const el of [$('task-dag-pane'),$('pane-swimlane'),$('chip-bar'),$('graph-bar')])
+    detailObserver.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-selected']});
+  syncDetails();
+
+  const moreActions = $('more-actions');
+  const skinChoices = moreActions.querySelectorAll('[data-skin-choice]');
+  function updateSkinActions() {
+    for (const choice of skinChoices) {
+      choice.setAttribute('aria-pressed', choice.dataset.skinChoice === document.documentElement.dataset.skin);
+    }
+  }
+  updateSkinActions();
+  moreActions.addEventListener('click', e => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    const skin = button.dataset.skinChoice;
+    if (skin && skin !== document.documentElement.dataset.skin) {
+      document.documentElement.dataset.skin = skin;
+      if (hasView('graph') && state.modelCamera !== 'front' && !isTensorViewActive()) {
+        if (!state.layerId && state.modelCamera === 'iso' && state.graphMode === 'logic') {
+          state.layerId = defaultStackLayer();
+          renderAll(false);
+        } else {
+          renderGraphCanvas(false);
+        }
+      }
+      updateSkinActions();
+      try { localStorage.setItem('wse-atlas.skin', skin); } catch { /* Session only. */ }
+    }
+    moreActions.hidePopover();
+  });
+  $('btn-config').onclick = () => { state.configOpen = !state.configOpen; renderConfigDrawer(); };
+  const themeButton=$('btn-theme');
+  function updateThemeAction(){
+    const label=document.documentElement.dataset.theme==='light'?'深色模式':'浅色模式';
+    themeButton.querySelector('span').textContent=label;
+    themeButton.setAttribute('aria-label',label);
+  }
+  updateThemeAction();
+  themeButton.onclick = () => {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    updateThemeAction();
+    renderAll(false);
+  };
+
+  // ==================== Upload Run Artifacts Modal & Auto-Analyzer ====================
+  const artifactLoader = window.WseArtifactLoader?.mount({
+    openDiagnostics:()=>diagCenter.setOpen(true),
+    invalidate:()=>{cachedSramKey='';clearTask();state.openOps.clear();state.showHandoffCard=false;},
+    $,
+    E,
+    C,
+    state,
+    resetSwimlane: () => {
+      runtime.swimPanel=null;runtime.lastSyncedSwimOp=undefined; $('swimlane-mount').replaceChildren();
+    },
+    setViews,
+    renderAll,
+    showToast
+  }) || { isOpen: () => false, open: () => {}, close: () => {} };
+
+  $('btn-export').onclick = () => {
+    const isHwOnly = !hasView('graph') && hasView('chip');
+    const payload = isHwOnly ? state.hwDoc : state.modelDoc;
+    const name = isHwOnly ? 'wse-hardware-copy.json' : 'dsv41-model-copy.json';
+    if (!payload) return;
+    const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast(`已导出 ${name}`);
+  };
+
+  // ==================== Online Agent Chat Panel ====================
+  function getAgentContext() {
+    const layer = currentLayer();
+    return {
+      views:state.views,
+      state,
+      graph: state.graph,
+      modelDoc: state.modelDoc,
+      deployDoc: state.deployDoc,
+      hwDoc: state.hwDoc,
+      layer,
+      op: currentOperator(layer),
+      tensorId: state.tensorId,
+      tensorLabel: currentTensorLabel(),
+      paint: computePaintSets()
+    };
+  }
+
+  function handleAgentAction(act) {
+    if (!act || !act.type) return;
+    if (window.WseAiBridge?.handleExtendedAction?.(act, {
+      state,
+      hasView,
+      isSplit,
+      setViews,
+      renderAll,
+      showToast,
+      stopAnimations: () => { TO?.stopAnimation?.(); TS?.stop?.(); }
+    })) {
+      return;
+    }
+    if (act.type === 'toggle-state') {
+      $('btn-agent').setAttribute('aria-expanded', String(Boolean(act.open)));
+      return;
+    }
+    if (act.type === 'scope-model') {
+      setScopeFullModel();
+      return;
+    }
+    if (act.type === 'views' && Array.isArray(act.views)) {
+      setViews(act.views);
+      return;
+    }
+    if (act.type === 'goto') {
+      TO?.stopAnimation?.();
+      TS?.stop?.();
+      state.tensorViewOpen = false;
+      state.tensorViewStepIdx = null;
+      if (act.layerId !== undefined) state.layerId = act.layerId;
+      if (act.opId !== undefined) state.operatorId = act.opId;
+      else if (act.layerId) state.operatorId = null;
+      state.stepIndex = null;
+      state.tensorId = null;
+      state.focusCore = null;
+      state.modelCamera = state.layerId ? 'front' : 'iso';
+      runtime.lastSyncedSwimOp = undefined;
+      if (Array.isArray(act.views) && act.views.length) {
+        if (act.views.includes('chip')) {
+          state.hwLevel = state.layerId ? 'chip' : 'supernode';
+          state.hwReticleFilter = null;
+        }
+        setViews(act.views, { syncHardware: false });
+      } else {
+        if (state.layerId && (state.hwLevel === 'supernode' || state.hwLevel === 'server')) state.hwLevel = 'chip';
+        renderAll(true);
+      }
+      return;
+    }
+    if (act.type === 'tensor' && act.tensorId) {
+      if (act.layerId) state.layerId = act.layerId;
+      enterTensorView(act.tensorId, { tab: act.tab || 'compute' });
+      return;
+    }
+    if (act.type === 'tensor-chip' && act.tensorId) {
+      if (act.layerId) state.layerId = act.layerId;
+      state.hwLevel = 'chip';
+      state.hwReticleFilter = null;
+      if (!isGraphChipSplit()) {
+        state.views = ['graph', 'chip'];
+        state.opInspectorOpen = false;
+        state.hwInspectorOpen = false;
+      }
+      enterTensorView(act.tensorId, { tab: 'sharding', autoPlay: true });
+      return;
+    }
+    if (act.type === 'chip-sram') {
+      state.hwLevel = 'chip';
+      state.chipOverlay = 'sram';
+      state.hwOverlayMode = 'deploy';
+      if (act.limitMB) state.sramLimitMB = Number(act.limitMB);
+      if (act.focusCore) state.focusCore = act.focusCore;
+      state.hwInspectorOpen = true;
+      if (!hasView('chip')) setViews(hasView('graph') ? ['graph', 'chip'] : ['chip'], { syncHardware: false });
+      else renderAll(true);
+      return;
+    }
+    if (act.type === 'task-dag') {
+      TO?.stopAnimation?.();
+      TS?.stop?.();
+      state.tensorViewOpen = false;
+      state.graphMode = 'tasks';
+      if (act.layerId) state.layerId = act.layerId;
+      else if (!state.layerId) state.layerId = 'L0';
+      if (!hasView('graph')) setViews(['graph', state.views[0] || 'chip'], { syncHardware: false });
+      else renderAll(true);
+      return;
+    }
+  }
+
+  agentApi = window.WseAtlasAgent?.mount($('agent-panel'), getAgentContext, handleAgentAction) || null;
+  $('btn-agent').onclick = () => agentApi?.toggle();
+
+  // ==================== Help / Usage Guide Modal ====================
+  const diagCenter = window.WseDiagnostics?.mount({
+    $,
+    state,
+    currentLayer,
+    getSramProfile,
+    hasView,
+    setViews,
+    enterTensorView,
+    renderAll,
+    stopAnimations: () => { TO?.stopAnimation?.(); TS?.stop?.(); },
+    getAgentApi: () => agentApi
+  }) || { isOpen: () => false, setOpen: () => {}, render: () => {} };
+
+  function renderDiagnosticsCenter() {
+    diagCenter.render();
+  }
+
+  let helpOpen = false;
+  function setHelpOpen(next) {
+    helpOpen = Boolean(next);
+    $('help-modal').hidden = !helpOpen;
+    $('btn-help').setAttribute('aria-expanded', String(helpOpen));
+  }
+  $('btn-help').onclick = () => setHelpOpen(!helpOpen);
+  $('btn-close-help-modal').onclick = () => setHelpOpen(false);
+  $('btn-help-done').onclick = () => setHelpOpen(false);
+  $('help-modal').addEventListener('click', e => {
+    if (e.target === $('help-modal')) setHelpOpen(false);
+  });
+
+  // Global Tooltip
+  const tip = $('ui-tooltip');
+  tip.setAttribute('role','tooltip');
+  function modeHelp(btn){
+    tip.classList.add('mode-help');
+    tip.textContent=btn.dataset.tooltip;
+    tip.hidden=false;
+    const r=btn.getBoundingClientRect();
+    tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left+(r.width-tip.offsetWidth)/2))+'px';
+    tip.style.top=(r.bottom+9)+'px';
+  }
+  document.addEventListener('focusin',e=>{
+    if(e.target.matches('.graph-mode-seg button:focus-visible'))modeHelp(e.target);
+  });
+  document.addEventListener('focusout',()=>{if(tip.classList.contains('mode-help'))tip.hidden=true});
+  document.addEventListener('pointerout',e=>{
+    if(e.target.closest?.('.graph-mode-seg') && !e.relatedTarget?.closest?.('.graph-mode-seg'))tip.hidden=true;
+  });
+  document.addEventListener('pointermove', e => {
+    const target = e.target?.closest?.('[data-tooltip]');
+    if(target?.matches('.graph-mode-seg button'))return modeHelp(target);
+    tip.classList.remove('mode-help');
+    if (!target || /window kv cache/i.test(target.dataset.tooltip)) { tip.hidden = true; return; }
+    tip.textContent = target.dataset.tooltip; tip.hidden = false;
+    tip.style.left = Math.min(window.innerWidth - 310, e.clientX + 14) + 'px';
+    tip.style.top = Math.min(window.innerHeight - 80, e.clientY + 14) + 'px';
+  });
+
+  // Keyboard Shortcuts
+  document.addEventListener('keydown', e => {
+    if (document.body.classList.contains('is-locked')) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (hasView('chip') && (e.key === '[' || e.key === ']')) {
+      e.preventDefault();
+      stepHwSibling(e.key === ']' ? 1 : -1);
+      return;
+    }
+    if (hasView('chip') && e.key === 'Backspace') {
+      e.preventDefault();
+      stepUpHwLevel();
+      return;
+    }
+    if ((e.key === 'l' || e.key === 'L') && !e.metaKey && !e.ctrlKey && !e.altKey && hasView('graph')) {
+      e.preventDefault();
+      state.viewMenuOpen = !state.viewMenuOpen;
+      renderViewLayersControl();
+      return;
+    }
+    if (e.key !== 'Escape' || $('chip-comm-bar').matches(':popover-open') || moreActions.matches(':popover-open') || $('capture-details')?.matches(':popover-open')) return;
+    if (helpOpen) { setHelpOpen(false); return; }
+    if (artifactLoader.isOpen()) { artifactLoader.close(); return; }
+    if(state.diffPopoverOpen){state.diffPopoverOpen=false;updateReferenceBadge();return;}
+    if(diagCenter.isOpen()){diagCenter.setOpen(false);return;}
+    if (agentApi?.isOpen()) { agentApi.setOpen(false); return; }
+    if (state.viewMenuOpen) { state.viewMenuOpen = false; renderViewLayersControl(); return; }
+    if (state.configOpen) { state.configOpen = false; renderConfigDrawer(); return; }
+    if (isTaskDagActive()) { state.graphMode = 'logic'; state.activeTaskCores = null; window.WseTaskDag?.clearSelection?.(); renderAll(true); return; }
+    if (isTensorViewActive()) { exitTensorView({ clearTensor: false }); return; }
+    if (hasView('graph') && state.filterFamily) { state.filterFamily = null; state.previewFamily = null; renderAll(false); return; }
+    if (hasView('graph') && state.modelCamera === 'front') { state.modelCamera = 'iso'; renderAll(true); return; }
+    if (hasView('chip') && state.hwLevel === 'chip' && state.focusCore) { state.focusCore = null; renderAll(false); return; }
+    if (hasView('chip') && HW_ORDER.indexOf(state.hwLevel) > 0) { stepUpHwLevel(); return; }
+    if (state.layerId) { setScopeFullModel(); }
+  });
+
+  // ==================== Login Gate ====================
+  const AUTH_KEY = 'wse_atlas_authed';
+  let booted = false;
+
+  function showLoginGate() {
+    document.body.classList.add('is-locked');
+    $('login-screen').hidden = false;
+    $('login-error').hidden = true;
+    $('login-pass').value = '';
+    requestAnimationFrame(() => $('login-user')?.focus());
+  }
+
+  function unlockWorkspace() {
+    document.body.classList.remove('is-locked');
+    $('login-screen').hidden = true;
+    $('login-error').hidden = true;
+    if (!booted) {
+      booted = true;
+      boot();
+    } else {
+      requestAnimationFrame(() => {
+        if (runtime.tensorCamera) renderTensorDrillPane();
+      else if (hasView('graph')) architecture.active() ? architecture.fit() : runtime.camera?.fit(computeGraphSafeInsets());
+        if (hasView('chip')) runtime.hwCamera?.fit({ left: 24, right: state.hwInspectorOpen ? 336 : 24, top: 112, bottom: 82 });
+        if (hasView('swimlane')) runtime.swimPanel?.resize();
+      });
+    }
+  }
+
+  $('login-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const u = ($('login-user').value || '').trim();
+    const p = $('login-pass').value || '';
+    if (u === 'admin' && p === 'admin') {
+      try { sessionStorage.setItem(AUTH_KEY, '1'); } catch {}
+      unlockWorkspace();
+    } else {
+      const errEl = $('login-error');
+      errEl.textContent = '账号或密码错误，请重新输入';
+      errEl.hidden = false;
+      $('login-pass').select();
+    }
+  });
+
+  [$('login-user'), $('login-pass')].forEach(inp => {
+    inp.addEventListener('input', () => { $('login-error').hidden = true; });
+  });
+
+  $('btn-logout').onclick = () => {
+    try { sessionStorage.removeItem(AUTH_KEY); } catch {}
+    TO?.stopAnimation?.();
+    TS?.stop?.();
+    agentApi?.setOpen(false);
+    setHelpOpen(false);
+    showLoginGate();
+  };
+
+  let alreadyAuthed = false;
+  try { alreadyAuthed = sessionStorage.getItem(AUTH_KEY) === '1'; } catch {}
+  if (alreadyAuthed) unlockWorkspace();
+  else showLoginGate();
+})();
+</script>
+</body>
+</html>

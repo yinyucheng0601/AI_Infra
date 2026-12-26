@@ -1,0 +1,760 @@
+/* Shared intrinsic-height panel. Each host reserves its own toolbar clearance. */
+.fit-panel{height:fit-content;min-height:0;overflow:hidden}
+.fit-panel > :is(.panel-head,.tdag-side-head,.sw-l3-drawer-head,.ag-head){flex:none}
+.fit-panel > :is(.panel-body,.tdag-side-body,.sw-l3-drawer-body,.ag-body){
+  flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+.fit-panel > :is(.sw-l3-drawer-body,.ag-body)>*{flex-shrink:0}
+#pane-graph #op-inspector{top:112px;bottom:auto;max-height:calc(100% - 184px)}
+#config-drawer{bottom:auto;max-height:calc(100dvh - 138px);background:var(--panel);border:0;box-shadow:none}
+#agent-panel.fit-panel{height:fit-content;max-height:calc(100dvh - 82px)}
+
+/* Panel primitives. Only leaf controls get a surface. */
+:is(.fit-panel,.artifact-modal,.help-modal,.view-layers-popover,.sw-gap-dropdown,#anomaly-card,#tensor-drill-pane) {
+  --ui-row:color-mix(in srgb,currentColor 8%,transparent);
+  --ui-hover:color-mix(in srgb,currentColor 14%,transparent);
+  --ui-selected:var(--ink);
+  --ui-text:var(--bg);
+}
+body :is(.fit-panel,.artifact-modal,.help-modal,.view-layers-popover,.sw-gap-dropdown,#anomaly-card,#tensor-drill-pane) :where(*:not(svg *)){
+  border:0!important;box-shadow:none!important
+}
+body :is(.fit-panel,.artifact-modal,.help-modal,.view-layers-popover) :is(button,select,input,summary,a):focus-visible{
+  outline:2px solid var(--ink);outline-offset:-2px
+}
+.fit-panel :is(.panel-section,.item-list,.tdag-sec,.tdag-chips,.seg,.sw-l3-drawer-head,.sw-l3-tabs,.sw-l3-card,.sw-l3-pe-card,.ag-composer-wrap,.comm-role-pill,.sw-l3-shard-chip){
+  background:none!important
+}
+.fit-panel :is(.sw-l3-card,.sw-l3-pe-card,.sw-l3-shard-chip,.comm-role-pill){padding:0}
+.fit-panel :is(.sw-l3-role-stats,.comm-role-grid){gap:8px 14px}
+.fit-panel .sw-l3-shard-chips{gap:4px 10px}
+.fit-panel .sw-l3-shard-chip{color:var(--muted)}
+.fit-panel .sw-l3-drawer-body{padding:6px 14px 16px;gap:14px}
+.fit-panel .sw-l3-table tbody tr:nth-child(odd){background:rgba(255,255,255,.045)}
+.fit-panel .sw-l3-table button.ui-action{background:none;padding:2px 0;min-height:22px;color:#95c6ff}
+.fit-panel .sw-l3-table button.ui-action:hover{color:white}
+.fit-panel .sw-l3-cm-cell.is-reuse{background:#fb923c;color:#161616}
+.fit-panel .sw-l3-cm-cell.is-reuse.is-miss{background:linear-gradient(120deg,#fb923c 50%,#ff796f 50%)}
+.fit-panel .sw-l3-cm-cell.is-cur{background:var(--ui-active);color:var(--ui-on-active)}
+.fit-panel :is(.panel-head,.tdag-side-head,.sw-l3-drawer-head){padding:14px 14px 8px;gap:8px}
+.fit-panel :is(.panel-head,.tdag-side-head,.sw-l3-drawer-head) :is(h3,h4){min-width:0;overflow-wrap:anywhere;font:600 14px/20px var(--font-sans)}
+.fit-panel :is(.panel-head,.tdag-side-head,.sw-l3-drawer-head) button{
+  padding:0;min-width:28px;height:28px;border-radius:99px;background:none;color:var(--muted)
+}
+.fit-panel :is(.panel-head,.tdag-side-head,.sw-l3-drawer-head) button:hover{background:var(--ui-hover);color:var(--ink)}
+.fit-panel :is(.sw-l3-tabs,.seg) button{padding:0 10px;min-height:28px;font:500 12px var(--font-sans);background:none;color:var(--muted);border-radius:99px}
+.sw-l3-drawer.fit-panel{--ui-text:var(--bg)}
+.fit-panel :is(.sw-l3-title-select,.sw-l3-block-select){border-radius:9px;padding:6px;background:var(--rail);color:var(--ink)}
+.fit-panel .sw-l3-title-select{font:600 13px var(--font-sans);min-width:0}
+.fit-panel :is(.item-btn-top,.item-btn-sub,.sw-l3-edge-head){gap:5px 8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.fit-panel :is(.item-btn-top,.item-btn-sub)>span{min-width:0;white-space:normal}
+.fit-panel .item-btn-top{font:600 13px/18px var(--font-sans)}
+.fit-panel .item-btn-sub{font:400 12px/17px var(--font-sans)}
+:is(.fit-panel,.ts-tiling-wrap) .ui-card,.fit-panel .ui-action,.artifact-modal .ui-action,.help-modal .ui-action{
+  box-sizing:border-box;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
+  background:var(--ui-row)!important;color:var(--ink);font:var(--ui-label);
+  border-radius:99px;padding:7px 13px;min-height:var(--ui-tab)
+}
+:is(.fit-panel,.ts-tiling-wrap) .ui-card{
+  padding:10px 12px;border-radius:12px;gap:5px 8px;text-align:left;font-variant-numeric:tabular-nums
+}
+.fit-panel .comm-flow-row{display:grid;gap:6px}
+.fit-panel .comm-flow-chip.ui-card{width:100%;justify-content:flex-start}
+.fit-panel .sw-l3-edge-btn.ui-card .sw-l3-edge-head{margin-bottom:6px}
+.fit-panel button.ui-action:is(.tdag-mini-chip,.sw-l3-tag){padding:4px 9px;min-height:26px;margin:0}
+.fit-panel button:is(.ui-card,.ui-action):hover{background:var(--ui-hover)!important;color:var(--ink)}
+.fit-panel button.primary-btn.ui-action{
+  background:var(--ui-selected)!important;color:var(--ui-text)!important
+}
+.fit-panel button.ui-card:is([aria-pressed=true],.is-active) :is(.item-btn-sub,.item-btn-top,.comm-route-top,.comm-route-top span,.sw-l3-edge-head,.sw-l3-miss-meter){color:inherit}
+.fit-panel button.primary-btn.ui-action:hover{opacity:.88}
+body :is(.fit-panel,.view-layers-popover,.artifact-modal,#tensor-drill-pane,#diag-panel) .ui-tag{
+  display:inline-flex;align-items:center;gap:4px;max-width:100%;width:fit-content;height:auto;flex:none;
+  padding:3px 7px;border-radius:6px;background:var(--tag-fill,var(--tag-neutral))!important;
+  color:white!important;font:600 11px/15px var(--font-sans);letter-spacing:0;opacity:1;white-space:normal;overflow-wrap:anywhere
+}
+.ui-tag:is(.is-ok,.is-data){--tag-fill:var(--tag-green)}
+.ui-tag:is(.is-warn,.is-core,.is-reuse){--tag-fill:var(--tag-amber)}
+.ui-tag:is(.is-over,.is-miss){--tag-fill:var(--tag-alert)}
+.ui-tag:is(.is-call,.tdag-tag.is-ok){--tag-fill:var(--tag-blue)}
+.ui-tag.is-auto{--tag-fill:var(--tag-purple)}
+body .fit-panel .tdag-edge-card .tdag-tag{white-space:nowrap}
+#agent-panel .ag-composer :is(.ag-mini-btn,.ag-ctx-chip){background:none!important;color:var(--ink)!important}
+#agent-panel .ag-composer .ag-ctx-chip :is(button,span){color:inherit}
+#artifact-modal .artifact-drop-icon{background:none}
+
+.fit-panel .sw-l3-table button.ui-action{background:none!important}
+.fit-panel div.ui-card{cursor:default}
+.fit-panel .sw-l3-fr-pill{background:none}
+.fit-panel .ui-card.is-active .sw-l3-edge-head strong{color:inherit}
+#tensor-drill-pane :is(.ts-tcard,.ts-tiling-wrap,.ts-compute-nav,.ts-micro-panel){background:none}
+#tensor-drill-pane .ts-pe-card.ui-card{border-radius:12px;padding:8px}
+#tensor-drill-pane .ts-pe-card.ui-card.is-sel :is(span,b,small){color:inherit}
+
+#tensor-drill-pane :is(.ts-tabs,.ts-role-switch,.ts-choreography,.ts-controls,#tensor-drill-head .seg){background:none}
+:is(.artifact-modal,.help-modal) button.primary-btn.ui-action{background:var(--ink)!important;color:var(--bg)}
+#swimlane-mount .sw-l3-drawer.fit-panel{background:var(--panel);color:var(--ink)}
+:root[data-theme=light] .sw-l3-drawer.fit-panel{
+  --ui-text:white;
+  :is(.sw-l3-sub,.sw-l3-sec-title,.sw-l3-kpi span,.sw-l3-kpi small,.sw-l3-table th,.sw-l3-role-stats,.sw-l3-pe-legend,.sw-l3-pe-grid-head,.sw-l3-pe-id,.sw-l3-pe-span,.sw-l3-cm-legend,.sw-l3-pe-summary){color:var(--muted)}
+  :is(.sw-l3-kpi strong,.sw-l3-role-stats b,.sw-l3-pe-legend b,.sw-l3-card,.sw-l3-card.is-role,.sw-l3-pe-card,.sw-l3-pe-span span,.sw-l3-title-select option,.sw-l3-block-select option){color:var(--ink)}
+  :is(.sw-l3-title-select option,.sw-l3-block-select option){background:var(--panel)}
+  .sw-l3-card.is-role>div{color:var(--ink)!important}
+  :is(.sw-l3-table button.ui-action,summary,a,.is-exec .sw-l3-pe-val){color:#195aa0}
+  :is(.sw-l3-table td.is-wait,.is-wait .sw-l3-pe-val){color:#7031a3}
+  :is(.sw-l3-table td.is-group,.is-group .sw-l3-pe-val){color:#875000}
+  .sw-l3-table tbody tr:nth-child(odd){background:#00000008}
+  .sw-l3-cm-cell:not(.is-reuse,.is-cur,.is-pub){color:var(--ink);background-color:#0001}
+  .sw-l3-cm-cell.is-miss:not(.is-reuse,.is-cur,.is-pub){background:#ffb2a9}
+  .sw-l3-cm-cell.is-pub{background:#25262a!important;color:white!important}
+}
+:root[data-theme=light] .sw-l3-drawer .sw-l3-edge-btn:not(.is-active) .sw-l3-miss-meter{color:#a32339}
+
+/* Elevate only the outer surface. Local button states stay flat. */
+:root[data-theme=light] {
+  --sheet:#fff;
+  --sheet-shadow:0 3px 8px rgb(23 32 52 / 5%),0 12px 32px rgb(23 32 52 / 9%);
+  --tool-shadow:0 2px 4px rgb(23 32 52 / 5%),0 5px 16px rgb(23 32 52 / 7%);
+}
+/* Keep the split divider behind global glass. */
+:root[data-theme=light] #top-chrome #global-nav .view-toggles[data-liquid-glass]{
+  --glass-fill:rgb(255 255 255 / 96%);
+  box-shadow:var(--tool-shadow)!important;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
+}
+:root[data-theme=light] :is(#workspace-stage,#swimlane-mount .sw-root){--tool-fill:var(--sheet)}
+:root[data-theme=light] body :is(.fit-panel,.view-layers-popover,.artifact-modal,.help-modal,.login-card,.sw-gap-dropdown,.ag-mention-pop,#anomaly-card,#anomaly-dropdown,#more-actions,#architecture-detail,.data-dock){
+  background:var(--sheet)!important;box-shadow:var(--sheet-shadow)!important;
+  --ui-row:#f3f4f6;--ui-hover:#e9ebef;--row-fill:#f3f4f6;--row-hover:#e9ebef;--quiet:#f3f4f6;
+}
+:root[data-theme=light] #workspace-stage :is(.tdag-legend,.sw-layer-pills,#sram-alert-bar){
+  background:var(--sheet)!important;box-shadow:var(--tool-shadow)!important
+}
+
+:root[data-theme=light] .fit-panel :is(.sw-l3-title-select,.sw-l3-block-select){background:var(--ui-row)}
+:root[data-theme=light] .sw-root .sw-tools-right :is(.sw-sync-btn,.sw-gap-btn):not(:hover,[aria-pressed=true],[aria-expanded=true]){background:none}
+:root[data-theme=light] .sw-root .sw-gap-dropdown{--ink:#202124;--muted:#565c65;--card:#eef0f3;color:var(--ink)}
+
+:root[data-theme=light] .sw-gap-dropdown{
+ border:0;backdrop-filter:none;
+ :is(.sw-gap-title,.sw-gap-head strong,.sw-gap-head button){color:var(--ink)}
+ :is(.sw-gap-idx,.sw-gap-sub,.sw-gap-head span){color:var(--muted)}
+ :is(.sw-gap-dur,.sw-gap-max){color:#a62926}
+ .sw-gap-head button{background:var(--card)}
+ .sw-gap-bar{background:#e5e8ed}
+}
+
+/* Tensor navigation: hierarchy, view selection and actions. */
+#workspace-stage .pane-subbar-left:has(.crumbs){background:none;box-shadow:none;padding-inline:0}
+:root body #workspace-stage .ws-pane :is(#graph-bar,#chip-bar) .pane-subbar-left:has(.crumbs){padding-inline:10px;background:none!important;box-shadow:none!important;backdrop-filter:none}
+#workspace-stage .pane-subbar .crumbs{margin-inline:auto}
+#workspace-stage .pane-subbar .crumbs .scope-current{padding-inline:4px}
+#workspace-stage .pane-subbar .crumbs button{background:none;color:var(--muted);padding-inline:4px}
+#workspace-stage .pane-subbar .crumbs button:hover{color:var(--ink);text-decoration:underline}
+#workspace-stage .crumbs :is([aria-current=location],.scope-current){color:var(--ink);font:600 12px var(--font-sans)}
+#workspace-stage .crumbs button[aria-current=location]{background:none;color:var(--ink)}
+#workspace-stage #chip-bar .pane-subbar-right{gap:2px}
+#workspace-stage #chip-bar .mode-alert-pill{background:none;color:var(--hot);padding:0 0 0 3px}
+:root[data-theme=light] #workspace-stage #chip-bar [aria-pressed=false] .mode-alert-pill{color:#b62225}
+#pane-graph #tensor-drill-head{background:none;padding:6px 16px}
+#pane-graph #tensor-drill-head .td-head-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 10px;align-items:center}
+#tensor-drill-head .td-action {grid-column:3;grid-row:1;justify-self:end}
+#tensor-drill-head .view-switch {grid-column:2;grid-row:1;justify-self:center}
+#tensor-drill-head .td-action:empty {display:none}
+#pane-graph #tensor-drill-head .to-crumb{grid-column:1;grid-row:1;flex-wrap:nowrap;gap:10px;min-width:0}
+#tensor-drill-head #sel-drill-tensor{min-width:0;text-overflow:ellipsis}
+#tensor-drill-head #btn-drill-back{flex:none}
+
+#tensor-drill-head #sel-drill-tensor{field-sizing:content;height:var(--ui-size);line-height:20px;background:var(--tool-fill);color:var(--ink);font:600 14px var(--font-sans);padding:6px 10px;border-radius:9px;cursor:pointer}
+#tensor-drill-head #btn-drill-back{padding:5px 0;background:none;color:var(--muted)}
+#tensor-drill-head #btn-drill-back:hover{color:var(--ink);text-decoration:underline}
+#tensor-spec {position:absolute;left:18px;bottom:36px;transform:translateY(50%);z-index:2;max-width:calc(100% - 200px);white-space:normal;color:var(--muted);font:12px/18px var(--font-sans);font-variant-numeric:tabular-nums;pointer-events:none}
+#tensor-drill-pane #tensor-drill-head .view-switch{
+  display:inline-flex;align-items:center;gap:3px;padding:3px;background:var(--tool-fill);flex:none;
+  border-radius:99px;box-shadow:none
+}
+#tensor-drill-head .view-switch button{height:30px;border-radius:99px;padding-inline:12px}
+#tensor-drill-pane #tensor-drill-head .td-action button{
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+  height:var(--ui-size);min-width:114px;padding:0 14px;cursor:pointer;
+  background:var(--ui-active);color:var(--ui-on-active);font:600 12px/18px var(--font-sans)
+}
+#tensor-drill-pane #tensor-drill-head .td-action button:hover{opacity:.86}
+@container(max-width:625px){
+ #pane-graph #tensor-drill-head .td-head-row {grid-template-columns:minmax(0,1fr) auto}
+ #tensor-drill-head .view-switch {grid-column:1/-1;grid-row:2}
+ #tensor-drill-head .td-action {grid-column:2}
+}
+#tensor-drill-pane .to-spec-items{font:12px var(--font-sans);color:var(--muted)}
+#tensor-drill-pane .to-spec-strip{padding:6px 16px}
+#tensor-drill-pane .to-anim-status{font:12px var(--font-sans)}
+#op-inspector .port-links{grid-template-columns:minmax(0,1fr);gap:0}
+#op-inspector .port-links dd{text-align:left;padding:0 6px 9px;color:var(--muted);font:11px var(--font-sans)}
+#op-inspector .port-open{display:flex;align-items:center;gap:8px;width:100%;padding:6px;text-align:left;color:var(--ink);font:500 13px/18px var(--font-sans);border-radius:8px;background:transparent}
+#op-inspector .port-open small{color:var(--muted);flex:none;font:11px var(--font-sans)}
+#op-inspector .port-open span{margin-left:auto}
+#op-inspector .port-open:hover{background:var(--ui-row)}
+
+:root[data-theme=light] #tensor-drill-pane{--focus:#985100}
+#workspace-stage #chip-bar .pane-subbar-right .seg{gap:3px}
+#workspace-stage #chip-bar .chip-overlay-seg,#workspace-stage #chip-bar .hw-mode-seg{display:contents}
+@container(max-width:680px){
+ #workspace-stage #chip-bar .pane-subbar-right{max-width:100%;flex-shrink:0}
+ #tensor-drill-head .to-crumb{gap:8px}
+
+ #tensor-drill-head #sel-drill-tensor{max-width:46cqw}
+}
+
+/* Secondary selected marks local context. Reserve full contrast for the primary action. */
+:root{--secondary-selected:#606060;--on-secondary-selected:#fff}
+:root[data-theme=light]{--secondary-selected:#dedfe2;--on-secondary-selected:#202124}
+/* Local navigation and choices share one state. Exclude binary switch rows,
+   canvas glyphs, status badges and primary commands. */
+.secondary-selected:is([aria-pressed=true],[aria-selected=true],[aria-current=step]),
+#workspace-stage button:is(
+  [aria-pressed=true]:not(.vl-row),[aria-selected=true],[aria-current=step],
+  .ts-stage-pill.is-cur,.ui-card.is-active,.sw-ribbon-seg.is-selected,
+  .sw-gap-btn[aria-expanded=true],.sw-gap-btn.is-active
+){
+  background:var(--secondary-selected)!important;
+  color:var(--on-secondary-selected)!important;
+  border:0;box-shadow:none
+}
+#workspace-stage button:is([aria-pressed=true],[aria-selected=true],.is-active)
+  :is(.item-btn-top,.item-btn-sub,.comm-route-top,.comm-route-top span,.sw-gap-title,.sw-gap-idx,.sw-gap-sub,.sw-floor-code,.sw-gap-caret){
+  color:var(--on-secondary-selected);opacity:1
+}
+#workspace-stage .sw-gap-option[aria-selected=true] :is(.sw-gap-dur,.sw-gap-max){color:var(--on-secondary-selected)}
+#workspace-stage #chip-bar button[aria-pressed=true] .mode-alert-pill.is-over{background:#ffb4ae;color:#571314;padding:2px 5px}
+#workspace-stage .training-steps button[aria-current=step]{font-weight:600}
+
+#architecture-detail:not([hidden]){
+  display:flex;align-items:center;gap:8px;padding:8px;container-type:inline-size;
+}
+#architecture-detail .detail-scroll{flex:1;min-width:0;max-height:96px;overflow:auto;scrollbar-width:thin}
+#architecture-detail .detail-scroll>div{display:flex;gap:4px;width:max-content;align-items:center}
+#architecture-detail .detail-scroll>div+div{margin-top:4px}
+#architecture-detail .detail-action{flex:none}
+#architecture-detail .detail-action:empty{display:none}
+#architecture-detail button{
+  border:0;box-shadow:none;border-radius:99px;padding:0 12px;height:32px;
+  font:500 12px/18px var(--font-sans);white-space:nowrap;cursor:pointer
+}
+#architecture-detail .secondary-selected[aria-pressed=false]{background:none;color:var(--muted)}
+#architecture-detail .secondary-selected[aria-pressed=false]:hover{background:var(--wash);color:var(--ink)}
+#architecture-detail .secondary-selected[aria-pressed=true]{font-weight:600}
+#architecture-detail .detail-action button{
+  display:block;width:114px;min-height:34px;background:var(--ui-active);color:var(--ui-on-active);
+  font:600 13px var(--font-sans);padding-inline:14px
+}
+#architecture-detail .detail-action button:hover{opacity:.87}
+
+#architecture-detail :focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+@container(min-width:701px){#pane-graph:not(.is-solo):has(#op-inspector:not([hidden])) #architecture-detail{right:316px}}
+@container(max-width:385px){
+  #architecture-detail .detail-action button{width:100px;padding-inline:9px;font-size:12px}
+  #architecture-detail .detail-scroll button{padding-inline:9px}
+}
+@container(max-width:700px){
+  #pane-graph:has(#op-inspector:not([hidden])) #architecture-detail{left:10px;right:10px}
+  #pane-graph:has(#architecture-detail:not([hidden])) #op-inspector{max-height:calc(100% - 244px)}
+}
+@container(max-width:585px){
+  #pane-graph #architecture-detail{bottom:120px}
+  #pane-graph:has(#architecture-detail:not([hidden])) #op-inspector{max-height:calc(100% - 292px)}
+}
+.to-svg[data-tensor-variant] .to-txt-focus{fill:var(--ink)}
+.to-svg[data-tensor-variant] .to-txt-sel{fill:#111923}
+.to-svg[data-tensor-variant] :is(.to-strip,.to-cell){fill:url(#to-face-flat);stroke:var(--muted);stroke-width:.4}
+.to-svg[data-tensor-variant] .to-strip.alt{fill:url(#to-face-altFlat)}
+.to-svg[data-tensor-variant] :is(.to-strip,.to-cell).is-sel{fill:url(#to-face-selFlat);stroke:var(--ink);stroke-width:1}
+
+/* Tensor analysis uses the graph pane as its only clipping boundary. */
+body.is-tensor-drill #pane-graph #tensor-drill-pane {inset:0; padding:104px 0 62px; z-index:15}
+body.is-tensor-drill #pane-graph .canvas-tools :is(#btn-view-layers,.overlay-sep){display:none}
+#pane-graph #tensor-drill-body {overflow:visible}
+#tensor-drill-pane .td-camera {position:absolute;inset:0;width:100%;height:100%;max-height:none;touch-action:none;cursor:grab;user-select:none;z-index:0}
+#tensor-drill-pane .td-camera.is-panning {cursor:grabbing}
+#tensor-drill-pane :is(.td-sharding-wrap,.td-compute-slot,.ts-body,.ts-compute-wrap,.to-body.is-embedded) {position:static;min-height:0;max-width:none;flex:1;display:flex;flex-direction:column;margin:0;padding:0;overflow:visible}
+#tensor-drill-pane :is(.to-stage-block,.to-stage-block.is-main) {position:static;flex:1;min-height:0;margin:0}
+#tensor-drill-pane :is(.to-head,.ts-compute-nav,.ts-choreography,.ts-readout,.to-spec-strip,.to-anim-bar,.td-core-strip) {position:relative;z-index:1;background:var(--bg);flex:none}
+#tensor-drill-pane :is(.ts-compute-nav,.ts-choreography,.ts-readout,.to-spec-strip,.to-anim-bar) {padding:4px 18px;gap:4px 12px}
+#tensor-drill-pane .ts-compute-wrap {gap:0}
+#tensor-drill-pane .ts-readout {margin-top:auto}
+#tensor-drill-pane .ts-transform {background:none;border:0;gap:92px}
+#tensor-drill-pane .ts-operands {flex-wrap:wrap;row-gap:48px}
+#tensor-drill-pane .ts-volume {flex:none;width:max-content;border:0;box-shadow:none}
+#tensor-drill-pane .ts-correspondence [data-ts-hover-arcs] path {stroke:var(--token-blue)}
+#tensor-drill-pane .td-core-strip {width:min(94%,560px,65vh);margin-inline:auto}
+.td-core-strip .ts-tiling-svg {display:block;width:100%;height:auto}
+.td-core-strip .ts-core-cell {stroke:none;fill:color-mix(in srgb,var(--data-role) 38%,var(--bg))}
+.td-core-strip .ts-core-cell.is-alt {fill:color-mix(in srgb,var(--data-role) 56%,var(--bg))}
+.td-core-strip .ts-core-hit:hover rect,.td-core-strip .ts-core-cell.is-sel,.td-core-strip .ts-focus-pin,.td-core-strip .ts-svg-focus {fill:var(--ink);stroke:none}
+
+#tensor-drill-pane .ts-op-title[hidden]{display:none}
+#tensor-drill-pane .to-anim-bar {display:flex;min-height:26px}
+#tensor-drill-pane .ts-readout {min-height:42px}
+#tensor-drill-pane .ts-readout:empty{background:none;pointer-events:none}
+@container(max-width:640px){body.is-tensor-drill #pane-graph #tensor-drill-pane {padding-bottom:112px}}
+
+/* Location, view choice and pane commands have separate visual roles. */
+:root body #workspace-stage #pane-chip #chip-bar :is(.pane-subbar-left,.pane-subbar-right),
+:root body.is-tensor-drill #workspace-stage #pane-graph #graph-bar :is(.pane-subbar-left,.pane-subbar-right) {
+  background:none!important;box-shadow:none!important;backdrop-filter:none;padding-inline:0
+}
+#workspace-stage #chip-bar .chip-scenes {display:flex;align-items:center;gap:3px;margin-right:14px;background:none;box-shadow:none}
+#workspace-stage #chip-bar .mode-alert-pill.is-over {font:500 11px var(--font-sans)}
+@container(max-width:680px){
+ #workspace-stage #chip-bar:has(.chip-scenes) {flex-wrap:wrap;row-gap:0}
+ #workspace-stage #chip-bar:has(.chip-scenes) .pane-subbar-right {overflow:visible}
+ #workspace-stage #chip-bar .chip-scenes {order:3;flex-basis:100%;margin:0;pointer-events:auto}
+}
+#tensor-drill-head #sel-drill-tensor {background:transparent;font-size:16px;padding-inline:0}
+#tensor-drill-pane .ts-label {font:12px var(--font-sans);color:var(--muted);margin-right:8px;flex:none}
+#tensor-drill-pane .ts-compute-nav {align-items:baseline;gap:4px}
+#tensor-drill-pane .ts-compute-nav :is(.ts-role-switch,.ts-step-chain) {align-items:center;padding:0;background:none;gap:3px;max-width:100%}
+#workspace-stage #tensor-drill-pane .ts-step-pill {padding:5px 8px;font:12px var(--font-sans);color:var(--muted)}
+#workspace-stage #tensor-drill-pane .ts-step-pill[aria-current=step] {background:none!important;color:var(--ink)!important;font-weight:650}
+#workspace-stage #tensor-drill-pane .ts-step-pill:hover {text-decoration:underline}
+#tensor-drill-pane .ts-choreography {justify-content:flex-start}
+#tensor-drill-pane .ts-choreography .ts-controls {justify-content:flex-start;max-width:420px}
+
+/* Compute Explorer / styles/csa-tensor-stage.css — matrix and route styles */
+#tensor-drill-pane .tensor-correspondence [data-tensor-hover] path{opacity:.28;stroke-dasharray:3 6}
+#tensor-drill-pane .tensor-correspondence [data-tensor-arcs] path{stroke:#c0d5e8;stroke-width:1.4;fill:none}
+#tensor-drill-pane .tensor-correspondence [data-tensor-arcs] path{stroke-dasharray:1}
+:is(#projection-dial,#tensor-projection-dial) {position:absolute;right:var(--ui-inset)}
+:is(#projection-dial,#tensor-projection-dial)[hidden] {display:none}
+#tensor-drill-pane :is(#projection-dial,#tensor-projection-dial) {top:var(--dial-top,196px)}
+#chip-canvas-wrap:has(#hw-inspector:not([hidden])) :is(#projection-dial,#tensor-projection-dial) {right:350px}
+@container(max-width:800px){
+ #chip-canvas-wrap:has(#hw-inspector:not([hidden])) :is(#projection-dial,#tensor-projection-dial) {left:12px;right:auto}
+}
+#tensor-drill-pane .ts-correspondence {z-index:1}
+#tensor-drill-pane .ts-volume {background:var(--bg)}
+#tensor-drill-pane .ts-correspondence [data-ts-hover-arcs] path {stroke:var(--ink);stroke-width:1.2}
+:root[data-theme=light] #tensor-drill-pane .tensor-correspondence [data-tensor-arcs] path {stroke:#406588}
+#tensor-drill-pane .to-hit:hover polygon {stroke:var(--data-role);stroke-width:.65}
+/* Compute Explorer input partitions, using the host theme for both modes. */
+#tensor-drill-pane .ts-transform:has(.tensor-input-tile) [data-ts-hover-arcs] path {opacity:.65;stroke-width:1.2;stroke-dasharray:none}
+
+
+/* Compute Explorer / Full Story optimized broadcast grid: separated cells, no nested frames. */
+#tensor-drill-pane .ts-volume.is-target-tensor {background:var(--bg)}
+#tensor-drill-pane .tensor-current-label {color:var(--muted)}
+#tensor-drill-pane .tensor-grid .tensor-tile rect {stroke:none!important;fill:color-mix(in srgb,var(--ink) 11%,var(--bg))}
+#tensor-drill-pane .tensor-grid .tensor-tile text {font:11px var(--font-mono)}
+#tensor-drill-pane .tensor-grid .tensor-tile.is-complete rect {fill:color-mix(in srgb,var(--tile-color) 32%,var(--bg))}
+#tensor-drill-pane .tensor-grid .tensor-tile:is(.is-feeding,.is-current,.is-focus,.is-corr,:focus-visible) rect {fill:var(--tile-color)!important}
+#tensor-drill-pane .tensor-grid .tensor-tile:is(.is-feeding,.is-current,.is-focus,.is-corr,:focus-visible) text {fill:#10151d!important}
+#tensor-drill-pane .ts-choreography:has(.ts-op-title[hidden]) {padding:0}
+#workspace-stage #tensor-drill-pane .tensor-transport{
+ position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:3;
+ display:flex;align-items:center;justify-content:center;gap:8px;height:44px;color:var(--ink);background:var(--bg)
+}
+#workspace-stage #tensor-drill-pane .tensor-transport {width:min(640px,100% - 520px)}
+#workspace-stage #tensor-drill-pane .tensor-transport input {cursor:ew-resize}
+@container(max-width:980px){
+ #workspace-stage #tensor-drill-pane .tensor-transport button {min-width:32px;width:32px}
+}
+@container(max-width:980px){
+ body.is-tensor-drill #pane-graph #tensor-drill-pane {padding-bottom:112px}
+ #workspace-stage #tensor-drill-pane .tensor-transport{bottom:62px}
+ #workspace-stage #tensor-drill-pane .tensor-transport {width:min(640px,100% - 28px)}
+}
+
+#pane-graph #architecture-detail:not([hidden]){
+  width:fit-content;max-width:calc(100% - 36px);margin-inline:auto;
+  left:12px;right:12px;container-type:normal;border-radius:24px;padding:5px;
+}
+#pane-graph:has(#op-inspector:not([hidden])) #architecture-detail:not([hidden]){
+  right:344px;max-width:calc(100% - 368px);
+}
+#architecture-detail .detail-scroll,#architecture-detail .detail-action{
+  display:flex;align-items:center;gap:4px
+}
+#architecture-detail .detail-scroll{flex:initial}
+#architecture-detail .detail-scroll button{background:transparent;color:var(--ink)}
+#atlas-svg.port-flow [role=button]{cursor:pointer}
+#atlas-svg.port-flow [role=button]:hover{filter:brightness(1.1)}
+#atlas-svg.port-flow [data-op-id][aria-pressed=true]{--op-glyph-fill:var(--secondary-selected)}
+#atlas-svg.port-flow [data-op-id] [data-op-surface=badge]{fill:#94d3fa}
+@container(max-width:700px){
+  #pane-graph:has(#op-inspector:not([hidden])) #architecture-detail:not([hidden]){
+    right:12px;max-width:calc(100% - 24px)
+  }
+}
+#atlas-svg.port-flow [data-op-id] [data-kind=op] path[stroke]{stroke:#151515}
+#atlas-svg.port-flow [data-op-id][aria-pressed=true]{--op-glyph-ink:var(--on-secondary-selected)}
+#architecture-frame.rail-only{clip-path:var(--rail-clip,inset(50%));z-index:3}
+#graph-bar #scope-member{width:20px;min-width:20px;padding:0;border:0;background-color:transparent;color:var(--ink);font-size:0;cursor:pointer}
+#scope-member option{font-size:13px;color:var(--ink);background:var(--panel)}
+
+#tensor-drill-body:has(.td-dev-wrap){display:block;min-height:0;overflow:auto}
+#tensor-drill-pane .td-dev-wrap{max-width:1120px;margin:auto;height:auto;padding:22px 18px;gap:16px}
+#tensor-drill-pane :is(.td-dev-card,.td-dev-kpi){border:0;background:var(--tool-fill);padding:18px;border-radius:15px;overflow:auto}
+#tensor-drill-pane .td-dev-kpi strong{font:600 clamp(14px,1.5cqw,22px) var(--font-sans)}
+#tensor-drill-pane .td-dev-kpis{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.dev-scroll{overflow:auto;padding:10px 0 24px}
+#tensor-drill-pane .td-dev-bars{height:154px;padding:0;background:transparent;grid-auto-columns:minmax(44px,1fr);grid-template-columns:none;grid-auto-flow:column}
+#tensor-drill-pane .td-dev-bar-col{position:relative;border:0;box-shadow:none;padding:0;background:none;min-height:0}
+#tensor-drill-pane .td-dev-bar-fill{flex:none;max-width:78px;box-shadow:none;border:0;background:var(--tensor-matrix);border-radius:6px 6px 0 0}
+#tensor-drill-pane .is-over .td-dev-bar-fill{background:#ff826b}
+#tensor-drill-pane .td-dev-bar-lbl{position:absolute;top:calc(100% + 6px)}
+#tensor-drill-pane .td-dev-bar-col:is(.is-focused,:hover) .td-dev-bar-fill{background:var(--tensor-matrix-active)}
+#tensor-drill-pane .td-dev-bar-val{font:500 11px var(--font-mono);color:var(--ink)}
+#tensor-drill-pane .td-dev-card h4{margin:0 0 8px}
+#pane-graph:has(.td-dev-wrap) .canvas-tools{display:none}
+#tensor-drill-pane .td-dev-bar-fill{outline:none}
+#top-chrome #ref-badge {display:inline-flex;align-items:center;background:var(--surface);color:var(--ink);font:500 12px var(--font-sans);height:28px;padding:0 11px;border-radius:99px}
+#diff-popover{background:var(--panel);border:0;box-shadow:none;padding:20px}
+#diff-popover :is(.diff-stat-box,button),.rf-insp-box{border:0;box-shadow:none;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#diff-popover button,.ai-inline-btn{padding:7px 12px;border:0;border-radius:99px;color:var(--ink);cursor:pointer}
+#diff-popover button:hover,#diff-popover button[aria-pressed=true]{background:var(--ui-active);color:var(--ui-on-active)}
+#diff-popover small{color:var(--muted)}
+#pane-graph #metrics-hud.task-summary .mh-vseg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:none;padding:0}
+#pane-graph #metrics-hud.task-summary .mh-vseg button[aria-pressed=true]{background:var(--ui-active);color:var(--ui-on-active)}
+#pane-graph #metrics-hud.task-summary .mh-vseg button[aria-pressed=false]:hover{background:var(--over);color:var(--ink)}
+#pane-graph #metrics-hud.task-summary .mh-vseg button{padding:0 2px;height:var(--ui-tab);background:var(--wash);color:var(--ink);border:0;border-radius:99px;white-space:nowrap;font:500 12px var(--font-sans)}
+#diag-panel .ui-tag{border:0}
+#diag-panel .diag-metric.is-info{--tag-fill:var(--tag-blue)}
+#diag-panel .diag-ev-tag.is-measured{--tag-fill:var(--tag-green)}
+#diag-panel :is(.diag-card-top,.diag-cat-wrap,.diag-filter-row){flex-wrap:wrap}
+#diag-panel .diag-chip{padding:5px 9px}
+#diag-panel .diag-card{border-radius:12px}
+#diag-panel .diag-head,#diag-panel .diag-filters{border:0}
+#diag-panel .diag-body{gap:8px}
+.tdag-root .tdag-node.is-dead-task:not(.is-selected){--op-glyph-fill:#bb9bfd;--op-glyph-ink:#17111f}
+@media(max-width:1000px){#top-chrome .compact-header h1 span{display:none}}
+body button:is(.ask-object,.ai-inline-btn,.sw-gap-ai-mini,.sw-l3-ai-btn,.sw-gap-ai-fab,[data-sw="banner-ai"],.diag-ai-btn,#ask-tensor) {
+  --ai-edge:linear-gradient(125deg,#68e7ff,#4959b7 29%,#419ddb 62%,#9754ff 94%);
+  --ai-base:color-mix(in srgb,var(--panel) 78%,#122574);
+  --ai-solid:radial-gradient(ellipse at 0 0,#55dfff,transparent 53%),
+    radial-gradient(ellipse at 100% 0,#a569ff,transparent 55%),
+    linear-gradient(115deg,#2184fb,#403def 54%,#8234fa);
+  box-sizing:border-box;border:1px solid transparent!important;border-radius:99px!important;
+  background:linear-gradient(var(--ai-base),var(--ai-base)) padding-box,var(--ai-edge) border-box!important;
+  box-shadow:-2px 0 9px #23beff24,2px 2px 9px #7141ff30,inset 0 0 9px #558bff24!important;
+  color:var(--ink)!important;font:600 12px var(--font-sans);cursor:pointer;
+  padding:6px 14px;text-align:center;transition:filter .15s;
+  &:not(.sw-gap-ai-mini) {min-width:106px;padding-inline:22px 14px!important}
+  &:not([hidden]) {display:inline-flex;align-items:center;justify-content:center;gap:10px}
+  &::after {
+    content:"";width:15px;height:15px;flex:none;background:linear-gradient(135deg,#33dfff 25%,#657bff 57%,#ae59ff 80%);
+    clip-path:polygon(2% 44%,98% 3%,62% 98%,43% 72%,30% 93%,30% 65%,75% 26%,24% 56%);
+  }
+  &:is(:hover,:focus-visible,:active):enabled {
+    background:var(--ai-solid)!important;color:white!important;
+    &::after {background:white}
+  }
+  &:active {filter:brightness(.94)}
+}
+body button.sw-gap-ai-mini {padding:0;width:28px;height:28px;align-self:center}
+#tensor-drill-pane .td-action {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.sw-gap-row .sw-gap-ai-mini {padding:0}
+#top-chrome #ref-badge.reference{background:var(--wash)!important;color:var(--ink)!important}
+#top-chrome #ref-badge[aria-expanded=true]{background:var(--ink)!important;color:var(--bg)!important}
+@container(max-width:900px){
+ #pane-graph #metrics-hud.task-summary{width:144px;left:10px;padding:8px}
+ #pane-graph #metrics-hud.task-summary .mh-vseg button{font-size:10px}
+ #pane-graph #metrics-hud.task-summary .mh-vrow{font-size:10.5px;gap:3px}
+ #pane-graph #metrics-hud.task-summary :is(.mh-vkey,.mh-vval){gap:3px;white-space:nowrap}
+}
+
+#chip-bar [data-chip-ov=sram]{position:relative}
+#chip-bar .sram-dot{position:absolute;right:3px;top:2px;width:7px;height:7px;border-radius:50%;background:#ff514b}
+#workspace-stage #chip-bar #comm-trigger{display:inline-flex;align-items:center;gap:5px}
+#comm-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.comm-current{max-width:min(148px,18cqw);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.comm-current:not(:empty)::before{content:'· '}
+.comm-current:empty{display:none}
+#chip-comm-bar[popover]{position:fixed;inset:auto;margin:0;border:0;box-sizing:border-box;padding:12px;border-radius:18px;background:var(--panel);color:var(--ink);pointer-events:auto;overflow:auto;overscroll-behavior:contain}
+#chip-comm-bar:not(:popover-open){display:none}
+#chip-comm-bar:popover-open{display:flex;flex-flow:column nowrap;align-items:stretch;justify-content:flex-start;gap:9px}
+#chip-comm-bar .comm-caption{flex-wrap:wrap;padding:0 5px}
+#chip-comm-bar strong{margin-right:auto;color:var(--ink)}
+#chip-comm-bar .comm-scenes{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;max-height:min(320px,40vh);min-height:108px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#chip-comm-bar button:is([data-scene],[data-bar-jump]){display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ink);padding:8px 10px;border-radius:10px;background:none;cursor:pointer;text-align:left}
+#chip-comm-bar button:is([data-scene],[data-bar-jump]):hover{background:var(--over)}
+#chip-comm-bar button[data-scene][aria-pressed=true]{background:var(--ui-active);color:var(--ui-on-active)}
+#chip-comm-bar small{font:500 11px var(--font-sans);opacity:.8;white-space:nowrap}
+#chip-comm-bar .comm-related{flex-wrap:wrap;gap:4px;padding-left:6px}
+#chip-comm-bar button[data-bar-jump]{padding:5px 8px;background:var(--wash);border-radius:99px}
+#chip-comm-bar .comm-options{margin:0;justify-content:center;flex-wrap:wrap}
+#chip-comm-bar .comm-options .seg{background:var(--wash)}
+#chip-comm-bar .comm-options button{cursor:pointer}
+
+#workspace-stage #chip-bar:has(.chip-scenes){
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
+}
+#workspace-stage #chip-bar .chip-scenes{grid-column:2;grid-row:1;margin:0;justify-content:center;justify-self:center;padding:3px;border-radius:99px;background:var(--tool-fill)}
+#workspace-stage #chip-bar .pane-subbar-right{justify-self:end}
+#workspace-stage #chip-bar .pane-subbar-right:empty{display:none}
+#workspace-stage #chip-bar .pane-subbar-right:not(:has(button)){display:none}
+#workspace-stage #chip-bar .pane-subbar-left{justify-self:start;max-width:100%}
+#workspace-stage #chip-bar .sram-dot{top:4px;right:4px}
+@container(max-width:820px){
+  #workspace-stage #chip-bar:has(.chip-scenes){grid-template-columns:minmax(0,1fr) auto;row-gap:4px}
+  #workspace-stage #chip-bar .chip-scenes{grid-column:1/-1;grid-row:2}
+  #workspace-stage #chip-bar .pane-subbar-right{grid-column:2;grid-row:1}
+}
+#dag-inspector[hidden]{display:none}
+#dag-inspector .tdag-side-head h4{flex:1}
+#btn-details:disabled{opacity:.4}
+#top-chrome #btn-details:disabled {opacity:.38;filter:grayscale(1);cursor:default;pointer-events:none}
+.tdag-reopen {background:var(--wash);color:var(--ink);border:0;border-radius:99px;padding:0 12px;height:32px;font:500 12px var(--font-sans);cursor:pointer}
+
+/* Shared hardware symbols for the server projection. */
+:root:not([data-theme="light"]) .device-v2 [data-asset-theme="light"],
+:root[data-theme="light"] .device-v2 [data-asset-theme="dark"] {display:none}
+
+#pane-chip #projection-dial .dial-btn{touch-action:none;cursor:ew-resize}
+#pane-chip #projection-dial .dial-btn:active{cursor:grabbing}
+
+/* Task details only */
+.tdag-side-body {
+.tinsp-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tinsp-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tinsp-sec-head h5 {
+  margin: 0;
+  font: 600 11px/1.2 var(--font-sans);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.tinsp-sec-meta {
+  font: 400 10.5px/1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.tinsp-sec-meta em.is-warn {
+  font-style: normal;
+  color: #e8a538;
+  font-weight: 600;
+}
+:root[data-theme="light"] .tinsp-sec-meta em.is-warn { color: #b4690e; }
+
+.tinsp-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  font: 400 10.5px/1.2 var(--font-mono);
+  color: var(--muted);
+  transition: color 120ms ease;
+}
+.tinsp-link-btn:hover { color: var(--ink); }
+
+/* Timing Composition Bar */
+.tinsp-comp-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5px;
+  height: 7px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.tinsp-seg {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+}
+.tinsp-seg.is-wait, .tinsp-dot.is-wait { background: #d99a3a; }
+.tinsp-seg.is-group, .tinsp-dot.is-group { background: #8b7cf0; }
+.tinsp-seg.is-compute, .tinsp-dot.is-compute { background: #4e96e8; }
+.tinsp-seg.is-skew, .tinsp-dot.is-skew { background: #e06c65; }
+
+.tinsp-comp-leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font: 400 10px/1.25 var(--font-sans);
+  color: var(--muted);
+}
+.tinsp-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tinsp-leg-item b {
+  font: 500 10px/1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.tinsp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  display: inline-block;
+  flex: none;
+}
+
+/* Per-core Finish Distribution Spark-Gantt */
+.tinsp-spark-wrap {
+  margin-top: 2px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 52%, transparent);
+}
+.tinsp-spark-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font: 400 10px/1.2 var(--font-sans);
+  color: var(--muted);
+}
+.tinsp-mono-dim {
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.tinsp-spark-svg {
+  display: block;
+  width: 100%;
+  height: 34px;
+}
+.tinsp-spark-bar {
+  fill: color-mix(in srgb, var(--token-blue) 68%, var(--ink) 18%);
+  opacity: 0.78;
+}
+.tinsp-spark-bar:hover { opacity: 1; }
+.tinsp-spark-bar.is-straggler {
+  fill: #e8a538;
+  opacity: 1;
+}
+.tinsp-spark-avg {
+  stroke: color-mix(in srgb, var(--ink) 32%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+/* 4×30 (120-core) Spatial Allocation Matrix */
+.tinsp-cm-wrap {
+  padding: 7px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg) 56%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+.tinsp-cm-wrap:hover {
+  border-color: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.tinsp-cm-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tinsp-cm-dev {
+  width: 16px;
+  flex: none;
+  font: 500 9.5px/1 var(--font-mono);
+  color: var(--muted);
+}
+.tinsp-cm-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(30, 1fr);
+  gap: 1.5px;
+}
+.tinsp-cm-cell {
+  display: block;
+  height: 7px;
+  border-radius: 1.2px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.tinsp-cm-cell.is-on {
+  background: var(--cm-accent, var(--token-blue));
+  opacity: 0.88;
+}
+.tinsp-cm-cell.is-straggler {
+  background: #f59e0b;
+  opacity: 1;
+}
+
+/* Local Topology Mini-DAG SVG */
+.tinsp-topo-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg) 52%, transparent);
+}
+.tinsp-topo-edge {
+  fill: none;
+  stroke-width: 1.35;
+  cursor: pointer;
+  transition: stroke-width 120ms ease, opacity 120ms ease;
+}
+.tinsp-topo-edge:hover {stroke-width:2.2}
+.tinsp-topo-svg .task-card.is-selected {cursor:default}
+
+/* Covering Path Schematic SVG (Edge Detail) */
+.tinsp-cov-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg) 52%, transparent);
+}
+.tinsp-cov-warn {
+  fill: none;
+  stroke: #e59a28;
+  stroke-width: 1.5;
+  stroke-dasharray: 3.5 2.5;
+}
+.tinsp-cov-ok {
+  stroke: var(--data-green);
+  stroke-width: 1.6;
+}
+.tinsp-cov-label {
+  font: 500 9.5px/1 var(--font-sans);
+}
+.tinsp-cov-label.is-warn { fill: #e8a538; }
+.tinsp-cov-label.is-ok { fill: var(--data-green); }
+:root[data-theme="light"] .tinsp-cov-label.is-warn { fill: #b4690e; }
+.tinsp-cov-node {
+  fill: color-mix(in srgb, var(--panel) 92%, var(--bg));
+  stroke: color-mix(in srgb, var(--ink) 18%, transparent);
+  stroke-width: 1;
+}
+.tinsp-cov-node.is-end {
+  stroke: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+.tinsp-cov-txt {
+  font: 600 9.5px/1 var(--font-mono);
+  fill: var(--ink);
+}
+
+.tinsp-link-btn {background:var(--panel);color:var(--ink);border-radius:18px;padding:5px 10px;cursor:pointer}
+.tinsp-block {margin-bottom:12px}
+}
+#tensor-drill-pane {
+  --tensor-matrix:#8bd7fc;
+  --tensor-matrix-active:#47beff;
+}
+#tensor-drill-pane .td-dev-bar-col.is-over:is(.is-focused,:hover) .td-dev-bar-fill {background:#ff364d}
+#tensor-drill-pane [data-elements] {
+  font-size:12px;
+  .element-layout {display:grid;grid-template-columns:minmax(190px,320px) minmax(200px,1fr);gap:20px;margin-top:12px}
+  .element-grid {display:grid;grid-template-columns:repeat(16,1fr);aspect-ratio:1;gap:2px;align-self:start}
+  .element-grid button,.element-grid i {padding:0;min-width:0;min-height:0;border-radius:3px;background:var(--tool-fill);color:#121212}
+  button,select {border:0;border-radius:24px;background:var(--tool-fill);color:var(--ink);padding:7px 12px;cursor:pointer}
+  h4 {margin:12px 0 6px}
+  .element-bin {display:grid;grid-template-columns:60px 1fr 36px;align-items:center;gap:6px;line-height:20px}
+  .element-bin i {height:8px;border-radius:8px}
+  .element-bin:last-of-type {margin-bottom:10px}
+}
+#pane-graph #tensor-drill-body:has(.td-dev-wrap){overflow:auto;overscroll-behavior:contain;min-height:0}
+#tensor-drill-pane .td-dev-wrap {overflow:visible}

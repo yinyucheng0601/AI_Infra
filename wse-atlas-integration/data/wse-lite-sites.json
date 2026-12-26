@@ -1,0 +1,282 @@
+{
+  "format": "wse-deployment",
+  "version": 1,
+  "deployment": "wse-lite-sites",
+  "revision": "1",
+  "displayName": "WSE-lite · illustrative site map",
+  "parts": {
+    "hardware": {
+      "namespace": "pv690-illustrative",
+      "nodes": [
+        {
+          "id": "wse-lite",
+          "kind": "chip"
+        },
+        {
+          "id": "R0",
+          "kind": "reticle",
+          "parent": "wse-lite"
+        },
+        {
+          "id": "R1",
+          "kind": "reticle",
+          "parent": "wse-lite"
+        },
+        {
+          "id": "R2",
+          "kind": "reticle",
+          "parent": "wse-lite"
+        },
+        {
+          "id": "R3",
+          "kind": "reticle",
+          "parent": "wse-lite"
+        },
+        {
+          "id": "io-left",
+          "kind": "io-die",
+          "parent": "wse-lite"
+        },
+        {
+          "id": "io-right",
+          "kind": "io-die",
+          "parent": "wse-lite"
+        },
+        {
+          "id": "core-a",
+          "kind": "core",
+          "parent": "R0"
+        },
+        {
+          "id": "core-b",
+          "kind": "core",
+          "parent": "R0"
+        }
+      ],
+      "memory": [
+        {
+          "id": "bailu",
+          "owner": "wse-lite",
+          "accessibleBy": [
+            "wse-lite"
+          ],
+          "domain": "Bailu",
+          "capacityB": "64000000000"
+        },
+        {
+          "id": "core-a.l1",
+          "owner": "core-a",
+          "accessibleBy": [
+            "core-a"
+          ],
+          "domain": "L1 SRAM",
+          "capacityB": "142000000"
+        },
+        {
+          "id": "core-b.l1",
+          "owner": "core-b",
+          "accessibleBy": [
+            "core-b"
+          ],
+          "domain": "L1 SRAM",
+          "capacityB": "142000000"
+        }
+      ],
+      "links": [
+        {
+          "id": "R0-R1",
+          "source": "R0",
+          "destination": "R1",
+          "kind": "SIO/CLINK"
+        },
+        {
+          "id": "R1-R0",
+          "source": "R1",
+          "destination": "R0",
+          "kind": "SIO/CLINK"
+        },
+        {
+          "id": "R0-R2",
+          "source": "R0",
+          "destination": "R2",
+          "kind": "SIO/CLINK"
+        },
+        {
+          "id": "R2-R0",
+          "source": "R2",
+          "destination": "R0",
+          "kind": "SIO/CLINK"
+        },
+        {
+          "id": "R1-R3",
+          "source": "R1",
+          "destination": "R3",
+          "kind": "SIO/CLINK"
+        },
+        {
+          "id": "R3-R1",
+          "source": "R3",
+          "destination": "R1",
+          "kind": "SIO/CLINK"
+        },
+        {
+          "id": "R2-R3",
+          "source": "R2",
+          "destination": "R3",
+          "kind": "SIO/CLINK"
+        },
+        {
+          "id": "R3-R2",
+          "source": "R3",
+          "destination": "R2",
+          "kind": "SIO/CLINK"
+        },
+        {
+          "id": "io-left-R0",
+          "source": "io-left",
+          "destination": "R0",
+          "kind": "CLINK"
+        },
+        {
+          "id": "R0-io-left",
+          "source": "R0",
+          "destination": "io-left",
+          "kind": "CLINK"
+        },
+        {
+          "id": "io-left-R2",
+          "source": "io-left",
+          "destination": "R2",
+          "kind": "CLINK"
+        },
+        {
+          "id": "R2-io-left",
+          "source": "R2",
+          "destination": "io-left",
+          "kind": "CLINK"
+        },
+        {
+          "id": "io-right-R1",
+          "source": "io-right",
+          "destination": "R1",
+          "kind": "CLINK"
+        },
+        {
+          "id": "R1-io-right",
+          "source": "R1",
+          "destination": "io-right",
+          "kind": "CLINK"
+        },
+        {
+          "id": "io-right-R3",
+          "source": "io-right",
+          "destination": "R3",
+          "kind": "CLINK"
+        },
+        {
+          "id": "R3-io-right",
+          "source": "R3",
+          "destination": "io-right",
+          "kind": "CLINK"
+        },
+        {
+          "id": "peer-push",
+          "kind": "NoC",
+          "source": "core-a",
+          "destination": "core-b"
+        }
+      ],
+      "packages": [
+        {
+          "chip": "wse-lite",
+          "columns": 2,
+          "packageSramBytes": "22000000000",
+          "l1BytesPerCore": "142000000",
+          "reference": "Programming WSE-lite §§2.1, 6.7 · PV690 V100 · rounded nominal values; named cores, coordinates, links and lanes in this example are synthetic.",
+          "reticles": [
+            {
+              "id": "R0",
+              "rows": 6,
+              "columns": 7,
+              "physical": 40,
+              "enabled": 36,
+              "logicDies": 1,
+              "sramDies": 4,
+              "sites": [
+                {
+                  "row": 0,
+                  "column": 0,
+                  "state": "enabled",
+                  "core": "core-a",
+                  "units": [
+                    "example-lane-0",
+                    "example-lane-1"
+                  ]
+                },
+                {
+                  "row": 0,
+                  "column": 1,
+                  "state": "enabled",
+                  "core": "core-b",
+                  "units": [
+                    "example-lane-0",
+                    "example-lane-1"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "R1",
+              "rows": 6,
+              "columns": 7,
+              "physical": 40,
+              "enabled": 36,
+              "logicDies": 1,
+              "sramDies": 4,
+              "sites": []
+            },
+            {
+              "id": "R2",
+              "rows": 6,
+              "columns": 7,
+              "physical": 40,
+              "enabled": 36,
+              "logicDies": 1,
+              "sramDies": 4,
+              "sites": []
+            },
+            {
+              "id": "R3",
+              "rows": 6,
+              "columns": 7,
+              "physical": 40,
+              "enabled": 36,
+              "logicDies": 1,
+              "sramDies": 4,
+              "sites": []
+            }
+          ],
+          "bailu": {
+            "region": "bailu",
+            "options": [
+              {
+                "capacityB": "64000000000",
+                "bandwidthTBs": 1.28
+              },
+              {
+                "capacityB": "128000000000",
+                "bandwidthTBs": 2.56
+              }
+            ]
+          },
+          "ioSides": {
+            "left": "io-left",
+            "right": "io-right"
+          },
+          "interconnect": "SIO/CLINK between reticles · CLINK to I/O dies",
+          "nocRate": "7.84 TB/s at 32 AIC under the byte/s interpretation in guide table 9; original unit uncertain."
+        }
+      ]
+    }
+  }
+}
