@@ -1,0 +1,130 @@
+{
+  "format": "wse-deployment",
+  "version": 1,
+  "deployment": "wse-lite-package",
+  "revision": "1",
+  "displayName": "WSE-lite · guide package",
+  "parts": {
+    "hardware": {
+      "namespace": "pv690-guide",
+      "nodes": [
+        {
+          "id": "wse-lite",
+          "kind": "chip"
+        },
+        {
+          "id": "R0",
+          "kind": "reticle",
+          "parent": "wse-lite"
+        },
+        {
+          "id": "R1",
+          "kind": "reticle",
+          "parent": "wse-lite"
+        },
+        {
+          "id": "R2",
+          "kind": "reticle",
+          "parent": "wse-lite"
+        },
+        {
+          "id": "R3",
+          "kind": "reticle",
+          "parent": "wse-lite"
+        },
+        {
+          "id": "io-left",
+          "kind": "io-die",
+          "parent": "wse-lite"
+        },
+        {
+          "id": "io-right",
+          "kind": "io-die",
+          "parent": "wse-lite"
+        }
+      ],
+      "memory": [
+        {
+          "id": "bailu",
+          "owner": "wse-lite",
+          "accessibleBy": [
+            "wse-lite"
+          ],
+          "domain": "Bailu",
+          "capacityB": "64000000000"
+        }
+      ],
+      "links": [],
+      "packages": [
+        {
+          "chip": "wse-lite",
+          "columns": 2,
+          "packageSramBytes": "22000000000",
+          "l1BytesPerCore": "142000000",
+          "reference": "Programming WSE-lite §§2.1, 6.7 · PV690 V100 · rounded nominal values",
+          "reticles": [
+            {
+              "id": "R0",
+              "rows": 6,
+              "columns": 7,
+              "physical": 40,
+              "enabled": 36,
+              "logicDies": 1,
+              "sramDies": 4,
+              "sites": []
+            },
+            {
+              "id": "R1",
+              "rows": 6,
+              "columns": 7,
+              "physical": 40,
+              "enabled": 36,
+              "logicDies": 1,
+              "sramDies": 4,
+              "sites": []
+            },
+            {
+              "id": "R2",
+              "rows": 6,
+              "columns": 7,
+              "physical": 40,
+              "enabled": 36,
+              "logicDies": 1,
+              "sramDies": 4,
+              "sites": []
+            },
+            {
+              "id": "R3",
+              "rows": 6,
+              "columns": 7,
+              "physical": 40,
+              "enabled": 36,
+              "logicDies": 1,
+              "sramDies": 4,
+              "sites": []
+            }
+          ],
+          "bailu": {
+            "region": "bailu",
+            "options": [
+              {
+                "capacityB": "64000000000",
+                "bandwidthTBs": 1.28
+              },
+              {
+                "capacityB": "128000000000",
+                "bandwidthTBs": 2.56
+              }
+            ]
+          },
+          "ioSides": {
+            "left": "io-left",
+            "right": "io-right"
+          },
+          "interconnect": "SIO/CLINK between reticles · CLINK to I/O dies",
+          "nocRate": "7.84 TB/s at 32 AIC under the byte/s interpretation in guide table 9; original unit uncertain."
+        }
+      ]
+    }
+  }
+}
