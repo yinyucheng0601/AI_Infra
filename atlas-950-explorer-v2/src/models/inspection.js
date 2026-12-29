@@ -17,16 +17,20 @@ function dimMaterial(m){
   }
   return muted.get(m)
 }
+const boardViews=['inner','npu','cpu','ram','switch-inner']
 function inspect(item,id){
+  const expose=boardViews.includes(id)&&$('show-board').checked
   if(!detailClones.has(item))detailClones.set(item,item.unit.clone())
   const g=detailClones.get(item)
   const selected=inspectionGroups[id]
   for(const part of g.children){
-    part.visible=!(['shroud','cpu-loop'].includes(part.name)&&id!=='airflow-shroud')&&!(part.name==='coldplate'&&id==='npu')
+    const hideDuct=['shroud','cpu-loop'].includes(part.name)&&id!=='airflow-shroud'
+    const cover=['coldplate','board-covers','fans','disks'].includes(part.name)
+    part.visible=!(hideDuct||(expose&&cover)||(part.name==='coldplate'&&id==='npu'))
     part.traverse(mesh=>{
       if(!mesh.isMesh)return
       mesh.normalMaterial??=mesh.material
-      const low=selected&&part.name!==selected&&!(selected==='shroud'&&part.name==='cpu-loop')
+      const low=selected&&!(expose&&part.name==='tray')&&part.name!==selected&&!(selected==='shroud'&&part.name==='cpu-loop')
       const m=mesh.normalMaterial
       mesh.material=low?(Array.isArray(m)?m.map(dimMaterial):dimMaterial(m)):m
     })
@@ -44,6 +48,7 @@ function showBladeParts(b,mode){
   }
 }
 function updateAssembly(id){
+  renderer.shadowMap.needsUpdate=true
   shell.visible=$('show-shell').checked&&!['cooling','network','power'].includes(id)
   networkGroup.visible=id!=='cooling'
   powerGroup.visible=id!=='cooling'
@@ -57,6 +62,7 @@ function animateTravel(immediate=false){
   for(const p of popItems){
     const active=selectedView===p.id&&(p.id==='compute'?p===activeBlade:p.id==='network'?p===activeSwitch:true)
     const goal=p.base+(active?geometry.travel[p.id]:0)
+    if(rack.visible&&goal!==p.unit.position.z)renderer.shadowMap.needsUpdate=true
     if(immediate||Math.abs(goal-p.unit.position.z)<.0001)p.unit.position.z=goal
     else {p.unit.position.z+=(goal-p.unit.position.z)*.15;moving=true}
     if(p.id==='compute'){
@@ -92,13 +98,20 @@ function setScene(id,immediate){
     if(id==='power')return aim([1.23,.57,.73],center,3.52)
     if(id==='patch')return aim([.8,.5,-1.35],center,2.15)
   }
-  const object=id==='npu-package'?npuAssembly:id==='orthogonal'?singleOrthogonal:
+  const object=id==='optical'?opticalAssembly():id==='npu-package'?npuAssembly:id==='orthogonal'?singleOrthogonal:
     id==='switch-inner'?inspect(activeSwitch,id):inspect(activeBlade,id)
   detailRoot.visible=true
+  prepareShadows(object)
   const {bounds}=placeDetail(object)
   grid.position.y=.8-bounds.getSize(new THREE.Vector3()).y/2-.035
   const part=object.children.find(p=>p.name===inspectionGroups[id])
   const target=part?visibleBounds(part).getCenter(new THREE.Vector3()).toArray():detailRoot.position.toArray()
+  if(id==='optical'){
+    const w=stage.clientWidth,h=stage.clientHeight
+    const span=opticalSpan(w,h)
+    const factor=Math.max(1,1.12/Math.max(camera.aspect,.3))
+    return aim([.129,.064,1],target,span/(.6096*factor))
+  }
   if(id==='orthogonal')return aim([1,.44,.7],target,2.21)
   if(id==='switch-inner')return aim([1,.44,-.81],target,1.91)
   if(id==='npu-package')return aim([1,1,1],target,.273)

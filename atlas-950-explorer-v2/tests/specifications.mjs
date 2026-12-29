@@ -42,6 +42,58 @@ assert.equal(createHash('sha256').update(base).digest('hex'),'b908a5a69c836c1cc8
 const resources=html=>html.split('id="atlas-bundled-resources" type="application/json">')[1].split('</script>')[0]
 assert.equal(resources(copy)===resources(base),true,'asset or module drift')
 const nav=html=>html.match(/data-view="[^"]+"/g)
-assert.equal(nav(copy).length,20)
-assert.deepEqual(nav(copy),nav(base))
-console.log('PASS · 4 configurations, A5 capacity, 950DT, original hash, identical assets and 20 navigation entries')
+assert.equal(nav(copy).length,21)
+assert.deepEqual(nav(copy).filter(k=>k!=='data-view="optical"'),nav(base))
+console.log('PASS · 4 configurations, A5 capacity, 950DT, original hash, identical assets and 21 navigation entries')
+
+// Technical appendix 02 — disassembly positions, with a single uniform scale.
+const {npu:board,cpu:host,fabric,tray,links}=g.boards
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} vs ${b}`)
+const inside=(p,halfX,halfZ)=>{
+  assert.ok(Math.abs(p.x)+halfX<tray.width/2)
+  assert.ok(Math.abs(p.z-tray.z)+halfZ<tray.depth/2)
+}
+assert.deepEqual(board.npus.map(p=>p.id),[1,2,3,4,5,6,7,8])
+for(const [i,p] of board.npus.entries()){
+  const scale=.1/.428
+  close(p.x,[-.642,-.214,.214,.642][i%4]*scale)
+  close(p.z,.2195+((i<4?.396:1.610)-1.003)*scale)
+  close(p.x,links[i%4].x)
+  assert.deepEqual([p.row,p.col],[1+Math.floor(i/4),i%4+1])
+  inside(p,.046,.094)
+  for(const z of board.braces) assert.ok(Math.abs(p.z-z)>.094+.013)
+  const passives=board.resistors.filter(r=>r.chipId===p.id)
+  assert.equal(passives.length,18)
+  for(const r of passives){
+    inside(r,.00272,.0016)
+    close(r.z-p.z,r.side*.0587)
+    assert.ok(Math.abs(r.x-p.x)+.00272<.046)
+    assert.ok(Math.abs(r.z-p.z)-.0016>.051&&Math.abs(r.z-p.z)+.0016<.0665)
+  }
+}
+assert.equal(new Set(board.resistors.map(r=>r.ref)).size,144)
+assert.equal(board.resistors[0].ref,'R124')
+assert.equal(board.resistors.at(-1).ref,'R267')
+assert.equal(new Set(board.edgeCaps.map(p=>p.x+'/'+p.z)).size,22)
+for(const p of board.edgeCaps){
+  inside(p,.0065,.0065)
+  for(const z of [-.07,.22,.58])assert.ok(Math.abs(z-p.z)>.0065+.004)
+}
+assert.equal(host.cpus.length,2)
+assert.equal(host.memory.length,24)
+for(const p of host.cpus){
+  const bank=host.memory.filter(d=>d.cpu===p.id)
+  assert.equal(bank.length,12)
+  for(const d of bank){
+    inside(d,.0035,.103)
+    assert.ok(Math.abs(d.x-p.x)>.049+.0035)
+    for(const other of host.memory)if(d!==other)assert.ok(Math.abs(other.x-d.x)>.007)
+  }
+}
+assert.equal(fabric.modules.length,8)
+for(const [i,m] of fabric.modules.entries()){
+  assert.equal(m.id,npu[i].id)
+  close(m.y+g.switchY,npu[i].y)
+  assert.ok(Math.abs(m.y)+.0325<fabric.depth/2)
+}
+console.log('PASS · 8 NPU sites, R124–R267, 22 capacitors, CPU/DIMM clearances, 8 L1 rows')

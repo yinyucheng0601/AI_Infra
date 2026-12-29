@@ -39,6 +39,66 @@ const grid = new THREE.GridHelper(80, 200, 0x585858, 0x414141);
 grid.material.transparent = true; grid.material.opacity = .65; grid.position.y = -.012; scene.add(grid);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial({color:0x1c2122}));
 floor.rotation.x = -Math.PI / 2; floor.position.y = -.018; scene.add(floor);
+// Keep the original unlit floor colour and layer only the cast shadow over it.
+const shadowFloor=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShadowMaterial({opacity:.46,depthWrite:false}))
+shadowFloor.rotation.x=-Math.PI/2
+shadowFloor.receiveShadow=true
+// The floor receives a much larger penumbra than fine hardware. Filter the
+// same depth map with a disk kernel, fixed in light space while orbiting.
+shadowFloor.material.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmask_pars_fragment>',`
+    float getShadowMask(){
+      #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+        vec3 coord=vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w;
+        if(any(lessThan(coord,vec3(0.)))||any(greaterThan(coord,vec3(1.))))return 1.;
+        float visible=0.;
+        vec2 dir=vec2(1.,0.);
+        for(int i=0;i<32;i++){
+          float r=(float(i)+.5)/32.;
+          visible+=texture2DCompare(directionalShadowMap[0],coord.xy+dir*r*.026,coord.z-.0002);
+          dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+        }
+        return mix(1.,visible/32.,directionalLightShadows[0].shadowIntensity);
+      #else
+        return 1.;
+      #endif
+    }
+  `)
+}
+scene.add(shadowFloor)
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=THREE.PCFShadowMap
+renderer.shadowMap.autoUpdate=false
+key.castShadow=true
+scene.add(key.target)
+key.shadow.mapSize.setScalar(Math.min(2048,renderer.capabilities.maxTextureSize))
+key.shadow.radius=3
+key.shadow.intensity=.84
+const lightOffset=key.position.clone()
+function prepareShadows(root){
+  root.traverse(mesh=>{
+    // Ignore printed markings, grilles and text so labels cast no rectangles.
+    if(!mesh.isMesh||mesh.material.isMeshBasicMaterial)return
+    mesh.castShadow=mesh.receiveShadow=true
+    if(mesh.material.normalMap===brush)mesh.material.onBeforeCompile=shadeBrushedMetal
+  })
+}
+function fitShadows(id){
+  const detail=detailRoot.visible
+  const span=detail?visibleBounds(detailRoot).getSize(new THREE.Vector3()).length():3.6
+  const half=span*.55,cam=key.shadow.camera
+  key.target.position.set(0,detail ? .8 : 1.12,0)
+  key.position.copy(key.target.position).add(lightOffset)
+  const distance=lightOffset.length()
+  Object.assign(cam,{left:-half,right:half,top:half,bottom:-half,near:distance-span,far:distance+span})
+  cam.updateProjectionMatrix()
+  key.shadow.bias=-.00012
+  key.shadow.normalBias=span*.00042
+  shadowFloor.visible=id!=='optical'
+  shadowFloor.position.y=detail?grid.position.y-.001:-.0005
+  shadowFloor.scale.setScalar(span*3)
+  renderer.shadowMap.needsUpdate=true
+}
 const rack = new THREE.Group(); scene.add(rack);
 const detailRoot = new THREE.Group(); detailRoot.visible = false; scene.add(detailRoot);
 const shell = new THREE.Group(); rack.add(shell);
@@ -61,7 +121,7 @@ function box(w,h,d, material, x=0,y=0,z=0) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material); mesh.position.set(x,y,z); return mesh;
 }
 function mark(group, view){group.userData.view=view;group.traverse(o=>{if(o.isMesh){o.userData.view=view;clickTargets.push(o);}});}
-function block(parent,size,position,mat,name){const m=box(...size,mat.clone(),...position);if(name)m.name=name;parent.add(m);return m;}
+function block(parent,size,position,mat,name){const m=box(...size,mat,...position);if(name)m.name=name;parent.add(m);return m;}
 // Authored package geometry. Component counts, die pattern and dimensions are illustrative.
 function packageSurface(kind){
  const c=document.createElement('canvas');c.width=c.height=1024;const ctx=c.getContext('2d');
@@ -89,7 +149,6 @@ function makeNPUPackage(){
  const g=new THREE.Group();g.name='950dt-package-concept';
  g.userData.assembly='950DT 封装';g.userData.part='substrate';
  const substrate=new THREE.MeshStandardMaterial({color:0x343a36,roughness:.72,metalness:.18});
- const gold=new THREE.MeshStandardMaterial({color:0xb19a65,roughness:.38,metalness:.8});
  const black=new THREE.MeshStandardMaterial({color:0x25282b,roughness:.61,metalness:.15});
  // Spread the ceiling reflection so the die stays legible from above, even at 110% hover brightness.
  const silicon=new THREE.MeshPhysicalMaterial({
@@ -98,11 +157,11 @@ function makeNPUPackage(){
  });
  // Stacked substrate edges and a dedicated planar UV surface, not the unrelated PCB atlas.
  block(g,[.112,.003,.106],[0,.001,0],substrate);
- block(g,[.111,.0005,.105],[0,.0028,0],gold);
+ block(g,[.111,.0005,.105],[0,.0028,0],brass);
  block(g,[.110,.002,.104],[0,.004,0],substrate);
  const surface=new THREE.Mesh(new THREE.PlaneGeometry(.109,.103),new THREE.MeshStandardMaterial({map:packageMaps.substrate,roughness:.74,metalness:.12}));surface.rotation.x=-Math.PI/2;surface.position.y=.0051;g.add(surface);
  const core=group(g,'core');core.userData.part='die'
- block(core,[.060,.001,.066],[0,.006,0],gold);
+ block(core,[.060,.001,.066],[0,.006,0],brass);
  block(core,[.058,.001,.064],[0,.007,0],black);
  block(core,[.054,.002,.058],[0,.0085,0],silicon);
  const dieSurface=silicon.clone()
@@ -113,7 +172,7 @@ function makeNPUPackage(){
  // Four visual memory areas, NOT a claim about the number of HiZQ stacks.
  for(const x of [-.042,.042])for(const z of [-.020,.020]){
   const mem=group(g,'MEM');mem.userData.part='mem:@'+[x,z]
-  block(mem,[.021,.0007,.036],[x,.0058,z],gold);
+  block(mem,[.021,.0007,.036],[x,.0058,z],brass);
   block(mem,[.019,.003,.034],[x,.0075,z],black);
   for(let layer=0;layer<3;layer++)block(mem,[.0192,.00025,.0342],[x,.0065+layer*.0008,z],substrate);
   stamp(mem,'MEM',x,.0091,z,.013,.0046,'top');
@@ -125,10 +184,10 @@ function makeNPUPackage(){
   for(const dz of [-.00125,.00125])block(g,[.0019,.0017,.0006],[x,.0066,z+dz],metal).userData.part='cap:@'+(index-1);
  }g.add(caps);
  caps.userData.parts=Array.from({length:caps.count},(_,i)=>'cap:@'+i)
- const balls=new THREE.InstancedMesh(new THREE.SphereGeometry(.00085,6,4),gold.clone(),28*26);index=0;
+ const balls=new THREE.InstancedMesh(new THREE.SphereGeometry(.00085,6,4),brass,28*26);index=0;
  for(let row=0;row<26;row++)for(let col=0;col<28;col++){matrix.makeTranslation((col-13.5)*.0037,-.0014,(row-12.5)*.0037);balls.setMatrixAt(index++,matrix);}balls.userData.parts=Array.from({length:balls.count},(_,i)=>'ball:@'+i);g.add(balls);
  for(const x of [-.051,.051])for(const z of [-.047,.047]){
-  const dot=new THREE.Mesh(new THREE.CylinderGeometry(.0012,.0012,.0003,12),gold.clone());dot.position.set(x,.0055,z);dot.userData.part='pad:@'+[x,z];g.add(dot);
+  const dot=new THREE.Mesh(new THREE.CylinderGeometry(.0012,.0012,.0003,12),brass);dot.position.set(x,.0055,z);dot.userData.part='pad:@'+[x,z];g.add(dot);
  }
  stamp(g,'950DT / CONCEPT',0,.0055,.047,.065,.006,'top');
  g.userData.disclosure='Concept package; die, memory-area and contact counts are illustrative.';
@@ -176,8 +235,9 @@ const Atlas950PartBinding = (() => {
 })();
 /* END ATLAS 950 PART BINDING */
 const views=Object.fromEntries([
- ['rack','计算机柜'],['compute','计算刀片'],['inner','Inner'],['npu','NPU 模组'],['npu-package','950DT 封装示意'],['coldplate','液冷冷板'],['blindmate','浮动盲插接口'],['disks','Disks'],['cpu','CPU（示意）'],['ram','DRAM'],['power-connector','Power Connector'],['network-connectors','Network Connectors'],['fans','Fans'],['airflow-shroud','Airflow Shroud'],['network','灵衢互联'],['switch-inner','Inner'],['orthogonal','正交对接示意'],['cooling','液冷系统'],['power','供电系统'],['patch','配线面板']
+ ['rack','计算机柜'],['compute','计算刀片'],['inner','Inner'],['npu','NPU 模组'],['npu-package','950DT 封装示意'],['coldplate','液冷冷板'],['blindmate','浮动盲插接口'],['disks','Disks'],['cpu','CPU（示意）'],['ram','DRAM'],['power-connector','Power Connector'],['network-connectors','Network Connectors'],['fans','Fans'],['airflow-shroud','Airflow Shroud'],['network','灵衢互联'],['switch-inner','Inner'],['optical','光口配对'],['orthogonal','正交对接示意'],['cooling','液冷系统'],['power','供电系统'],['patch','配线面板']
 ].map(([id,title])=>[id,{title}]));
+const networkDetails=['switch-inner','orthogonal','optical']
 const innerViews=['inner','npu','npu-package','coldplate','blindmate','disks','cpu','ram','power-connector','network-connectors','fans','airflow-shroud'];
 let framePending=false
 // Keep pan in screen space so orbiting a detail always turns about the same point.
@@ -199,8 +259,18 @@ function preserveOrbitCenter(){
   panPixels.y-=delta.y*scale
   applyPan()
 }
+let previousSpan
 function resize(){
-  const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;applyPan();requestRender();
+  const w=stage.clientWidth,h=stage.clientHeight
+  if(!w||!h)return
+  const span=opticalSpan(w,h)
+  if(selectedView==='optical'&&previousSpan){
+    const factor=span/previousSpan
+    if(transition)transition.to.radius*=factor
+    else camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target)
+  }
+  previousSpan=span
+  renderer.setSize(w,h);camera.aspect=w/h;applyPan();requestRender();
 }
 new ResizeObserver(resize).observe(stage);resize();
 // Flush OrbitControls' pending pan/rotation without applying it to the next gesture.
@@ -224,36 +294,44 @@ function clearDetail(){while(detailRoot.children.length)detailRoot.remove(detail
 function selectView(id,immediate=false){
   if(!loaded)return;
   clearHover()
+  if(selectedView==='optical'&&id!=='optical')syncRouteUrl(null)
   selectedView=id;window.__atlas.view=id
+  grid.material.opacity=id==='optical'?.12:.65
+  optical.hidden=id!=='optical'
   panPixels.set(0,0);applyPan()
   const inner=innerViews.includes(id);
-  setDetailLighting(inner||['switch-inner','orthogonal'].includes(id));
+  setDetailLighting(inner||networkDetails.includes(id));
 
-  document.querySelectorAll('[data-parent]').forEach(b=>{b.hidden=b.dataset.parent==='compute'?!(['compute',...innerViews].includes(id)):b.dataset.parent==='inner'?!inner:!['network','switch-inner','orthogonal'].includes(id);});
+  document.querySelectorAll('[data-parent]').forEach(b=>{b.hidden=b.dataset.parent==='compute'?!(['compute',...innerViews].includes(id)):b.dataset.parent==='inner'?!inner:!['network',...networkDetails].includes(id);});
   document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===id);b.setAttribute('aria-current',String(b.dataset.view===id));});
-  $('crumb').textContent=inner?'计算节点 / Inner'+(id==='inner'?'':' / '+views[id].title):['switch-inner','orthogonal'].includes(id)?'灵衢互联 / Inner':views[id].title;
+  $('crumb').textContent=inner?'计算节点 / Inner'+(id==='inner'?'':' / '+views[id].title):networkDetails.includes(id)?'灵衢互联 / Inner':views[id].title;
   syncNavigation(id);
-  clearDetail();detailRoot.visible=false;rack.visible=!inner&&!['switch-inner','orthogonal'].includes(id);
+  clearDetail();detailRoot.visible=false;rack.visible=!inner&&!networkDetails.includes(id);
   setScene(id,immediate)
+  fitShadows(id)
+  $('board-option').hidden=!boardViews.includes(id)
+  refreshDetailTargets()
+  bladeNav(id)
+}
+function refreshDetailTargets(){
   // Include occluders so a pipe behind a solid part cannot be highlighted.
   detailTargets.length=0
   detailRoot.traverseVisible(o=>{if(o.isMesh)detailTargets.push(o)})
   if(detailRoot.visible)indexParts(detailRoot.children[0])
-  bladeNav(id)
 }
 
 function syncNavigation(id){
   const inner=innerViews.includes(id);
-  const parent=inner?'compute':['switch-inner','orthogonal'].includes(id)?'network':id;
+  const parent=inner?'compute':networkDetails.includes(id)?'network':id;
 
-  const path=id==='rack'?['rack']:inner?['rack','compute','inner',...(id==='inner'?[]:[id])]:['switch-inner','orthogonal'].includes(id)?['rack','network',id]:['rack',id];
+  const path=id==='rack'?['rack']:inner?['rack','compute','inner',...(id==='inner'?[]:[id])]:networkDetails.includes(id)?['rack','network',id]:['rack',id];
   $('path-nav').replaceChildren();
   path.forEach((key,i)=>{if(i){const sep=document.createElement('span');sep.className='path-separator';sep.textContent='/';$('path-nav').append(sep);}const b=document.createElement('button');b.textContent=views[key].title;b.onclick=()=>selectView(key);if(i===path.length-1)b.setAttribute('aria-current','location');$('path-nav').append(b);});
   // Keep the legacy breadcrumb target available for the next scene change.
   const crumb=document.createElement('span');crumb.id='crumb';crumb.hidden=true;$('path-nav').append(crumb);
 
   document.querySelectorAll('#navigation [data-view]:not([data-parent])').forEach(b=>{b.classList.toggle('active',b.dataset.view===parent);b.setAttribute('aria-current',b.dataset.view===parent?'true':'false');});
-  document.querySelectorAll('#navigation [data-view=inner],#navigation [data-view=switch-inner]').forEach(b=>b.querySelector('span').textContent=(inner||['switch-inner','orthogonal'].includes(id))?'内部结构 · Inner':'查看内部 · Inner');
+  document.querySelectorAll('#navigation [data-view=inner],#navigation [data-view=switch-inner]').forEach(b=>b.querySelector('span').textContent=(inner||networkDetails.includes(id))?'内部结构 · Inner':'查看内部 · Inner');
   setDirection('iso');
 }
 function setDirection(direction){
@@ -280,7 +358,15 @@ $('options-toggle').onclick=()=>{const open=$('options').hidden;$('options').hid
 $('auto-rotate').onchange=e=>{controls.autoRotate=e.target.checked;requestRender()};
 $('show-grid').onchange=e=>{grid.visible=e.target.checked;requestRender()};
 $('show-shell').onchange=()=>updateAssembly(selectedView);
-$('options-reset').onclick=()=>{$('show-grid').checked=true;$('show-shell').checked=true;grid.visible=true;selectView('rack');};
+$('show-board').onchange=()=>{
+  if(!boardViews.includes(selectedView))return
+  clearHover()
+  inspect(selectedView==='switch-inner'?activeSwitch:activeBlade,selectedView)
+  renderer.shadowMap.needsUpdate=true
+  refreshDetailTargets()
+  requestRender()
+}
+$('options-reset').onclick=()=>{$('show-board').checked=false;$('show-grid').checked=true;$('show-shell').checked=true;grid.visible=true;selectView('rack');};
 const categories = [...$('about').querySelectorAll('.sections button')];
 function showSpecs(id){
   for(const button of categories){
@@ -291,7 +377,7 @@ function showSpecs(id){
 }
 for(const button of categories)button.onclick=()=>showSpecs(button.getAttribute('aria-controls'));
 $('about-open').onclick=()=>{
-  const network=['network','switch-inner','orthogonal'].includes(selectedView);
+  const network=['network',...networkDetails].includes(selectedView);
   const chip=['npu','npu-package'].includes(selectedView);
   showSpecs(network?'spec-network':chip?'spec-chip':'spec-rack');
   $('about').showModal();
@@ -345,8 +431,8 @@ function hover(){
   if(transition)return clearHover()
   const hit=hitAt(hoverEvent)
   if(!hit)return clearHover()
-  const clickable=rack.visible&&!!hit.object.userData.view
   const target=partsByMesh.get(hit.object)?.[hit.instanceId??0]
+  const clickable=(rack.visible&&!!hit.object.userData.view)||!!edgeForPart(target)
   if(!target)return clearHover()
   showPart(target,clickable)
   renderer.domElement.style.cursor=clickable?'pointer':'grab'
@@ -354,8 +440,11 @@ function hover(){
 }
 renderer.domElement.addEventListener('pointerdown',e=>{clearHover();pointerStart=[e.clientX,e.clientY]})
 renderer.domElement.addEventListener('pointerup',e=>{
-  if(pointerStart&&Math.hypot(e.clientX-pointerStart[0],e.clientY-pointerStart[1])<5&&rack.visible){
-    const h=hitAt(e);if(h?.object.userData.view)chooseHit(h)
+  if(pointerStart&&Math.hypot(e.clientX-pointerStart[0],e.clientY-pointerStart[1])<5&&!transition){
+    const h=hitAt(e)
+    const edge=h&&edgeForPart(partsByMesh.get(h.object)?.[h.instanceId??0])
+    if(edge)openOptical(edge)
+    else if(rack.visible&&h?.object.userData.view)chooseHit(h)
   }
   pointerStart=null
 })
@@ -373,7 +462,7 @@ function requestRender(){
   if(!framePending){framePending=true;requestAnimationFrame(animate)}
 }
 controls.addEventListener('change',requestRender)
-renderer.domElement.addEventListener('webglcontextrestored',requestRender)
+renderer.domElement.addEventListener('webglcontextrestored',()=>{renderer.shadowMap.needsUpdate=true;requestRender()})
 window.addEventListener('pageshow',requestRender)
 function animate(now){
   framePending=false

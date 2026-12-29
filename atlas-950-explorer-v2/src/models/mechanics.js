@@ -3,10 +3,63 @@ const unitBox=new THREE.BoxGeometry(1,1,1)
 const unitRound=new THREE.CylinderGeometry(1,1,1,16)
 const swatches={
   iron:0x202329, black:0x090b0e, dark:0x13161a, steel:0x393e44, edge:0x51585e,
-  pale:0x666e75, red:0xb8262c, pcb:0x1c2026, trayBoard:0x171a1f, fins:0x24282f, gold:0x855632,
-  brass:0x764226, led:0x444444, plate:0x30353c, bevel:0x444c55
+  pale:0x666e75, red:0xb8262c, pcb:0x1c2026, trayBoard:0x171a1f, fins:0x24282f,
+  led:0x444444, plate:0x30353c, bevel:0x444c55
 }
 const finish=new THREE.MeshStandardMaterial({roughness:.61,metalness:.40,envMapIntensity:.21})
+// Brush marks vary the microsurface only. All highlights come from the lights
+// and the prefiltered room, never a painted gradient in the base colour.
+function brushTexture(){
+  const size=512,data=new Uint8Array(size*size*4)
+  let seed=950
+  function noise(){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    return seed/4294967296-.5
+  }
+  for(let y=0;y<size;y++){
+    const row=noise()
+    let streak=0
+    for(let x=0;x<size;x++){
+      streak=.93*streak+.34*noise()
+      const i=4*(y*size+x)
+      data[i]=128+6*noise()
+      data[i+1]=THREE.MathUtils.clamp(128+68*row+54*streak,40,216)
+      data[i+2]=255
+      data[i+3]=255
+    }
+  }
+  const map=new THREE.DataTexture(data,size,size)
+  map.generateMipmaps=true
+  map.magFilter=THREE.LinearFilter
+  map.minFilter=THREE.LinearMipmapLinearFilter
+  map.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8)
+  map.needsUpdate=true
+  return map
+}
+const brush=brushTexture()
+function brushedMetal(color,roughness,envMapIntensity){
+  return new THREE.MeshPhysicalMaterial({
+    color,metalness:.94,roughness,normalMap:brush,normalScale:new THREE.Vector2(.08,.34),
+    anisotropy:.55,anisotropyRotation:Math.PI/2,envMap:scene.environment,envMapIntensity
+  })
+}
+// Approximate local occlusion of the room on reflective metal. Reuse the
+// key light visibility already computed by Three, with no second shadow pass.
+function shadeBrushedMetal(shader){
+  const lighting=THREE.ShaderChunk.lights_fragment_begin.replace(
+    'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap',
+    'directLight.color *= keyVisibility = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap')
+  shader.fragmentShader=shader.fragmentShader
+    .replace('#include <lights_fragment_begin>','float keyVisibility=1.;\n'+lighting)
+    .replace('#include <lights_fragment_end>',`
+      #include <lights_fragment_end>
+      reflectedLight.indirectSpecular *= mix(1.,keyVisibility,.58);
+    `)
+}
+const silver=brushedMetal(0xe3e7ec,.38,1.16)
+// Shared visual finish for solid contacts, mounting plates and busbars.
+// PCB tracks and solder mask are separate artwork.
+const brass=brushedMetal(0xdc955c,.37,.68)
 const batches=new Map()
 // Keep a physical part's identity across batched solids, decals and detail clones.
 function piece(parent,kind,id=''){
@@ -19,11 +72,12 @@ function solid(g,geo,mat,x,y,z,w,h,d,rx=0,ry=0,rz=0){
   const key=mat==='led'?'led:@'+[x,y,z]:g.part
   g=g.owner??g
   if(!batches.has(g))batches.set(g,new Map())
-  const byGeo=batches.get(g)
-  if(!byGeo.has(geo))byGeo.set(geo,[])
+  const material=mat.isMaterial?mat:finish
+  const groups=batches.get(g),batch=geo.id+':'+material.id
+  if(!groups.has(batch))groups.set(batch,{geo,material,items:[]})
   const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz))
   m.scale(new THREE.Vector3(w,h,d)).setPosition(x,y,z)
-  byGeo.get(geo).push([m,new THREE.Color(swatches[mat]??mat),key])
+  groups.get(batch).items.push([m,material===finish?new THREE.Color(swatches[mat]??mat):null,key])
 }
 function slab(g,mat,x,y,z,w,h,d,rx,ry,rz){solid(g,unitBox,mat,x,y,z,w,h,d,rx,ry,rz)}
 function pin(g,mat,x,y,z,r,h,axis='y'){
@@ -39,10 +93,10 @@ function flushParts(){
     }
   }
   tubeBatches.clear()
-  for(const [g,parts] of batches)for(const [geo,items] of parts){
-    const mesh=new THREE.InstancedMesh(geo,finish,items.length)
+  for(const [g,parts] of batches)for(const {geo,material,items} of parts.values()){
+    const mesh=new THREE.InstancedMesh(geo,material,items.length)
     mesh.userData.parts=items.map(item=>item[2])
-    items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
+    items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);if(c)mesh.setColorAt(i,c)})
     g.add(mesh)
   }
   batches.clear()
@@ -154,9 +208,8 @@ function fascia(g,slot){
     }
     slab(g,'red',-.147,-.031,.653,.059,.003,.002)
   }else{
-    for(let i=0;i<4;i++){
-      const x=-.078+i*.061
-      const bay=piece(g,'bay',serial(i+1))
+    for(const {id,x} of boards.cpu.drives){
+      const bay=piece(g,'bay',serial(id))
       slab(bay,'black',x,0,.654,.057,.056,.005)
       grille(bay,x,.006,.657,.048,.032,'front',.005)
       slab(bay,'steel',x,-.016,.658,.047,.006,.005)
@@ -172,7 +225,7 @@ function fascia(g,slot){
   })
   for(let k=0;k<3;k++)pin(g,'led',.158,.019-.019*k,.654,.0032,.003,'z')
 }
-function trayBody(tray){
+function trayBody(tray,kind){
   for(const s of bilateral){
     const g=piece(tray,'rail','@'+s)
     for(let j=0;j<6;j++){
@@ -185,26 +238,26 @@ function trayBody(tray){
     bolt(g,s*.228,.014,.596,'y');bolt(g,s*.228,.014,-.092,'y')
   }
   slab(piece(tray,'tray'),'steel',0,-.041,.252,.462,.006,.746)
-  slab(piece(tray,'board'),'trayBoard',0,-.034,.25,.445,.006,.733)
+  mountBoard(tray,kind)
   for(const x of [-.211,.211])for(const z of [-.07,.22,.58])bolt(tray,x,-.03,z,'y')
 }
 function blade(slot){
   const g=group(null,slot.id)
   fascia(group(g,'face'),slot)
-  trayBody(group(g,'tray'))
+  trayBody(group(g,'tray'),slot.kind)
   const joints=group(g,'blindmate'),powerPins=group(g,'power-connector'),links=group(g,'network-connectors')
   for(const s of bilateral){
     const power=piece(powerPins,'powerPlug','@'+s)
     for(const [z,r,l,mat] of [[-.105,.014,.027,'steel'],[-.121,.011,.016,'edge'],[-.128,.009,.004,'dark']])
       pin(piece(joints,'coupler',s<0?'供液':'回液'),mat,s*.209,.005,z,r,l,'z')
-    slab(power,'black',s*.202,-.024,-.116,.036,.014,.028)
-    for(let j=0;j<4;j++)slab(power,'gold',s*.202+(j-1.5)*.008,-.024,-.127,.005,.01,.006)
+    slab(power,'black',s*.202,-.024,-.11575,.036,.014,.0275)
+    for(let j=0;j<4;j++)slab(power,brass,s*.202+(j-1.5)*.008,-.024,-.127,.005,.01,.006)
   }
-  for(const {x,id} of geometry.lanes){
+  for(const {x,id,z} of boards.links){
     const bus=piece(links,'link',id)
-    slab(bus,'dark',x,-.005,geometry.joinZ+.025,.052,.043,.05)
-    for(let i=0;i<10;i++)slab(bus,'gold',x+(i-4.5)*.004,-.005,-.128,.002,.025,.004)
-    slab(bus,'steel',x,.015,-.107,.05,.004,.043)
+    slab(bus,'dark',x,-.005,z+.00025,.052,.043,.0495)
+    for(let i=0;i<10;i++)slab(bus,brass,x+(i-4.5)*.004,-.005,z-.023,.002,.025,.004)
+    slab(bus,'steel',x,.015,z-.002,.05,.004,.043)
   }
   if(slot.kind==='NPU')npuTray(g)
   else cpuTray(g)

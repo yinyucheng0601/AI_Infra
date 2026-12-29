@@ -1,0 +1,40 @@
+#optical{position:absolute;inset:0;z-index:5;pointer-events:none;font-size:13px;font-variant-numeric:tabular-nums}
+#optical[hidden],#opt-back{display:none}
+#optical :is(select,button){cursor:pointer;pointer-events:auto;border:0;box-shadow:none;font:inherit;border-radius:999px;color:#e2e2e2;background-color:#303030}
+#optical :is(select,button):focus-visible{outline:0;text-decoration:underline;text-underline-offset:3px}
+.opt-picks,.opt-status{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.opt-picks{width:max-content;top:9.8%;padding:5px;background:#191919f5;border-radius:24px}
+.opt-picks select{height:32px}
+#optical #opt-port,#optical button[aria-pressed=true]{--arrow:var(--chevron-dark);color:#151515;background-color:#ededed;color-scheme:light}
+.opt-status{bottom:10.4%;gap:24px;padding:14px 17px 14px 21px;background:#191919f5;border-radius:20px}
+#opt-readout strong{color:#f3f3f3;font:600 15px/1.55 ui-monospace,monospace;display:block}
+#opt-readout b{color:#91e6fa}
+#opt-readout small{font-size:11px;line-height:1.8;color:#b6b6b6}
+.opt-pic{display:flex;gap:4px}
+.opt-pic button{padding:8px 10px}
+.opt-pic button:nth-child(3){margin-left:6px}
+@media(max-width:1030px){
+ body:has(#optical:not([hidden])) :is(.hardware-picker,.view-dial){display:none}
+ #opt-back{display:block;position:absolute;top:84px;left:14px;padding:8px 12px}
+ .opt-picks{top:118px}
+ .opt-status{bottom:90px}
+}
+@media(max-width:730px){
+ body:has(#optical:not([hidden])) .breadcrumb{display:none}
+ #opt-back{top:68px}
+ #optical{font-size:11px}
+ .opt-picks{max-width:96vw;top:111px;gap:3px;flex-wrap:wrap;justify-content:center}
+ #optical .opt-picks select{padding:0 23px 0 9px;background-position:right 8px center;background-size:10px 10px;height:30px}
+ .opt-status{flex-direction:column;gap:7px;text-align:center;padding:10px 12px;bottom:82px}
+ #opt-readout strong{font-size:13px}
+ #opt-readout small{font-size:10px}
+}
+@media(max-height:720px) and (min-width:1031px){
+ .opt-picks{top:68px}
+ .opt-status{bottom:74px;padding:8px 14px}
+}
+.opt-hint{position:absolute;top:calc(9.8% + 49px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#aaa;font-size:11px}
+@media(max-width:1030px){.opt-hint{top:172px}}
+@media(max-width:730px){.opt-hint{top:162px;font-size:10px}}
+@media(max-width:380px){.opt-picks{width:210px}.opt-hint{top:195px}}
+@media(max-height:800px){.opt-hint{display:none}}

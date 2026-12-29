@@ -1,3 +1,4 @@
+import {boardLayout} from './boards.mjs'
 import {product,reference,a5} from './specifications.mjs'
 
 // Metres, cabinet origin at floor centre. Front is +Z. Slot 1 is at the top.
@@ -19,3 +20,4 @@ export const layout={
   dimms:product.maxDdrSlots/product.computeRacks/cCount,ports:a5.portsPerL1,
   travel:{compute:.69,network:-.38,power:.3,patch:-.24}
 }
+layout.boards=boardLayout(layout)

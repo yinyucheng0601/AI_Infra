@@ -2010,13 +2010,14 @@
           "url": null,
           "path": "atlas-950-explorer-v2/index.html",
           "revision": null,
-          "sha256": "bdf3270028cf658fdba301d3587e5e45c7c735fc39866d6b40ef98a770203928"
+          "sha256": "de13ae0df6e5c11434799fa1bce7db3b6c934e73c087080f497210f323a6f17d"
         }
       ],
       "validation": [
         "2026-10-10：按用户指定的 index.html 收录，检查源文件、目录字段、链接解析及生成入口。未进行浏览器视觉验收；非华为官方 CAD，机械布局不代表官方产品规格。",
         "2026-10-10：采用用户提供的整柜截图作为 Pattern 卡片封面；未重新执行浏览器视觉验收。",
-        "2026-12-29：同卡增加 V2 独立入口。构建校验覆盖 7 个模块、25 项资源及 20 个导航入口，原版文件指纹不变。"
+        "2026-12-29：同卡增加 V2 独立入口。构建校验覆盖 7 个模块、25 项资源及 20 个导航入口，原版文件指纹不变。",
+        "2026-12-29：第四轮验收通过，覆盖 21 个导航入口、板面走线、四种组网的光口正反查、金属反射和阴影。"
       ],
       "related": [
         "spatial-systems-ui-style-guide"
@@ -2037,10 +2038,10 @@
         },
         {
           "label": "V2",
-          "description": "打开 V2，抽出 CPU 和 NPU 刀片，查看液冷回路与硬件规格",
+          "description": "打开 V2，查看刀片、板级走线与光口配对",
           "content": "patterns/atlas-950-components/explorer-v2.html",
           "params": {
-            "v": "bdf3270028cf"
+            "v": "de13ae0df6e5"
           }
         }
       ]

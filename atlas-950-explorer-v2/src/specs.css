@@ -1,4 +1,3 @@
-#about-open{font-family:inherit;font-size:13px;font-weight:500;line-height:1;background:#303233;color:#f5f5f5;padding:0 17px;border:0;box-shadow:none;white-space:nowrap}
 #about{width:628px;max-height:90dvh;padding:30px 32px 24px;border:0;background:#202222;color:#eee;box-shadow:none;font-variant-numeric:tabular-nums}
 #about .close{right:22px;top:22px;background:#313434;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;line-height:1;font-size:21px;color:#ddd;padding:0}
 #about .eyebrow{font:12px ui-monospace,monospace;letter-spacing:1px;color:#adb5b4}
@@ -27,7 +26,6 @@
 #about summary{width:fit-content;cursor:pointer}
 @media(max-width:650px){
  #about{padding:20px 15px;max-width:calc(100vw - 16px)}
- #about-open{padding:0 10px;font-size:12px}
  #about .metrics{gap:5px}
  #about .metrics div{padding:12px 6px}
  #about .metrics strong{font-size:clamp(14px,4vw,20px)}

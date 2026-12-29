@@ -28,8 +28,9 @@ const network = `<table aria-label="按配置比较机柜和上联数量">
   <tbody>${configurations.map(c=>`<tr data-config="${c.id}"><th scope="row">${c.label}</th><td>${fmt(c.npu)}</td><td>${c.compute}</td><td>${c.fabric}</td><td>${c.uplinks===null?'未列出':fmt(c.uplinks)}</td></tr>`).join('')}</tbody>
   </table>`+details([
   ['A5 多柜 · 每柜 L1',`${a5.l1PerRack} 片 × ${a5.portsPerL1} 口 = ${portsPerRack} 个 ${a5.portGbps}G 口`],
-  ['A5 总线面',`${planes} 个平面 · 每平面 ${a5.l2PerPlane} 台 L2 设备`]
-])+`<p class="note">256 卡方案按 ${reference.computeRacks} 个计算柜、每柜 ${reference.bladesPerRack} 片、每片 ${reference.npuPerBlade} 颗推算。互联柜数量和逐口配线取自参考模型，未获官方线表确认。</p>`+links('cloud','product','reference')
+  ['A5 总线面',`${planes} 个平面 · 每平面 ${a5.l2PerPlane} 台 L2 设备`],
+  ['光口配对','每组 4 个子口。1、2 接第一台 L2，3、4 接第二台 L2。']
+])+`<p class="note">16+2 采用华为云 A5 分组规则。同柜和跨柜指同一平面的两台 L2 所在位置。4+1 和 16+4 的逐口配线按参考模型推演，实际端口以安装线表为准。</p>`+links('cloud','product','reference')
 export function renderSpecs(credits) {
   const pages=[['rack','计算柜',rack],['chip',chip.model,silicon],['network','组网配置',network]]
   return `<dialog id="about" aria-labelledby="spec-title">

@@ -107,16 +107,16 @@ function utilities(){
     }
     coolant(coolingGroup,[[x,2.121,-.167],[x,2.15,-.183],[x,2.155,-.282],[s*.195,2.155,-.52],[s*.187,2.155,-.609]],.014,s)
     slab(powerGroup,'black',s*.254,1.103,-.258,.041,1.994,.03)
-    slab(powerGroup,'brass',s*.255,1.103,-.237,.025,1.99,.015)
+    slab(powerGroup,brass,s*.255,1.103,-.237,.025,1.99,.015)
     for(const {y,id} of geometry.slots){
       straightPipe(coolingGroup,s,s*.2335,y+.005,-.167,.007,.049,'x')
       const joint=piece(coolingGroup,'joint',id+(s<0?' 供液':' 回液'))
       pin(joint,'edge',s*.209,y+.005,-.151,.009,.042,'z')
       pin(joint,'steel',s*.209,y+.005,-.136,.013,.012,'z')
-      slab(powerGroup,'brass',s*.228,y-.024,-.237,.057,.009,.017)
-      slab(powerGroup,'brass',s*.202,y-.024,-.183,.022,.009,.106)
+      slab(powerGroup,brass,s*.228,y-.024,-.237,.057,.009,.017)
+      slab(powerGroup,brass,s*.202,y-.024,-.183,.022,.009,.106)
     }
-    slab(powerGroup,'brass',s*.253,.225,-.16,.022,.034,.183)
+    slab(powerGroup,brass,s*.253,.225,-.16,.022,.034,.183)
   }
   const ps=group(powerGroup,'power',0,.237,0)
   ps.userData.part='power'
@@ -132,11 +132,11 @@ function utilities(){
     grille(supplyUnit,x,.021,.634,.066,.091)
     grip(supplyUnit,x,-.041,.635,1,'iron',.036)
     pin(supplyUnit,'led',x-.019,-.042,.636,.003,.004,'z')
-    slab(supplyUnit,'gold',x,0,-.063,.053,.051,.015)
+    slab(supplyUnit,brass,x,0,-.063,.053,.051,.015)
   }
   slab(piece(powerGroup,'power'),'iron',0,.224,-.413,.48,.151,.509)
   grille(powerGroup,0,.224,-.668,.45,.13,'back')
-  slab(powerGroup,'brass',0,.224,-.106,.504,.036,.07)
+  slab(powerGroup,brass,0,.224,-.106,.504,.036,.07)
   const panel=group(rack,'patch',0,2.017,0)
   for(const s of bilateral){
     const patch=piece(panel,'patch',s<0?'02':'01')
@@ -208,10 +208,21 @@ async function build(){
   npuAssembly=makeNPUPackage()
   const n=blades.filter(b=>b.kind==='NPU')
   rack.userData.assembly='计算机柜'
+  prepareShadows(rack)
   indexParts(rack)
   loaded=true;$('loading').classList.add('done')
-  window.__atlas={ready:true,view:'rack',layout:[n.length,n[0].unit.getObjectByName('chip-lids').count],
+  window.__atlas={get optical(){return selectedView==='optical'?{...route}:null},ready:true,view:'rack',layout:[n.length,n[0].unit.getObjectByName('chip-lids').count],
     contacts,geometry:geometry.slots.map(s=>s.id),network:switches.map(b=>b.code),
     get pulled(){return popItems.filter(p=>Math.abs(p.unit.position.z-p.base)>.001).map(p=>p.code||p.id)}}
-  selectView(Atlas950PartBinding.targetFor(location.search,'explorer')??'rack',true)
+  const params=new URLSearchParams(location.search)
+  if(opticalLink(params))return selectView('optical',true)
+  const part=Atlas950PartBinding.targetFor(location.search,'explorer')
+  const board=!part&&params.get('board')
+  const selected=board&&[...blades,...switches].find(item=>item.code===board)
+  if(selected){
+    $('show-board').checked=true
+    if(selected.kind)activeBlade=selected
+    else activeSwitch=selected
+  }
+  selectView(part??(selected?(selected.kind?'inner':'switch-inner'):'rack'),true)
 }

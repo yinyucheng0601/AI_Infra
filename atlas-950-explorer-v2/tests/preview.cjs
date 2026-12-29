@@ -30,7 +30,7 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  const shot=async name=>{
    await p.mouse.move(5,5)
    await p.waitForTimeout(230)
-   await p.screenshot({path:resolve(root,'review/round-02/'+name+'.png')})
+   await p.screenshot({path:resolve(root,'review/round-04/regression/'+name+'.png')})
  }
  const view=async name=>{
    await click('#navigation [data-view="'+name+'"]')
@@ -69,7 +69,7 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
    },{images:[before,after].map(buffer=>buffer.toString('base64')),pipeColor})
    console.log(name,stats)
    assert.ok(stats.changed>10&&stats.matched/stats.changed>.7,name+' expected '+(pipeColor||'10% brighter RGB'))
-   await p.screenshot({path:resolve(root,'review/round-02/hover-'+name+'.png')})
+   await p.screenshot({path:resolve(root,'review/round-04/regression/hover-'+name+'.png')})
    await p.mouse.move(5,5)
    await tip.waitFor({state:'hidden',timeout:4000})
    assert.ok(before.equals(await probe()))
@@ -126,14 +126,28 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  await choose('N06')
  await view('inner');assert.equal((await state()).blade,'N06')
  await shot('03-inside')
- await hoverPart(574,450,/NPU 05.*冷板/,'plate')
+ await hoverPart(589,434,/NPU 05.*冷板/,'plate')
  await hoverPart(757,421,/横梁/,'brace')
  await p.mouse.move(720,450);await p.mouse.wheel(0,-520)
  await p.mouse.move(5,5);await p.waitForTimeout(480)
  await hoverPart(755,204,/供液管/,'supply','blue')
- await hoverPart(714,244,/回液管/,'return','orange')
+ await hoverPart(690,266,/回液管/,'return','orange')
+ await view('inner')
+ const boardToggle=async()=>{
+   await click('#options-toggle');await click('#show-board');await p.keyboard.press('Escape')
+   await p.waitForTimeout(240)
+ }
+ await boardToggle()
+ await shot('board-npu')
+ await hoverPart(589,445,/NPU 05.*950DT/,'board-chip')
+ assert.match(await p.locator('#hover-label small').textContent(),/N06.*第2行第1列/)
+ await hoverPart(733,453,/主板.*NPU/,'board-copper')
+ await hoverPart(735,240,/板边电容.*C01/,'board-cap')
+ await p.mouse.move(720,450);await p.mouse.wheel(0,-560)
+ await shot('board-close')
+ await boardToggle()
  await view('npu');await shot('npu')
- await hoverPart(551,546,/NPU 06.*950DT/,'npu')
+ await hoverPart(573,522,/NPU 06.*950DT/,'npu')
  // At the upper orbit limit, the ceiling reflection must leave room for hover.
  await view('npu-package')
  await p.mouse.move(720,320);await p.mouse.down()
@@ -170,11 +184,11 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  await click('#about summary')
  await p.locator('#about .attribution').first().waitFor({state:'visible'})
  await p.keyboard.press('Escape')
- for(const target of ['compute','inner','npu','npu-package','coldplate','blindmate','disks','cpu','ram','power-connector','network-connectors','fans','airflow-shroud','network','switch-inner','orthogonal','cooling','power','patch','rack']){
+ for(const target of ['compute','inner','npu','npu-package','coldplate','blindmate','disks','cpu','ram','power-connector','network-connectors','fans','airflow-shroud','network','switch-inner','optical','orthogonal','cooling','power','patch','rack']){
    await view(target)
-   if(['npu-package','orthogonal'].includes(target)){
+   if(['npu-package','optical','orthogonal'].includes(target)){
      await click('#about-open')
-     await panel(target==='orthogonal'?'network':'chip')
+     await panel(target==='npu-package'?'chip':'network')
      await click('#about .close')
      assert.equal(await p.evaluate(()=>window.__atlas.view),target)
    }
@@ -198,6 +212,15 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  await p.emulateMedia({reducedMotion:'reduce'})
  await view('compute');await view('inner');await view('npu-package')
  await click('#about-open');await panel('chip')
+ for(const [code,viewId] of [['N06','inner'],['C03','inner'],['L1.03','switch-inner']]){
+   await open(url+'?board='+code)
+   assert.equal(await p.evaluate(()=>__atlas.view),viewId)
+   assert.equal(await p.locator('#slot-picker').inputValue(),code)
+   assert.ok(await p.locator('#show-board').isChecked())
+   await shot('board-'+code)
+   await click('#options-toggle');await click('#options-reset')
+   assert.ok(!await p.locator('#show-board').isChecked())
+ }
  await p.context().setOffline(true)
  await open(pathToFileURL(resolve(root,'index.html')).href)
  await click('#about-open');await panel('rack')

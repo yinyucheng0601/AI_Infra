@@ -1,5 +1,10 @@
 // One entry per physical component type. Numerical suffixes identify model positions.
 const partTips={
+  optFrame:['光口面板','选择任意光口查看连接两端。'],
+  opticSource:['L1 光口','从计算柜接入灵衢互联设备。'],
+  opticA:['L2 端口','接收 PIC 子口 1 和 2 的上联。'],
+  opticB:['L2 端口','接收 PIC 子口 3 和 4 的上联。'],
+  fiber:['上联光纤','连接当前 PIC 与对端互联设备。'],
   face:['刀片前面板','标明刀片的类型和槽位编号，方便从机柜正面定位。'],
   grip:['抽拉把手','握住两侧把手，沿导轨抽出或推入模块。'],
   led:['状态指示灯','用于显示设备状态。这里没有接入实时信号。'],
@@ -8,7 +13,9 @@ const partTips={
   bolt:['固定螺钉','将部件锁紧在安装面上，防止松动。'],
   rail:['刀片侧轨','沿机柜导轨滑动，帮助刀片对准后部接口。'],
   tray:['刀片托盘','承托主板和散热组件，方便整片抽出维护。'],
-  board:['主板','承载板上器件，连接供电和数据信号。'],
+  board:['主板','板面铜线用于传输信号和分配电源，过孔连接不同层的铜箔。'],
+  resistor:['贴片电阻','两端焊在板面焊盘上，用于限流或调节信号。'],
+  capacitor:['板边电容','在供电负载变化时储放电荷，帮助稳定电压。'],
   brace:['加强横梁','支撑刀片中部，减少托盘弯曲。'],
   fins:['散热鳍片','用密集的金属薄片增加散热面积，让气流带走热量。'],
   plate:['NPU # · 液冷冷板','贴合下方的 950DT，把芯片产生的热量传给冷却液。'],
@@ -72,7 +79,17 @@ function indexParts(root){
         if(!scope.parts.has(tag)){
           const [name,description]=partTips[kind]
           const title=name.includes('#')?name.replace('#',id):name+(id&&!id.startsWith('@')?' · '+id:'')
-          scope.parts.set(tag,{context:scope.name,title,description,members:[]})
+          let context=scope.name
+          if(['npu','plate','inlet','outlet'].includes(kind)){
+            const {row,col}=boards.npu.npus[Number(id)-1]
+            context+=' · 第'+row+'行第'+col+'列'
+          }
+          if(kind==='resistor'){
+            const chipId=resistors[Number(id.slice(1))-124].chipId
+            context+=' · NPU '+serial(chipId)
+          }
+          if(kind==='dimm')context+=' · CPU '+serial(boards.cpu.memory[Number(id)-1].cpu)
+          scope.parts.set(tag,{kind,id,context,title,description,members:[]})
         }
         const part=scope.parts.get(tag)
         // A component can span many instances in one draw call (e.g. fan blades).
@@ -163,9 +180,10 @@ function showPart(part,clickable=false){
   if(part){
     paintPart(part,true)
     const [context,title,description]=hint.children
-    context.textContent=part.context+(clickable?' ↗':'')
-    title.textContent=part.title
-    description.textContent=part.description
+    const info=opticalTip(part)
+    context.textContent=(info?.[0]??part.context)+(clickable?' ↗':'')
+    title.textContent=info?.[1]??part.title
+    description.textContent=info?.[2]??part.description
   }
   requestRender()
 }
