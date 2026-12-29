@@ -2,9 +2,9 @@
 const unitBox=new THREE.BoxGeometry(1,1,1)
 const unitRound=new THREE.CylinderGeometry(1,1,1,16)
 const swatches={
-  iron:0x202329, black:0x090b0e, dark:0x13161a, steel:0x393e44, edge:0x51585e,
-  pale:0x666e75, red:0xb8262c, pcb:0x1c2026, trayBoard:0x171a1f, fins:0x24282f,
-  led:0x444444, plate:0x30353c, bevel:0x444c55
+  iron:0x333639, black:0x101112, dark:0x202224, steel:0x505458, edge:0x696e72,
+  pale:0x777c80, red:0xb8262c, pcb:0x1c2026, trayBoard:0x171a1f, fins:0x505355,
+  led:0x444444, plate:0x414448, bevel:0x606569, rail:0x46494c
 }
 const finish=new THREE.MeshStandardMaterial({roughness:.61,metalness:.40,envMapIntensity:.21})
 // Brush marks vary the microsurface only. All highlights come from the lights
@@ -166,14 +166,14 @@ function grip(g,x,y,z,sign,paint='steel',height=.056){
 }
 function bolt(g,x,y,z,axis='z'){
   g=piece(g,'bolt','@'+[g.owner?.name??g.name,x,y,z])
-  pin(g,'steel',x,y,z,.004,.003,axis)
+  pin(g,'pale',x,y,z,.004,.003,axis)
   pin(g,'dark',x,y,z,.0018,.0035,axis)
 }
 const bilateral=[-1,1]
 const serial=n=>String(n).padStart(2,'0')
 const tubeBatches=new Map()
 // A circuit remains a single pickable mesh, including its straight headers.
-const pipeGray=new THREE.MeshStandardMaterial({color:0x444444,metalness:.53,roughness:.60})
+const pipeGray=new THREE.MeshStandardMaterial({color:0x858789,metalness:.53,roughness:.60})
 function pipeSegment(g,side,shape){
   if(!tubeBatches.has(g))tubeBatches.set(g,new Map())
   const lines=tubeBatches.get(g)
@@ -234,7 +234,7 @@ function trayBody(tray,kind){
       bolt(g,s*.234,-.018,z+.041,'x')
     }
     slab(g,'steel',s*.229,-.015,.25,.01,.053,.752)
-    slab(g,'dark',s*.229,.011,.25,.012,.005,.753)
+    slab(g,'rail',s*.229,.011,.25,.012,.005,.753)
     bolt(g,s*.228,.014,.596,'y');bolt(g,s*.228,.014,-.092,'y')
   }
   slab(piece(tray,'tray'),'steel',0,-.041,.252,.462,.006,.746)

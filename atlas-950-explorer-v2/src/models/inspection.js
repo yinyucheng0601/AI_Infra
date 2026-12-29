@@ -11,7 +11,7 @@ function kindFor(id){
 const muted=new WeakMap()
 function dimMaterial(m){
   if(!muted.has(m)){
-    const low=m.clone();low.color.multiplyScalar(.24)
+    const low=m.clone();low.color.multiplyScalar(.40)
     if(m.userData.vent)low.onBeforeCompile=m.onBeforeCompile
     muted.set(m,low)
   }

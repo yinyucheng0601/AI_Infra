@@ -15,7 +15,7 @@ function boardPrint(kind){
   const c=canvas.getContext('2d',{alpha:false})
   c.scale(canvas.width/w,canvas.height/h)
   c.translate(w/2+(vertical?spec.z*1000:0),h/2-(vertical?0:spec.z*1000))
-  const base='#171b20',silk='#757e80',pad='#a07a52',mask='#363d41'
+  const base='#242628',silk='#929799',pad='#a07a52',mask='#505457'
   const left=vertical?-spec.z*1000-w/2:-w/2,top=vertical?-h/2:spec.z*1000-h/2
   const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x-w/2,y-h/2,w,h)}
   const line=(points,color,weight)=>{
@@ -61,7 +61,7 @@ function boardPrint(kind){
     const x=left+w/2+s*(w/2-8)
     for(let i=0;i<Math.floor((h-18)/6);i++)via(x,top+10+i*6,.65)
   }
-  const inks=['#805739','#514135','#515454','#644834','#403b35']
+  const inks=['#956745','#725440','#656767','#805b40','#605247']
   if(kind==='NPU'){
     // 8 sites × two edges × nine five-trace banks, R124–R267.
     for(const chip of boards.npu.npus){

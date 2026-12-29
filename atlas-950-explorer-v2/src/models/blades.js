@@ -83,14 +83,14 @@ function cpuTray(g){
     cpu.scale.setScalar(scale);cpu.position.y+=.023;socket.add(cpu)
     for(const u of bilateral)for(const v of bilateral)bolt(socket,u*.042,.014,v*.05,'y')
     const sink=piece(shroud,'cpuSink',serial(id))
-    slab(sink,'steel',x,.02,z,.098,.024,.128)
+    slab(sink,'iron',x,.02,z,.098,.024,.128)
     for(let k=0;k<12;k++)slab(sink,'fins',x+(k-5.5)*.008,.035,z,.002,.007,.119)
   }
   for(const {id,x,z} of boards.cpu.memory){
     const memory=piece(dimms,'dimm',serial(id))
     slab(memory,'dark',x,-.026,z,.007,.01,.206)
     slab(memory,'fins',x,-.002,z,.003,.042,.194)
-    slab(memory,'steel',x,.019,z,.003,.001,.193)
+    slab(memory,'edge',x,.019,z,.003,.001,.193)
     for(const dz of [-.098,.098])slab(memory,'pale',x,-.009,z+dz,.005,.03,.006)
   }
   const bridge=[]

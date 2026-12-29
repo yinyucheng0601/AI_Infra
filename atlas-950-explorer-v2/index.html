@@ -749,9 +749,9 @@ const fabricMap=(function createFabric(configurations){
 const unitBox=new THREE.BoxGeometry(1,1,1)
 const unitRound=new THREE.CylinderGeometry(1,1,1,16)
 const swatches={
-  iron:0x202329, black:0x090b0e, dark:0x13161a, steel:0x393e44, edge:0x51585e,
-  pale:0x666e75, red:0xb8262c, pcb:0x1c2026, trayBoard:0x171a1f, fins:0x24282f,
-  led:0x444444, plate:0x30353c, bevel:0x444c55
+  iron:0x333639, black:0x101112, dark:0x202224, steel:0x505458, edge:0x696e72,
+  pale:0x777c80, red:0xb8262c, pcb:0x1c2026, trayBoard:0x171a1f, fins:0x505355,
+  led:0x444444, plate:0x414448, bevel:0x606569, rail:0x46494c
 }
 const finish=new THREE.MeshStandardMaterial({roughness:.61,metalness:.40,envMapIntensity:.21})
 // Brush marks vary the microsurface only. All highlights come from the lights
@@ -913,14 +913,14 @@ function grip(g,x,y,z,sign,paint='steel',height=.056){
 }
 function bolt(g,x,y,z,axis='z'){
   g=piece(g,'bolt','@'+[g.owner?.name??g.name,x,y,z])
-  pin(g,'steel',x,y,z,.004,.003,axis)
+  pin(g,'pale',x,y,z,.004,.003,axis)
   pin(g,'dark',x,y,z,.0018,.0035,axis)
 }
 const bilateral=[-1,1]
 const serial=n=>String(n).padStart(2,'0')
 const tubeBatches=new Map()
 // A circuit remains a single pickable mesh, including its straight headers.
-const pipeGray=new THREE.MeshStandardMaterial({color:0x444444,metalness:.53,roughness:.60})
+const pipeGray=new THREE.MeshStandardMaterial({color:0x858789,metalness:.53,roughness:.60})
 function pipeSegment(g,side,shape){
   if(!tubeBatches.has(g))tubeBatches.set(g,new Map())
   const lines=tubeBatches.get(g)
@@ -981,7 +981,7 @@ function trayBody(tray,kind){
       bolt(g,s*.234,-.018,z+.041,'x')
     }
     slab(g,'steel',s*.229,-.015,.25,.01,.053,.752)
-    slab(g,'dark',s*.229,.011,.25,.012,.005,.753)
+    slab(g,'rail',s*.229,.011,.25,.012,.005,.753)
     bolt(g,s*.228,.014,.596,'y');bolt(g,s*.228,.014,-.092,'y')
   }
   slab(piece(tray,'tray'),'steel',0,-.041,.252,.462,.006,.746)
@@ -1029,7 +1029,7 @@ function boardPrint(kind){
   const c=canvas.getContext('2d',{alpha:false})
   c.scale(canvas.width/w,canvas.height/h)
   c.translate(w/2+(vertical?spec.z*1000:0),h/2-(vertical?0:spec.z*1000))
-  const base='#171b20',silk='#757e80',pad='#a07a52',mask='#363d41'
+  const base='#242628',silk='#929799',pad='#a07a52',mask='#505457'
   const left=vertical?-spec.z*1000-w/2:-w/2,top=vertical?-h/2:spec.z*1000-h/2
   const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x-w/2,y-h/2,w,h)}
   const line=(points,color,weight)=>{
@@ -1075,7 +1075,7 @@ function boardPrint(kind){
     const x=left+w/2+s*(w/2-8)
     for(let i=0;i<Math.floor((h-18)/6);i++)via(x,top+10+i*6,.65)
   }
-  const inks=['#805739','#514135','#515454','#644834','#403b35']
+  const inks=['#956745','#725440','#656767','#805b40','#605247']
   if(kind==='NPU'){
     // 8 sites × two edges × nine five-trace banks, R124–R267.
     for(const chip of boards.npu.npus){
@@ -1343,14 +1343,14 @@ function cpuTray(g){
     cpu.scale.setScalar(scale);cpu.position.y+=.023;socket.add(cpu)
     for(const u of bilateral)for(const v of bilateral)bolt(socket,u*.042,.014,v*.05,'y')
     const sink=piece(shroud,'cpuSink',serial(id))
-    slab(sink,'steel',x,.02,z,.098,.024,.128)
+    slab(sink,'iron',x,.02,z,.098,.024,.128)
     for(let k=0;k<12;k++)slab(sink,'fins',x+(k-5.5)*.008,.035,z,.002,.007,.119)
   }
   for(const {id,x,z} of boards.cpu.memory){
     const memory=piece(dimms,'dimm',serial(id))
     slab(memory,'dark',x,-.026,z,.007,.01,.206)
     slab(memory,'fins',x,-.002,z,.003,.042,.194)
-    slab(memory,'steel',x,.019,z,.003,.001,.193)
+    slab(memory,'edge',x,.019,z,.003,.001,.193)
     for(const dz of [-.098,.098])slab(memory,'pale',x,-.009,z+dz,.005,.03,.006)
   }
   const bridge=[]
@@ -1756,7 +1756,7 @@ function kindFor(id){
 const muted=new WeakMap()
 function dimMaterial(m){
   if(!muted.has(m)){
-    const low=m.clone();low.color.multiplyScalar(.24)
+    const low=m.clone();low.color.multiplyScalar(.40)
     if(m.userData.vent)low.onBeforeCompile=m.onBeforeCompile
     muted.set(m,low)
   }
