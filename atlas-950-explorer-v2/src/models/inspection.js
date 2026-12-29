@@ -4,36 +4,17 @@ const inspectionGroups={
   coldplate:'coldplate',blindmate:'blindmate',disks:'disks',fans:'fans',
   'power-connector':'power-connector','network-connectors':'network-connectors'
 }
-function kindFor(id){
-  if(['cpu','ram','disks','fans','airflow-shroud'].includes(id))return 'CPU'
-  if(['npu','coldplate','npu-package'].includes(id))return 'NPU'
-}
-const muted=new WeakMap()
-function dimMaterial(m){
-  if(!muted.has(m)){
-    const low=m.clone();low.color.multiplyScalar(.40)
-    if(m.userData.vent)low.onBeforeCompile=m.onBeforeCompile
-    muted.set(m,low)
-  }
-  return muted.get(m)
-}
+// Component focus changes framing and visibility only. Preserve the tray's
+// material contrast across full, focused and exploded views.
 const boardViews=['inner','npu','cpu','ram','switch-inner']
 function inspect(item,id){
   const expose=boardViews.includes(id)&&$('show-board').checked
   if(!detailClones.has(item))detailClones.set(item,item.unit.clone())
   const g=detailClones.get(item)
-  const selected=inspectionGroups[id]
   for(const part of g.children){
-    const hideDuct=['shroud','cpu-loop'].includes(part.name)&&id!=='airflow-shroud'
+    const hideDuct=(part.name==='shroud'&&id!=='airflow-shroud')||(part.name==='cpu-loop'&&(expose||!['inner','airflow-shroud'].includes(id)))
     const cover=['coldplate','board-covers','fans','disks'].includes(part.name)
     part.visible=!(hideDuct||(expose&&cover)||(part.name==='coldplate'&&id==='npu'))
-    part.traverse(mesh=>{
-      if(!mesh.isMesh)return
-      mesh.normalMaterial??=mesh.material
-      const low=selected&&!(expose&&part.name==='tray')&&part.name!==selected&&!(selected==='shroud'&&part.name==='cpu-loop')
-      const m=mesh.normalMaterial
-      mesh.material=low?(Array.isArray(m)?m.map(dimMaterial):dimMaterial(m)):m
-    })
   }
   return g
 }
@@ -54,6 +35,7 @@ function updateAssembly(id){
   powerGroup.visible=id!=='cooling'
   coolingGroup.visible=!shell.visible
   rack.getObjectByName('frame').visible=id!=='cooling'
+  rack.getObjectByName('harness').visible=id==='rack'
   rack.getObjectByName('patch').visible=id!=='cooling'
   requestRender()
 }
@@ -73,22 +55,13 @@ function animateTravel(immediate=false){
   return moving
 }
 function setScene(id,immediate){
-  if(kindFor(id)&&kindFor(id)!==activeBlade.kind){
-    const number=activeBlade.code.slice(1)
-    activeBlade=blades.find(b=>b.kind===kindFor(id)&&b.code.slice(1)===number)
-  }
   window.__atlas.blade=activeBlade.code
   window.__atlas.lane=activeSwitch.code
   updateAssembly(id)
   animateTravel(immediate||reducedMotion||!rack.visible)
   grid.position.y=-.012
   orbitItem=id==='compute'?activeBlade:id==='network'?activeSwitch:popItems.find(p=>p.id===id)
-  function aim(direction,target,distance){
-    const factor=Math.max(1,1/Math.max(camera.aspect,.3)*(rack.visible?.69:1.12))
-    const at=orbitCenter.fromArray(target)
-    const dest=new THREE.Vector3(...direction).normalize().multiplyScalar(distance*factor).add(at)
-    moveCamera(dest.toArray(),target,immediate)
-  }
+  const aim=(direction,target,distance)=>aimAt(direction,target,distance,immediate)
   if(id==='rack')return aim([.47,.39,1],[0,1.135,0],5.69)
   if(rack.visible){
     const center=visibleBounds(orbitItem?.unit||rack).getCenter(new THREE.Vector3()).toArray()
@@ -96,9 +69,9 @@ function setScene(id,immediate){
     if(id==='network')return aim([1,.61,-1.4],center,3.21)
     if(id==='cooling')return aim([.85,.36,-1],center,5.41)
     if(id==='power')return aim([1.23,.57,.73],center,3.52)
-    if(id==='patch')return aim([.8,.5,-1.35],center,2.15)
+    if(id==='patch')return aim([.62,.48,1.35],center,2.55)
   }
-  const object=id==='optical'?opticalAssembly():id==='npu-package'?npuAssembly:id==='orthogonal'?singleOrthogonal:
+  const object=siliconViews.includes(id)?siliconAssembly(id):id==='optical'?opticalAssembly():id==='npu-package'?npuAssembly:id==='orthogonal'?singleOrthogonal:
     id==='switch-inner'?inspect(activeSwitch,id):inspect(activeBlade,id)
   detailRoot.visible=true
   prepareShadows(object)
@@ -112,9 +85,20 @@ function setScene(id,immediate){
     const factor=Math.max(1,1.12/Math.max(camera.aspect,.3))
     return aim([.129,.064,1],target,span/(.6096*factor))
   }
-  if(id==='orthogonal')return aim([1,.44,.7],target,2.21)
-  if(id==='switch-inner')return aim([1,.44,-.81],target,1.91)
-  if(id==='npu-package')return aim([1,1,1],target,.273)
+  if(id==='orthogonal')return aim([1,.44,.7],target,2.53)
+  aimDetail(id,target,immediate)
+}
+function aimAt(direction,target,distance,immediate){
+  const factor=Math.max(1,1/Math.max(camera.aspect,.3)*(rack.visible?.69:1.12))
+  const at=orbitCenter.fromArray(target)
+  const dest=new THREE.Vector3(...direction).normalize().multiplyScalar(distance*factor).add(at)
+  moveCamera(dest.toArray(),target,immediate)
+}
+function aimDetail(id,target,immediate){
+  const aim=(direction,target,distance)=>aimAt(direction,target,distance,immediate)
+  if(id==='switch-inner')return aim([1,.44,-.81],target,2.43)
+  if(siliconViews.includes(id))return siliconAim(immediate)
+  if(id==='npu-package')return aim([.95,1.53,1],target,.31)
   if(['blindmate','network-connectors','power-connector'].includes(id))return aim([.56,.39,-1],target,.99)
   if(id==='fans')return aim([1,1,1.13],target,1.02)
   const distances={disks:.76,ram:1.02,cpu:.89,'airflow-shroud':1.05,npu:1.25,coldplate:1.44}
@@ -124,14 +108,17 @@ function bladeNav(id){
   const fabric=['network','switch-inner'].includes(id)
   if(!fabric&&id!=='compute'&&!innerViews.includes(id))return
   const active=fabric?activeSwitch:activeBlade
-  const list=(fabric?switches:blades).filter(b=>!kindFor(id)||b.kind===kindFor(id))
+  const list=fabric?switches:blades
   const picker=document.createElement('select')
   picker.id='slot-picker';picker.setAttribute('aria-label',fabric?'互联刀片':'计算刀片')
   for(const b of list)picker.add(new Option(fabric?b.code:b.code+' · '+b.kind,b.code,false,b===active))
   picker.onchange=()=>{
     const choice=list.find(b=>b.code===picker.value)
     if(fabric)activeSwitch=choice;else activeBlade=choice
-    selectView(id);$('slot-picker').focus({preventScroll:true})
+    const compatible=!innerViews.includes(id)||bladeDestination(id,choice.kind)||
+      choice.unit.children.some(group=>group.name===inspectionGroups[id])
+    selectView(compatible?id:'inner')
+    $('slot-picker').focus({preventScroll:true})
   }
   $('path-nav').append(picker)
 }
@@ -147,4 +134,22 @@ function chooseHit(hit){
     activeSwitch=p
   }
   selectView(view)
+}
+
+// Accessories retain direct camera focus without a menu row or tour stop.
+const partViews={cpuSink:'cpu',dimmLoop:'ram',dualPlate:'coldplate',npu:'npu',plate:'coldplate',cpu:'cpu',dimm:'ram',ssd:'disks',fan:'fans',
+  duct:'airflow-shroud',coupler:'blindmate',powerPlug:'power-connector',link:'network-connectors'}
+function packageShortcut(part){
+  return !exploded&&!rack.visible&&activeBlade.kind==='NPU'&&
+    (part?.kind==='plate'||(part?.kind==='npu'&&selectedView!=='npu'))
+}
+function partDestination(part){
+  if(!part||rack.visible||exploded||!innerViews.includes(selectedView))return
+  if(part.kind==='npu'&&selectedView==='npu')return 'npu-package'
+  if(selectedView==='npu-package'&&part.kind==='die')return 'ai-die'
+  if(selectedView==='ai-die'&&part.kind==='coreSite')return 'ai-core'
+  if(selectedView==='ai-core'&&part.kind!=='siliconBase')return 'focus-unit'
+  const key=partViews[part.kind]
+  if(!key||key===selectedView)return
+  return key
 }

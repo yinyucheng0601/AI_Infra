@@ -176,10 +176,10 @@ function boardPrint(kind){
   }else{
     for(const {id,y,z} of boards.fabric.modules){
       const x=-z*1000,v=-y*1000
-      corners(x,v,63,69)
+      corners(x,v,63,40)
       c.save();c.translate(x,v);c.rotate(-Math.PI/2)
       for(const side of bilateral)for(let i=-3;i<=3;i++){
-        const u=i*8.6,end=side<0?-geometry.joinZ*1000+45:622
+        const u=i*5.1,end=side<0?-geometry.joinZ*1000+45:450
         bundle(u,side*29,u*.68-(side<0?5:0),end-x,5,1.18,inks[(i+3)%5],.68)
         for(const d of bilateral){
           via(u+d*1.5,side*40,.86)

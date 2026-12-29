@@ -18,7 +18,7 @@ const partTips={
   capacitor:['板边电容','在供电负载变化时储放电荷，帮助稳定电压。'],
   brace:['加强横梁','支撑刀片中部，减少托盘弯曲。'],
   fins:['散热鳍片','用密集的金属薄片增加散热面积，让气流带走热量。'],
-  plate:['NPU # · 液冷冷板','贴合下方的 950DT，把芯片产生的热量传给冷却液。'],
+  plate:['NPU # · 液冷冷板','与相邻芯片共用一块双芯冷板。'],
   npu:['NPU # · 昇腾 950DT','执行神经网络中的矩阵运算和向量运算。'],
   inlet:['NPU # · 进液接头','将供液管中的冷却液引入这颗 NPU 的冷板。'],
   outlet:['NPU # · 出液接头','将吸热后的冷却液送入回液管。'],
@@ -38,8 +38,20 @@ const partTips={
   socket:['正交对接座','与对应的水平计算刀片对接，将数据引入竖直互联板。'],
   switchModule:['互联板模块','位于刀片对接端和后部端口之间，参与板上数据传输。'],
   port:['上行光口','连接上一级互联设备，传输跨机柜数据。'],
-  patch:['I/O 配线面板','将一组外部接口集中在机柜后方，方便布线。'],
-  io:['I/O 接口','在配线面板上接入外部线缆。'],
+  patch:['灵衢 I/O 转换刀片','在 UB 网卡和柜内互联之间转换数据，前插槽位为 13 和 27 OU。'],
+  service:['管理接口','提供管理网口和近端串口，供维护人员接入。'],
+  management:['灵衢管理刀片','汇集柜内设备的管理与监测信息。'],
+  rackControl:['机柜管理模块','监测电源框与机柜运行状态。'],
+  ubCard:['UB 网卡 #','通过 I/O 转换刀片接入灵衢网络。'],
+  ioSwitch:['交换板','在 UB 网卡和灵衢互联刀片间转发数据。'],
+  riser:['PCIe 转接模组','为 CPU 刀片提供扩展卡的安装与连接位置。'],
+  dualPlate:['双芯冷板 #','一块冷板覆盖相邻两颗 950DT，进液和回液共用一条通路。'],
+  dimmLoop:['内存冷却条','沿内存组导出热量，接入液冷回路。'],
+  transceiver:['800G 光模块','将互联刀片的电信号转换为光信号，接入上联光纤。'],
+  passThrough:['穿线口','引导光纤穿过柜体，保护线缆弯折处。'],
+  clip:['理线夹','约束光纤束，留出连接器的操作空间。'],
+  loom:['上联光纤束','展示部分端口的出纤路径。逐口连接关系见光口配对。'],
+  io:['I/O 接口','从 I/O 转换刀片前端接入外部网络。'],
   busbar:['供电母排','从集中电源向机柜内各个刀片分配电力。'],
   psu:['PSU # · 电源模块','将输入电源转换为机柜内部设备所需的电力。'],
   power:['集中供电单元','容纳多组电源模块，通过母排向刀片供电。'],
@@ -56,8 +68,29 @@ const partTips={
   guide:['槽位导轨','承托对应槽位的刀片，限定插拔方向。'],
   beam:['机柜横梁','连接左右立柱，增强框架的稳定性。'],
   substrate:['封装基板','承载芯片和存储器件，将电源与信号引到封装底部。'],
-  die:['芯片核心区','执行计算任务，通过封装内互联访问周围的存储区。'],
-  mem:['封装内存储区','靠近计算核心，缩短读取权重和中间结果的数据路径。'],
+  frame950:['金属外框','围绕裸片和堆叠内存，为封装提供机械支撑。'],
+  interposer:['中介层','连接两颗计算裸片、两颗 I/O 裸片与四个内存模块。'],
+  die:['AI Die # · 计算裸片','点击查看这片裸片上的 18 个 AI Core 和共享单元。'],
+  siliconBase:['互连层','连接上方的功能单元，传递数据与控制信号。'],
+  coreSite:['AI Core #','点击查看一个 Cube、两个 Vector 和核内存储的布局。'],
+  linx:['Linx816 · CPU','执行通用处理任务，与 AI Core 共享片上内存。'],
+  d2d:['D2D · 片间互连','传输不同裸片之间的数据。'],
+  stars:['STARS · 任务调度','将任务分发给计算单元。'],
+  dvpp:['DVPP · 媒体处理','处理图片和视频的编解码及预处理任务。'],
+  memIF:['内存接口','向片上内存发送读写请求。'],
+  l2Store:['L2 Cache · 共享缓存','缓存多个计算核可复用的数据，减少对片上内存的重复访问。'],
+  busIF:['总线接口','连接核内搬运通道和核外共享存储。'],
+  scalarUnit:['Scalar # · 标量单元','执行标量运算，计算地址并控制指令流程。'],
+  cubeUnit:['Cube · 矩阵乘加','读取 L0A、L0B 的矩阵分块，在 L0C 累加结果。图中的 FP16 分块包含 4,096 次乘加。'],
+  vectorUnit:['Vector # · 向量单元','通过寄存器读写对应的 UB，执行逐元素运算和归约。'],
+  registers:['Reg # · 寄存器组','保存相应 Vector 正在使用的操作数和运算结果。'],
+  ubStore:['UB# · 256 KB','Unified Buffer 暂存向量输入、输出与中间值。两个 UB 合计 512 KB。'],
+  l1Store:['L1 · 512 KB','缓存矩阵分块，供 L0A 和 L0B 分次读取。'],
+  l0aStore:['L0A · 64 KB','保存 Cube 执行矩阵乘法时的左矩阵分块。'],
+  l0bStore:['L0B · 64 KB','保存 Cube 执行矩阵乘法时的右矩阵分块。'],
+  l0cStore:['L0C · 256 KB','保存 Cube 多次矩阵乘加得到的部分和。'],
+  ioDie:['I/O Die # · 接口裸片','负责计算裸片和封装外设备之间的数据传输。'],
+  mem:['堆叠内存 #','HiZQ 2.0 高速片上内存，供计算裸片读写权重和中间结果。'],
   cap:['去耦电容','在电流快速变化时稳定芯片附近的供电电压。'],
   ball:['封装焊球','通过焊点将封装连接到电路板，传递电源和信号。'],
   pad:['金属焊盘','为封装表面提供金属接触点。']
@@ -180,10 +213,11 @@ function showPart(part,clickable=false){
   if(part){
     paintPart(part,true)
     const [context,title,description]=hint.children
-    const info=opticalTip(part)
+    const info=selectedView==='ai-core'?['AI Die '+dieIndex()+' · AI Core '+serial(coreIndex)]:
+      selectedView==='npu-package'?[activeBlade.code+' · NPU '+serial(selectedNpu)+' · 950DT 封装']:opticalTip(part)
     context.textContent=(info?.[0]??part.context)+(clickable?' ↗':'')
     title.textContent=info?.[1]??part.title
-    description.textContent=info?.[2]??part.description
+    description.textContent=packageShortcut(part)?part.description+' 双击查看 950DT 封装。':info?.[2]??part.description
   }
   requestRender()
 }

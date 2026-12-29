@@ -9,35 +9,40 @@ function silverInserts(parent,name){
 
 function npuTray(g){
   const chips=group(g,'npu'),plates=group(g,'coldplate'),plumbing=group(plates,'tubes')
-  const lids=silverInserts(chips,'chip-lids'),faces=silverInserts(plates,'plate-faces')
+  const bases=group(chips,'npu-bases'),tops=group(chips,'npu-tops'),blocks=group(plates,'cold-blocks')
+  const lids=silverInserts(tops,'chip-lids'),faces=silverInserts(blocks,'plate-faces')
   const {npus,rows,braces,headerOffset,sinks}=boards.npu
   const covers=group(g,'board-covers')
   for(const {x,z,id} of npus){
     const i=id-1
-    const pkg=group(chips,'NPU '+serial(id),x,boards.tray.top,z)
-    pkg.userData.part='npu:'+serial(id)
-    slab(pkg,'black',0,.003,0,.092,.006,.102)
-    slab(pkg,brass,0,.006,0,.086,.002,.096)
-    slab(pkg,'iron',0,.009,0,.083,.005,.093)
-    slab(pkg,'bevel',0,.013,0,.076,.004,.082)
+    // Batch all eight packages per tray while retaining per-instance hover IDs.
+    const pkg=piece(bases,'npu',serial(id)),lid=piece(tops,'npu',serial(id)),top=boards.tray.top
+    slab(pkg,'black',x,top+.003,z,.092,.006,.102)
+    slab(pkg,brass,x,top+.006,z,.086,.002,.096)
+    slab(pkg,'iron',x,top+.009,z,.083,.005,.093)
+    slab(pkg,'bevel',x,top+.013,z,.076,.004,.082)
     lids.setMatrixAt(i,new THREE.Matrix4().makeScale(.068,.002,.074).setPosition(x,-.016,z))
-    stamp(pkg,'950DT',0,.0162,0,.054,.015,'top','#20252b')
-    stamp(pkg,serial(id),0,.0162,.022,.025,.012,'top','#283038')
-    const cap=group(plates,'plate-'+serial(id),x,-.015,z)
-    cap.userData.part='plate:'+serial(id)
-    slab(cap,brass,0,.0025,0,.089,.005,.115)
-    slab(cap,'plate',0,.011,0,.088,.013,.112)
-    slab(cap,'bevel',0,.018,0,.076,.003,.1)
-    faces.setMatrixAt(i,new THREE.Matrix4().makeScale(.059,.002,.093).setPosition(x,.005,z))
-    for(const u of bilateral)for(const v of bilateral)bolt(cap,u*.037,.019,v*.045,'y')
-    for(const s of bilateral){
-      const fitting=piece(cap,s<0?'inlet':'outlet',serial(id))
-      pin(fitting,'iron',0,.024,s*.035,.010,.008)
-      pin(fitting,'edge',0,.029,s*.035,.008,.006)
-      const dz=z+s*.035
-      coolant(plumbing,[[x,.017,dz],[x,.026,dz+s*.005],[x,.029,dz+s*.02],[x,.029,z+s*.086],[x,.021,z+s*headerOffset]],.005,s)
+    stamp(lid,'950DT',x,top+.0162,z,.054,.015,'top','#20252b')
+    stamp(lid,serial(id),x,top+.0162,z+.022,.025,.012,'top','#283038')
+    // One continuous dual-site cold plate per adjacent pair; the two
+    // inspection windows keep their individual NPU IDs for drilling down.
+    const cap=piece(blocks,'plate',serial(id)),left=id%2===1
+    if(left){
+      const pair=piece(blocks,'dualPlate',serial((id+1)/2))
+      slab(pair,brass,x+.05,-.0125,z,.19,.005,.115)
+      slab(pair,'plate',x+.05,-.004,z,.189,.013,.112)
+      slab(pair,'bevel',x+.05,.002,z,.18,.003,.102)
+      for(const u of bilateral)for(const v of bilateral)bolt(pair,x+.05+u*.085,.005,z+v*.045,'y')
+      for(const v of bilateral)bolt(pair,x+.05,.005,z+v*.045,'y')
     }
-    stamp(cap,'NPU '+serial(id),0,.0212,0,.047,.011,'top','#20252b')
+    faces.setMatrixAt(i,new THREE.Matrix4().makeScale(.073,.002,.09).setPosition(x,.005,z))
+    stamp(cap,'NPU '+serial(id),x,.0062,z,.049,.018,'top','#20252b')
+    const side=left?-1:1,dz=z+side*.034
+    const fitting=piece(blocks,left?'inlet':'outlet',serial(id))
+    pin(fitting,'iron',x,.014,dz,.010,.016)
+    pin(fitting,'edge',x,.023,dz,.008,.006)
+    coolant(plumbing,[[x,.024,dz],[x,.033,dz+side*.012],[x,.034,z+side*.071],
+      [x,.028,z+side*.088],[x,.015,z+side*headerOffset]],.0055,side)
     for(const s of bilateral){
       const sink=piece(covers,'fins','@'+[i,s])
       slab(sink,'black',x,-.02,z+s*.079,.087,.022,.025)
@@ -49,9 +54,9 @@ function npuTray(g){
     coolant(plumbing,[[side,.005,-.092],[side,.012,-.07],[side,.014,-.04],[side,.014,last]],.0065,s)
     for(const z of rows){
       const row=z+s*headerOffset
-      const end=npus[s<0?3:0].x
+      const end=npus[s<0?2:1].x
       straightPipe(plumbing,s,(side+end)/2,.015,row,.006,Math.abs(side-end),'x')
-      for(const {x} of npus.slice(0,4))pin(piece(plumbing,'joint','@'+[x,row]),'steel',x,.015,row,.008,.013,'y')
+      for(const {x} of npus.slice(0,4).filter(p=>p.col%2===(s<0?1:0)))pin(piece(plumbing,'joint','@'+[x,row]),'steel',x,.015,row,.008,.013,'y')
     }
     for(const z of [-.064,...rows.map(z=>z+s*headerOffset)])pin(piece(plumbing,'joint','@'+[side,z]),'steel',side,.014,z,.0085,.018,'z')
   }
@@ -69,22 +74,35 @@ function npuTray(g){
 }
 function cpuTray(g){
   const chips=group(g,'processor'),dimms=group(g,'memory'),fanBank=group(g,'fans')
+  const processors=group(chips,'cpu-caps'),mounts=group(chips,'cpu-mounts')
   const duct=group(g,'shroud'),shroud=group(g,'cpu-loop'),disks=group(g,'disks')
   duct.userData.part='duct'
   shroud.userData.part='joint'
   for(const {id,x,z} of boards.cpu.cpus){
-    const socket=group(chips,'CPU '+serial(id),x,boards.tray.top,z)
+    const socket=group(mounts,'CPU '+serial(id),x,boards.tray.top,z)
     socket.userData.part='cpu:'+serial(id)
     slab(socket,'iron',0,.005,0,.098,.01,.113)
     slab(socket,'edge',0,.011,0,.092,.002,.109)
     const cpu=cpuModel.clone(true)
     const bounds=new THREE.Box3().setFromObject(cpu),scale=.083/Math.max(...bounds.getSize(new THREE.Vector3()).toArray())
     cpu.position.sub(bounds.getCenter(new THREE.Vector3())).multiplyScalar(scale)
-    cpu.scale.setScalar(scale);cpu.position.y+=.023;socket.add(cpu)
+    cpu.scale.setScalar(scale);cpu.position.y+=.023
+    const processor=group(processors,'CPU package '+serial(id),x,boards.tray.top,z)
+    processor.userData.part=socket.userData.part
+    processor.add(cpu)
     for(const u of bilateral)for(const v of bilateral)bolt(socket,u*.042,.014,v*.05,'y')
     const sink=piece(shroud,'cpuSink',serial(id))
-    slab(sink,'iron',x,.02,z,.098,.024,.128)
-    for(let k=0;k<12;k++)slab(sink,'fins',x+(k-5.5)*.008,.035,z,.002,.007,.119)
+    slab(sink,'plate',x,.013,z,.094,.018,.128)
+    slab(sink,'steel',x,.024,z,.085,.005,.12)
+    for(const u of bilateral)for(const v of bilateral)bolt(sink,x+u*.039,.028,z+v*.048,'y')
+    stamp(sink,'CPU '+serial(id),x,.027,z,.044,.012,'top')
+    for(const side of bilateral){
+      const rail=piece(shroud,'dimmLoop',serial(id)+(side<0?' A':' B'))
+      const dx=x+side*.077
+      slab(rail,'steel',dx,.024,z,.044,.007,.195)
+      for(let k=-2;k<=2;k++)slab(rail,'edge',dx+k*.008,.028,z,.003,.002,.19)
+      coolant(shroud,[[x+side*.037,.021,z-.043],[dx,.032,z-.071],[dx,.032,z+.071],[x+side*.037,.021,z+.043]],.003,side)
+    }
   }
   for(const {id,x,z} of boards.cpu.memory){
     const memory=piece(dimms,'dimm',serial(id))
@@ -102,19 +120,32 @@ function cpuTray(g){
     bridge.push(...(s<0?[end,bend]:[bend,end]))
   }
   coolant(shroud,bridge,.005,1)
+  const rotors=group(fanBank,'rotors')
+  rotors.scale.y=1/geometry.bladeScale
   for(const {id,x,z} of boards.cpu.fans){
     const fans=piece(fanBank,'fan',serial(id))
     slab(fans,'dark',x,.003,z,.065,.064,.061)
-    pin(fans,'steel',x,.003,z+.032,.029,.004,'z')
-    pin(fans,'black',x,.003,z+.035,.027,.004,'z')
-    for(let j=0;j<5;j++)slab(fans,'iron',x,.003,z+.038,.05,.005,.002,0,0,j*Math.PI/5)
-    pin(fans,'steel',x,.003,z+.041,.009,.004,'z')
+    // A circular rotor in a thin chassis uses the physical height of the bay.
+    for(const side of bilateral){
+      const rotor=piece(rotors,'fan',serial(id)),cx=x+side*.016,cy=.003*geometry.bladeScale,cz=z+.032
+      pin(rotor,'steel',cx,cy,cz,.015,.002,'z')
+      pin(rotor,'black',cx,cy,cz+.0015,.014,.002,'z')
+      for(let j=0;j<5;j++)slab(rotor,'iron',cx,cy,cz+.003,.026,.002,.001,0,0,j*Math.PI/5)
+      pin(rotor,'steel',cx,cy,cz+.004,.004,.002,'z')
+    }
   }
   for(const {id,x,z} of boards.cpu.drives){
     const drives=piece(disks,'ssd',serial(id))
     slab(drives,'iron',x,-.009,z,.058,.042,.154)
     slab(drives,'steel',x,.012,z,.055,.003,.149)
     stamp(drives,'SSD '+serial(id),x,.014,z,.039,.012,'top')
+  }
+  for(const side of bilateral){
+    const riser=piece(disks,'riser',side<0?'A':'B')
+    slab(riser,'rail',side*.167,-.006,.54,.073,.05,.15)
+    slab(riser,'steel',side*.167,.02,.54,.074,.004,.147)
+    for(let i=-3;i<=3;i++)slab(riser,'dark',side*.167+i*.008,.023,.515,.004,.002,.07)
+    stamp(riser,'RISER',side*.167,.023,.585,.043,.012,'top')
   }
   slab(duct,'iron',0,.039,.358,.422,.005,.108)
   for(const s of bilateral)slab(duct,'iron',s*.21,.005,.358,.004,.067,.11)
@@ -141,60 +172,77 @@ function beveledPlate(w,h,d,radius){
   return geo
 }
 const socketSide=beveledPlate(.004,.026,.04,.00055)
-const moduleBase=beveledPlate(.01,.065,.059,.00085)
+const moduleBase=beveledPlate(.01,.039,.059,.00085)
 function switchBlade(lane){
   const unit=group(null,lane.id)
-  const g=piece(unit,'switch')
-  slab(g,'steel',-.033,0,-.396,.005,.777,.504)
-  mountBoard(unit,'L1')
+  const frame=group(unit,'switch-frame'),g=piece(frame,'switch')
+  const contacts=group(unit,'sockets'),modules=group(unit,'modules'),ports=group(unit,'ports')
+  const {height,width,depth}=geometry.l1
+  const mid=geometry.joinZ-depth/2,rear=geometry.joinZ-depth
+  slab(g,'steel',-.033,0,mid,.005,height-.012,depth-.012)
+  mountBoard(group(unit,'fabric-board'),'L1')
   const covers=group(unit,'board-covers')
-  for(const {y,id,z:moduleZ} of boards.fabric.modules){
-    const contact=piece(unit,'socket',id)
-    // The socket body ends behind the 6 mm face, leaving the mating plane at joinZ.
-    slab(contact,'black',0,y-.005,geometry.joinZ-.026,.052,.044,.04)
-    slab(contact,brass,0,y-.005,geometry.joinZ-.003,.054,.038,.006)
+  for(const contact of boards.fabric.contacts){
+    const y=contact.y-.005*geometry.bladeScale
+    const port=piece(contacts,'socket',contact.id)
+    slab(port,'black',0,y,geometry.joinZ-.026,.052,.041,.04)
+    slab(port,brass,0,y,geometry.joinZ-.003,.054,.038,.006)
     for(const side of bilateral){
-      solid(contact,socketSide,brass,side*.026,y-.005,-.154,1,1,1)
-      bolt(g,side*.028,y-.005,-.152,'x')
+      solid(port,socketSide,brass,side*.026,y,-.154,1,1,1)
+      bolt(port,side*.028,y,-.152,'x')
     }
-    for(const z of [-.234,-.49]){
-      const g=piece(covers,'fins','@'+[y,z])
-      slab(g,'dark',-.015,y,z,.02,.075,.095)
-      for(let k=0;k<12;k++)slab(g,'fins',.005,y+(k-5.5)*.006,z,.026,.002,.092)
+  }
+  for(const {y,id,z:moduleZ} of boards.fabric.modules){
+    for(const z of [-.231,-.401]){
+      const fins=piece(covers,'fins','@'+[y,z])
+      slab(fins,'dark',-.015,y,z,.02,.041,.082)
+      for(let k=0;k<9;k++)slab(fins,'fins',.005,y+(k-4)*.0045,z,.026,.0017,.079)
     }
-    const module=piece(unit,'switchModule',id)
+    const module=piece(modules,'switchModule',id)
     solid(module,moduleBase,brass,-.018,y,moduleZ,1,1,1)
-    slab(module,'steel',-.005,y,moduleZ,.02,.057,.051)
+    slab(module,'steel',-.005,y,moduleZ,.02,.034,.051)
   }
   for(const s of bilateral){
-    slab(g,'steel',0,s*.39,-.396,.081,.006,.49)
-    grip(g,0,s*.322,-.651,-1,'red',.066)
+    slab(g,'steel',0,s*(height/2-.003),mid,width,.006,depth-.002)
+    grip(g,0,s*.403,rear,-1,'edge',.074)
+    for(const row of [.293,.335,.47]){
+      const vent=piece(frame,'vent','@'+row*s)
+      slab(vent,'dark',0,row*s,rear-.001,.065,.032,.003)
+      grille(vent,0,row*s,rear-.003,.062,.029,'back',.004)
+    }
+    const heat=piece(covers,'fins','@'+s)
+    slab(heat,'rail',-.015,s*.35,mid,.016,.206,.24)
+    for(let j=0;j<24;j++)slab(heat,'fins',.003,s*.35+(j-11.5)*.008,mid,.02,.002,.224)
+    for(const x of [-.026,.026])bolt(frame,x,s*.495,rear)
   }
-  slab(g,'iron',0,0,-.641,.096,.783,.018)
-  for(const y of [-.304,.304]){
-    const g=piece(covers,'fins','@'+y)
-    slab(g,'steel',0,y,-.578,.071,.065,.099)
-    for(let i=0;i<5;i++)slab(g,'dark',.036,y+(i-2)*.011,-.578,.003,.005,.074)
-  }
-  for(const y of [-.248,.248])slab(g,brass,0,y,-.651,.074,.003,.002)
-  stamp(g,lane.id,0,.257,-.651,.083,.025,'back')
+  slab(g,'iron',0,0,rear+.009,width,height-.012,.018)
+  for(const y of [-.248,.248])slab(g,brass,0,y,rear-.001,.069,.002,.002)
+  stamp(g,lane.id,0,.263,rear-.001,.065,.018,'back')
   for(let j=0;j<geometry.ports;j++){
-    const g=piece(unit,'port',serial(j+1))
+    const g=piece(ports,'port',serial(j+1))
     const {x,y}=l1Socket(j+1)
-    slab(g,'edge',x,y,-.652,.035,.022,.013)
-    slab(g,'black',x,y,-.659,.029,.017,.007)
-    slab(g,brass,x,y-.005,-.663,.024,.002,.002)
+    slab(g,'edge',x,y,rear-.002,.033,.022,.013)
+    slab(g,'black',x,y,rear-.009,.029,.017,.007)
+    slab(g,brass,x,y-.005,rear-.013,.024,.002,.002)
   }
   flushParts();return unit
+}
+function horizontalBlades(){
+  return geometry.front.map(({id,kind,y})=>{
+    const unit=rack.getObjectByName(id)
+    return {code:id,unit,kind,y,title:unit.userData.assembly}
+  })
 }
 // Same assembly transforms as the full cabinet. Only the joining ends are exposed.
 function interfaceView(){
   const g=group(null,'orthogonal')
-  for(const b of blades.filter(b=>b.kind==='NPU')){
+  for(const b of horizontalBlades()){
     const tray=group(g,b.code,0,b.y-geometry.switchY,0)
+    tray.scale.y=geometry.bladeScale
     tray.userData.assembly=b.title
     tray.userData.part='board'
-    mountBoard(tray,'NPU',true)
+    if(b.kind==='IO')slab(tray,'trayBoard',0,-.034,-.006,.445,.006,.222)
+    else mountBoard(tray,b.kind,true)
     tray.add(b.unit.getObjectByName('network-connectors').clone())
     tray.add(b.unit.getObjectByName('blindmate').clone())
     for(const {x,id} of boards.links){
@@ -229,7 +277,7 @@ function checkContacts(assembly){
     return result
   }
   const closeEnough=(a,b)=>a.distanceTo(b)<1e-6
-  const rows=blades.filter(b=>b.kind==='NPU')
+  const rows=horizontalBlades()
   assembly.updateMatrixWorld(true);rack.updateMatrixWorld(true)
   let count=0
   for(const board of [rack,assembly]){

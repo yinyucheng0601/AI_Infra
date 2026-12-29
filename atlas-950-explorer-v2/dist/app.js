@@ -12,8 +12,13 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#171b1c');
 scene.fog = new THREE.Fog('#171b1c', 240, 560);
 const camera = new THREE.PerspectiveCamera(3, 1, .1, 600);
+const cameraDistanceScale=11.64
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// Draw nearby opaque parts first so the depth buffer rejects covered fragments
+// before evaluating the metal, environment and PCF shadow shaders.
+renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder || a.renderOrder-b.renderOrder ||
+  a.z-b.z || a.material.id-b.material.id || a.id-b.id)
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -33,7 +38,8 @@ controls.maxPolarAngle = Math.PI * .88;
 controls.autoRotateSpeed = .65;
 scene.add(new THREE.HemisphereLight(0xf0f0f0, 0x353535, 2.4));
 const key = new THREE.DirectionalLight(0xffffff, 3.2); key.position.set(3, 5, 4); scene.add(key);
-const fill = new THREE.DirectionalLight(0xd4e4eb, 2.1); fill.position.set(-3, 2, -2); scene.add(fill);
+const rackFill=0xd4e4eb
+const fill = new THREE.DirectionalLight(rackFill, 2.1); fill.position.set(-3, 2, -2); scene.add(fill);
 const rim = new THREE.DirectionalLight(0xe0e0e0, .8); rim.position.set(1, 2, -4); scene.add(rim);
 const grid = new THREE.GridHelper(80, 200, 0x585858, 0x414141);
 grid.material.transparent = true; grid.material.opacity = .65; grid.position.y = -.012; scene.add(grid);
@@ -115,86 +121,9 @@ const loader = new GLTFLoader(manager);
 const draco = new DRACOLoader(manager).setDecoderPath('./draco/');
 loader.setDRACOLoader(draco);
 const textures = new THREE.TextureLoader(manager);
-const metal = new THREE.MeshStandardMaterial({color:0x8c9792, metalness:.7, roughness:.32})
-
-function box(w,h,d, material, x=0,y=0,z=0) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material); mesh.position.set(x,y,z); return mesh;
-}
 function mark(group, view){group.userData.view=view;group.traverse(o=>{if(o.isMesh){o.userData.view=view;clickTargets.push(o);}});}
-function block(parent,size,position,mat,name){const m=box(...size,mat,...position);if(name)m.name=name;parent.add(m);return m;}
-// Authored package geometry. Component counts, die pattern and dimensions are illustrative.
-function packageSurface(kind){
- const c=document.createElement('canvas');c.width=c.height=1024;const ctx=c.getContext('2d');
- ctx.fillStyle=kind==='die'?'#536674':'#292f2d';ctx.fillRect(0,0,1024,1024);
- if(kind==='die'){
-  const gradient=ctx.createLinearGradient(0,0,1024,1024);
-  gradient.addColorStop(0,'#617b88');gradient.addColorStop(.5,'#7d778d');gradient.addColorStop(1,'#8a8065');ctx.fillStyle=gradient;ctx.fillRect(0,0,1024,1024);
-  // Regular non-functional pattern: never presented as an actual die photograph.
-  for(let row=0;row<8;row++)for(let col=0;col<6;col++){
-   const x=12+col*167,y=12+row*125;ctx.strokeStyle='#c8c4ba';ctx.lineWidth=2;ctx.strokeRect(x,y,153,110);
-   ctx.fillStyle=(row+col)%2?'#525f6c':'#747384';ctx.fillRect(x+6,y+6,48,94);
-   for(let k=0;k<14;k++){ctx.strokeStyle=k%3?'#b3b4b3':'#d1c6a8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+61,y+8+k*7);ctx.lineTo(x+144,y+8+k*7);ctx.stroke();}
-   for(let k=0;k<8;k++){ctx.strokeStyle='#979c9d';ctx.strokeRect(x+8+k*5,y+10,2,85);}
-  }
- }else{
-  ctx.strokeStyle='#535c50';ctx.lineWidth=1;
-  for(let i=0;i<90;i++){const x=20+i*11;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,70+(i%9)*12);ctx.lineTo(512+(i-45)*4,300);ctx.stroke();ctx.beginPath();ctx.moveTo(x,1024);ctx.lineTo(x,940-(i%9)*12);ctx.lineTo(512+(i-45)*4,740);ctx.stroke();}
-  ctx.fillStyle='#bca675';for(let y=12;y<1024;y+=22)for(let x=12;x<1024;x+=22){if(x<90||x>934){ctx.beginPath();ctx.arc(x,y,1.5,0,Math.PI*2);ctx.fill();}}
- }
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;
-}
-let packageMaps;
-function makeNPUPackage(){
- if(!packageMaps)packageMaps={die:packageSurface('die'),substrate:packageSurface('substrate')};
- const g=new THREE.Group();g.name='950dt-package-concept';
- g.userData.assembly='950DT 封装';g.userData.part='substrate';
- const substrate=new THREE.MeshStandardMaterial({color:0x343a36,roughness:.72,metalness:.18});
- const black=new THREE.MeshStandardMaterial({color:0x25282b,roughness:.61,metalness:.15});
- // Spread the ceiling reflection so the die stays legible from above, even at 110% hover brightness.
- const silicon=new THREE.MeshPhysicalMaterial({
-   color:0x8f969f,roughness:.53,metalness:.36,clearcoat:.12,clearcoatRoughness:.52,
-   envMap:scene.environment,envMapIntensity:.31
- });
- // Stacked substrate edges and a dedicated planar UV surface, not the unrelated PCB atlas.
- block(g,[.112,.003,.106],[0,.001,0],substrate);
- block(g,[.111,.0005,.105],[0,.0028,0],brass);
- block(g,[.110,.002,.104],[0,.004,0],substrate);
- const surface=new THREE.Mesh(new THREE.PlaneGeometry(.109,.103),new THREE.MeshStandardMaterial({map:packageMaps.substrate,roughness:.74,metalness:.12}));surface.rotation.x=-Math.PI/2;surface.position.y=.0051;g.add(surface);
- const core=group(g,'core');core.userData.part='die'
- block(core,[.060,.001,.066],[0,.006,0],brass);
- block(core,[.058,.001,.064],[0,.007,0],black);
- block(core,[.054,.002,.058],[0,.0085,0],silicon);
- const dieSurface=silicon.clone()
- dieSurface.color.setHex(0xffffff)
- dieSurface.map=packageMaps.die
- const die=new THREE.Mesh(new THREE.PlaneGeometry(.053,.057),dieSurface)
- die.rotation.x=-Math.PI/2;die.position.y=.0096;core.add(die);
- // Four visual memory areas, NOT a claim about the number of HiZQ stacks.
- for(const x of [-.042,.042])for(const z of [-.020,.020]){
-  const mem=group(g,'MEM');mem.userData.part='mem:@'+[x,z]
-  block(mem,[.021,.0007,.036],[x,.0058,z],brass);
-  block(mem,[.019,.003,.034],[x,.0075,z],black);
-  for(let layer=0;layer<3;layer++)block(mem,[.0192,.00025,.0342],[x,.0065+layer*.0008,z],substrate);
-  stamp(mem,'MEM',x,.0091,z,.013,.0046,'top');
- }
- const capGeo=new THREE.BoxGeometry(.0018,.0016,.0032),capMat=black.clone();
- const caps=new THREE.InstancedMesh(capGeo,capMat,64);let index=0;const matrix=new THREE.Matrix4();
- for(const z of [-.039,.039])for(let i=0;i<32;i++){
-  const x=-.0465+i*.003;matrix.makeTranslation(x,.0066,z);caps.setMatrixAt(index++,matrix);
-  for(const dz of [-.00125,.00125])block(g,[.0019,.0017,.0006],[x,.0066,z+dz],metal).userData.part='cap:@'+(index-1);
- }g.add(caps);
- caps.userData.parts=Array.from({length:caps.count},(_,i)=>'cap:@'+i)
- const balls=new THREE.InstancedMesh(new THREE.SphereGeometry(.00085,6,4),brass,28*26);index=0;
- for(let row=0;row<26;row++)for(let col=0;col<28;col++){matrix.makeTranslation((col-13.5)*.0037,-.0014,(row-12.5)*.0037);balls.setMatrixAt(index++,matrix);}balls.userData.parts=Array.from({length:balls.count},(_,i)=>'ball:@'+i);g.add(balls);
- for(const x of [-.051,.051])for(const z of [-.047,.047]){
-  const dot=new THREE.Mesh(new THREE.CylinderGeometry(.0012,.0012,.0003,12),brass);dot.position.set(x,.0055,z);dot.userData.part='pad:@'+[x,z];g.add(dot);
- }
- stamp(g,'950DT / CONCEPT',0,.0055,.047,.065,.006,'top');
- g.userData.disclosure='Concept package; die, memory-area and contact counts are illustrative.';
- return g;
-}
 
-const geometry={"height":2.25,"width":0.6,"depth":1.4,"slotPitch":0.1,"slots":[{"id":"C01","kind":"CPU","index":1,"y":1.88},{"id":"C02","kind":"CPU","index":2,"y":1.78},{"id":"C03","kind":"CPU","index":3,"y":1.68},{"id":"C04","kind":"CPU","index":4,"y":1.58},{"id":"N01","kind":"NPU","index":5,"y":1.48},{"id":"N02","kind":"NPU","index":6,"y":1.38},{"id":"N03","kind":"NPU","index":7,"y":1.28},{"id":"N04","kind":"NPU","index":8,"y":1.18},{"id":"N05","kind":"NPU","index":9,"y":1.08},{"id":"N06","kind":"NPU","index":10,"y":0.98},{"id":"N07","kind":"NPU","index":11,"y":0.88},{"id":"N08","kind":"NPU","index":12,"y":0.78},{"id":"C05","kind":"CPU","index":13,"y":0.68},{"id":"C06","kind":"CPU","index":14,"y":0.58},{"id":"C07","kind":"CPU","index":15,"y":0.48},{"id":"C08","kind":"CPU","index":16,"y":0.38}],"lanes":[{"id":"L1.01","x":-0.15000000000000002},{"id":"L1.02","x":-0.05},{"id":"L1.03","x":0.05},{"id":"L1.04","x":0.15000000000000002}],"joinZ":-0.13,"bladeWidth":0.468,"bladeHeight":0.09,"switchY":1.13,"npuCount":8,"cpuCount":2,"dimms":24,"ports":32,"travel":{"compute":0.69,"network":-0.38,"power":0.3,"patch":-0.24},"boards":{"tray":{"width":0.445,"depth":0.733,"z":0.25,"top":-0.031},"links":[{"id":"L1.01","x":-0.15000000000000002,"z":-0.10500000000000001},{"id":"L1.02","x":-0.05,"z":-0.10500000000000001},{"id":"L1.03","x":0.05,"z":-0.10500000000000001},{"id":"L1.04","x":0.15000000000000002,"z":-0.10500000000000001}],"npu":{"rows":[0.07767757009345788,0.36132242990654206],"npus":[{"id":1,"row":1,"col":1,"x":-0.15000000000000005,"z":0.07767757009345788},{"id":2,"row":1,"col":2,"x":-0.05000000000000001,"z":0.07767757009345788},{"id":3,"row":1,"col":3,"x":0.05000000000000001,"z":0.07767757009345788},{"id":4,"row":1,"col":4,"x":0.15000000000000005,"z":0.07767757009345788},{"id":5,"row":2,"col":1,"x":-0.15000000000000005,"z":0.36132242990654206},{"id":6,"row":2,"col":2,"x":-0.05000000000000001,"z":0.36132242990654206},{"id":7,"row":2,"col":3,"x":0.05000000000000001,"z":0.36132242990654206},{"id":8,"row":2,"col":4,"x":0.15000000000000005,"z":0.36132242990654206}],"edgeCaps":[{"id":1,"x":-0.211,"z":-0.042},{"id":2,"x":-0.211,"z":0.01},{"id":3,"x":-0.211,"z":0.061},{"id":4,"x":-0.211,"z":0.112},{"id":5,"x":-0.211,"z":0.163},{"id":6,"x":-0.211,"z":0.27},{"id":7,"x":-0.211,"z":0.321},{"id":8,"x":-0.211,"z":0.372},{"id":9,"x":-0.211,"z":0.423},{"id":10,"x":-0.211,"z":0.474},{"id":11,"x":-0.211,"z":0.526},{"id":12,"x":0.211,"z":-0.042},{"id":13,"x":0.211,"z":0.01},{"id":14,"x":0.211,"z":0.061},{"id":15,"x":0.211,"z":0.112},{"id":16,"x":0.211,"z":0.163},{"id":17,"x":0.211,"z":0.27},{"id":18,"x":0.211,"z":0.321},{"id":19,"x":0.211,"z":0.372},{"id":20,"x":0.211,"z":0.423},{"id":21,"x":0.211,"z":0.474},{"id":22,"x":0.211,"z":0.526}],"resistors":[{"ref":"R124","chipId":1,"side":-1,"index":-4,"x":-0.18840000000000004,"z":0.01897757009345788},{"ref":"R125","chipId":1,"side":-1,"index":-3,"x":-0.17880000000000004,"z":0.01897757009345788},{"ref":"R126","chipId":1,"side":-1,"index":-2,"x":-0.16920000000000004,"z":0.01897757009345788},{"ref":"R127","chipId":1,"side":-1,"index":-1,"x":-0.15960000000000005,"z":0.01897757009345788},{"ref":"R128","chipId":1,"side":-1,"index":0,"x":-0.15000000000000005,"z":0.01897757009345788},{"ref":"R129","chipId":1,"side":-1,"index":1,"x":-0.14040000000000005,"z":0.01897757009345788},{"ref":"R130","chipId":1,"side":-1,"index":2,"x":-0.13080000000000006,"z":0.01897757009345788},{"ref":"R131","chipId":1,"side":-1,"index":3,"x":-0.12120000000000006,"z":0.01897757009345788},{"ref":"R132","chipId":1,"side":-1,"index":4,"x":-0.11160000000000006,"z":0.01897757009345788},{"ref":"R133","chipId":1,"side":1,"index":-4,"x":-0.18840000000000004,"z":0.13637757009345788},{"ref":"R134","chipId":1,"side":1,"index":-3,"x":-0.17880000000000004,"z":0.13637757009345788},{"ref":"R135","chipId":1,"side":1,"index":-2,"x":-0.16920000000000004,"z":0.13637757009345788},{"ref":"R136","chipId":1,"side":1,"index":-1,"x":-0.15960000000000005,"z":0.13637757009345788},{"ref":"R137","chipId":1,"side":1,"index":0,"x":-0.15000000000000005,"z":0.13637757009345788},{"ref":"R138","chipId":1,"side":1,"index":1,"x":-0.14040000000000005,"z":0.13637757009345788},{"ref":"R139","chipId":1,"side":1,"index":2,"x":-0.13080000000000006,"z":0.13637757009345788},{"ref":"R140","chipId":1,"side":1,"index":3,"x":-0.12120000000000006,"z":0.13637757009345788},{"ref":"R141","chipId":1,"side":1,"index":4,"x":-0.11160000000000006,"z":0.13637757009345788},{"ref":"R142","chipId":2,"side":-1,"index":-4,"x":-0.0884,"z":0.01897757009345788},{"ref":"R143","chipId":2,"side":-1,"index":-3,"x":-0.07880000000000001,"z":0.01897757009345788},{"ref":"R144","chipId":2,"side":-1,"index":-2,"x":-0.06920000000000001,"z":0.01897757009345788},{"ref":"R145","chipId":2,"side":-1,"index":-1,"x":-0.05960000000000001,"z":0.01897757009345788},{"ref":"R146","chipId":2,"side":-1,"index":0,"x":-0.05000000000000001,"z":0.01897757009345788},{"ref":"R147","chipId":2,"side":-1,"index":1,"x":-0.04040000000000001,"z":0.01897757009345788},{"ref":"R148","chipId":2,"side":-1,"index":2,"x":-0.03080000000000001,"z":0.01897757009345788},{"ref":"R149","chipId":2,"side":-1,"index":3,"x":-0.02120000000000001,"z":0.01897757009345788},{"ref":"R150","chipId":2,"side":-1,"index":4,"x":-0.011600000000000013,"z":0.01897757009345788},{"ref":"R151","chipId":2,"side":1,"index":-4,"x":-0.0884,"z":0.13637757009345788},{"ref":"R152","chipId":2,"side":1,"index":-3,"x":-0.07880000000000001,"z":0.13637757009345788},{"ref":"R153","chipId":2,"side":1,"index":-2,"x":-0.06920000000000001,"z":0.13637757009345788},{"ref":"R154","chipId":2,"side":1,"index":-1,"x":-0.05960000000000001,"z":0.13637757009345788},{"ref":"R155","chipId":2,"side":1,"index":0,"x":-0.05000000000000001,"z":0.13637757009345788},{"ref":"R156","chipId":2,"side":1,"index":1,"x":-0.04040000000000001,"z":0.13637757009345788},{"ref":"R157","chipId":2,"side":1,"index":2,"x":-0.03080000000000001,"z":0.13637757009345788},{"ref":"R158","chipId":2,"side":1,"index":3,"x":-0.02120000000000001,"z":0.13637757009345788},{"ref":"R159","chipId":2,"side":1,"index":4,"x":-0.011600000000000013,"z":0.13637757009345788},{"ref":"R160","chipId":3,"side":-1,"index":-4,"x":0.011600000000000013,"z":0.01897757009345788},{"ref":"R161","chipId":3,"side":-1,"index":-3,"x":0.02120000000000001,"z":0.01897757009345788},{"ref":"R162","chipId":3,"side":-1,"index":-2,"x":0.03080000000000001,"z":0.01897757009345788},{"ref":"R163","chipId":3,"side":-1,"index":-1,"x":0.04040000000000001,"z":0.01897757009345788},{"ref":"R164","chipId":3,"side":-1,"index":0,"x":0.05000000000000001,"z":0.01897757009345788},{"ref":"R165","chipId":3,"side":-1,"index":1,"x":0.05960000000000001,"z":0.01897757009345788},{"ref":"R166","chipId":3,"side":-1,"index":2,"x":0.06920000000000001,"z":0.01897757009345788},{"ref":"R167","chipId":3,"side":-1,"index":3,"x":0.07880000000000001,"z":0.01897757009345788},{"ref":"R168","chipId":3,"side":-1,"index":4,"x":0.0884,"z":0.01897757009345788},{"ref":"R169","chipId":3,"side":1,"index":-4,"x":0.011600000000000013,"z":0.13637757009345788},{"ref":"R170","chipId":3,"side":1,"index":-3,"x":0.02120000000000001,"z":0.13637757009345788},{"ref":"R171","chipId":3,"side":1,"index":-2,"x":0.03080000000000001,"z":0.13637757009345788},{"ref":"R172","chipId":3,"side":1,"index":-1,"x":0.04040000000000001,"z":0.13637757009345788},{"ref":"R173","chipId":3,"side":1,"index":0,"x":0.05000000000000001,"z":0.13637757009345788},{"ref":"R174","chipId":3,"side":1,"index":1,"x":0.05960000000000001,"z":0.13637757009345788},{"ref":"R175","chipId":3,"side":1,"index":2,"x":0.06920000000000001,"z":0.13637757009345788},{"ref":"R176","chipId":3,"side":1,"index":3,"x":0.07880000000000001,"z":0.13637757009345788},{"ref":"R177","chipId":3,"side":1,"index":4,"x":0.0884,"z":0.13637757009345788},{"ref":"R178","chipId":4,"side":-1,"index":-4,"x":0.11160000000000006,"z":0.01897757009345788},{"ref":"R179","chipId":4,"side":-1,"index":-3,"x":0.12120000000000006,"z":0.01897757009345788},{"ref":"R180","chipId":4,"side":-1,"index":-2,"x":0.13080000000000006,"z":0.01897757009345788},{"ref":"R181","chipId":4,"side":-1,"index":-1,"x":0.14040000000000005,"z":0.01897757009345788},{"ref":"R182","chipId":4,"side":-1,"index":0,"x":0.15000000000000005,"z":0.01897757009345788},{"ref":"R183","chipId":4,"side":-1,"index":1,"x":0.15960000000000005,"z":0.01897757009345788},{"ref":"R184","chipId":4,"side":-1,"index":2,"x":0.16920000000000004,"z":0.01897757009345788},{"ref":"R185","chipId":4,"side":-1,"index":3,"x":0.17880000000000004,"z":0.01897757009345788},{"ref":"R186","chipId":4,"side":-1,"index":4,"x":0.18840000000000004,"z":0.01897757009345788},{"ref":"R187","chipId":4,"side":1,"index":-4,"x":0.11160000000000006,"z":0.13637757009345788},{"ref":"R188","chipId":4,"side":1,"index":-3,"x":0.12120000000000006,"z":0.13637757009345788},{"ref":"R189","chipId":4,"side":1,"index":-2,"x":0.13080000000000006,"z":0.13637757009345788},{"ref":"R190","chipId":4,"side":1,"index":-1,"x":0.14040000000000005,"z":0.13637757009345788},{"ref":"R191","chipId":4,"side":1,"index":0,"x":0.15000000000000005,"z":0.13637757009345788},{"ref":"R192","chipId":4,"side":1,"index":1,"x":0.15960000000000005,"z":0.13637757009345788},{"ref":"R193","chipId":4,"side":1,"index":2,"x":0.16920000000000004,"z":0.13637757009345788},{"ref":"R194","chipId":4,"side":1,"index":3,"x":0.17880000000000004,"z":0.13637757009345788},{"ref":"R195","chipId":4,"side":1,"index":4,"x":0.18840000000000004,"z":0.13637757009345788},{"ref":"R196","chipId":5,"side":-1,"index":-4,"x":-0.18840000000000004,"z":0.3026224299065421},{"ref":"R197","chipId":5,"side":-1,"index":-3,"x":-0.17880000000000004,"z":0.3026224299065421},{"ref":"R198","chipId":5,"side":-1,"index":-2,"x":-0.16920000000000004,"z":0.3026224299065421},{"ref":"R199","chipId":5,"side":-1,"index":-1,"x":-0.15960000000000005,"z":0.3026224299065421},{"ref":"R200","chipId":5,"side":-1,"index":0,"x":-0.15000000000000005,"z":0.3026224299065421},{"ref":"R201","chipId":5,"side":-1,"index":1,"x":-0.14040000000000005,"z":0.3026224299065421},{"ref":"R202","chipId":5,"side":-1,"index":2,"x":-0.13080000000000006,"z":0.3026224299065421},{"ref":"R203","chipId":5,"side":-1,"index":3,"x":-0.12120000000000006,"z":0.3026224299065421},{"ref":"R204","chipId":5,"side":-1,"index":4,"x":-0.11160000000000006,"z":0.3026224299065421},{"ref":"R205","chipId":5,"side":1,"index":-4,"x":-0.18840000000000004,"z":0.42002242990654204},{"ref":"R206","chipId":5,"side":1,"index":-3,"x":-0.17880000000000004,"z":0.42002242990654204},{"ref":"R207","chipId":5,"side":1,"index":-2,"x":-0.16920000000000004,"z":0.42002242990654204},{"ref":"R208","chipId":5,"side":1,"index":-1,"x":-0.15960000000000005,"z":0.42002242990654204},{"ref":"R209","chipId":5,"side":1,"index":0,"x":-0.15000000000000005,"z":0.42002242990654204},{"ref":"R210","chipId":5,"side":1,"index":1,"x":-0.14040000000000005,"z":0.42002242990654204},{"ref":"R211","chipId":5,"side":1,"index":2,"x":-0.13080000000000006,"z":0.42002242990654204},{"ref":"R212","chipId":5,"side":1,"index":3,"x":-0.12120000000000006,"z":0.42002242990654204},{"ref":"R213","chipId":5,"side":1,"index":4,"x":-0.11160000000000006,"z":0.42002242990654204},{"ref":"R214","chipId":6,"side":-1,"index":-4,"x":-0.0884,"z":0.3026224299065421},{"ref":"R215","chipId":6,"side":-1,"index":-3,"x":-0.07880000000000001,"z":0.3026224299065421},{"ref":"R216","chipId":6,"side":-1,"index":-2,"x":-0.06920000000000001,"z":0.3026224299065421},{"ref":"R217","chipId":6,"side":-1,"index":-1,"x":-0.05960000000000001,"z":0.3026224299065421},{"ref":"R218","chipId":6,"side":-1,"index":0,"x":-0.05000000000000001,"z":0.3026224299065421},{"ref":"R219","chipId":6,"side":-1,"index":1,"x":-0.04040000000000001,"z":0.3026224299065421},{"ref":"R220","chipId":6,"side":-1,"index":2,"x":-0.03080000000000001,"z":0.3026224299065421},{"ref":"R221","chipId":6,"side":-1,"index":3,"x":-0.02120000000000001,"z":0.3026224299065421},{"ref":"R222","chipId":6,"side":-1,"index":4,"x":-0.011600000000000013,"z":0.3026224299065421},{"ref":"R223","chipId":6,"side":1,"index":-4,"x":-0.0884,"z":0.42002242990654204},{"ref":"R224","chipId":6,"side":1,"index":-3,"x":-0.07880000000000001,"z":0.42002242990654204},{"ref":"R225","chipId":6,"side":1,"index":-2,"x":-0.06920000000000001,"z":0.42002242990654204},{"ref":"R226","chipId":6,"side":1,"index":-1,"x":-0.05960000000000001,"z":0.42002242990654204},{"ref":"R227","chipId":6,"side":1,"index":0,"x":-0.05000000000000001,"z":0.42002242990654204},{"ref":"R228","chipId":6,"side":1,"index":1,"x":-0.04040000000000001,"z":0.42002242990654204},{"ref":"R229","chipId":6,"side":1,"index":2,"x":-0.03080000000000001,"z":0.42002242990654204},{"ref":"R230","chipId":6,"side":1,"index":3,"x":-0.02120000000000001,"z":0.42002242990654204},{"ref":"R231","chipId":6,"side":1,"index":4,"x":-0.011600000000000013,"z":0.42002242990654204},{"ref":"R232","chipId":7,"side":-1,"index":-4,"x":0.011600000000000013,"z":0.3026224299065421},{"ref":"R233","chipId":7,"side":-1,"index":-3,"x":0.02120000000000001,"z":0.3026224299065421},{"ref":"R234","chipId":7,"side":-1,"index":-2,"x":0.03080000000000001,"z":0.3026224299065421},{"ref":"R235","chipId":7,"side":-1,"index":-1,"x":0.04040000000000001,"z":0.3026224299065421},{"ref":"R236","chipId":7,"side":-1,"index":0,"x":0.05000000000000001,"z":0.3026224299065421},{"ref":"R237","chipId":7,"side":-1,"index":1,"x":0.05960000000000001,"z":0.3026224299065421},{"ref":"R238","chipId":7,"side":-1,"index":2,"x":0.06920000000000001,"z":0.3026224299065421},{"ref":"R239","chipId":7,"side":-1,"index":3,"x":0.07880000000000001,"z":0.3026224299065421},{"ref":"R240","chipId":7,"side":-1,"index":4,"x":0.0884,"z":0.3026224299065421},{"ref":"R241","chipId":7,"side":1,"index":-4,"x":0.011600000000000013,"z":0.42002242990654204},{"ref":"R242","chipId":7,"side":1,"index":-3,"x":0.02120000000000001,"z":0.42002242990654204},{"ref":"R243","chipId":7,"side":1,"index":-2,"x":0.03080000000000001,"z":0.42002242990654204},{"ref":"R244","chipId":7,"side":1,"index":-1,"x":0.04040000000000001,"z":0.42002242990654204},{"ref":"R245","chipId":7,"side":1,"index":0,"x":0.05000000000000001,"z":0.42002242990654204},{"ref":"R246","chipId":7,"side":1,"index":1,"x":0.05960000000000001,"z":0.42002242990654204},{"ref":"R247","chipId":7,"side":1,"index":2,"x":0.06920000000000001,"z":0.42002242990654204},{"ref":"R248","chipId":7,"side":1,"index":3,"x":0.07880000000000001,"z":0.42002242990654204},{"ref":"R249","chipId":7,"side":1,"index":4,"x":0.0884,"z":0.42002242990654204},{"ref":"R250","chipId":8,"side":-1,"index":-4,"x":0.11160000000000006,"z":0.3026224299065421},{"ref":"R251","chipId":8,"side":-1,"index":-3,"x":0.12120000000000006,"z":0.3026224299065421},{"ref":"R252","chipId":8,"side":-1,"index":-2,"x":0.13080000000000006,"z":0.3026224299065421},{"ref":"R253","chipId":8,"side":-1,"index":-1,"x":0.14040000000000005,"z":0.3026224299065421},{"ref":"R254","chipId":8,"side":-1,"index":0,"x":0.15000000000000005,"z":0.3026224299065421},{"ref":"R255","chipId":8,"side":-1,"index":1,"x":0.15960000000000005,"z":0.3026224299065421},{"ref":"R256","chipId":8,"side":-1,"index":2,"x":0.16920000000000004,"z":0.3026224299065421},{"ref":"R257","chipId":8,"side":-1,"index":3,"x":0.17880000000000004,"z":0.3026224299065421},{"ref":"R258","chipId":8,"side":-1,"index":4,"x":0.18840000000000004,"z":0.3026224299065421},{"ref":"R259","chipId":8,"side":1,"index":-4,"x":0.11160000000000006,"z":0.42002242990654204},{"ref":"R260","chipId":8,"side":1,"index":-3,"x":0.12120000000000006,"z":0.42002242990654204},{"ref":"R261","chipId":8,"side":1,"index":-2,"x":0.13080000000000006,"z":0.42002242990654204},{"ref":"R262","chipId":8,"side":1,"index":-1,"x":0.14040000000000005,"z":0.42002242990654204},{"ref":"R263","chipId":8,"side":1,"index":0,"x":0.15000000000000005,"z":0.42002242990654204},{"ref":"R264","chipId":8,"side":1,"index":1,"x":0.15960000000000005,"z":0.42002242990654204},{"ref":"R265","chipId":8,"side":1,"index":2,"x":0.16920000000000004,"z":0.42002242990654204},{"ref":"R266","chipId":8,"side":1,"index":3,"x":0.17880000000000004,"z":0.42002242990654204},{"ref":"R267","chipId":8,"side":1,"index":4,"x":0.18840000000000004,"z":0.42002242990654204}],"braces":[0.197,0.242],"headerOffset":0.094,"sinks":[{"x":-0.15000000000000005,"z":0.566},{"x":-0.05000000000000001,"z":0.566},{"x":0.05000000000000001,"z":0.566},{"x":0.15000000000000005,"z":0.566}]},"cpu":{"cpus":[{"id":1,"x":-0.1035,"z":0.18},{"id":2,"x":0.1035,"z":0.18}],"memory":[{"id":1,"cpu":1,"side":-1,"x":-0.1605,"z":0.181},{"id":2,"cpu":1,"side":-1,"x":-0.16849999999999998,"z":0.181},{"id":3,"cpu":1,"side":-1,"x":-0.1765,"z":0.181},{"id":4,"cpu":1,"side":-1,"x":-0.1845,"z":0.181},{"id":5,"cpu":1,"side":-1,"x":-0.1925,"z":0.181},{"id":6,"cpu":1,"side":-1,"x":-0.2005,"z":0.181},{"id":7,"cpu":1,"side":1,"x":-0.04649999999999999,"z":0.181},{"id":8,"cpu":1,"side":1,"x":-0.03849999999999999,"z":0.181},{"id":9,"cpu":1,"side":1,"x":-0.030499999999999985,"z":0.181},{"id":10,"cpu":1,"side":1,"x":-0.022499999999999992,"z":0.181},{"id":11,"cpu":1,"side":1,"x":-0.014499999999999999,"z":0.181},{"id":12,"cpu":1,"side":1,"x":-0.006499999999999992,"z":0.181},{"id":13,"cpu":2,"side":-1,"x":0.04649999999999999,"z":0.181},{"id":14,"cpu":2,"side":-1,"x":0.03849999999999999,"z":0.181},{"id":15,"cpu":2,"side":-1,"x":0.030499999999999985,"z":0.181},{"id":16,"cpu":2,"side":-1,"x":0.022499999999999992,"z":0.181},{"id":17,"cpu":2,"side":-1,"x":0.014499999999999999,"z":0.181},{"id":18,"cpu":2,"side":-1,"x":0.006499999999999992,"z":0.181},{"id":19,"cpu":2,"side":1,"x":0.1605,"z":0.181},{"id":20,"cpu":2,"side":1,"x":0.16849999999999998,"z":0.181},{"id":21,"cpu":2,"side":1,"x":0.1765,"z":0.181},{"id":22,"cpu":2,"side":1,"x":0.1845,"z":0.181},{"id":23,"cpu":2,"side":1,"x":0.1925,"z":0.181},{"id":24,"cpu":2,"side":1,"x":0.2005,"z":0.181}],"fans":[{"id":1,"x":-0.17250000000000001,"z":0.363},{"id":2,"x":-0.10350000000000001,"z":0.363},{"id":3,"x":-0.0345,"z":0.363},{"id":4,"x":0.0345,"z":0.363},{"id":5,"x":0.10350000000000001,"z":0.363},{"id":6,"x":0.17250000000000001,"z":0.363}],"drives":[{"id":1,"x":-0.078,"z":0.547},{"id":2,"x":-0.017,"z":0.547},{"id":3,"x":0.044,"z":0.547},{"id":4,"x":0.105,"z":0.547}]},"fabric":{"modules":[{"id":"N01","y":0.3500000000000001,"z":-0.36},{"id":"N02","y":0.25,"z":-0.36},{"id":"N03","y":0.15000000000000013,"z":-0.36},{"id":"N04","y":0.050000000000000044,"z":-0.36},{"id":"N05","y":-0.04999999999999982,"z":-0.36},{"id":"N06","y":-0.1499999999999999,"z":-0.36},{"id":"N07","y":-0.2499999999999999,"z":-0.36},{"id":"N08","y":-0.34999999999999987,"z":-0.36}],"width":0.495,"depth":0.771,"z":-0.394,"top":-0.023}}}
+const geometry={"height":2.25,"width":0.6,"depth":1.4,"slotPitch":0.048,"slots":[{"id":"C01","kind":"CPU","index":1,"ou":31,"y":1.543},{"id":"C02","kind":"CPU","index":2,"ou":30,"y":1.495},{"id":"C03","kind":"CPU","index":3,"ou":29,"y":1.447},{"id":"C04","kind":"CPU","index":4,"ou":28,"y":1.399},{"id":"N01","kind":"NPU","index":5,"ou":26,"y":1.303},{"id":"N02","kind":"NPU","index":6,"ou":25,"y":1.255},{"id":"N03","kind":"NPU","index":7,"ou":24,"y":1.207},{"id":"N04","kind":"NPU","index":8,"ou":23,"y":1.159},{"id":"N05","kind":"NPU","index":9,"ou":21,"y":1.063},{"id":"N06","kind":"NPU","index":10,"ou":20,"y":1.015},{"id":"N07","kind":"NPU","index":11,"ou":19,"y":0.967},{"id":"N08","kind":"NPU","index":12,"ou":18,"y":0.919},{"id":"C05","kind":"CPU","index":13,"ou":17,"y":0.871},{"id":"C06","kind":"CPU","index":14,"ou":16,"y":0.823},{"id":"C07","kind":"CPU","index":15,"ou":15,"y":0.775},{"id":"C08","kind":"CPU","index":16,"ou":14,"y":0.727}],"lanes":[{"id":"L1.01","x":-0.15000000000000002},{"id":"L1.02","x":-0.05},{"id":"L1.03","x":0.05},{"id":"L1.04","x":0.15000000000000002}],"ioSlots":[{"id":"IO01","kind":"IO","ou":27,"y":1.351},{"id":"IO02","kind":"IO","ou":13,"y":0.679}],"front":[{"id":"C01","kind":"CPU","index":1,"ou":31,"y":1.543},{"id":"C02","kind":"CPU","index":2,"ou":30,"y":1.495},{"id":"C03","kind":"CPU","index":3,"ou":29,"y":1.447},{"id":"C04","kind":"CPU","index":4,"ou":28,"y":1.399},{"id":"IO01","kind":"IO","ou":27,"y":1.351},{"id":"N01","kind":"NPU","index":5,"ou":26,"y":1.303},{"id":"N02","kind":"NPU","index":6,"ou":25,"y":1.255},{"id":"N03","kind":"NPU","index":7,"ou":24,"y":1.207},{"id":"N04","kind":"NPU","index":8,"ou":23,"y":1.159},{"id":"N05","kind":"NPU","index":9,"ou":21,"y":1.063},{"id":"N06","kind":"NPU","index":10,"ou":20,"y":1.015},{"id":"N07","kind":"NPU","index":11,"ou":19,"y":0.967},{"id":"N08","kind":"NPU","index":12,"ou":18,"y":0.919},{"id":"C05","kind":"CPU","index":13,"ou":17,"y":0.871},{"id":"C06","kind":"CPU","index":14,"ou":16,"y":0.823},{"id":"C07","kind":"CPU","index":15,"ou":15,"y":0.775},{"id":"C08","kind":"CPU","index":16,"ou":14,"y":0.727},{"id":"IO02","kind":"IO","ou":13,"y":0.679}],"joinZ":-0.13,"bladeWidth":0.53,"bladeHeight":0.0465,"bladeScale":0.5166666666666667,"shelves":[2.143,2.047,1.951],"l1":{"height":1.018,"width":0.0793,"depth":0.37},"ouCenters":[0.103,0.151,0.199,0.247,0.295,0.343,0.391,0.439,0.487,0.535,0.583,0.631,0.679,0.727,0.775,0.823,0.871,0.919,0.967,1.015,1.063,1.111,1.159,1.207,1.255,1.303,1.351,1.399,1.447,1.495,1.543,1.591,1.639,1.687,1.735,1.783,1.831,1.879,1.927,1.975,2.023,2.071,2.119,2.167],"switchY":1.111,"npuCount":8,"cpuCount":2,"dimms":24,"ports":32,"travel":{"compute":0.69,"network":-0.38,"power":0.3,"patch":0.47},"boards":{"tray":{"width":0.445,"depth":0.733,"z":0.25,"top":-0.031},"links":[{"id":"L1.01","x":-0.15000000000000002,"z":-0.10500000000000001},{"id":"L1.02","x":-0.05,"z":-0.10500000000000001},{"id":"L1.03","x":0.05,"z":-0.10500000000000001},{"id":"L1.04","x":0.15000000000000002,"z":-0.10500000000000001}],"npu":{"rows":[0.07767757009345788,0.36132242990654206],"npus":[{"id":1,"row":1,"col":1,"x":-0.15000000000000005,"z":0.07767757009345788},{"id":2,"row":1,"col":2,"x":-0.05000000000000001,"z":0.07767757009345788},{"id":3,"row":1,"col":3,"x":0.05000000000000001,"z":0.07767757009345788},{"id":4,"row":1,"col":4,"x":0.15000000000000005,"z":0.07767757009345788},{"id":5,"row":2,"col":1,"x":-0.15000000000000005,"z":0.36132242990654206},{"id":6,"row":2,"col":2,"x":-0.05000000000000001,"z":0.36132242990654206},{"id":7,"row":2,"col":3,"x":0.05000000000000001,"z":0.36132242990654206},{"id":8,"row":2,"col":4,"x":0.15000000000000005,"z":0.36132242990654206}],"edgeCaps":[{"id":1,"x":-0.211,"z":-0.042},{"id":2,"x":-0.211,"z":0.01},{"id":3,"x":-0.211,"z":0.061},{"id":4,"x":-0.211,"z":0.112},{"id":5,"x":-0.211,"z":0.163},{"id":6,"x":-0.211,"z":0.27},{"id":7,"x":-0.211,"z":0.321},{"id":8,"x":-0.211,"z":0.372},{"id":9,"x":-0.211,"z":0.423},{"id":10,"x":-0.211,"z":0.474},{"id":11,"x":-0.211,"z":0.526},{"id":12,"x":0.211,"z":-0.042},{"id":13,"x":0.211,"z":0.01},{"id":14,"x":0.211,"z":0.061},{"id":15,"x":0.211,"z":0.112},{"id":16,"x":0.211,"z":0.163},{"id":17,"x":0.211,"z":0.27},{"id":18,"x":0.211,"z":0.321},{"id":19,"x":0.211,"z":0.372},{"id":20,"x":0.211,"z":0.423},{"id":21,"x":0.211,"z":0.474},{"id":22,"x":0.211,"z":0.526}],"resistors":[{"ref":"R124","chipId":1,"side":-1,"index":-4,"x":-0.18840000000000004,"z":0.01897757009345788},{"ref":"R125","chipId":1,"side":-1,"index":-3,"x":-0.17880000000000004,"z":0.01897757009345788},{"ref":"R126","chipId":1,"side":-1,"index":-2,"x":-0.16920000000000004,"z":0.01897757009345788},{"ref":"R127","chipId":1,"side":-1,"index":-1,"x":-0.15960000000000005,"z":0.01897757009345788},{"ref":"R128","chipId":1,"side":-1,"index":0,"x":-0.15000000000000005,"z":0.01897757009345788},{"ref":"R129","chipId":1,"side":-1,"index":1,"x":-0.14040000000000005,"z":0.01897757009345788},{"ref":"R130","chipId":1,"side":-1,"index":2,"x":-0.13080000000000006,"z":0.01897757009345788},{"ref":"R131","chipId":1,"side":-1,"index":3,"x":-0.12120000000000006,"z":0.01897757009345788},{"ref":"R132","chipId":1,"side":-1,"index":4,"x":-0.11160000000000006,"z":0.01897757009345788},{"ref":"R133","chipId":1,"side":1,"index":-4,"x":-0.18840000000000004,"z":0.13637757009345788},{"ref":"R134","chipId":1,"side":1,"index":-3,"x":-0.17880000000000004,"z":0.13637757009345788},{"ref":"R135","chipId":1,"side":1,"index":-2,"x":-0.16920000000000004,"z":0.13637757009345788},{"ref":"R136","chipId":1,"side":1,"index":-1,"x":-0.15960000000000005,"z":0.13637757009345788},{"ref":"R137","chipId":1,"side":1,"index":0,"x":-0.15000000000000005,"z":0.13637757009345788},{"ref":"R138","chipId":1,"side":1,"index":1,"x":-0.14040000000000005,"z":0.13637757009345788},{"ref":"R139","chipId":1,"side":1,"index":2,"x":-0.13080000000000006,"z":0.13637757009345788},{"ref":"R140","chipId":1,"side":1,"index":3,"x":-0.12120000000000006,"z":0.13637757009345788},{"ref":"R141","chipId":1,"side":1,"index":4,"x":-0.11160000000000006,"z":0.13637757009345788},{"ref":"R142","chipId":2,"side":-1,"index":-4,"x":-0.0884,"z":0.01897757009345788},{"ref":"R143","chipId":2,"side":-1,"index":-3,"x":-0.07880000000000001,"z":0.01897757009345788},{"ref":"R144","chipId":2,"side":-1,"index":-2,"x":-0.06920000000000001,"z":0.01897757009345788},{"ref":"R145","chipId":2,"side":-1,"index":-1,"x":-0.05960000000000001,"z":0.01897757009345788},{"ref":"R146","chipId":2,"side":-1,"index":0,"x":-0.05000000000000001,"z":0.01897757009345788},{"ref":"R147","chipId":2,"side":-1,"index":1,"x":-0.04040000000000001,"z":0.01897757009345788},{"ref":"R148","chipId":2,"side":-1,"index":2,"x":-0.03080000000000001,"z":0.01897757009345788},{"ref":"R149","chipId":2,"side":-1,"index":3,"x":-0.02120000000000001,"z":0.01897757009345788},{"ref":"R150","chipId":2,"side":-1,"index":4,"x":-0.011600000000000013,"z":0.01897757009345788},{"ref":"R151","chipId":2,"side":1,"index":-4,"x":-0.0884,"z":0.13637757009345788},{"ref":"R152","chipId":2,"side":1,"index":-3,"x":-0.07880000000000001,"z":0.13637757009345788},{"ref":"R153","chipId":2,"side":1,"index":-2,"x":-0.06920000000000001,"z":0.13637757009345788},{"ref":"R154","chipId":2,"side":1,"index":-1,"x":-0.05960000000000001,"z":0.13637757009345788},{"ref":"R155","chipId":2,"side":1,"index":0,"x":-0.05000000000000001,"z":0.13637757009345788},{"ref":"R156","chipId":2,"side":1,"index":1,"x":-0.04040000000000001,"z":0.13637757009345788},{"ref":"R157","chipId":2,"side":1,"index":2,"x":-0.03080000000000001,"z":0.13637757009345788},{"ref":"R158","chipId":2,"side":1,"index":3,"x":-0.02120000000000001,"z":0.13637757009345788},{"ref":"R159","chipId":2,"side":1,"index":4,"x":-0.011600000000000013,"z":0.13637757009345788},{"ref":"R160","chipId":3,"side":-1,"index":-4,"x":0.011600000000000013,"z":0.01897757009345788},{"ref":"R161","chipId":3,"side":-1,"index":-3,"x":0.02120000000000001,"z":0.01897757009345788},{"ref":"R162","chipId":3,"side":-1,"index":-2,"x":0.03080000000000001,"z":0.01897757009345788},{"ref":"R163","chipId":3,"side":-1,"index":-1,"x":0.04040000000000001,"z":0.01897757009345788},{"ref":"R164","chipId":3,"side":-1,"index":0,"x":0.05000000000000001,"z":0.01897757009345788},{"ref":"R165","chipId":3,"side":-1,"index":1,"x":0.05960000000000001,"z":0.01897757009345788},{"ref":"R166","chipId":3,"side":-1,"index":2,"x":0.06920000000000001,"z":0.01897757009345788},{"ref":"R167","chipId":3,"side":-1,"index":3,"x":0.07880000000000001,"z":0.01897757009345788},{"ref":"R168","chipId":3,"side":-1,"index":4,"x":0.0884,"z":0.01897757009345788},{"ref":"R169","chipId":3,"side":1,"index":-4,"x":0.011600000000000013,"z":0.13637757009345788},{"ref":"R170","chipId":3,"side":1,"index":-3,"x":0.02120000000000001,"z":0.13637757009345788},{"ref":"R171","chipId":3,"side":1,"index":-2,"x":0.03080000000000001,"z":0.13637757009345788},{"ref":"R172","chipId":3,"side":1,"index":-1,"x":0.04040000000000001,"z":0.13637757009345788},{"ref":"R173","chipId":3,"side":1,"index":0,"x":0.05000000000000001,"z":0.13637757009345788},{"ref":"R174","chipId":3,"side":1,"index":1,"x":0.05960000000000001,"z":0.13637757009345788},{"ref":"R175","chipId":3,"side":1,"index":2,"x":0.06920000000000001,"z":0.13637757009345788},{"ref":"R176","chipId":3,"side":1,"index":3,"x":0.07880000000000001,"z":0.13637757009345788},{"ref":"R177","chipId":3,"side":1,"index":4,"x":0.0884,"z":0.13637757009345788},{"ref":"R178","chipId":4,"side":-1,"index":-4,"x":0.11160000000000006,"z":0.01897757009345788},{"ref":"R179","chipId":4,"side":-1,"index":-3,"x":0.12120000000000006,"z":0.01897757009345788},{"ref":"R180","chipId":4,"side":-1,"index":-2,"x":0.13080000000000006,"z":0.01897757009345788},{"ref":"R181","chipId":4,"side":-1,"index":-1,"x":0.14040000000000005,"z":0.01897757009345788},{"ref":"R182","chipId":4,"side":-1,"index":0,"x":0.15000000000000005,"z":0.01897757009345788},{"ref":"R183","chipId":4,"side":-1,"index":1,"x":0.15960000000000005,"z":0.01897757009345788},{"ref":"R184","chipId":4,"side":-1,"index":2,"x":0.16920000000000004,"z":0.01897757009345788},{"ref":"R185","chipId":4,"side":-1,"index":3,"x":0.17880000000000004,"z":0.01897757009345788},{"ref":"R186","chipId":4,"side":-1,"index":4,"x":0.18840000000000004,"z":0.01897757009345788},{"ref":"R187","chipId":4,"side":1,"index":-4,"x":0.11160000000000006,"z":0.13637757009345788},{"ref":"R188","chipId":4,"side":1,"index":-3,"x":0.12120000000000006,"z":0.13637757009345788},{"ref":"R189","chipId":4,"side":1,"index":-2,"x":0.13080000000000006,"z":0.13637757009345788},{"ref":"R190","chipId":4,"side":1,"index":-1,"x":0.14040000000000005,"z":0.13637757009345788},{"ref":"R191","chipId":4,"side":1,"index":0,"x":0.15000000000000005,"z":0.13637757009345788},{"ref":"R192","chipId":4,"side":1,"index":1,"x":0.15960000000000005,"z":0.13637757009345788},{"ref":"R193","chipId":4,"side":1,"index":2,"x":0.16920000000000004,"z":0.13637757009345788},{"ref":"R194","chipId":4,"side":1,"index":3,"x":0.17880000000000004,"z":0.13637757009345788},{"ref":"R195","chipId":4,"side":1,"index":4,"x":0.18840000000000004,"z":0.13637757009345788},{"ref":"R196","chipId":5,"side":-1,"index":-4,"x":-0.18840000000000004,"z":0.3026224299065421},{"ref":"R197","chipId":5,"side":-1,"index":-3,"x":-0.17880000000000004,"z":0.3026224299065421},{"ref":"R198","chipId":5,"side":-1,"index":-2,"x":-0.16920000000000004,"z":0.3026224299065421},{"ref":"R199","chipId":5,"side":-1,"index":-1,"x":-0.15960000000000005,"z":0.3026224299065421},{"ref":"R200","chipId":5,"side":-1,"index":0,"x":-0.15000000000000005,"z":0.3026224299065421},{"ref":"R201","chipId":5,"side":-1,"index":1,"x":-0.14040000000000005,"z":0.3026224299065421},{"ref":"R202","chipId":5,"side":-1,"index":2,"x":-0.13080000000000006,"z":0.3026224299065421},{"ref":"R203","chipId":5,"side":-1,"index":3,"x":-0.12120000000000006,"z":0.3026224299065421},{"ref":"R204","chipId":5,"side":-1,"index":4,"x":-0.11160000000000006,"z":0.3026224299065421},{"ref":"R205","chipId":5,"side":1,"index":-4,"x":-0.18840000000000004,"z":0.42002242990654204},{"ref":"R206","chipId":5,"side":1,"index":-3,"x":-0.17880000000000004,"z":0.42002242990654204},{"ref":"R207","chipId":5,"side":1,"index":-2,"x":-0.16920000000000004,"z":0.42002242990654204},{"ref":"R208","chipId":5,"side":1,"index":-1,"x":-0.15960000000000005,"z":0.42002242990654204},{"ref":"R209","chipId":5,"side":1,"index":0,"x":-0.15000000000000005,"z":0.42002242990654204},{"ref":"R210","chipId":5,"side":1,"index":1,"x":-0.14040000000000005,"z":0.42002242990654204},{"ref":"R211","chipId":5,"side":1,"index":2,"x":-0.13080000000000006,"z":0.42002242990654204},{"ref":"R212","chipId":5,"side":1,"index":3,"x":-0.12120000000000006,"z":0.42002242990654204},{"ref":"R213","chipId":5,"side":1,"index":4,"x":-0.11160000000000006,"z":0.42002242990654204},{"ref":"R214","chipId":6,"side":-1,"index":-4,"x":-0.0884,"z":0.3026224299065421},{"ref":"R215","chipId":6,"side":-1,"index":-3,"x":-0.07880000000000001,"z":0.3026224299065421},{"ref":"R216","chipId":6,"side":-1,"index":-2,"x":-0.06920000000000001,"z":0.3026224299065421},{"ref":"R217","chipId":6,"side":-1,"index":-1,"x":-0.05960000000000001,"z":0.3026224299065421},{"ref":"R218","chipId":6,"side":-1,"index":0,"x":-0.05000000000000001,"z":0.3026224299065421},{"ref":"R219","chipId":6,"side":-1,"index":1,"x":-0.04040000000000001,"z":0.3026224299065421},{"ref":"R220","chipId":6,"side":-1,"index":2,"x":-0.03080000000000001,"z":0.3026224299065421},{"ref":"R221","chipId":6,"side":-1,"index":3,"x":-0.02120000000000001,"z":0.3026224299065421},{"ref":"R222","chipId":6,"side":-1,"index":4,"x":-0.011600000000000013,"z":0.3026224299065421},{"ref":"R223","chipId":6,"side":1,"index":-4,"x":-0.0884,"z":0.42002242990654204},{"ref":"R224","chipId":6,"side":1,"index":-3,"x":-0.07880000000000001,"z":0.42002242990654204},{"ref":"R225","chipId":6,"side":1,"index":-2,"x":-0.06920000000000001,"z":0.42002242990654204},{"ref":"R226","chipId":6,"side":1,"index":-1,"x":-0.05960000000000001,"z":0.42002242990654204},{"ref":"R227","chipId":6,"side":1,"index":0,"x":-0.05000000000000001,"z":0.42002242990654204},{"ref":"R228","chipId":6,"side":1,"index":1,"x":-0.04040000000000001,"z":0.42002242990654204},{"ref":"R229","chipId":6,"side":1,"index":2,"x":-0.03080000000000001,"z":0.42002242990654204},{"ref":"R230","chipId":6,"side":1,"index":3,"x":-0.02120000000000001,"z":0.42002242990654204},{"ref":"R231","chipId":6,"side":1,"index":4,"x":-0.011600000000000013,"z":0.42002242990654204},{"ref":"R232","chipId":7,"side":-1,"index":-4,"x":0.011600000000000013,"z":0.3026224299065421},{"ref":"R233","chipId":7,"side":-1,"index":-3,"x":0.02120000000000001,"z":0.3026224299065421},{"ref":"R234","chipId":7,"side":-1,"index":-2,"x":0.03080000000000001,"z":0.3026224299065421},{"ref":"R235","chipId":7,"side":-1,"index":-1,"x":0.04040000000000001,"z":0.3026224299065421},{"ref":"R236","chipId":7,"side":-1,"index":0,"x":0.05000000000000001,"z":0.3026224299065421},{"ref":"R237","chipId":7,"side":-1,"index":1,"x":0.05960000000000001,"z":0.3026224299065421},{"ref":"R238","chipId":7,"side":-1,"index":2,"x":0.06920000000000001,"z":0.3026224299065421},{"ref":"R239","chipId":7,"side":-1,"index":3,"x":0.07880000000000001,"z":0.3026224299065421},{"ref":"R240","chipId":7,"side":-1,"index":4,"x":0.0884,"z":0.3026224299065421},{"ref":"R241","chipId":7,"side":1,"index":-4,"x":0.011600000000000013,"z":0.42002242990654204},{"ref":"R242","chipId":7,"side":1,"index":-3,"x":0.02120000000000001,"z":0.42002242990654204},{"ref":"R243","chipId":7,"side":1,"index":-2,"x":0.03080000000000001,"z":0.42002242990654204},{"ref":"R244","chipId":7,"side":1,"index":-1,"x":0.04040000000000001,"z":0.42002242990654204},{"ref":"R245","chipId":7,"side":1,"index":0,"x":0.05000000000000001,"z":0.42002242990654204},{"ref":"R246","chipId":7,"side":1,"index":1,"x":0.05960000000000001,"z":0.42002242990654204},{"ref":"R247","chipId":7,"side":1,"index":2,"x":0.06920000000000001,"z":0.42002242990654204},{"ref":"R248","chipId":7,"side":1,"index":3,"x":0.07880000000000001,"z":0.42002242990654204},{"ref":"R249","chipId":7,"side":1,"index":4,"x":0.0884,"z":0.42002242990654204},{"ref":"R250","chipId":8,"side":-1,"index":-4,"x":0.11160000000000006,"z":0.3026224299065421},{"ref":"R251","chipId":8,"side":-1,"index":-3,"x":0.12120000000000006,"z":0.3026224299065421},{"ref":"R252","chipId":8,"side":-1,"index":-2,"x":0.13080000000000006,"z":0.3026224299065421},{"ref":"R253","chipId":8,"side":-1,"index":-1,"x":0.14040000000000005,"z":0.3026224299065421},{"ref":"R254","chipId":8,"side":-1,"index":0,"x":0.15000000000000005,"z":0.3026224299065421},{"ref":"R255","chipId":8,"side":-1,"index":1,"x":0.15960000000000005,"z":0.3026224299065421},{"ref":"R256","chipId":8,"side":-1,"index":2,"x":0.16920000000000004,"z":0.3026224299065421},{"ref":"R257","chipId":8,"side":-1,"index":3,"x":0.17880000000000004,"z":0.3026224299065421},{"ref":"R258","chipId":8,"side":-1,"index":4,"x":0.18840000000000004,"z":0.3026224299065421},{"ref":"R259","chipId":8,"side":1,"index":-4,"x":0.11160000000000006,"z":0.42002242990654204},{"ref":"R260","chipId":8,"side":1,"index":-3,"x":0.12120000000000006,"z":0.42002242990654204},{"ref":"R261","chipId":8,"side":1,"index":-2,"x":0.13080000000000006,"z":0.42002242990654204},{"ref":"R262","chipId":8,"side":1,"index":-1,"x":0.14040000000000005,"z":0.42002242990654204},{"ref":"R263","chipId":8,"side":1,"index":0,"x":0.15000000000000005,"z":0.42002242990654204},{"ref":"R264","chipId":8,"side":1,"index":1,"x":0.15960000000000005,"z":0.42002242990654204},{"ref":"R265","chipId":8,"side":1,"index":2,"x":0.16920000000000004,"z":0.42002242990654204},{"ref":"R266","chipId":8,"side":1,"index":3,"x":0.17880000000000004,"z":0.42002242990654204},{"ref":"R267","chipId":8,"side":1,"index":4,"x":0.18840000000000004,"z":0.42002242990654204}],"braces":[0.197,0.242],"headerOffset":0.094,"sinks":[{"x":-0.15000000000000005,"z":0.566},{"x":-0.05000000000000001,"z":0.566},{"x":0.05000000000000001,"z":0.566},{"x":0.15000000000000005,"z":0.566}]},"cpu":{"cpus":[{"id":1,"x":-0.1035,"z":0.18},{"id":2,"x":0.1035,"z":0.18}],"memory":[{"id":1,"cpu":1,"side":-1,"x":-0.1605,"z":0.181},{"id":2,"cpu":1,"side":-1,"x":-0.16849999999999998,"z":0.181},{"id":3,"cpu":1,"side":-1,"x":-0.1765,"z":0.181},{"id":4,"cpu":1,"side":-1,"x":-0.1845,"z":0.181},{"id":5,"cpu":1,"side":-1,"x":-0.1925,"z":0.181},{"id":6,"cpu":1,"side":-1,"x":-0.2005,"z":0.181},{"id":7,"cpu":1,"side":1,"x":-0.04649999999999999,"z":0.181},{"id":8,"cpu":1,"side":1,"x":-0.03849999999999999,"z":0.181},{"id":9,"cpu":1,"side":1,"x":-0.030499999999999985,"z":0.181},{"id":10,"cpu":1,"side":1,"x":-0.022499999999999992,"z":0.181},{"id":11,"cpu":1,"side":1,"x":-0.014499999999999999,"z":0.181},{"id":12,"cpu":1,"side":1,"x":-0.006499999999999992,"z":0.181},{"id":13,"cpu":2,"side":-1,"x":0.04649999999999999,"z":0.181},{"id":14,"cpu":2,"side":-1,"x":0.03849999999999999,"z":0.181},{"id":15,"cpu":2,"side":-1,"x":0.030499999999999985,"z":0.181},{"id":16,"cpu":2,"side":-1,"x":0.022499999999999992,"z":0.181},{"id":17,"cpu":2,"side":-1,"x":0.014499999999999999,"z":0.181},{"id":18,"cpu":2,"side":-1,"x":0.006499999999999992,"z":0.181},{"id":19,"cpu":2,"side":1,"x":0.1605,"z":0.181},{"id":20,"cpu":2,"side":1,"x":0.16849999999999998,"z":0.181},{"id":21,"cpu":2,"side":1,"x":0.1765,"z":0.181},{"id":22,"cpu":2,"side":1,"x":0.1845,"z":0.181},{"id":23,"cpu":2,"side":1,"x":0.1925,"z":0.181},{"id":24,"cpu":2,"side":1,"x":0.2005,"z":0.181}],"fans":[{"id":1,"x":-0.17250000000000001,"z":0.363},{"id":2,"x":-0.10350000000000001,"z":0.363},{"id":3,"x":-0.0345,"z":0.363},{"id":4,"x":0.0345,"z":0.363},{"id":5,"x":0.10350000000000001,"z":0.363},{"id":6,"x":0.17250000000000001,"z":0.363}],"drives":[{"id":1,"x":-0.078,"z":0.547},{"id":2,"x":-0.017,"z":0.547},{"id":3,"x":0.044,"z":0.547},{"id":4,"x":0.105,"z":0.547}]},"fabric":{"modules":[{"id":"N01","y":0.19199999999999995,"z":-0.316},{"id":"N02","y":0.1439999999999999,"z":-0.316},{"id":"N03","y":0.09600000000000009,"z":-0.316},{"id":"N04","y":0.04800000000000004,"z":-0.316},{"id":"N05","y":-0.04800000000000004,"z":-0.316},{"id":"N06","y":-0.09600000000000009,"z":-0.316},{"id":"N07","y":-0.14400000000000002,"z":-0.316},{"id":"N08","y":-0.19199999999999995,"z":-0.316}],"contacts":[{"id":"C01","y":0.43199999999999994},{"id":"C02","y":0.3840000000000001},{"id":"C03","y":0.3360000000000001},{"id":"C04","y":0.28800000000000003},{"id":"IO01","y":0.24},{"id":"N01","y":0.19199999999999995},{"id":"N02","y":0.1439999999999999},{"id":"N03","y":0.09600000000000009},{"id":"N04","y":0.04800000000000004},{"id":"N05","y":-0.04800000000000004},{"id":"N06","y":-0.09600000000000009},{"id":"N07","y":-0.14400000000000002},{"id":"N08","y":-0.19199999999999995},{"id":"C05","y":-0.24},{"id":"C06","y":-0.28800000000000003},{"id":"C07","y":-0.33599999999999997},{"id":"C08","y":-0.384},{"id":"IO02","y":-0.43199999999999994}],"width":0.302,"depth":1,"z":-0.32,"top":-0.023}}}
 const fabricMap=(function createFabric(configurations){
   const byId=id=>configurations.find(c=>c.id===id)
   const modes={
@@ -438,41 +367,50 @@ function coolant(g,path,r,side){
   const curve=new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...p)))
   pipeSegment(g,side,new THREE.TubeGeometry(curve,32,r,8,false))
 }
+function servicePorts(g,x){
+  const mg=piece(g,'service')
+  slab(mg,'edge',x,0,.655,.022,.029,.01)
+  slab(mg,'black',x,0,.661,.018,.022,.003)
+  for(let i=-3;i<=3;i++)slab(mg,brass,x+i*.002,-.008,.663,.0008,.006,.001)
+  for(const s of bilateral){
+    pin(mg,'pale',x+.019,s*.011,.656,.005,.011,'z')
+    pin(mg,'black',x+.019,s*.011,.662,.003,.003,'z')
+  }
+}
 function fascia(g,slot){
   g.userData.part='face'
   const n=slot.kind==='NPU'
-  slab(g,'dark',0,0,.638,geometry.bladeWidth,geometry.bladeHeight,.022)
-  slab(g,'iron',0,0,.65,.456,.083,.004)
+  slab(g,'dark',0,0,.638,geometry.bladeWidth,.09,.022)
+  slab(g,'iron',0,0,.65,.47,.083,.004)
   for(const s of bilateral){
-    slab(g,'black',s*.21,0,.654,.032,.079,.005)
-    grip(g,s*.21,0,.655,1,n?'red':'edge')
-    slab(g,n?'red':'steel',s*.21,-.029,.663,.024,.012,.017)
-    bolt(g,s*.18,.031,.653);bolt(g,s*.18,-.031,.653)
+    slab(g,'black',s*.221,0,.654,.032,.079,.005)
+    grip(g,s*.221,0,.655,1,n?'red':'edge')
+    slab(g,n?'red':'steel',s*.221,-.029,.663,.024,.012,.017)
+    slab(g,'steel',s*.251,0,.65,.022,.074,.006)
+    bolt(g,s*.251,0,.654)
   }
+  servicePorts(g,.158)
   if(n){
-    grille(g,.017,0,.6523,.249,.062)
-    for(let i=0;i<3;i++){
-      slab(g,'iron',-.05+i*.066,0,.654,.006,.066,.004)
-      slab(g,'steel',-.05+i*.066,0,.656,.001,.062,.001)
-    }
-    slab(g,'red',-.147,-.031,.653,.059,.003,.002)
+    grille(g,.005,0,.6523,.264,.063,'front',.005)
+    for(let i=0;i<5;i++)slab(g,'steel',-.083+i*.044,0,.654,.002,.063,.003)
+    slab(g,'red',-.167,-.03,.653,.059,.003,.002)
   }else{
     for(const {id,x} of boards.cpu.drives){
       const bay=piece(g,'bay',serial(id))
-      slab(bay,'black',x,0,.654,.057,.056,.005)
-      grille(bay,x,.006,.657,.048,.032,'front',.005)
-      slab(bay,'steel',x,-.016,.658,.047,.006,.005)
-      slab(g,'led',x+.016,-.016,.661,.009,.003,.001)
+      slab(bay,'black',x,0,.654,.058,.068,.005)
+      grille(bay,x,.008,.657,.049,.033,'front',.005)
+      slab(bay,'edge',x,-.017,.658,.05,.009,.005)
+      slab(bay,'rail',x-.022,.002,.659,.005,.053,.005)
+      slab(g,'led',x+.016,-.017,.661,.009,.004,.001)
+    }
+    for(const s of bilateral)for(const v of bilateral){
+      const riser=piece(g,'riser',(s<0?'A':'B')+(v>0?'1':'2'))
+      slab(riser,'steel',s*.127+.013,v*.018,.654,.009,.028,.004)
+      slab(riser,'black',s*.127+.013,v*.018,.657,.006,.021,.003)
     }
   }
-  placard(g,slot.id,.064,.052,-.148,.003,.6534,'front',(ctx,W,H)=>{
-    ctx.textAlign='center';ctx.textBaseline='middle'
-    ctx.font='bold 202px monospace';ctx.fillStyle='#e6eaec'
-    ctx.fillText(slot.id,W/2,H*.31)
-    ctx.font='bold 116px monospace';ctx.fillStyle=n?'#ff7977':'#c6cdd2'
-    ctx.fillText(slot.kind,W/2,H*.78)
-  })
-  for(let k=0;k<3;k++)pin(g,'led',.158,.019-.019*k,.654,.0032,.003,'z')
+  stamp(g,slot.id+' '+slot.kind,-.166,.005,.6534,.064,.026)
+  for(let k=0;k<3;k++)pin(g,'led',.194,.019-.019*k,.654,.0032,.004,'z')
 }
 function trayBody(tray,kind){
   for(const s of bilateral){
@@ -487,12 +425,17 @@ function trayBody(tray,kind){
     bolt(g,s*.228,.014,.596,'y');bolt(g,s*.228,.014,-.092,'y')
   }
   slab(piece(tray,'tray'),'steel',0,-.041,.252,.462,.006,.746)
-  mountBoard(tray,kind)
+  if(kind==='IO')slab(piece(tray,'board','I/O'),'trayBoard',0,-.034,.25,.445,.006,.733)
+  else mountBoard(tray,kind)
   for(const x of [-.211,.211])for(const z of [-.07,.22,.58])bolt(tray,x,-.03,z,'y')
 }
+// Internal parts share one 90-unit vertical design space, converted to the
+// 46.5 mm envelope once, including connector centres and picking matrices.
 function blade(slot){
   const g=group(null,slot.id)
-  fascia(group(g,'face'),slot)
+  g.scale.y=geometry.bladeScale
+  if(slot.kind==='IO')ioBlade(g,slot)
+  else fascia(group(g,'face'),slot)
   trayBody(group(g,'tray'),slot.kind)
   const joints=group(g,'blindmate'),powerPins=group(g,'power-connector'),links=group(g,'network-connectors')
   for(const s of bilateral){
@@ -509,9 +452,852 @@ function blade(slot){
     slab(bus,'steel',x,.015,z-.002,.05,.004,.043)
   }
   if(slot.kind==='NPU')npuTray(g)
-  else cpuTray(g)
+  else if(slot.kind==='CPU')cpuTray(g)
   flushParts()
   return g
+}
+
+// 950DT layout in reference scene units. The scale is for the inspection
+// camera, not a conversion from measured package dimensions.
+function packageMap(w,h,draw){
+  const canvas=document.createElement('canvas')
+  canvas.width=w;canvas.height=h
+  draw(canvas.getContext('2d'),w,h)
+  const map=new THREE.CanvasTexture(canvas)
+  map.colorSpace=THREE.SRGBColorSpace
+  map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+  return map
+}
+
+// Print directly into the surface albedo. The marks share the part's
+// reflections, hover mask and motion, with no extra pickable planes.
+function packageMark(ctx,text,x,y,size,ink,vertical=false){
+  ctx.save()
+  ctx.translate(x,y)
+  if(vertical)ctx.rotate(-Math.PI/2)
+  ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.font='600 '+size+'px system-ui, sans-serif'
+  ctx.fillStyle=ink
+  ctx.fillText(text,0,0)
+  ctx.restore()
+}
+function dieMap(io,id){
+  const cols=io?6:12,rows=io?14:20
+  return packageMap(cols*64,rows*64,ctx=>{
+    ctx.fillStyle='#777777'
+    ctx.fillRect(0,0,cols*64,rows*64)
+    // Reticle pattern, unrelated to the number of active compute cores.
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+      const x=i*64,y=j*64
+      ctx.fillStyle='#acacac'
+      ctx.fillRect(x+3,y+3,58,58)
+      ctx.fillStyle='rgba(40,40,40,.19)'
+      ctx.fillRect(x+7,y+6,13,52)
+      for(let k=0;k<9;k++)ctx.fillRect(x+23,y+7+k*6,34,2)
+      ctx.fillStyle='rgba(255,255,255,.42)'
+      for(let k=0;k<4;k++)ctx.fillRect(x+8,y+8+k*13,10,9)
+      ctx.fillRect(x+4,y+58,56,2)
+      ctx.fillRect(x+60,y+4,2,54)
+    }
+    // Dark lettering on the unbroken reticle. Keep the gaps lighter than the type.
+    packageMark(ctx,(io?'I/O DIE ':'AI DIE ')+id,cols*32,rows*32,io?84:105,'#151515',io)
+  })
+}
+
+function packageOutline(inset){
+  const r=5-inset
+  return new THREE.Shape([[-r,r],[r,r],[r,-r],[-r+.38,-r],[-r,-r+.38]].map(([x,y])=>new THREE.Vector2(x,y)))
+}
+function makeNPUPackage(){
+  const g=new THREE.Group()
+  g.name='950dt-package'
+  g.scale.setScalar(.011)
+  g.userData.assembly='950DT 封装'
+  const [frameLayer,dice,ioDice,memories,interposer,board,balls]=packageLayers.map(layer=>{
+    layer.node=group(g,layer.name)
+    return layer.node
+  })
+  const carrier=piece(board,'substrate'),bridge=piece(interposer,'interposer')
+  const frame=packageOutline(.052)
+  const opening=[[2.37,4.68],[-2.37,4.68],[-4.344,2.695],[-4.344,-2.695],
+    [-2.37,-4.68],[2.37,-4.68],[4.344,-2.695],[4.344,2.695]]
+  frame.holes.push(new THREE.Path(opening.map(([x,y])=>new THREE.Vector2(x,y))))
+  const rimShape=new THREE.ExtrudeGeometry(frame,{depth:.616,bevelThickness:.052,bevelSize:.052,bevelSegments:3})
+  rimShape.rotateX(-Math.PI/2)
+  const {position,normal,uv}=rimShape.attributes
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i)
+    if(Math.abs(normal.getY(i))>.5)uv.setXY(i,.5+x/10,.5-z/10)
+    else uv.setXY(i,.5+(x*normal.getZ(i)-z*normal.getX(i))/15,y/10)
+  }
+  const rim=new THREE.Mesh(rimShape,brushedMetal(0x5a5a5a,.41,.43))
+  rim.position.y=.132
+  rim.userData.part='frame950'
+  frameLayer.add(rim)
+  const base=new THREE.ExtrudeGeometry(packageOutline(.021),{depth:1,bevelEnabled:false})
+  base.rotateX(-Math.PI/2)
+  solid(carrier,base,0x282828,0,-.52,0,1,.36,1)
+  solid(carrier,base,0x343434,0,-.16,0,1,.055,1)
+  const shoulder=packageOutline(.021)
+  shoulder.holes.push(new THREE.Path([[-4.68,-4.81],[4.68,-4.81],[4.68,4.81],[-4.68,4.81]].map(([x,y])=>new THREE.Vector2(x,y))))
+  const seat=new THREE.ExtrudeGeometry(shoulder,{depth:.185,bevelEnabled:false})
+  seat.rotateX(-Math.PI/2)
+  solid(carrier,seat,0x2b2b2b,0,-.105,0,1,1,1)
+  slab(bridge,0x202020,0,-.013,0,9.36,.184,9.62)
+  const tracks=packageMap(1024,1024,(ctx,w,h)=>{
+    ctx.fillStyle='#202020';ctx.fillRect(0,0,w,h)
+    ctx.strokeStyle='#443733';ctx.lineWidth=.9
+    for(const u of bilateral)for(const v of bilateral){
+      ctx.save();ctx.translate(512,512);ctx.scale(u,v)
+      for(let i=0;i<86;i++){
+        const z=6+i*5.65,x=230+i*1.2
+        ctx.beginPath();ctx.moveTo(506,z);ctx.lineTo(x+67,z)
+        ctx.lineTo(x,z*.76);ctx.lineTo(24,z*.76);ctx.stroke()
+      }
+      ctx.restore()
+    }
+  })
+  const traces=new THREE.Mesh(new THREE.PlaneGeometry(9.35,9.61),
+    new THREE.MeshStandardMaterial({map:tracks,metalness:.26,roughness:.62,envMap:scene.environment,envMapIntensity:.09}))
+  traces.rotation.x=-Math.PI/2;traces.position.y=.08;traces.userData.part='interposer';interposer.add(traces)
+  for(const s of bilateral)for(const v of bilateral)for(let i=0;i<8;i++){
+    const x=s*4.102,z=v*(.27+i*.201+Math.floor(i/4)*.161)
+    const cap=piece(interposer,'cap','@'+[s,v,i])
+    slab(cap,0x363636,x,.108,z,.083,.056,.147)
+    for(const end of bilateral)slab(cap,0x7c7c7c,x,.118,z+end*.054,.091,.076,.037)
+  }
+  // Repeated passive banks stay inside the chamfered frame opening.
+  for(const u of bilateral)for(const v of bilateral){
+    for(let k=0;k<6;k++){
+      const pad=piece(interposer,'cap','@bank'+[u,v,k])
+      const x=u*(2.54+.195*(k%3)),z=v*(2.58+.23*Math.floor(k/3))
+      slab(pad,'rail',x,.102,z,.117,.045,.16)
+      for(const end of bilateral)slab(pad,'pale',x,.11,z+.067*end,.119,.068,.033)
+    }
+    for(let k=0;k<8;k++){
+      const pad=piece(interposer,'pad','@via'+[u,v,k])
+      pin(pad,brass,u*(2.47+k*.16),.085,v*1.97,.026,.01)
+    }
+  }
+  const plane=new THREE.PlaneGeometry().rotateX(-Math.PI/2)
+  // Top-side contacts share the same centres and extents as their devices.
+  function pads(x,z,w,d){
+    const nx=Math.floor((w-.064)/.227),nz=Math.floor((d-.064)/.227)
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)
+      solid(bridge,plane,brass,x+(i-(nx-1)/2)*.227,.083,z+(j-(nz-1)/2)*.227,.094,1,.094)
+  }
+  const dieEdge=brushedMetal(0xbcbcbc,.29,.65)
+  for(const [kind,w,d,offset] of [['die',2.288,3.44,1.189],['ioDie',1.08,2.36,3.119]]){
+    const edge=beveledPlate(w-.06,.048,d-.06,.022)
+    for(const sign of bilateral){
+      const id=kind==='die'?(sign<0?'0':'1'):(sign<0?'01':'02')
+      const part=piece(kind==='die'?dice:ioDice,kind,id),x=sign*offset
+      // Polished neutral silicon. The stiffener retains its directional grain.
+      const surface=new THREE.MeshStandardMaterial({
+        color:0xffffff,map:dieMap(kind==='ioDie',id),roughness:.275,metalness:.8,
+        envMap:scene.environment,envMapIntensity:.355
+      })
+      pads(x,0,w,d)
+      slab(part,brass,x,.135,0,w,.11,d)
+      slab(part,0x232323,x,.35,0,w-.045,.32,d-.045)
+      solid(part,edge,dieEdge,x,.534,0,1,1,1)
+      solid(part,plane,surface,x,.56,0,w-.108,1,d-.108)
+      const count=Math.floor((d-.1)/.147)
+      for(const side of bilateral)for(let k=0;k<count;k++)
+        slab(part,brass,x+side*(w/2-.022),.237,(k-(count-1)/2)*.147,.015,.06,.055)
+    }
+  }
+  let id=0
+  const rows=bilateral.map(v=>group(memories,'memory-'+v))
+  for(const v of bilateral)for(const u of bilateral){
+    const memoryRow=rows[v<0?0:1]
+    const number=serial(++id)
+    const memory=piece(memoryRow,'mem',number),x=u*1.135,z=v*3.166
+    const map=packageMap(384,432,(ctx,w,h)=>{
+      ctx.fillStyle='#292929';ctx.fillRect(0,0,w,h)
+      packageMark(ctx,'HiZQ 2.0',w/2,h*.47,44,'#d0d0d0')
+      packageMark(ctx,'MEMORY '+number,w/2,h*.57,22,'#a8a8a8')
+    })
+    const memoryTop=new THREE.MeshStandardMaterial({map,roughness:.34,metalness:.54,envMap:scene.environment,envMapIntensity:.17})
+    pads(x,z,2.07,2.345)
+    slab(memory,0x272727,x,.12,z,2.07,.08,2.345)
+    // Edge bands communicate stacking and do not encode a physical die count.
+    for(let layer=0;layer<5;layer++){
+      const y=.16+layer*.072
+      slab(memory,0x686868,x,y+.007,z,2.029,.014,2.306)
+      slab(memory,0x202020,x,y+.043,z,2.04,.058,2.319)
+    }
+    slab(memory,0x484848,x,.539,z,2.038,.038,2.319)
+    solid(memory,plane,memoryTop,x,.56,z,2.003,1,2.279)
+  }
+  const solder=new THREE.MeshStandardMaterial({color:0xd2d2d2,metalness:.78,roughness:.25})
+  const ball=new THREE.SphereGeometry(.105,8,6)
+  for(let i=0;i<30;i++)for(let j=0;j<26;j++){
+    const a=Math.min(i,29-i),b=Math.min(j,25-j)
+    if(a+b<2||(a>=11&&b>=9)||(a===6&&b>3)||(b===6&&a>3))continue
+    solid(carrier,plane,brass,(i-14.5)*.322,-.102,(j-12.5)*.37,.139,1,.139)
+    solid(piece(balls,'ball','@'+[i,j]),ball,solder,(i-14.5)*.322,-.61,(j-12.5)*.37,1,1,1)
+  }
+  flushParts()
+  return g
+}
+
+// Logical floorplan, 36-Cube configuration. Positions follow Ascend Lab 3D
+// (9fe3342, appendix 5.1), not mask data. Die and core indices are zero-based.
+const siliconViews=['ai-die','ai-core']
+const siliconCache=new Map()
+let coreIndex=29,unitFocus=null
+const dieIndex=()=>Math.floor(coreIndex/18)
+function coreLayout(){
+  const rows=[
+    ['busIF','','BUS INTERFACE','',0,-2.92,9.78,.47,.28],
+    ['l1Store','','L1','512 KB',0,-1.49,3.15,.94,.49],
+    ['l0aStore','','L0A','64 KB',-.816,-.506,1.52,.84,.49],
+    ['l0bStore','','L0B','64 KB',.816,-.506,1.52,.84,.49],
+    ['cubeUnit','','CUBE','16 × 16 × 16   FP16',0,1.148,3.15,2.25,.72],
+    ['l0cStore','','L0C','256 KB',0,2.767,3.15,.76,.53]
+  ]
+  for(const [i,x] of [0,3.315,-3.315].entries())
+    rows.push(['scalarUnit',i,'SCALAR '+i,'',x,-2.32,3.15,.51,.4])
+  for(const [i,sign] of [1,-1].entries())rows.push(
+    ['vectorUnit',i,'VECTOR '+i,'SIMD  /  SIMT',3.735*sign,.157,2.31,4.235,.66],
+    ['ubStore',i,'UB'+i,'256 KB',2.105*sign,.593,.735,5.11,.51],
+    ['registers',i,'REG '+i,'',3.735*sign,2.767,2.31,.76,.48])
+  return rows
+}
+function dieLayout(die){
+  const rows=[],side=die?-1:1
+  let next=18*die
+  for(let row=0;row<5;row++)for(let col=0;col<4;col++){
+    const site=row*4+(die?3-col:col)
+    const processor=site===3||site===16
+    const id=processor?'@'+site:serial(next++)
+    rows.push([processor?'linx':'coreSite',id,processor?'CPU':id,'',(col-1.5)*2.12,(row-2)*1.24,2.01,1.13,.51])
+  }
+  for(const s of bilateral)rows.push(
+    ['l2Store','@'+s,'L2 CACHE','',0,3.445*s,8.365,.59,.39],
+    ['memIF','@'+s,'MEMORY I/F','',0,4.045*s,8.365,.425,.29],
+    ['dvpp','@'+s,'DVPP','',-4.68*side,3.03*s,.78,2.455,.345],
+    ['d2d','@'+s,'D2D','',4.68*side,3.03*s,.78,2.455,.345])
+  rows.push(['d2d','@0','D2D','',-4.68*side,0,.78,3.37,.345],
+    ['stars','','STARS','',4.68*side,0,.78,3.37,.345])
+  return rows
+}
+
+// Plate and bank tones. Only contacts use brass. The die overview repeats
+// the relative lightness of the matrix and vector units at the next level.
+const graphite={
+  l1Store:['#454545','#9c9c9c'],
+  l0aStore:['#373737','#828282'],
+  l0bStore:['#373737','#828282'],
+  l0cStore:['#373737','#828282'],
+  ubStore:['#2b2b2b','#6c6c6c'],
+  scalarUnit:['#323232','#757575'],
+  registers:['#323232','#757575'],
+  coreSite:['#383838','#c1c1c1'],
+  cubeUnit:['#d1d1d1','#e7e7e7'],
+  vectorUnit:['#585858','#afafaf']
+}
+const peripheralTone=['#2e2e2e','#676767']
+
+// One mipmapped surface for each assembly. Adjacent blocks share the same
+// texel density, but remain separate solids for picking, lighting and zoom.
+function siliconSurface(rows,w,d){
+  const px=192
+  return packageMap(Math.round(w*px),Math.round(d*px),(c,width,height)=>{
+    c.translate(width/2,height/2);c.scale(width/w,height/d)
+    c.fillStyle='#2a2a2a';c.fillRect(-w/2,-d/2,w,d)
+    for(const [kind,,title,sub,x,z,b,l] of rows){
+      c.save();c.translate(x,z)
+      const rotate=l>b*2&&kind!=='vectorUnit'
+      if(rotate)c.rotate(-Math.PI/2)
+      const a=rotate?l:b,h=rotate?b:l
+      const vec=kind==='vectorUnit',cube=kind==='cubeUnit',site=kind==='coreSite'
+      const [plate,ink]=graphite[kind]??peripheralTone
+      c.fillStyle=plate
+      c.fillRect(-a/2-.008,-h/2-.008,a+.016,h+.016)
+      // Register banks, memory banks and execution lanes have distinct pitches.
+      function banks(x,y,b,l,n,m,color){
+        const dx=b/n,dy=l/m
+        for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+          const ox=x+i*dx,oy=y+j*dy
+          c.fillStyle=color;c.globalAlpha=cube?.93:.78
+          c.fillRect(ox+.012,oy+.011,dx-.024,dy-.022)
+          c.fillStyle='#171717';c.globalAlpha=cube?.34:vec?.28:.35
+          const count=vec?6:8
+          for(let k=1;k<count;k++)c.fillRect(ox+dx*k/count,oy+.018,.009,dy-.036)
+          if(!vec)for(let k=1;k<6;k++)c.fillRect(ox+.015,oy+dy*k/6,dx-.03,.008)
+          c.fillStyle='#ffffff';c.globalAlpha=cube?.32:.18
+          c.fillRect(ox+.017,oy+.014,dx-.034,.01)
+          // Vary the internal routing and break up the flat grid at high zoom.
+          for(let k=0;k<count;k++){
+            const tx=ox+.016+k*(dx-.032)/count
+            const ty=oy+.023+((k*3+i+j)%5)*(dy-.046)/5
+            c.fillRect(tx,ty,(dx-.032)/count*.68,.008)
+            if(!vec)c.fillRect(tx,ty,.006,(dy-.03)*.14)
+          }
+          c.globalAlpha=1
+        }
+      }
+      if(vec||cube){
+        const bankH=(h-(vec?.74:.8))/2
+        for(const y of [-h/2+.04,h/2-.04-bankH]){
+          if(cube){
+            c.fillStyle='#7b7b7b'
+            c.fillRect(-a/2+.04,y,a-.08,bankH)
+          }
+          banks(-a/2+.04,y,a-.08,bankH,vec?2:8,vec?16:2,ink)
+        }
+      }else if(site){
+        banks(-a/2+.035,-h/2+.04,.685,h-.08,3,5,ink)
+        banks(a/2-.72,-h/2+.04,.685,h-.08,2,10,'#868686')
+      }else{
+        const bankW=Math.max(.13,(a-Math.max(.94,title.length*.195+.2))/2-.05)
+        for(const u of [-a/2+.035,a/2-.035-bankW])
+          banks(u,-h/2+.035,bankW,h-.07,Math.max(1,Math.round(bankW/.28)),Math.max(1,Math.round(h/.26)),ink)
+      }
+      c.textAlign='center';c.textBaseline='middle'
+      c.fillStyle=cube?'#202020':'#f6f6f6'
+      const size=cube?.335:vec?.274:site?.309:Math.min(h*.43,.273)
+      c.font='500 '+size+'px system-ui, sans-serif'
+      c.fillText(title,0,sub?-.078:0,a-.1)
+      if(sub){
+        c.fillStyle=cube?'#1e1e1e':'#dedede'
+        c.font='500 .15px system-ui, sans-serif'
+        c.fillText(sub,0,.167)
+      }
+      c.restore()
+    }
+  })
+}
+function siliconAssembly(id){
+  const core=id==='ai-core',die=dieIndex()
+  const name=core?'AI Core':'AI Die '+die
+  if(siliconCache.has(name))return siliconCache.get(name)
+  const root=group(null,name)
+  root.scale.setScalar(.011)
+  root.userData.assembly=name
+  const w=10.36,d=core?6.9:8.92,rows=core?coreLayout():dieLayout(die)
+  const board=piece(root,'siliconBase')
+  slab(board,0x222222,0,-.33,0,w-.04,.14,d-.04)
+  slab(board,0x6e6e6e,0,-.247,0,w-.02,.026,d-.02)
+  slab(board,0x323232,0,-.117,0,w,.234,d)
+  for(const s of bilateral){
+    for(let i=0;i<144;i++)slab(board,brass,(i-71.5)*.071,.012,s*(d/2-.135),.021,.024,.12)
+    for(let i=0;i<88;i++)slab(board,brass,s*(w/2-.135),.012,(i-43.5)*(d-.5)/88,.12,.024,.023)
+  }
+  const map=siliconSurface(rows,w,d)
+  const face=new THREE.MeshStandardMaterial({map,color:0xbcbcbc,metalness:.35,roughness:.55,envMapIntensity:.1})
+  const metals=core?{
+    cubeUnit:brushedMetal(0xcdcdcd,.47,.79),
+    vectorUnit:brushedMetal(0xb5b5b5,.5,.74)
+  }:{}
+  for(const mat of Object.values(metals))mat.map=map
+  const top=new THREE.PlaneGeometry().rotateX(-Math.PI/2)
+  const patches=[]
+  for(const [kind,id,,,x,z,b,l,y] of rows){
+    const part=piece(root,kind,String(id))
+    slab(part,0x363636,x,.032,z,b+.027,.064,l+.027)
+    slab(part,0x292929,x,(y+.064)/2-.03,z,b,y-.124,l)
+    slab(part,0x6e6e6e,x,y-.05,z,b,.02,l)
+    slab(part,0x3a3a3a,x,y-.022,z,b,.036,l)
+    for(const side of bilateral)for(let i=.08;i<b-.05;i+=.143)
+      slab(part,brass,x-b/2+i,.105,z+side*l/2,.045,.08,.018)
+    const u=.5+(x-b/2)/w,v=.5-(z+l/2)/d
+    if(metals[kind]){
+      // Keep the shared metal lighting and hover shaders intact. Only these
+      // three top faces need individual UVs for the brushed finish.
+      const plane=top.clone(),uv=plane.attributes.uv
+      for(let i=0;i<uv.count;i++)uv.setXY(i,u+uv.getX(i)*b/w,v+uv.getY(i)*l/d)
+      solid(part,plane,metals[kind],x,y,z,b,1,l)
+    }else{
+      solid(part,top,face,x,y,z,b,1,l)
+      patches.push(u,v,b/w,l/d)
+    }
+  }
+  top.setAttribute('patchUV',new THREE.InstancedBufferAttribute(new Float32Array(patches),4))
+  face.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute vec4 patchUV;\n'+shader.vertexShader.replace('#include <uv_vertex>',
+      '#include <uv_vertex>\nvMapUv = patchUV.xy + uv * patchUV.zw;')
+  }
+  flushParts()
+  siliconCache.set(name,root)
+  return root
+}
+
+function siliconNav(id){
+  const core=id==='ai-core'
+  const bar=$('silicon-nav')
+  bar.hidden=!siliconViews.includes(id)
+  unitFocus=null
+  $('unit-back').hidden=true
+  if(bar.hidden)return
+  const die=$('die-picker'),picker=$('core-picker')
+  die.value=String(dieIndex())
+  picker.hidden=!core
+  if(core){
+    picker.replaceChildren()
+    for(let i=dieIndex()*18;i<(dieIndex()+1)*18;i++)
+      picker.add(new Option('AI Core '+serial(i),i,false,i===coreIndex))
+  }
+  die.onchange=()=>{
+    coreIndex=Number(die.value)*18+coreIndex%18
+    selectView(id,true)
+    die.focus({preventScroll:true})
+  }
+  picker.onchange=()=>{
+    clearHover()
+    coreIndex=Number(picker.value)
+  }
+}
+// A single long-lens three-quarter view, close to the package orientation.
+// Fit in camera space so the same angle also works for the narrow UB banks.
+const siliconDirection=new THREE.Vector3(.94,1.15,1).normalize()
+function siliconAim(immediate){
+  const root=detailRoot.children[0]
+  const box=unitFocus?unitFocus.box.clone().applyMatrix4(root.matrixWorld):visibleBounds(root)
+  box.getCenter(orbitCenter)
+  const width=stage.clientWidth,height=stage.clientHeight
+  const usableW=width-(width>=1150?544:40)
+  const usableH=Math.max(height*.42,height-(width<=850?352:276))
+  const right=new THREE.Vector3().crossVectors(camera.up,siliconDirection).normalize()
+  const up=new THREE.Vector3().crossVectors(siliconDirection,right)
+  const half=box.getSize(new THREE.Vector3()).multiplyScalar(.5)
+  const focalPixels=height/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))
+  // Every corner must fit, including the ones nearer the lens.
+  let radius=0
+  for(const x of bilateral)for(const y of bilateral)for(const z of bilateral){
+    const v=new THREE.Vector3(x,y,z).multiply(half)
+    const extent=Math.max(Math.abs(v.dot(right))/usableW,Math.abs(v.dot(up))/usableH)
+    radius=Math.max(radius,v.dot(siliconDirection)+2*focalPixels*extent)
+  }
+  if(unitFocus)radius*=1.14
+  const eye=orbitCenter.clone().addScaledVector(siliconDirection,radius/cameraDistanceScale)
+  moveCamera(eye.toArray(),orbitCenter.toArray(),immediate)
+}
+function focusUnit(kind,id){
+  clearHover()
+  panPixels.set(0,0);applyPan()
+  const row=coreLayout().find(([k,i])=>kind===k&&String(i)===id)
+  if(!row||unitFocus?.key===kind+id){
+    unitFocus=null
+  }else{
+    const [,,,,x,z,w,d,y]=row
+    const box=new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x,y/2,z),new THREE.Vector3(w,y,d))
+    unitFocus={key:kind+id,box}
+  }
+  $('unit-back').hidden=!unitFocus
+  siliconAim(false)
+}
+$('unit-back').onclick=()=>focusUnit()
+
+// The four views use independent model scales. Match the child's footprint to
+// the actual picked instance while both cameras are still in motion.
+const zoomPath=['npu','npu-package','ai-die','ai-core']
+let selectedNpu=1
+const parentViews=new Map()
+const zoomCamera=new THREE.PerspectiveCamera(camera.fov)
+let spareShadow,blendPass
+
+function zoomPose(){
+  return {eye:new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)),
+    target:controls.target.clone(),pan:panPixels.clone()}
+}
+function restorePose(pose){
+  orbitCenter.copy(pose.target)
+  controls.target.copy(pose.target)
+  camera.position.setFromSpherical(pose.eye).add(pose.target)
+  panPixels.copy(pose.pan);applyPan()
+  controls.update()
+}
+function zoomAnchor(parent){
+  const tag={coldplate:'plate:'+serial(selectedNpu),npu:'npu:'+serial(selectedNpu),'npu-package':'die:'+dieIndex(),'ai-die':'coreSite:'+serial(coreIndex)}[parent.id]
+  const face={coldplate:'plate-faces',npu:'chip-lids'}[parent.id]
+  let anchor
+  parent.root.traverseVisible(m=>{
+    if(anchor||!m.isInstancedMesh)return
+    if(face?m.name!==face:m.geometry.type!=='PlaneGeometry')return
+    const i=m.userData.parts?.indexOf(tag)
+    if(!(i>=0))return
+    const matrix=new THREE.Matrix4()
+    m.getMatrixAt(i,matrix)
+    matrix.premultiply(m.matrixWorld)
+    const box=new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position).applyMatrix4(matrix)
+    anchor={center:box.getCenter(new THREE.Vector3()),size:box.getSize(new THREE.Vector3())}
+  })
+  return anchor
+}
+function zoomEndpoint(id){
+  return {id,root:detailRoot.children[0],gridY:grid.position.y,shadowSize:shadowFloor.scale.x,
+    shadow:key.shadow,pose:zoomPose()}
+}
+function leaveZoomPath(){
+  parentViews.clear()
+  spareShadow?.dispose()
+  spareShadow=null
+  if(blendPass){
+    const frame=blendPass.material.uniforms.frame
+    frame.value?.dispose()
+    frame.value=null
+  }
+}
+function beginZoom(id,immediate){
+  // The cold plate covers the same chip site as the exposed module.
+  const a=selectedView==='coldplate'&&id==='npu-package'?0:zoomPath.indexOf(selectedView),b=zoomPath.indexOf(id)
+  if(a>=0&&b<0)leaveZoomPath()
+  if(immediate||reducedMotion||exploded||unfold||a<0||b<0||a===b)return
+  const previous=transition?.zoom
+  // A second click in the same direction changes the destination without
+  // dropping the zoom already on screen. Going back reverses it immediately.
+  if(previous&&previous.forward===(b>a)){
+    previous.nextView=id
+    return {queued:true}
+  }
+  const source=zoomEndpoint(selectedView)
+  source.needsShadow=renderer.shadowMap.needsUpdate
+  // Keep both static shadow maps during the handoff, without rendering the
+  // shadow pass on each animation frame.
+  key.shadow=spareShadow??source.shadow.clone()
+  spareShadow=source.shadow
+  return {source,forward:b>a,previous,step:zoomPath[a+Math.sign(b-a)]}
+}
+function startZoom({source,forward,previous},id,nextView){
+  const destination=zoomEndpoint(id)
+  const parent=forward?source:destination,child=forward?destination:source
+  const anchor=zoomAnchor(parent)
+  if(!anchor)return
+  if(forward)parentViews.set(parent.id,{root:parent.root,pose:parent.pose})
+  else{
+    const saved=parentViews.get(parent.id)
+    if(saved?.root===parent.root){
+      parent.pose=saved.pose
+      restorePose(parent.pose)
+    }
+  }
+  const size=visibleBounds(child.root).getSize(new THREE.Vector3())
+  const ratio=Math.sqrt(size.x*size.z/(anchor.size.x*anchor.size.z))
+  const duration=nextView?535:900
+  const zoom={parent,child,anchor:anchor.center,ratio,forward,duration,nextView}
+  // Reverse a partially completed step at its current position.
+  if(previous&&previous.parent.root===parent.root&&previous.child.root===child.root){
+    parent.pose=previous.parent.pose;child.pose=previous.child.pose
+    restorePose(destination.pose)
+    zoom.offset=previous.progress??(previous.forward?0:1)
+  }
+  transition={zoom}
+  requestRender()
+}
+
+// Only the overlap needs a second pass. Copy the freshly rendered pixels on
+// the GPU, preserving the renderer's antialiasing and output colour space.
+function captureZoomFrame(){
+  const {width,height}=renderer.domElement
+  if(!blendPass){
+    const material=new THREE.ShaderMaterial({
+      uniforms:{frame:{value:null},gain:{value:1}},transparent:true,depthTest:false,depthWrite:false,
+      vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:'uniform sampler2D frame;uniform float gain;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(frame,v).rgb,gain);}'
+    })
+    blendPass=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material)
+    blendPass.frustumCulled=false
+  }
+  const frame=blendPass.material.uniforms.frame
+  if(frame.value?.image.width!==width||frame.value?.image.height!==height){
+    frame.value?.dispose()
+    frame.value=new THREE.FramebufferTexture(width,height)
+  }
+  renderer.copyFramebufferToTexture(frame.value)
+}
+function renderZoomSide(side,eye,target,pan){
+  const lens=zoomCamera,w=stage.clientWidth,h=stage.clientHeight
+  lens.position.setFromSpherical(eye).add(target)
+  lens.lookAt(target)
+  lens.near=Math.max(.02,eye.radius-(side.id==='npu'||side.id==='coldplate'?1:.2))
+  lens.far=eye.radius+65
+  lens.setViewOffset(w,h,pan.x,pan.y,w,h)
+  const current=detailRoot.children[0]
+  if(current===side.root)return renderer.render(scene,lens)
+  // Borrow the old assembly for this draw only. Picking and orbit controls
+  // always belong to the destination, even if a gesture interrupts the zoom.
+  const oldY=grid.position.y,oldSize=shadowFloor.scale.x
+  const shadow=key.shadow,pending=renderer.shadowMap.needsUpdate
+  current.visible=false;detailRoot.add(side.root)
+  grid.position.y=side.gridY;shadowFloor.position.y=side.gridY-.001
+  shadowFloor.scale.setScalar(side.shadowSize)
+  setViewFill(side.id)
+  key.shadow=side.shadow
+  renderer.shadowMap.needsUpdate=side.needsShadow||!key.shadow.map
+  side.needsShadow=false
+  renderer.render(scene,lens)
+  setViewFill(selectedView)
+  detailRoot.remove(side.root);current.visible=true
+  grid.position.y=oldY;shadowFloor.position.y=oldY-.001
+  shadowFloor.scale.setScalar(oldSize)
+  key.shadow=shadow
+  renderer.shadowMap.needsUpdate=pending
+}
+function animateZoom(now,zoom){
+  const {parent,child,anchor,ratio,forward,duration,nextView}=zoom
+  zoom.start??=now
+  const dt=(now-zoom.start)/duration
+  const t=zoom.progress=THREE.MathUtils.clamp((zoom.offset??(forward?0:1))+(forward?dt:-dt),0,1)
+  if(t===(forward?1:0)){
+    transition=null
+    if(nextView)selectView(nextView)
+    requestRender()
+    return
+  }
+  const p=parent.pose,c=child.pose
+  const v=t*t*(3-2*t),center=THREE.MathUtils.smoothstep(t,0,.62)
+  const mix=THREE.MathUtils.smoothstep(t,.48,.79)
+  const angle=c.eye.theta-p.eye.theta
+  const eye=new THREE.Spherical(
+    p.eye.radius*Math.pow(c.eye.radius/(ratio*p.eye.radius),v),
+    THREE.MathUtils.lerp(p.eye.phi,c.eye.phi,v),
+    p.eye.theta+Math.atan2(Math.sin(angle),Math.cos(angle))*v)
+  if(mix<1){
+    renderZoomSide(parent,eye,p.target.clone().lerp(anchor,center),p.pan.clone().multiplyScalar(1-center))
+    if(mix>0)captureZoomFrame()
+  }
+  if(mix>0){
+    eye.radius*=ratio
+    const settle=THREE.MathUtils.smoothstep(t,.66,1)
+    renderZoomSide(child,eye,detailRoot.position.clone().lerp(c.target,settle),c.pan.clone().multiplyScalar(settle))
+    if(mix<1){
+      blendPass.material.uniforms.gain.value=1-mix
+      renderer.autoClear=false
+      renderer.render(blendPass,zoomCamera)
+      renderer.autoClear=true
+    }
+  }
+  requestRender()
+}
+
+// Positions are in package-local units. The camera and picking use the same
+// animated groups; no duplicate meshes or screen-space copies of the model.
+const packageLayers=[
+  ['金属外框',8.15,1,[4.72,.8,1.2]],
+  ['计算裸片',1.45,-1,[-1.65,.56,1.18]],
+  ['I/O 裸片',1.45,1,[3.12,.56,0]],
+  ['片上内存',.55,1,[1.68,.56,2.54]],
+  ['中介层',-1.9,-1,[-3.7,.08,.1]],
+  ['封装载板',-4.4,1,[4.7,-.1,2.5]],
+  ['焊球阵列',-6.9,-1,[-1.45,-.61,4.62]]
+].map(([name,dy,side,xyz])=>({name,dy,side,anchor:new THREE.Vector3(...xyz)}))
+const labels=$('package-labels'),explode=$('explode')
+let exploded=false,spread=0,unfold=null,solo=null
+const markerRadius=4
+const svgNS='http://www.w3.org/2000/svg'
+let layers=[],assembly,home,bladeMode=false
+const rearParts='blindmate power-connector network-connectors'
+
+// Each layer owns existing, rigid groups. Coordinates here are local metres,
+// so no instance matrices, PCB artwork or picking IDs are rebuilt on toggle.
+function bladeLayers(root,id){
+  const network=id==='switch-inner'
+  const npu=activeBlade.kind==='NPU'
+  const {x,z}=boards.npu.npus[4]
+  const row=i=>boards.fabric.modules[i].y
+  const port=l1Socket(12)
+  const plans=network?[
+    ['正交对接座','sockets',[.39,0,.09],-1,[.024,row(1),-.15]],
+    ['散热鳍片','board-covers',[.29,0,0],-1,[.015,row(3),-.231]],
+    ['互联模块','modules',[.035,0,0],-1,[.005,row(6),-.316]],
+    ['互联主板','fabric-board',[-.137,0,0],1,[-.023,.2,-.45]],
+    ['刀片框架','switch-frame',[-.3,0,0],1,[0,-.32,-.5]],
+    ['上行光口','ports',[-.3,0,-.135],1,[port.x,port.y,-.51]]
+  ]:npu?[
+    ['液冷管路','tubes',[0,.436,0],1,[.209,.014,.2]],
+    ['液冷冷板','cold-blocks',[0,.256,0],-1,[x,.006,z]],
+    ['NPU 顶盖','npu-tops',[0,.092,0],1,[-x,-.015,z]],
+    ['模组基座','npu-bases',[0,-.056,0],-1,[x,-.016,z]],
+    ['散热与支撑','board-covers',[0,-.2,0],1,[-x,.018,.566]],
+    ['主板与托盘','tray face '+rearParts,[0,-.392,0],-1,[-.21,-.031,.48]]
+  ]:[
+    ['导风罩','shroud',[0,.398,0],-1,[-.15,.04,.358]],
+    ['液冷散热','cpu-loop',[0,.23,0],1,[.104,.034,.18]],
+    ['CPU','cpu-caps',[0,.12,0],-1,[-.103,0,.18]],
+    ['处理器插座','cpu-mounts',[0,.024,0],1,[.103,-.019,.18]],
+    ['内存条','memory',[0,-.112,-.05],-1,[-.185,.018,.18]],
+    ['风扇组','fans',[0,-.123,.21],1,[.172,.003,.4]],
+    ['硬盘与转接卡','disks',[0,-.242,.158],1,[.105,.012,.547]],
+    ['主板与托盘','tray face '+rearParts,[0,-.392,0],-1,[-.21,-.031,.48]]
+  ]
+  return plans.map(([name,keys,delta,side,point])=>{
+    const nodes=keys.split(' ').map(key=>root.getObjectByName(key))
+    return {name,nodes,node:nodes[0],side,anchor:new THREE.Vector3(...point),delta:new THREE.Vector3(...delta)}
+  })
+}
+function addLabel(layer,i){
+  const tag=document.createElement('button')
+  tag.innerHTML='<small>'+serial(i+1)+'</small>'+layer.name
+  tag.title='单独查看'+layer.name
+  tag.setAttribute('aria-pressed','false')
+  tag.onclick=()=>isolateLayer(layer)
+  labels.append(tag)
+  const line=document.createElementNS(svgNS,'path'),dot=document.createElementNS(svgNS,'circle')
+  dot.setAttribute('r',markerRadius)
+  labels.querySelector('svg').append(line,dot)
+  Object.assign(layer,{tag,line,dot})
+}
+
+function prepareLayers(){
+  assembly=detailRoot.children[0]
+  bladeMode=selectedView!=='npu-package'
+  layers=bladeMode?bladeLayers(assembly,selectedView):packageLayers
+  labels.querySelector('svg').replaceChildren()
+  labels.querySelectorAll('button').forEach(b=>b.remove())
+  layers.forEach(addLabel)
+  home={target:orbitCenter.clone(),grid:grid.position.y,half:key.shadow.camera.right}
+  if(bladeMode){
+    // Reveal hidden covers temporarily, including the ones removed in PCB mode.
+    for(const child of assembly.children)child.visible=true
+    $('board-option').hidden=true
+  }
+}
+function setSpread(t){
+  spread=t
+  const spacing=THREE.MathUtils.clamp(.74/camera.aspect,1,bladeMode?1.25:1.65)
+  const travel=solo?0:t*spacing
+  for(const layer of layers){
+    const visible=!solo||solo===layer
+    if(bladeMode){
+      for(const node of layer.nodes){
+        node.visible=visible
+        node.position.copy(layer.delta).multiplyScalar(travel)
+        node.position.y/=assembly.scale.y
+      }
+    }else{
+      layer.node.visible=visible
+      layer.node.position.y=layer.dy*travel
+    }
+    layer.tag.hidden=!visible
+    layer.tag.setAttribute('aria-pressed',String(solo===layer))
+    layer.tag.title=solo===layer?'返回全部分层':'单独查看'+layer.name
+  }
+  if(!bladeMode){
+    const memory=packageLayers[3].node
+    for(const [i,row] of memory.children.entries())row.position.z=(i?1:-1)*2.9*(solo?0:t)
+  }
+  const drop=bladeMode?(selectedView==='switch-inner'?0:.392):.011*6.9
+  grid.position.y=home.grid-drop*travel
+  shadowFloor.position.y=grid.position.y-.001
+  const half=home.half+(bladeMode?.37:.055)*travel,cam=key.shadow.camera
+  Object.assign(cam,{left:-half,right:half,top:half,bottom:-half})
+  cam.updateProjectionMatrix()
+  renderer.shadowMap.needsUpdate=true
+}
+function explosionCamera(immediate){
+  const network=selectedView==='switch-inner'
+  const clearance=stage.clientWidth>=1150?stage.clientWidth-780:stage.clientWidth-(stage.clientWidth<=600?182:236)
+  const factor=Math.max(1,(bladeMode?.74:.61)*stage.clientHeight/Math.max(clearance,120))
+  let offset=bladeMode?(network?[1,.46,-1.22]:[.58,.392,1]):[.58,.65,1]
+  let distance=bladeMode?(network?3.18:2.7):.488
+  orbitCenter.copy(detailRoot.position)
+  if(solo){
+    const bounds=visibleBounds(assembly)
+    bounds.getCenter(orbitCenter)
+    distance=bounds.getSize(new THREE.Vector3()).length()*1.95
+    offset=network?[1,.44,-.81]:[.95,1.53,1]
+  }
+  panPixels.set(0,0);applyPan()
+  moveCamera(new THREE.Vector3(...offset).normalize().multiplyScalar(distance*factor).add(orbitCenter).toArray(),orbitCenter.toArray(),immediate)
+}
+function isolateLayer(layer){
+  if(!exploded||unfold)return
+  clearHover()
+  solo=solo===layer?null:layer
+  setSpread(1)
+  refreshDetailTargets()
+  explosionCamera(false)
+}
+function pickedLayer(object){
+  for(let node=object;node&&node!==assembly;node=node.parent){
+    const layer=layers.find(l=>bladeMode?l.nodes.includes(node):l.node===node)
+    if(layer)return layer
+  }
+}
+function restoreAssembly(){
+  solo=null
+  setSpread(0)
+  if(bladeMode)inspect(selectedView==='switch-inner'?activeSwitch:activeBlade,selectedView)
+  $('board-option').hidden=!boardViews.includes(selectedView)
+  refreshDetailTargets()
+  layers=[]
+}
+function resetExplosion(id){
+  explode.hidden=siliconViews.includes(id)||(!innerViews.includes(id)&&id!=='switch-inner')
+  if(!layers.length)return
+  exploded=false;unfold=null
+  labels.hidden=true
+  explode.setAttribute('aria-pressed','false')
+  restoreAssembly()
+}
+explode.onclick=()=>{
+  clearHover()
+  if(!layers.length)prepareLayers()
+  if(solo){solo=null;setSpread(0)}
+  exploded=!exploded
+  explode.setAttribute('aria-pressed',String(exploded))
+  labels.hidden=!exploded
+  const target=Number(exploded)
+  if(reducedMotion||target===spread){unfold=null;setSpread(target)}
+  else unfold={start:performance.now(),from:spread,target}
+  if(exploded){
+    refreshDetailTargets()
+    explosionCamera(false)
+  }else{
+    panPixels.set(0,0);applyPan()
+    orbitCenter.copy(home.target)
+    aimDetail(selectedView,home.target.toArray(),false)
+    if(!unfold)restoreAssembly()
+  }
+}
+function animateExplosion(now){
+  if(!unfold)return
+  const {start,from,target}=unfold
+  const t=THREE.MathUtils.clamp((now-start)/740,0,1)
+  setSpread(THREE.MathUtils.lerp(from,target,t*t*(3-2*t)))
+  if(t===1){
+    unfold=null
+    if(!exploded)restoreAssembly()
+  }
+}
+const labelPoint=new THREE.Vector3()
+function projectLayerLabels(){
+  const w=stage.clientWidth,h=stage.clientHeight
+  const compact=w<1150
+  const top=w<=850?138:86,bottom=h-102
+  const margin=compact?10:Math.max(265,w*.5-h*.52)
+  // Leave room for the direction dial horizontally, keeping labels level.
+  const rightMargin=compact?margin:Math.max(326,margin)
+  labels.style.opacity=solo?1:THREE.MathUtils.smoothstep(spread,.42,.94)
+  for(const layer of layers){
+    const {anchor,node,tag,line,dot}=layer
+    labelPoint.copy(anchor)
+    if(layer===packageLayers[3])labelPoint.z+=node.children[1].position.z
+    labelPoint.applyMatrix4(node.matrixWorld).project(camera)
+    layer.x=(1+labelPoint.x)*w/2
+    layer.y=(1-labelPoint.y)*h/2
+    line.style.display=dot.style.display=node.visible&&Math.abs(labelPoint.x)<=1&&Math.abs(labelPoint.y)<=1&&Math.abs(labelPoint.z)<=1?'':'none'
+  }
+  for(const side of bilateral){
+    const items=layers.filter(l=>l.side===side&&l.node.visible).sort((a,b)=>a.y-b.y)
+    const start=top,gap=Math.min(42,(bottom-start)/Math.max(1,items.length-1))
+    let next=start
+    for(const [i,{x,y,tag,line,dot}] of items.entries()){
+      const cy=THREE.MathUtils.clamp(y,next,bottom-gap*(items.length-1-i))
+      next=cy+gap
+      const left=side<0?margin:w-rightMargin-tag.offsetWidth
+      const end=side<0?left+tag.offsetWidth:left
+      tag.style.transform='translate('+Math.round(left)+'px,'+Math.round(cy-tag.offsetHeight/2)+'px)'
+      // The leader stops at the rim so the model shows through the centre.
+      const dx=end-x,dy=cy-y,length=Math.hypot(dx,dy)
+      const t=markerRadius/length
+      line.setAttribute('d',length>markerRadius?'M'+(x+dx*t)+' '+(y+dy*t)+' L'+end+' '+cy:'')
+      dot.setAttribute('cx',x);dot.setAttribute('cy',y)
+    }
+  }
 }
 
 // A single opaque board per tray. Local print axes are (x,z) or (-z,-y) on L1.
@@ -692,10 +1478,10 @@ function boardPrint(kind){
   }else{
     for(const {id,y,z} of boards.fabric.modules){
       const x=-z*1000,v=-y*1000
-      corners(x,v,63,69)
+      corners(x,v,63,40)
       c.save();c.translate(x,v);c.rotate(-Math.PI/2)
       for(const side of bilateral)for(let i=-3;i<=3;i++){
-        const u=i*8.6,end=side<0?-geometry.joinZ*1000+45:622
+        const u=i*5.1,end=side<0?-geometry.joinZ*1000+45:450
         bundle(u,side*29,u*.68-(side<0?5:0),end-x,5,1.18,inks[(i+3)%5],.68)
         for(const d of bilateral){
           via(u+d*1.5,side*40,.86)
@@ -771,35 +1557,40 @@ function silverInserts(parent,name){
 
 function npuTray(g){
   const chips=group(g,'npu'),plates=group(g,'coldplate'),plumbing=group(plates,'tubes')
-  const lids=silverInserts(chips,'chip-lids'),faces=silverInserts(plates,'plate-faces')
+  const bases=group(chips,'npu-bases'),tops=group(chips,'npu-tops'),blocks=group(plates,'cold-blocks')
+  const lids=silverInserts(tops,'chip-lids'),faces=silverInserts(blocks,'plate-faces')
   const {npus,rows,braces,headerOffset,sinks}=boards.npu
   const covers=group(g,'board-covers')
   for(const {x,z,id} of npus){
     const i=id-1
-    const pkg=group(chips,'NPU '+serial(id),x,boards.tray.top,z)
-    pkg.userData.part='npu:'+serial(id)
-    slab(pkg,'black',0,.003,0,.092,.006,.102)
-    slab(pkg,brass,0,.006,0,.086,.002,.096)
-    slab(pkg,'iron',0,.009,0,.083,.005,.093)
-    slab(pkg,'bevel',0,.013,0,.076,.004,.082)
+    // Batch all eight packages per tray while retaining per-instance hover IDs.
+    const pkg=piece(bases,'npu',serial(id)),lid=piece(tops,'npu',serial(id)),top=boards.tray.top
+    slab(pkg,'black',x,top+.003,z,.092,.006,.102)
+    slab(pkg,brass,x,top+.006,z,.086,.002,.096)
+    slab(pkg,'iron',x,top+.009,z,.083,.005,.093)
+    slab(pkg,'bevel',x,top+.013,z,.076,.004,.082)
     lids.setMatrixAt(i,new THREE.Matrix4().makeScale(.068,.002,.074).setPosition(x,-.016,z))
-    stamp(pkg,'950DT',0,.0162,0,.054,.015,'top','#20252b')
-    stamp(pkg,serial(id),0,.0162,.022,.025,.012,'top','#283038')
-    const cap=group(plates,'plate-'+serial(id),x,-.015,z)
-    cap.userData.part='plate:'+serial(id)
-    slab(cap,brass,0,.0025,0,.089,.005,.115)
-    slab(cap,'plate',0,.011,0,.088,.013,.112)
-    slab(cap,'bevel',0,.018,0,.076,.003,.1)
-    faces.setMatrixAt(i,new THREE.Matrix4().makeScale(.059,.002,.093).setPosition(x,.005,z))
-    for(const u of bilateral)for(const v of bilateral)bolt(cap,u*.037,.019,v*.045,'y')
-    for(const s of bilateral){
-      const fitting=piece(cap,s<0?'inlet':'outlet',serial(id))
-      pin(fitting,'iron',0,.024,s*.035,.010,.008)
-      pin(fitting,'edge',0,.029,s*.035,.008,.006)
-      const dz=z+s*.035
-      coolant(plumbing,[[x,.017,dz],[x,.026,dz+s*.005],[x,.029,dz+s*.02],[x,.029,z+s*.086],[x,.021,z+s*headerOffset]],.005,s)
+    stamp(lid,'950DT',x,top+.0162,z,.054,.015,'top','#20252b')
+    stamp(lid,serial(id),x,top+.0162,z+.022,.025,.012,'top','#283038')
+    // One continuous dual-site cold plate per adjacent pair; the two
+    // inspection windows keep their individual NPU IDs for drilling down.
+    const cap=piece(blocks,'plate',serial(id)),left=id%2===1
+    if(left){
+      const pair=piece(blocks,'dualPlate',serial((id+1)/2))
+      slab(pair,brass,x+.05,-.0125,z,.19,.005,.115)
+      slab(pair,'plate',x+.05,-.004,z,.189,.013,.112)
+      slab(pair,'bevel',x+.05,.002,z,.18,.003,.102)
+      for(const u of bilateral)for(const v of bilateral)bolt(pair,x+.05+u*.085,.005,z+v*.045,'y')
+      for(const v of bilateral)bolt(pair,x+.05,.005,z+v*.045,'y')
     }
-    stamp(cap,'NPU '+serial(id),0,.0212,0,.047,.011,'top','#20252b')
+    faces.setMatrixAt(i,new THREE.Matrix4().makeScale(.073,.002,.09).setPosition(x,.005,z))
+    stamp(cap,'NPU '+serial(id),x,.0062,z,.049,.018,'top','#20252b')
+    const side=left?-1:1,dz=z+side*.034
+    const fitting=piece(blocks,left?'inlet':'outlet',serial(id))
+    pin(fitting,'iron',x,.014,dz,.010,.016)
+    pin(fitting,'edge',x,.023,dz,.008,.006)
+    coolant(plumbing,[[x,.024,dz],[x,.033,dz+side*.012],[x,.034,z+side*.071],
+      [x,.028,z+side*.088],[x,.015,z+side*headerOffset]],.0055,side)
     for(const s of bilateral){
       const sink=piece(covers,'fins','@'+[i,s])
       slab(sink,'black',x,-.02,z+s*.079,.087,.022,.025)
@@ -811,9 +1602,9 @@ function npuTray(g){
     coolant(plumbing,[[side,.005,-.092],[side,.012,-.07],[side,.014,-.04],[side,.014,last]],.0065,s)
     for(const z of rows){
       const row=z+s*headerOffset
-      const end=npus[s<0?3:0].x
+      const end=npus[s<0?2:1].x
       straightPipe(plumbing,s,(side+end)/2,.015,row,.006,Math.abs(side-end),'x')
-      for(const {x} of npus.slice(0,4))pin(piece(plumbing,'joint','@'+[x,row]),'steel',x,.015,row,.008,.013,'y')
+      for(const {x} of npus.slice(0,4).filter(p=>p.col%2===(s<0?1:0)))pin(piece(plumbing,'joint','@'+[x,row]),'steel',x,.015,row,.008,.013,'y')
     }
     for(const z of [-.064,...rows.map(z=>z+s*headerOffset)])pin(piece(plumbing,'joint','@'+[side,z]),'steel',side,.014,z,.0085,.018,'z')
   }
@@ -831,22 +1622,35 @@ function npuTray(g){
 }
 function cpuTray(g){
   const chips=group(g,'processor'),dimms=group(g,'memory'),fanBank=group(g,'fans')
+  const processors=group(chips,'cpu-caps'),mounts=group(chips,'cpu-mounts')
   const duct=group(g,'shroud'),shroud=group(g,'cpu-loop'),disks=group(g,'disks')
   duct.userData.part='duct'
   shroud.userData.part='joint'
   for(const {id,x,z} of boards.cpu.cpus){
-    const socket=group(chips,'CPU '+serial(id),x,boards.tray.top,z)
+    const socket=group(mounts,'CPU '+serial(id),x,boards.tray.top,z)
     socket.userData.part='cpu:'+serial(id)
     slab(socket,'iron',0,.005,0,.098,.01,.113)
     slab(socket,'edge',0,.011,0,.092,.002,.109)
     const cpu=cpuModel.clone(true)
     const bounds=new THREE.Box3().setFromObject(cpu),scale=.083/Math.max(...bounds.getSize(new THREE.Vector3()).toArray())
     cpu.position.sub(bounds.getCenter(new THREE.Vector3())).multiplyScalar(scale)
-    cpu.scale.setScalar(scale);cpu.position.y+=.023;socket.add(cpu)
+    cpu.scale.setScalar(scale);cpu.position.y+=.023
+    const processor=group(processors,'CPU package '+serial(id),x,boards.tray.top,z)
+    processor.userData.part=socket.userData.part
+    processor.add(cpu)
     for(const u of bilateral)for(const v of bilateral)bolt(socket,u*.042,.014,v*.05,'y')
     const sink=piece(shroud,'cpuSink',serial(id))
-    slab(sink,'iron',x,.02,z,.098,.024,.128)
-    for(let k=0;k<12;k++)slab(sink,'fins',x+(k-5.5)*.008,.035,z,.002,.007,.119)
+    slab(sink,'plate',x,.013,z,.094,.018,.128)
+    slab(sink,'steel',x,.024,z,.085,.005,.12)
+    for(const u of bilateral)for(const v of bilateral)bolt(sink,x+u*.039,.028,z+v*.048,'y')
+    stamp(sink,'CPU '+serial(id),x,.027,z,.044,.012,'top')
+    for(const side of bilateral){
+      const rail=piece(shroud,'dimmLoop',serial(id)+(side<0?' A':' B'))
+      const dx=x+side*.077
+      slab(rail,'steel',dx,.024,z,.044,.007,.195)
+      for(let k=-2;k<=2;k++)slab(rail,'edge',dx+k*.008,.028,z,.003,.002,.19)
+      coolant(shroud,[[x+side*.037,.021,z-.043],[dx,.032,z-.071],[dx,.032,z+.071],[x+side*.037,.021,z+.043]],.003,side)
+    }
   }
   for(const {id,x,z} of boards.cpu.memory){
     const memory=piece(dimms,'dimm',serial(id))
@@ -864,19 +1668,32 @@ function cpuTray(g){
     bridge.push(...(s<0?[end,bend]:[bend,end]))
   }
   coolant(shroud,bridge,.005,1)
+  const rotors=group(fanBank,'rotors')
+  rotors.scale.y=1/geometry.bladeScale
   for(const {id,x,z} of boards.cpu.fans){
     const fans=piece(fanBank,'fan',serial(id))
     slab(fans,'dark',x,.003,z,.065,.064,.061)
-    pin(fans,'steel',x,.003,z+.032,.029,.004,'z')
-    pin(fans,'black',x,.003,z+.035,.027,.004,'z')
-    for(let j=0;j<5;j++)slab(fans,'iron',x,.003,z+.038,.05,.005,.002,0,0,j*Math.PI/5)
-    pin(fans,'steel',x,.003,z+.041,.009,.004,'z')
+    // A circular rotor in a thin chassis uses the physical height of the bay.
+    for(const side of bilateral){
+      const rotor=piece(rotors,'fan',serial(id)),cx=x+side*.016,cy=.003*geometry.bladeScale,cz=z+.032
+      pin(rotor,'steel',cx,cy,cz,.015,.002,'z')
+      pin(rotor,'black',cx,cy,cz+.0015,.014,.002,'z')
+      for(let j=0;j<5;j++)slab(rotor,'iron',cx,cy,cz+.003,.026,.002,.001,0,0,j*Math.PI/5)
+      pin(rotor,'steel',cx,cy,cz+.004,.004,.002,'z')
+    }
   }
   for(const {id,x,z} of boards.cpu.drives){
     const drives=piece(disks,'ssd',serial(id))
     slab(drives,'iron',x,-.009,z,.058,.042,.154)
     slab(drives,'steel',x,.012,z,.055,.003,.149)
     stamp(drives,'SSD '+serial(id),x,.014,z,.039,.012,'top')
+  }
+  for(const side of bilateral){
+    const riser=piece(disks,'riser',side<0?'A':'B')
+    slab(riser,'rail',side*.167,-.006,.54,.073,.05,.15)
+    slab(riser,'steel',side*.167,.02,.54,.074,.004,.147)
+    for(let i=-3;i<=3;i++)slab(riser,'dark',side*.167+i*.008,.023,.515,.004,.002,.07)
+    stamp(riser,'RISER',side*.167,.023,.585,.043,.012,'top')
   }
   slab(duct,'iron',0,.039,.358,.422,.005,.108)
   for(const s of bilateral)slab(duct,'iron',s*.21,.005,.358,.004,.067,.11)
@@ -903,60 +1720,77 @@ function beveledPlate(w,h,d,radius){
   return geo
 }
 const socketSide=beveledPlate(.004,.026,.04,.00055)
-const moduleBase=beveledPlate(.01,.065,.059,.00085)
+const moduleBase=beveledPlate(.01,.039,.059,.00085)
 function switchBlade(lane){
   const unit=group(null,lane.id)
-  const g=piece(unit,'switch')
-  slab(g,'steel',-.033,0,-.396,.005,.777,.504)
-  mountBoard(unit,'L1')
+  const frame=group(unit,'switch-frame'),g=piece(frame,'switch')
+  const contacts=group(unit,'sockets'),modules=group(unit,'modules'),ports=group(unit,'ports')
+  const {height,width,depth}=geometry.l1
+  const mid=geometry.joinZ-depth/2,rear=geometry.joinZ-depth
+  slab(g,'steel',-.033,0,mid,.005,height-.012,depth-.012)
+  mountBoard(group(unit,'fabric-board'),'L1')
   const covers=group(unit,'board-covers')
-  for(const {y,id,z:moduleZ} of boards.fabric.modules){
-    const contact=piece(unit,'socket',id)
-    // The socket body ends behind the 6 mm face, leaving the mating plane at joinZ.
-    slab(contact,'black',0,y-.005,geometry.joinZ-.026,.052,.044,.04)
-    slab(contact,brass,0,y-.005,geometry.joinZ-.003,.054,.038,.006)
+  for(const contact of boards.fabric.contacts){
+    const y=contact.y-.005*geometry.bladeScale
+    const port=piece(contacts,'socket',contact.id)
+    slab(port,'black',0,y,geometry.joinZ-.026,.052,.041,.04)
+    slab(port,brass,0,y,geometry.joinZ-.003,.054,.038,.006)
     for(const side of bilateral){
-      solid(contact,socketSide,brass,side*.026,y-.005,-.154,1,1,1)
-      bolt(g,side*.028,y-.005,-.152,'x')
+      solid(port,socketSide,brass,side*.026,y,-.154,1,1,1)
+      bolt(port,side*.028,y,-.152,'x')
     }
-    for(const z of [-.234,-.49]){
-      const g=piece(covers,'fins','@'+[y,z])
-      slab(g,'dark',-.015,y,z,.02,.075,.095)
-      for(let k=0;k<12;k++)slab(g,'fins',.005,y+(k-5.5)*.006,z,.026,.002,.092)
+  }
+  for(const {y,id,z:moduleZ} of boards.fabric.modules){
+    for(const z of [-.231,-.401]){
+      const fins=piece(covers,'fins','@'+[y,z])
+      slab(fins,'dark',-.015,y,z,.02,.041,.082)
+      for(let k=0;k<9;k++)slab(fins,'fins',.005,y+(k-4)*.0045,z,.026,.0017,.079)
     }
-    const module=piece(unit,'switchModule',id)
+    const module=piece(modules,'switchModule',id)
     solid(module,moduleBase,brass,-.018,y,moduleZ,1,1,1)
-    slab(module,'steel',-.005,y,moduleZ,.02,.057,.051)
+    slab(module,'steel',-.005,y,moduleZ,.02,.034,.051)
   }
   for(const s of bilateral){
-    slab(g,'steel',0,s*.39,-.396,.081,.006,.49)
-    grip(g,0,s*.322,-.651,-1,'red',.066)
+    slab(g,'steel',0,s*(height/2-.003),mid,width,.006,depth-.002)
+    grip(g,0,s*.403,rear,-1,'edge',.074)
+    for(const row of [.293,.335,.47]){
+      const vent=piece(frame,'vent','@'+row*s)
+      slab(vent,'dark',0,row*s,rear-.001,.065,.032,.003)
+      grille(vent,0,row*s,rear-.003,.062,.029,'back',.004)
+    }
+    const heat=piece(covers,'fins','@'+s)
+    slab(heat,'rail',-.015,s*.35,mid,.016,.206,.24)
+    for(let j=0;j<24;j++)slab(heat,'fins',.003,s*.35+(j-11.5)*.008,mid,.02,.002,.224)
+    for(const x of [-.026,.026])bolt(frame,x,s*.495,rear)
   }
-  slab(g,'iron',0,0,-.641,.096,.783,.018)
-  for(const y of [-.304,.304]){
-    const g=piece(covers,'fins','@'+y)
-    slab(g,'steel',0,y,-.578,.071,.065,.099)
-    for(let i=0;i<5;i++)slab(g,'dark',.036,y+(i-2)*.011,-.578,.003,.005,.074)
-  }
-  for(const y of [-.248,.248])slab(g,brass,0,y,-.651,.074,.003,.002)
-  stamp(g,lane.id,0,.257,-.651,.083,.025,'back')
+  slab(g,'iron',0,0,rear+.009,width,height-.012,.018)
+  for(const y of [-.248,.248])slab(g,brass,0,y,rear-.001,.069,.002,.002)
+  stamp(g,lane.id,0,.263,rear-.001,.065,.018,'back')
   for(let j=0;j<geometry.ports;j++){
-    const g=piece(unit,'port',serial(j+1))
+    const g=piece(ports,'port',serial(j+1))
     const {x,y}=l1Socket(j+1)
-    slab(g,'edge',x,y,-.652,.035,.022,.013)
-    slab(g,'black',x,y,-.659,.029,.017,.007)
-    slab(g,brass,x,y-.005,-.663,.024,.002,.002)
+    slab(g,'edge',x,y,rear-.002,.033,.022,.013)
+    slab(g,'black',x,y,rear-.009,.029,.017,.007)
+    slab(g,brass,x,y-.005,rear-.013,.024,.002,.002)
   }
   flushParts();return unit
+}
+function horizontalBlades(){
+  return geometry.front.map(({id,kind,y})=>{
+    const unit=rack.getObjectByName(id)
+    return {code:id,unit,kind,y,title:unit.userData.assembly}
+  })
 }
 // Same assembly transforms as the full cabinet. Only the joining ends are exposed.
 function interfaceView(){
   const g=group(null,'orthogonal')
-  for(const b of blades.filter(b=>b.kind==='NPU')){
+  for(const b of horizontalBlades()){
     const tray=group(g,b.code,0,b.y-geometry.switchY,0)
+    tray.scale.y=geometry.bladeScale
     tray.userData.assembly=b.title
     tray.userData.part='board'
-    mountBoard(tray,'NPU',true)
+    if(b.kind==='IO')slab(tray,'trayBoard',0,-.034,-.006,.445,.006,.222)
+    else mountBoard(tray,b.kind,true)
     tray.add(b.unit.getObjectByName('network-connectors').clone())
     tray.add(b.unit.getObjectByName('blindmate').clone())
     for(const {x,id} of boards.links){
@@ -991,7 +1825,7 @@ function checkContacts(assembly){
     return result
   }
   const closeEnough=(a,b)=>a.distanceTo(b)<1e-6
-  const rows=blades.filter(b=>b.kind==='NPU')
+  const rows=horizontalBlades()
   assembly.updateMatrixWorld(true);rack.updateMatrixWorld(true)
   let count=0
   for(const board of [rack,assembly]){
@@ -1029,16 +1863,16 @@ function enclosure(logo){
       const foot=piece(post,'foot','@'+[s,t]),upright=piece(post,'post','@'+[s,t])
       pin(foot,'steel',s*.257,.025,t*.626,.021,.05)
       pin(foot,'black',s*.257,.008,t*.626,.036,.016)
-      slab(upright,'iron',s*.275,1.158,t*.664,.046,2.101,.055)
-      slab(upright,'steel',s*.276,1.158,t*.692,.028,2.086,.002)
-      slab(upright,'dark',s*.276,1.158,t*.694,.024,2.088,.003)
-      for(let j=0;j<44;j++)slab(upright,'black',s*.276,.163+j*.046,t*.696,.012,.019,.002)
+      slab(upright,'iron',s*.282,1.158,t*.664,.032,2.101,.055)
+      slab(upright,'steel',s*.282,1.158,t*.692,.028,2.086,.002)
+      slab(upright,'dark',s*.282,1.158,t*.694,.024,2.088,.003)
+      for(let j=0;j<44;j++)slab(upright,'black',s*.282,geometry.ouCenters[j],t*.696,.012,.019,.002)
     }
-    for(const slot of geometry.slots){
+    for(const slot of geometry.front){
       const guide=piece(post,'guide',slot.id)
-      slab(guide,'steel',s*.245,slot.y-.038,.256,.016,.013,.779)
-      slab(guide,'iron',s*.246,slot.y-.048,.258,.031,.005,.78)
-      bolt(post,s*.247,slot.y-.038,.647)
+      slab(guide,'steel',s*.245,slot.y-.017,.256,.016,.008,.779)
+      slab(guide,'iron',s*.246,slot.y-.023,.258,.021,.001,.78)
+
     }
     const panel=piece(shell,'shell','@'+s)
     for(const z of [-.464,.464]){
@@ -1059,56 +1893,153 @@ function enclosure(logo){
   for(const sign of bilateral){
     const side=sign>0?'front':'back'
     const nameplate=piece(post,'nameplate','@'+sign)
-    slab(nameplate,'dark',0,2.156,sign*.665,.503,.104,.053)
-    stamp(nameplate,'ATLAS 950',0,2.16,sign*.692,.283,.046,side)
-    slab(nameplate,'red',0,2.111,sign*.692,.494,.004,.003)
-    slab(piece(post,'beam','@base'+sign),'iron',0,.128,sign*.665,.495,.04,.044)
+    slab(nameplate,'dark',0,.133,sign*.665,.524,.069,.053)
+    stamp(nameplate,'ATLAS 950',0,.135,sign*.692,.167,.026,side)
+    slab(nameplate,'red',0,.103,sign*.692,.502,.002,.003)
+    slab(piece(post,'beam','@base'+sign),'iron',0,.115,sign*.665,.495,.019,.044)
   }
-  // Opaque bay dividers prevent a direct sightline to the opposite face.
-  for(const slot of geometry.slots){
-    slab(piece(post,'divider',slot.id),'black',0,slot.y-geometry.slotPitch/2,.579,.47,.011,.096)
-  }
-  for(const y of [.33,.73,1.53,1.93]){
-    // Keep frame cross-members outside the tray sweep.
-    slab(piece(post,'beam','@'+y),'steel',0,y,.65,.498,.006,.042)
-  }
-  // Rear service cages flank the L1 stack, separated from the horizontal rails.
-  for(const y of [.526,1.73]){
-    for(const s of bilateral){
-      slab(post,'iron',s*.222,y,-.46,.012,.372,.301)
-      for(let k=0;k<4;k++){
-        const cy=y+(k-1.5)*.092
-        slab(post,'steel',s*.228,cy,-.466,.004,.069,.258)
-        grille(post,s*.2303,cy,-.466,.238,.056,s>0?'right':'left')
-      }
-    }
-    for(const dy of [-.187,.187])slab(post,'dark',0,y+dy,-.459,.451,.006,.299)
-    for(let j=0;j<4;j++){
-      const cy=y+(j-1.5)*.092
-      slab(post,'dark',0,cy,-.283,.358,.069,.031)
-      for(const lane of geometry.lanes){
-        slab(post,'iron',lane.x,cy,-.204,.05,.035,.125)
-      }
-    }
-    slab(piece(post,'rear','@'+y),'dark',0,y,-.625,.494,.376,.042)
-    for(let i=0;i<4;i++){
-      const cy=y+(i-1.5)*.092
-      grille(post,0,cy,-.647,.396,.074,'back')
-      for(const s of bilateral)grip(post,s*.222,cy,-.647,-1)
+  // Unassigned intervals are removable fillers, not additional compute trays.
+  const yOU=n=>geometry.ouCenters[n-1]
+  for(const [start,end] of [[2,5],[6,9],[10,12],[22,22],[32,33],[35,36],[37,38]]){
+    const y=(yOU(start)+yOU(end))/2,height=(end-start+1)*geometry.slotPitch-.003
+    const blank=piece(post,'blank',start+'–'+end+' OU')
+    slab(blank,'iron',0,y,.636,.528,height,.029)
+    grille(blank,0,y,.651,.456,height-.014,'front',.005)
+    for(const side of bilateral){
+      slab(blank,'steel',side*.244,y,.652,.014,height-.006,.004)
+      bolt(blank,side*.244,y,.655)
+      for(const sign of bilateral)slab(blank,'rail',side*.235,y+sign*(height/2-.006),.653,.011,.004,.003)
     }
   }
-  for(const y of [.734,1.526]){
-      slab(post,'steel',0,y,-.427,.411,.005,.477)
-      for(const {x} of geometry.lanes)slab(post,'iron',x,y,-.42,.069,.005,.463)
+  const manager=piece(post,'management')
+  slab(manager,'dark',0,yOU(34),.628,.53,.046,.044)
+  stamp(manager,'MGMT',-.177,yOU(34),.651,.06,.016)
+  for(let i=0;i<8;i++){
+    const x=(i-3.5)*.029
+    slab(manager,'edge',x,yOU(34),.651,.025,.019,.009)
+    slab(manager,'black',x,yOU(34),.656,.021,.015,.002)
   }
-  for(const y of [1.978,2.063]){
-    slab(piece(post,'blank','@'+y),'iron',0,y,.617,.488,.077,.062)
-    grille(post,0,y,.649,.45,.053)
+  grille(manager,.17,yOU(34),.651,.106,.031,'front',.004)
+  for(const slot of geometry.front)
+    slab(piece(post,'divider',slot.id),'black',0,slot.y-geometry.slotPitch/2,.579,.47,.001,.096)
+  for(const [y,height,rows] of [[.39,.405,4],[1.734,.194,2]]){
+    const rear=piece(post,'rear','@'+y)
+    slab(rear,'dark',0,y,-.54,.526,height,.162)
+    for(let i=0;i<rows;i++){
+      const cy=y+(i-(rows-1)/2)*.093
+      grille(rear,0,cy,-.622,.439,.078,'back',.006)
+      for(const side of bilateral)grip(rear,side*.239,cy,-.624,-1,'edge',.046)
+    }
+  }
+  // Fixed slide dividers sit in the clearance between removable L1 trays.
+  for(const x of [-.1,0,.1]){
+    slab(piece(post,'rear','@rail'+x),'dark',x,geometry.switchY,-.458,.020,geometry.l1.height,.048)
   }
   for(const s of bilateral){
-    slab(post,'black',s*.226,1.13,-.636,.044,.785,.031)
-    for(let j=0;j<8;j++)bolt(post,s*.226,.78+j*.1,-.652)
+    const brace=piece(post,'rear','@side'+s)
+    slab(brace,'iron',s*.233,geometry.switchY,-.465,.073,1.038,.043)
+    for(let j=-5;j<=5;j++){
+      slab(brace,'dark',s*.227,geometry.switchY+j*.09,-.501,.052,.029,.03)
+      bolt(brace,s*.24,geometry.switchY+j*.09,-.517)
+    }
   }
+}
+function ioBlade(g,slot){
+  const face=group(g,'face'),panel=piece(face,'patch',slot.id)
+  slab(panel,'steel',0,0,.637,.53,.09,.025)
+  slab(panel,'iron',0,0,.65,.468,.083,.004)
+  for(const s of bilateral){
+    grip(panel,s*.221,0,.653,1,'edge')
+    bolt(panel,s*.249,0,.652)
+  }
+  stamp(panel,slot.id,-.169,0,.653,.053,.028)
+  servicePorts(panel,.155)
+  const internals=group(g,'io-cards')
+  for(let i=0;i<8;i++){
+    const x=(i-3.5)*.034,port=piece(face,'io',serial(i+1))
+    slab(port,'pale',x,0,.655,.031,.044,.013)
+    slab(port,'black',x,0,.662,.026,.035,.004)
+    slab(port,brass,x,-.009,.664,.023,.004,.002)
+    const card=piece(internals,'ubCard',serial(i+1))
+    slab(card,'rail',x,-.006,.445,.031,.046,.349)
+    slab(card,'steel',x,.021,.445,.027,.007,.346)
+    slab(card,'dark',x,.026,.41,.021,.004,.17)
+  }
+  for(const lane of geometry.lanes){
+    const hub=piece(internals,'ioSwitch',lane.id)
+    slab(hub,'iron',lane.x,-.009,.104,.088,.04,.251)
+    slab(hub,'edge',lane.x,.013,.104,.083,.006,.22)
+    for(let i=-4;i<=4;i++)slab(hub,'fins',lane.x+i*.009,.024,.105,.004,.015,.20)
+  }
+}
+function powerShelves(){
+  const ps=group(powerGroup,'power')
+  ps.userData.part='power'
+  for(const [row,y] of geometry.shelves.entries()){
+    const frame=piece(ps,'power',serial(row+1))
+    slab(frame,'iron',0,y,.286,.528,.093,.7)
+    for(const s of bilateral){
+      slab(frame,'steel',0,y+s*.044,.639,.524,.003,.011)
+      bolt(frame,s*.254,y,.638)
+    }
+    const ctrl=piece(ps,'rackControl',row?'RME10':'RM310')
+    slab(ctrl,'dark',.219,y,.641,.057,.08,.019)
+    stamp(ctrl,row?'RME10':'RM310',.219,y+.022,.651,.048,.012)
+    for(const u of bilateral){
+      slab(ctrl,'edge',.219+u*.012,y,.651,.018,.016,.006)
+      slab(ctrl,'black',.219+u*.012,y,.655,.015,.013,.003)
+    }
+    for(let i=0;i<6;i++){
+      const x=(i-2.5)*.073-.03,unit=piece(ps,'psu',serial(row*6+i+1))
+      slab(unit,'rail',x,y,.645,.07,.081,.018)
+      grille(unit,x,y+.012,.655,.061,.049,'front',.0042)
+      slab(unit,'dark',x,y-.023,.656,.058,.014,.013)
+      slab(unit,'pale',x,y-.021,.664,.043,.004,.005)
+      pin(unit,'led',x-.028,y-.033,.655,.002,.004,'z')
+      slab(unit,'steel',x,y+.047,.29,.07,.001,.659)
+      slab(unit,brass,x,y,-.074,.05,.02,.02)
+    }
+    slab(powerGroup,brass,0,y,-.097,.51,.027,.026)
+    for(const sign of bilateral)slab(powerGroup,brass,sign*.253,y,-.167,.023,.023,.141)
+    slab(piece(powerGroup,'power'),'iron',0,y,-.452,.525,.094,.418)
+    grille(powerGroup,0,y,-.662,.477,.07,'back',.005)
+  }
+  return ps
+}
+// Representative detachable jumpers. Keep the sockets free for selection
+// in the pulled-out and orthogonal views, without inventing remote endpoints.
+function harness(){
+  const loom=group(rack,'harness')
+  loom.userData.assembly='L1 上联'
+  const cords=[],jacket=new THREE.MeshStandardMaterial({color:0x797b79,roughness:.55})
+  for(const lane of geometry.lanes){
+    const s=Math.sign(lane.x)
+    for(const [i,p] of [1,5,9,13,17,21,25,29].entries()){
+      const port=l1Socket(p),x=lane.x+port.x,y=geometry.switchY+port.y
+      const plug=piece(loom,'transceiver',lane.id+' / P'+serial(p))
+      slab(plug,'edge',x,y,-.524,.024,.014,.043)
+      slab(plug,'dark',x,y,-.552,.016,.011,.016)
+      slab(plug,'pale',x,y,-.565,.009,.008,.013)
+      const tx=s*(.2+.004*i+(Math.abs(lane.x)>.1?.034:0)),tz=-.62-(i>3?.014:0)
+      const path=[[x,y,-.571],[x,y-.004,tz+.024],[x+s*.037,y-.026,tz],
+        [tx-s*.019,y-.064,tz],[tx,y-.122,tz],[tx,.62,tz],[tx,.535,-.675],[tx,.509,-.667],[tx,.509,-.638]]
+      cords.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path.map(v=>new THREE.Vector3(...v))),24,.0019,6,false))
+    }
+    const outlet=piece(loom,'passThrough',lane.id)
+    const center=s*(Math.abs(lane.x)>.1?.248:.214)
+    slab(outlet,'rail',center,.499,-.64,.034,.056,.039)
+    slab(outlet,'black',center,.508,-.66,.031,.029,.003)
+    slab(outlet,'steel',center,.477,-.661,.033,.005,.005)
+    for(const y of [.603,.782,1.01]){
+      const x=s*(Math.abs(lane.x)>.1?.248:.214),clip=piece(loom,'clip','@'+[x,y])
+      slab(clip,'rail',x,y,-.64,.035,.009,.006)
+      for(const sign of bilateral)slab(clip,'dark',x+sign*.017,y,-.569,.005,.01,.144)
+    }
+  }
+  const fibers=new THREE.Mesh(mergeGeometries(cords),jacket)
+  fibers.userData.part='loom'
+  loom.add(fibers)
+  return loom
 }
 function utilities(){
   coolingGroup.userData.assembly='机柜液冷系统'
@@ -1123,54 +2054,31 @@ function utilities(){
       pin(joint,'steel',x,y,-.167,.022,.048)
       pin(joint,'edge',x,y+.031,-.167,.017,.016)
     }
-    coolant(coolingGroup,[[x,2.121,-.167],[x,2.15,-.183],[x,2.155,-.282],[s*.195,2.155,-.52],[s*.187,2.155,-.609]],.014,s)
+    coolant(coolingGroup,[[x,2.121,-.167],[x,2.17,-.167],[x,2.194,-.215],[s*.195,2.194,-.52],[s*.187,2.194,-.609]],.014,s)
     slab(powerGroup,'black',s*.254,1.103,-.258,.041,1.994,.03)
     slab(powerGroup,brass,s*.255,1.103,-.237,.025,1.99,.015)
-    for(const {y,id} of geometry.slots){
-      straightPipe(coolingGroup,s,s*.2335,y+.005,-.167,.007,.049,'x')
+    for(const {y,id} of geometry.front){
+      straightPipe(coolingGroup,s,s*.2335,y+.005*geometry.bladeScale,-.167,.007,.049,'x')
       const joint=piece(coolingGroup,'joint',id+(s<0?' 供液':' 回液'))
-      pin(joint,'edge',s*.209,y+.005,-.151,.009,.042,'z')
-      pin(joint,'steel',s*.209,y+.005,-.136,.013,.012,'z')
-      slab(powerGroup,brass,s*.228,y-.024,-.237,.057,.009,.017)
-      slab(powerGroup,brass,s*.202,y-.024,-.183,.022,.009,.106)
-    }
-    slab(powerGroup,brass,s*.253,.225,-.16,.022,.034,.183)
-  }
-  const ps=group(powerGroup,'power',0,.237,0)
-  ps.userData.part='power'
-  slab(ps,'dark',0,0,.276,.493,.165,.684)
-  for(const s of bilateral)grille(ps,s*.247,0,.379,.418,.12,s>0?'right':'left')
-  for(let i=0;i<6;i++){
-    const x=(i-2.5)*.08
-    const supplyUnit=piece(ps,'psu',serial(i+1))
-    slab(supplyUnit,'iron',x,.083,.342,.076,.001,.532)
-    grille(supplyUnit,x,.084,.474,.065,.186,'top',.008)
-    stamp(supplyUnit,'PSU '+serial(i+1),x,.084,.582,.056,.013,'top')
-    slab(supplyUnit,'steel',x,0,.625,.076,.151,.017)
-    grille(supplyUnit,x,.021,.634,.066,.091)
-    grip(supplyUnit,x,-.041,.635,1,'iron',.036)
-    pin(supplyUnit,'led',x-.019,-.042,.636,.003,.004,'z')
-    slab(supplyUnit,brass,x,0,-.063,.053,.051,.015)
-  }
-  slab(piece(powerGroup,'power'),'iron',0,.224,-.413,.48,.151,.509)
-  grille(powerGroup,0,.224,-.668,.45,.13,'back')
-  slab(powerGroup,brass,0,.224,-.106,.504,.036,.07)
-  const panel=group(rack,'patch',0,2.017,0)
-  for(const s of bilateral){
-    const patch=piece(panel,'patch',s<0?'02':'01')
-    slab(patch,'iron',s*.121,0,-.494,.237,.154,.312)
-    stamp(patch,'I/O 0'+(s<0?2:1),s*.121,.046,-.651,.114,.026,'back')
-    for(let k=0;k<8;k++){
-      const x=s*.121+(k%4-1.5)*.048,y=-.021+Math.floor(k/4)*.036
-      const port=piece(panel,'io',(s<0?'02':'01')+' / '+serial(k+1))
-      slab(port,'steel',x,y,-.654,.041,.028,.015)
-      slab(port,'black',x,y,-.661,.032,.02,.007)
-      slab(patch,'led',x,y-.011,-.666,.009,.002,.001)
+      pin(joint,'edge',s*.209,y+.005*geometry.bladeScale,-.151,.009,.042,'z')
+      pin(joint,'steel',s*.209,y+.005*geometry.bladeScale,-.136,.013,.012,'z')
+      slab(powerGroup,brass,s*.228,y-.024*geometry.bladeScale,-.237,.057,.009,.017)
+      slab(powerGroup,brass,s*.202,y-.024*geometry.bladeScale,-.183,.022,.009,.106)
     }
   }
+  const ps=powerShelves()
+  const panel=group(rack,'patch')
+  for(const slot of geometry.ioSlots){
+    const tray=blade(slot)
+    tray.position.y=slot.y
+    tray.userData.assembly=slot.id+' · 灵衢 I/O 转换刀片 · '+slot.ou+' OU'
+    panel.add(tray)
+  }
+  harness()
   flushParts()
-  attach(ps,'power','集中供电');attach(panel,'patch','I/O 配线')
+  attach(ps,'power','集中供电');attach(panel,'patch','灵衢 I/O 转换刀片')
   mark(coolingGroup,'cooling')
+  rack.getObjectByName('harness').traverse(o=>{if(o.isMesh)clickTargets.push(o)})
   powerGroup.traverse(o=>{if(o.isMesh&&!o.userData.view){o.userData.view='power';clickTargets.push(o)}})
   for(const cover of [shell,rack.getObjectByName('frame')]){
     cover.traverse(o=>{if(o.isMesh)clickTargets.push(o)})
@@ -1211,7 +2119,7 @@ async function build(){
   enclosure(logo);utilities()
   for(const slot of geometry.slots){
     const unit=blade(slot);unit.position.y=slot.y;computeGroup.add(unit)
-    const item=attach(unit,'compute',slot.id+' · '+slot.kind+' 刀片')
+    const item=attach(unit,'compute',slot.id+' · '+slot.kind+' 刀片 · '+slot.ou+' OU')
     Object.assign(item,slot,{id:'compute',code:slot.id})
     blades.push(item)
   }
@@ -1235,6 +2143,11 @@ async function build(){
   const params=new URLSearchParams(location.search)
   if(opticalLink(params))return selectView('optical',true)
   const part=Atlas950PartBinding.targetFor(location.search,'explorer')
+  if(siliconViews.includes(part)){
+    const n=Number(params.get('core')??29)
+    if(Number.isInteger(n)&&n>=0&&n<36)coreIndex=n
+    if(params.has('die')&&/^[01]$/.test(params.get('die')))coreIndex=18*Number(params.get('die'))+coreIndex%18
+  }
   const board=!part&&params.get('board')
   const selected=board&&[...blades,...switches].find(item=>item.code===board)
   if(selected){
@@ -1251,36 +2164,17 @@ const inspectionGroups={
   coldplate:'coldplate',blindmate:'blindmate',disks:'disks',fans:'fans',
   'power-connector':'power-connector','network-connectors':'network-connectors'
 }
-function kindFor(id){
-  if(['cpu','ram','disks','fans','airflow-shroud'].includes(id))return 'CPU'
-  if(['npu','coldplate','npu-package'].includes(id))return 'NPU'
-}
-const muted=new WeakMap()
-function dimMaterial(m){
-  if(!muted.has(m)){
-    const low=m.clone();low.color.multiplyScalar(.40)
-    if(m.userData.vent)low.onBeforeCompile=m.onBeforeCompile
-    muted.set(m,low)
-  }
-  return muted.get(m)
-}
+// Component focus changes framing and visibility only. Preserve the tray's
+// material contrast across full, focused and exploded views.
 const boardViews=['inner','npu','cpu','ram','switch-inner']
 function inspect(item,id){
   const expose=boardViews.includes(id)&&$('show-board').checked
   if(!detailClones.has(item))detailClones.set(item,item.unit.clone())
   const g=detailClones.get(item)
-  const selected=inspectionGroups[id]
   for(const part of g.children){
-    const hideDuct=['shroud','cpu-loop'].includes(part.name)&&id!=='airflow-shroud'
+    const hideDuct=(part.name==='shroud'&&id!=='airflow-shroud')||(part.name==='cpu-loop'&&(expose||!['inner','airflow-shroud'].includes(id)))
     const cover=['coldplate','board-covers','fans','disks'].includes(part.name)
     part.visible=!(hideDuct||(expose&&cover)||(part.name==='coldplate'&&id==='npu'))
-    part.traverse(mesh=>{
-      if(!mesh.isMesh)return
-      mesh.normalMaterial??=mesh.material
-      const low=selected&&!(expose&&part.name==='tray')&&part.name!==selected&&!(selected==='shroud'&&part.name==='cpu-loop')
-      const m=mesh.normalMaterial
-      mesh.material=low?(Array.isArray(m)?m.map(dimMaterial):dimMaterial(m)):m
-    })
   }
   return g
 }
@@ -1301,6 +2195,7 @@ function updateAssembly(id){
   powerGroup.visible=id!=='cooling'
   coolingGroup.visible=!shell.visible
   rack.getObjectByName('frame').visible=id!=='cooling'
+  rack.getObjectByName('harness').visible=id==='rack'
   rack.getObjectByName('patch').visible=id!=='cooling'
   requestRender()
 }
@@ -1320,22 +2215,13 @@ function animateTravel(immediate=false){
   return moving
 }
 function setScene(id,immediate){
-  if(kindFor(id)&&kindFor(id)!==activeBlade.kind){
-    const number=activeBlade.code.slice(1)
-    activeBlade=blades.find(b=>b.kind===kindFor(id)&&b.code.slice(1)===number)
-  }
   window.__atlas.blade=activeBlade.code
   window.__atlas.lane=activeSwitch.code
   updateAssembly(id)
   animateTravel(immediate||reducedMotion||!rack.visible)
   grid.position.y=-.012
   orbitItem=id==='compute'?activeBlade:id==='network'?activeSwitch:popItems.find(p=>p.id===id)
-  function aim(direction,target,distance){
-    const factor=Math.max(1,1/Math.max(camera.aspect,.3)*(rack.visible?.69:1.12))
-    const at=orbitCenter.fromArray(target)
-    const dest=new THREE.Vector3(...direction).normalize().multiplyScalar(distance*factor).add(at)
-    moveCamera(dest.toArray(),target,immediate)
-  }
+  const aim=(direction,target,distance)=>aimAt(direction,target,distance,immediate)
   if(id==='rack')return aim([.47,.39,1],[0,1.135,0],5.69)
   if(rack.visible){
     const center=visibleBounds(orbitItem?.unit||rack).getCenter(new THREE.Vector3()).toArray()
@@ -1343,9 +2229,9 @@ function setScene(id,immediate){
     if(id==='network')return aim([1,.61,-1.4],center,3.21)
     if(id==='cooling')return aim([.85,.36,-1],center,5.41)
     if(id==='power')return aim([1.23,.57,.73],center,3.52)
-    if(id==='patch')return aim([.8,.5,-1.35],center,2.15)
+    if(id==='patch')return aim([.62,.48,1.35],center,2.55)
   }
-  const object=id==='optical'?opticalAssembly():id==='npu-package'?npuAssembly:id==='orthogonal'?singleOrthogonal:
+  const object=siliconViews.includes(id)?siliconAssembly(id):id==='optical'?opticalAssembly():id==='npu-package'?npuAssembly:id==='orthogonal'?singleOrthogonal:
     id==='switch-inner'?inspect(activeSwitch,id):inspect(activeBlade,id)
   detailRoot.visible=true
   prepareShadows(object)
@@ -1359,9 +2245,20 @@ function setScene(id,immediate){
     const factor=Math.max(1,1.12/Math.max(camera.aspect,.3))
     return aim([.129,.064,1],target,span/(.6096*factor))
   }
-  if(id==='orthogonal')return aim([1,.44,.7],target,2.21)
-  if(id==='switch-inner')return aim([1,.44,-.81],target,1.91)
-  if(id==='npu-package')return aim([1,1,1],target,.273)
+  if(id==='orthogonal')return aim([1,.44,.7],target,2.53)
+  aimDetail(id,target,immediate)
+}
+function aimAt(direction,target,distance,immediate){
+  const factor=Math.max(1,1/Math.max(camera.aspect,.3)*(rack.visible?.69:1.12))
+  const at=orbitCenter.fromArray(target)
+  const dest=new THREE.Vector3(...direction).normalize().multiplyScalar(distance*factor).add(at)
+  moveCamera(dest.toArray(),target,immediate)
+}
+function aimDetail(id,target,immediate){
+  const aim=(direction,target,distance)=>aimAt(direction,target,distance,immediate)
+  if(id==='switch-inner')return aim([1,.44,-.81],target,2.43)
+  if(siliconViews.includes(id))return siliconAim(immediate)
+  if(id==='npu-package')return aim([.95,1.53,1],target,.31)
   if(['blindmate','network-connectors','power-connector'].includes(id))return aim([.56,.39,-1],target,.99)
   if(id==='fans')return aim([1,1,1.13],target,1.02)
   const distances={disks:.76,ram:1.02,cpu:.89,'airflow-shroud':1.05,npu:1.25,coldplate:1.44}
@@ -1371,14 +2268,17 @@ function bladeNav(id){
   const fabric=['network','switch-inner'].includes(id)
   if(!fabric&&id!=='compute'&&!innerViews.includes(id))return
   const active=fabric?activeSwitch:activeBlade
-  const list=(fabric?switches:blades).filter(b=>!kindFor(id)||b.kind===kindFor(id))
+  const list=fabric?switches:blades
   const picker=document.createElement('select')
   picker.id='slot-picker';picker.setAttribute('aria-label',fabric?'互联刀片':'计算刀片')
   for(const b of list)picker.add(new Option(fabric?b.code:b.code+' · '+b.kind,b.code,false,b===active))
   picker.onchange=()=>{
     const choice=list.find(b=>b.code===picker.value)
     if(fabric)activeSwitch=choice;else activeBlade=choice
-    selectView(id);$('slot-picker').focus({preventScroll:true})
+    const compatible=!innerViews.includes(id)||bladeDestination(id,choice.kind)||
+      choice.unit.children.some(group=>group.name===inspectionGroups[id])
+    selectView(compatible?id:'inner')
+    $('slot-picker').focus({preventScroll:true})
   }
   $('path-nav').append(picker)
 }
@@ -1394,6 +2294,24 @@ function chooseHit(hit){
     activeSwitch=p
   }
   selectView(view)
+}
+
+// Accessories retain direct camera focus without a menu row or tour stop.
+const partViews={cpuSink:'cpu',dimmLoop:'ram',dualPlate:'coldplate',npu:'npu',plate:'coldplate',cpu:'cpu',dimm:'ram',ssd:'disks',fan:'fans',
+  duct:'airflow-shroud',coupler:'blindmate',powerPlug:'power-connector',link:'network-connectors'}
+function packageShortcut(part){
+  return !exploded&&!rack.visible&&activeBlade.kind==='NPU'&&
+    (part?.kind==='plate'||(part?.kind==='npu'&&selectedView!=='npu'))
+}
+function partDestination(part){
+  if(!part||rack.visible||exploded||!innerViews.includes(selectedView))return
+  if(part.kind==='npu'&&selectedView==='npu')return 'npu-package'
+  if(selectedView==='npu-package'&&part.kind==='die')return 'ai-die'
+  if(selectedView==='ai-die'&&part.kind==='coreSite')return 'ai-core'
+  if(selectedView==='ai-core'&&part.kind!=='siliconBase')return 'focus-unit'
+  const key=partViews[part.kind]
+  if(!key||key===selectedView)return
+  return key
 }
 
 // One entry per physical component type. Numerical suffixes identify model positions.
@@ -1416,7 +2334,7 @@ const partTips={
   capacitor:['板边电容','在供电负载变化时储放电荷，帮助稳定电压。'],
   brace:['加强横梁','支撑刀片中部，减少托盘弯曲。'],
   fins:['散热鳍片','用密集的金属薄片增加散热面积，让气流带走热量。'],
-  plate:['NPU # · 液冷冷板','贴合下方的 950DT，把芯片产生的热量传给冷却液。'],
+  plate:['NPU # · 液冷冷板','与相邻芯片共用一块双芯冷板。'],
   npu:['NPU # · 昇腾 950DT','执行神经网络中的矩阵运算和向量运算。'],
   inlet:['NPU # · 进液接头','将供液管中的冷却液引入这颗 NPU 的冷板。'],
   outlet:['NPU # · 出液接头','将吸热后的冷却液送入回液管。'],
@@ -1436,8 +2354,20 @@ const partTips={
   socket:['正交对接座','与对应的水平计算刀片对接，将数据引入竖直互联板。'],
   switchModule:['互联板模块','位于刀片对接端和后部端口之间，参与板上数据传输。'],
   port:['上行光口','连接上一级互联设备，传输跨机柜数据。'],
-  patch:['I/O 配线面板','将一组外部接口集中在机柜后方，方便布线。'],
-  io:['I/O 接口','在配线面板上接入外部线缆。'],
+  patch:['灵衢 I/O 转换刀片','在 UB 网卡和柜内互联之间转换数据，前插槽位为 13 和 27 OU。'],
+  service:['管理接口','提供管理网口和近端串口，供维护人员接入。'],
+  management:['灵衢管理刀片','汇集柜内设备的管理与监测信息。'],
+  rackControl:['机柜管理模块','监测电源框与机柜运行状态。'],
+  ubCard:['UB 网卡 #','通过 I/O 转换刀片接入灵衢网络。'],
+  ioSwitch:['交换板','在 UB 网卡和灵衢互联刀片间转发数据。'],
+  riser:['PCIe 转接模组','为 CPU 刀片提供扩展卡的安装与连接位置。'],
+  dualPlate:['双芯冷板 #','一块冷板覆盖相邻两颗 950DT，进液和回液共用一条通路。'],
+  dimmLoop:['内存冷却条','沿内存组导出热量，接入液冷回路。'],
+  transceiver:['800G 光模块','将互联刀片的电信号转换为光信号，接入上联光纤。'],
+  passThrough:['穿线口','引导光纤穿过柜体，保护线缆弯折处。'],
+  clip:['理线夹','约束光纤束，留出连接器的操作空间。'],
+  loom:['上联光纤束','展示部分端口的出纤路径。逐口连接关系见光口配对。'],
+  io:['I/O 接口','从 I/O 转换刀片前端接入外部网络。'],
   busbar:['供电母排','从集中电源向机柜内各个刀片分配电力。'],
   psu:['PSU # · 电源模块','将输入电源转换为机柜内部设备所需的电力。'],
   power:['集中供电单元','容纳多组电源模块，通过母排向刀片供电。'],
@@ -1454,8 +2384,29 @@ const partTips={
   guide:['槽位导轨','承托对应槽位的刀片，限定插拔方向。'],
   beam:['机柜横梁','连接左右立柱，增强框架的稳定性。'],
   substrate:['封装基板','承载芯片和存储器件，将电源与信号引到封装底部。'],
-  die:['芯片核心区','执行计算任务，通过封装内互联访问周围的存储区。'],
-  mem:['封装内存储区','靠近计算核心，缩短读取权重和中间结果的数据路径。'],
+  frame950:['金属外框','围绕裸片和堆叠内存，为封装提供机械支撑。'],
+  interposer:['中介层','连接两颗计算裸片、两颗 I/O 裸片与四个内存模块。'],
+  die:['AI Die # · 计算裸片','点击查看这片裸片上的 18 个 AI Core 和共享单元。'],
+  siliconBase:['互连层','连接上方的功能单元，传递数据与控制信号。'],
+  coreSite:['AI Core #','点击查看一个 Cube、两个 Vector 和核内存储的布局。'],
+  linx:['Linx816 · CPU','执行通用处理任务，与 AI Core 共享片上内存。'],
+  d2d:['D2D · 片间互连','传输不同裸片之间的数据。'],
+  stars:['STARS · 任务调度','将任务分发给计算单元。'],
+  dvpp:['DVPP · 媒体处理','处理图片和视频的编解码及预处理任务。'],
+  memIF:['内存接口','向片上内存发送读写请求。'],
+  l2Store:['L2 Cache · 共享缓存','缓存多个计算核可复用的数据，减少对片上内存的重复访问。'],
+  busIF:['总线接口','连接核内搬运通道和核外共享存储。'],
+  scalarUnit:['Scalar # · 标量单元','执行标量运算，计算地址并控制指令流程。'],
+  cubeUnit:['Cube · 矩阵乘加','读取 L0A、L0B 的矩阵分块，在 L0C 累加结果。图中的 FP16 分块包含 4,096 次乘加。'],
+  vectorUnit:['Vector # · 向量单元','通过寄存器读写对应的 UB，执行逐元素运算和归约。'],
+  registers:['Reg # · 寄存器组','保存相应 Vector 正在使用的操作数和运算结果。'],
+  ubStore:['UB# · 256 KB','Unified Buffer 暂存向量输入、输出与中间值。两个 UB 合计 512 KB。'],
+  l1Store:['L1 · 512 KB','缓存矩阵分块，供 L0A 和 L0B 分次读取。'],
+  l0aStore:['L0A · 64 KB','保存 Cube 执行矩阵乘法时的左矩阵分块。'],
+  l0bStore:['L0B · 64 KB','保存 Cube 执行矩阵乘法时的右矩阵分块。'],
+  l0cStore:['L0C · 256 KB','保存 Cube 多次矩阵乘加得到的部分和。'],
+  ioDie:['I/O Die # · 接口裸片','负责计算裸片和封装外设备之间的数据传输。'],
+  mem:['堆叠内存 #','HiZQ 2.0 高速片上内存，供计算裸片读写权重和中间结果。'],
   cap:['去耦电容','在电流快速变化时稳定芯片附近的供电电压。'],
   ball:['封装焊球','通过焊点将封装连接到电路板，传递电源和信号。'],
   pad:['金属焊盘','为封装表面提供金属接触点。']
@@ -1578,10 +2529,11 @@ function showPart(part,clickable=false){
   if(part){
     paintPart(part,true)
     const [context,title,description]=hint.children
-    const info=opticalTip(part)
+    const info=selectedView==='ai-core'?['AI Die '+dieIndex()+' · AI Core '+serial(coreIndex)]:
+      selectedView==='npu-package'?[activeBlade.code+' · NPU '+serial(selectedNpu)+' · 950DT 封装']:opticalTip(part)
     context.textContent=(info?.[0]??part.context)+(clickable?' ↗':'')
     title.textContent=info?.[1]??part.title
-    description.textContent=info?.[2]??part.description
+    description.textContent=packageShortcut(part)?part.description+' 双击查看 950DT 封装。':info?.[2]??part.description
   }
   requestRender()
 }
@@ -1598,7 +2550,7 @@ function placeHint(event){
 // Viewed from the back (-Z), +X is screen left. Number each column from the bottom.
 function l1Socket(p){
   const {col,row}=fabricMap.l1(p)
-  return {x:(1.5-col)*.039,y:(row-8.5)*.029}
+  return {x:(1.5-col)*.036,y:(row-8.5)*.029}
 }
 const portName=p=>'P'+serial(p)
 const sourceName=e=>'R'+serial(e.rack)+' · L1.'+serial(e.lane)
@@ -1777,6 +2729,10 @@ function updateOptical(edge){
 function edgeForPart(part){
   if(!part)return
   const {kind,id}=part
+  if(kind==='transceiver'){
+    const [,lane,port]=id.match(/^L1\.(\d+) \/ P(\d+)$/)
+    return fabricMap.pair(route.mode,route.rack,Number(lane),Number(port))
+  }
   const panel=panelRoles.indexOf(kind)
   if(kind==='port'){
     const lane=Number(part.context.match(/L1\.(\d+)/)?.[1])
@@ -1869,7 +2825,12 @@ function placeDetail(object){
   object.position.copy(center).negate();detailRoot.position.set(0,.8,0);detailRoot.add(object);detailRoot.updateWorldMatrix(true,true);
   return {bounds,center};
 }
+function setViewFill(id){
+  // Same luminance, neutral light across the package, dies and individual cores.
+  fill.color.setHex(id==='npu-package'||siliconViews.includes(id)?0xe1e1e1:rackFill)
+}
 function setDetailLighting(detail){
+  setViewFill(selectedView)
   renderer.toneMappingExposure=detail?1.0:1.15;
   scene.children.filter(o=>o.isLight).forEach(light=>{
     if(light.userData.originalIntensity===undefined)light.userData.originalIntensity=light.intensity;
@@ -1882,7 +2843,9 @@ const Atlas950PartBinding = (() => {
   const parts = new Map([
     ['compute-cabinet', { anatomy: 1, explorer: 'rack' }],
     ['compute-drawer', { anatomy: 2, explorer: 'compute' }],
-    ['950dt-package', { anatomy: 4, explorer: 'npu-package' }]
+    ['950dt-package', { anatomy: 4, explorer: 'npu-package' }],
+    ['ai-die', { explorer: 'ai-die' }],
+    ['ai-core', { explorer: 'ai-core' }]
   ]);
 
   return Object.freeze({
@@ -1893,11 +2856,8 @@ const Atlas950PartBinding = (() => {
   });
 })();
 /* END ATLAS 950 PART BINDING */
-const views=Object.fromEntries([
- ['rack','计算机柜'],['compute','计算刀片'],['inner','Inner'],['npu','NPU 模组'],['npu-package','950DT 封装示意'],['coldplate','液冷冷板'],['blindmate','浮动盲插接口'],['disks','Disks'],['cpu','CPU（示意）'],['ram','DRAM'],['power-connector','Power Connector'],['network-connectors','Network Connectors'],['fans','Fans'],['airflow-shroud','Airflow Shroud'],['network','灵衢互联'],['switch-inner','Inner'],['optical','光口配对'],['orthogonal','正交对接示意'],['cooling','液冷系统'],['power','供电系统'],['patch','配线面板']
-].map(([id,title])=>[id,{title}]));
 const networkDetails=['switch-inner','orthogonal','optical']
-const innerViews=['inner','npu','npu-package','coldplate','blindmate','disks','cpu','ram','power-connector','network-connectors','fans','airflow-shroud'];
+const innerViews=['inner','npu','npu-package',...siliconViews,'coldplate','blindmate','disks','cpu','ram','power-connector','network-connectors','fans','airflow-shroud'];
 let framePending=false
 // Keep pan in screen space so orbiting a detail always turns about the same point.
 const orbitCenter=new THREE.Vector3(),panPixels=new THREE.Vector2()
@@ -1923,6 +2883,13 @@ function resize(){
   const w=stage.clientWidth,h=stage.clientHeight
   if(!w||!h)return
   const span=opticalSpan(w,h)
+  if(previousSpan)parentViews.clear()
+  if(exploded&&previousSpan&&camera.aspect!==w/h){
+    camera.aspect=w/h;setSpread(spread);explosionCamera(true)
+  }
+  if(siliconViews.includes(selectedView)&&previousSpan){
+    camera.aspect=w/h;siliconAim(true)
+  }
   if(selectedView==='optical'&&previousSpan){
     const factor=span/previousSpan
     if(transition)transition.to.radius*=factor
@@ -1940,20 +2907,25 @@ function stopInertia(){
 }
 function moveCamera(position,target,immediate=false){
   requestRender()
-  const targetVector=new THREE.Vector3(...target);position=new THREE.Vector3(...position).sub(targetVector).multiplyScalar(11.64).add(targetVector).toArray();
+  const targetVector=new THREE.Vector3(...target);position=new THREE.Vector3(...position).sub(targetVector).multiplyScalar(cameraDistanceScale).add(targetVector).toArray();
   controls.autoRotate=false;$('auto-rotate').checked=false;
   stopInertia()
   if(immediate||reducedMotion){camera.position.fromArray(position);controls.target.fromArray(target);controls.update();transition=null;return;}
   const from=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
   const to=new THREE.Spherical().setFromVector3(new THREE.Vector3(...position).sub(targetVector))
   to.theta=from.theta+Math.atan2(Math.sin(to.theta-from.theta),Math.cos(to.theta-from.theta))
-  transition={start:performance.now(),from,to,targetFrom:rack.visible?controls.target.clone():targetVector.clone(),targetTo:targetVector};
+  transition={start:performance.now(),from,to,targetFrom:rack.visible||selectedView==='ai-core'?controls.target.clone():targetVector.clone(),targetTo:targetVector};
 }
 function clearDetail(){while(detailRoot.children.length)detailRoot.remove(detailRoot.children[0]);}
-function selectView(id,immediate=false){
+function selectView(id,immediate=false,kind=null){
   if(!loaded)return;
   clearHover()
+  const zoom=beginZoom(id,immediate)
+  if(zoom?.queued)return
+  const goal=id
+  if(zoom)id=zoom.step
   if(selectedView==='optical'&&id!=='optical')syncRouteUrl(null)
+  resetExplosion(id)
   selectedView=id;window.__atlas.view=id
   grid.material.opacity=id==='optical'?.12:.65
   optical.hidden=id!=='optical'
@@ -1961,16 +2933,20 @@ function selectView(id,immediate=false){
   const inner=innerViews.includes(id);
   setDetailLighting(inner||networkDetails.includes(id));
 
-  document.querySelectorAll('[data-parent]').forEach(b=>{b.hidden=b.dataset.parent==='compute'?!(['compute',...innerViews].includes(id)):b.dataset.parent==='inner'?!inner:!['network',...networkDetails].includes(id);});
-  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===id);b.setAttribute('aria-current',String(b.dataset.view===id));});
-  $('crumb').textContent=inner?'计算节点 / Inner'+(id==='inner'?'':' / '+views[id].title):networkDetails.includes(id)?'灵衢互联 / Inner':views[id].title;
-  syncNavigation(id);
+  if(kind&&activeBlade.kind!==kind){
+    const number=activeBlade.code.slice(1)
+    activeBlade=blades.find(b=>b.kind===kind&&b.code.slice(1)===number)
+  }
+  syncNavigation(id)
   clearDetail();detailRoot.visible=false;rack.visible=!inner&&!networkDetails.includes(id);
-  setScene(id,immediate)
+  siliconNav(id)
+  setScene(id,immediate||!!zoom)
   fitShadows(id)
   $('board-option').hidden=!boardViews.includes(id)
   refreshDetailTargets()
   bladeNav(id)
+  if(zoom)startZoom(zoom,id,goal===id?null:goal)
+  $('path-nav').scrollLeft=$('path-nav').scrollWidth
 }
 function refreshDetailTargets(){
   // Include occluders so a pipe behind a solid part cannot be highlighted.
@@ -1979,19 +2955,70 @@ function refreshDetailTargets(){
   if(detailRoot.visible)indexParts(detailRoot.children[0])
 }
 
+// Branch disclosure only changes the tree. Scene selection, slot selection and
+// board visibility remain independent of which branches the reader has open.
+const menu=new Map(),branches=new Map()
+for(const button of $('navigation').querySelectorAll('[data-view]')){
+  const {view,scene,parent}=button.dataset
+  const path=[...(menu.get(parent)?.path??[]),view]
+  const kind=path.includes('npu-blade')?'NPU':path.includes('cpu-blade')?'CPU':null
+  menu.set(view,{view,button,path,kind,scene,title:button.textContent})
+  button.onclick=()=>openMenu(view)
+}
+function disclose(key,open){
+  const toggle=branches.get(key)
+  if(!toggle)return
+  $(toggle.getAttribute('aria-controls')).hidden=!open
+  toggle.setAttribute('aria-expanded',String(open))
+  toggle.setAttribute('aria-label',(open?'收起':'展开')+menu.get(key).title)
+}
+for(const toggle of $('navigation').querySelectorAll('[data-branch]')){
+  const key=toggle.dataset.branch
+  branches.set(key,toggle)
+  toggle.onclick=()=>disclose(key,toggle.getAttribute('aria-expanded')!=='true')
+}
+// The two blade types already cover their shared parent in the tour.
+const tourViews=[...menu.keys()].filter(key=>key!=='compute')
+function openMenu(key,touring=false){
+  if(!touring){
+    tourStep=-1
+    $('tour').innerHTML='<span>⌘</span> 导览模式 <span>→</span>'
+  }
+  disclose(key,true)
+  const {scene,kind}=menu.get(key)
+  selectView(scene,false,kind)
+}
+function bladeDestination(scene,kind){
+  for(const node of menu.values())if(node.scene===scene&&node.kind===kind)return node.view
+}
 function syncNavigation(id){
-  const inner=innerViews.includes(id);
-  const parent=inner?'compute':networkDetails.includes(id)?'network':id;
-
-  const path=id==='rack'?['rack']:inner?['rack','compute','inner',...(id==='inner'?[]:[id])]:networkDetails.includes(id)?['rack','network',id]:['rack',id];
-  $('path-nav').replaceChildren();
-  path.forEach((key,i)=>{if(i){const sep=document.createElement('span');sep.className='path-separator';sep.textContent='/';$('path-nav').append(sep);}const b=document.createElement('button');b.textContent=views[key].title;b.onclick=()=>selectView(key);if(i===path.length-1)b.setAttribute('aria-current','location');$('path-nav').append(b);});
-  // Keep the legacy breadcrumb target available for the next scene change.
-  const crumb=document.createElement('span');crumb.id='crumb';crumb.hidden=true;$('path-nav').append(crumb);
-
-  document.querySelectorAll('#navigation [data-view]:not([data-parent])').forEach(b=>{b.classList.toggle('active',b.dataset.view===parent);b.setAttribute('aria-current',b.dataset.view===parent?'true':'false');});
-  document.querySelectorAll('#navigation [data-view=inner],#navigation [data-view=switch-inner]').forEach(b=>b.querySelector('span').textContent=(inner||networkDetails.includes(id))?'内部结构 · Inner':'查看内部 · Inner');
-  setDirection('iso');
+  // Inspecting an accessory on the model keeps the blade selected in the tree.
+  const scene=innerViews.includes(id)&&!menu.has(id)?'inner':id
+  const current=bladeDestination(scene,activeBlade.kind)??(id==='switch-inner'?'network':id)
+  const {path}=menu.get(current)
+  for(const ancestor of path.slice(0,-1))disclose(ancestor,true)
+  for(const [key,{button}] of menu){
+    const selected=key===current
+    button.parentElement.classList.toggle('active',selected)
+    button.parentElement.classList.toggle('ancestor',!selected&&path.includes(key))
+    if(selected)button.setAttribute('aria-current','location')
+    else button.removeAttribute('aria-current')
+  }
+  menu.get(current).button.scrollIntoView({block:'nearest'})
+  const nav=$('path-nav')
+  nav.replaceChildren()
+  for(const key of current==='rack'?path:['rack',...path]){
+    if(key!=='rack'){
+      const sep=document.createElement('span')
+      sep.className='path-separator';sep.textContent='/';nav.append(sep)
+    }
+    const button=document.createElement('button')
+    button.textContent=menu.get(key).title
+    button.onclick=()=>openMenu(key)
+    if(key===current)button.setAttribute('aria-current','location')
+    nav.append(button)
+  }
+  setDirection('iso')
 }
 function setDirection(direction){
   document.querySelectorAll('[data-angle]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.angle===direction)));
@@ -2000,17 +3027,16 @@ function setDirection(direction){
 document.querySelectorAll('[data-angle]').forEach(b=>b.onclick=()=>{
   if(!loaded)return;
   const angle=b.dataset.angle;
-  const direction={iso:[.47,.39,1],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0]}[angle];
+  const direction={iso:siliconViews.includes(selectedView)?siliconDirection.toArray():[.47,.39,1],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0]}[angle];
   const target=selectedView==='rack'?controls.target:orbitCenter,distance=camera.position.distanceTo(controls.target);
-  const destination=new THREE.Vector3(...direction).normalize().multiplyScalar(distance/11.64).add(target);
+  const destination=new THREE.Vector3(...direction).normalize().multiplyScalar(distance/cameraDistanceScale).add(target);
   moveCamera(destination.toArray(),target.toArray());setDirection(angle);
 });
 controls.addEventListener('start',()=>setDirection('free'));
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{tourStep=-1;$('tour').innerHTML='<span>⌘</span> 导览模式 <span>→</span>';selectView(b.dataset.view);}));
 $('brand').onclick=()=>selectView('rack');
 $('reset').onclick=()=>selectView(selectedView);
 $('tour').onclick=()=>{
-  const order=Object.keys(views);tourStep=(tourStep+1)%order.length;selectView(order[tourStep]);
+  const order=tourViews;tourStep=(tourStep+1)%order.length;openMenu(order[tourStep],true);
   $('tour').innerHTML=`<span>⌘</span> ${tourStep+1} / ${order.length} · ${tourStep===order.length-1?'重新导览':'下一站'} <span>→</span>`;
 };
 $('options-toggle').onclick=()=>{const open=$('options').hidden;$('options').hidden=!open;$('options-toggle').setAttribute('aria-expanded',String(open));};
@@ -2037,7 +3063,7 @@ function showSpecs(id){
 for(const button of categories)button.onclick=()=>showSpecs(button.getAttribute('aria-controls'));
 $('about-open').onclick=()=>{
   const network=['network',...networkDetails].includes(selectedView);
-  const chip=['npu','npu-package'].includes(selectedView);
+  const chip=['npu','npu-package',...siliconViews].includes(selectedView);
   showSpecs(network?'spec-network':chip?'spec-chip':'spec-rack');
   $('about').showModal();
   $('about').scrollTop=0;
@@ -2057,26 +3083,62 @@ controls.addEventListener('start',()=>{
 });
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let pointerStart=null;
 // Reject hidden and off-ray batches before testing individual instances.
-const hitBounds=new WeakMap(),worldBounds=new THREE.Box3(),hits=[],detailTargets=[]
+const hitBounds=new WeakMap(),entryPoint=new THREE.Vector3(),candidates=[],hits=[],detailTargets=[]
+function byEntry(a,b){return a.distance-b.distance}
 function hitAt(e){
   const rect=renderer.domElement.getBoundingClientRect()
   pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1)
   raycaster.setFromCamera(pointer,camera)
-  hits.length=0
-  for(const mesh of rack.visible?clickTargets:detailTargets){
+  const ray=raycaster.ray
+  candidates.length=0
+  const targets=rack.visible?clickTargets:detailTargets
+  for(let order=0;order<targets.length;order++){
+    const mesh=targets[order]
     let node=mesh
     while(node&&node.visible)node=node.parent
     if(node)continue
-    if(!hitBounds.has(mesh)){
+    // Solids are rigid. Only moving a tray or reparenting a detail changes
+    // its world bounds. Camera motion and hover masks leave them intact.
+    let item=hitBounds.get(mesh)
+    if(!item){
       const source=mesh.isInstancedMesh?mesh:mesh.geometry
       if(!source.boundingBox)source.computeBoundingBox()
-      hitBounds.set(mesh,source.boundingBox)
+      item={mesh,local:source.boundingBox,world:new THREE.Box3(),matrix:new THREE.Matrix4()}
+      hitBounds.set(mesh,item)
     }
-    worldBounds.copy(hitBounds.get(mesh)).applyMatrix4(mesh.matrixWorld)
-    if(raycaster.ray.intersectsBox(worldBounds))mesh.raycast(raycaster,hits)
+    if(item.world.isEmpty()||!item.matrix.equals(mesh.matrixWorld)){
+      item.matrix.copy(mesh.matrixWorld)
+      item.world.copy(item.local).applyMatrix4(item.matrix)
+    }
+    if(!ray.intersectBox(item.world,entryPoint))continue
+    item.distance=item.world.containsPoint(ray.origin)?0:entryPoint.distanceTo(ray.origin)
+    item.order=order
+    candidates.push(item)
   }
-  let first
-  for(const hit of hits)if(!first||hit.distance<first.distance)first=hit
+  // Stop only after the nearest real surface, never at a hollow bounding box.
+  candidates.sort(byEntry)
+  let first,firstOrder,jacketHit
+  for(const item of candidates){
+    if(first&&item.distance>first.distance+1e-6)break
+    hits.length=0
+    item.mesh.raycast(raycaster,hits)
+    for(const hit of hits){
+      // A fiber exits at the exact centre of its plug. Give the visible
+      // connector priority there, retaining ordinary picking on the cable run.
+      if(hit.object.userData.part==='loom'){
+        if(!jacketHit||hit.distance<jacketHit.distance)jacketHit=hit
+        continue
+      }
+      if(!first||hit.distance<first.distance||(hit.distance===first.distance&&item.order<firstOrder)){
+        first=hit
+        firstOrder=item.order
+      }
+    }
+  }
+  if(jacketHit&&(!first||jacketHit.distance<first.distance)){
+    const behind=first&&partsByMesh.get(first.object)?.[first.instanceId??0]
+    if(behind?.kind!=='transceiver')return jacketHit
+  }
   return first
 }
 let hoverFrame=0,hoverEvent
@@ -2087,34 +3149,76 @@ function clearHover(){
 }
 function hover(){
   hoverFrame=0
-  if(transition)return clearHover()
+  if(transition||unfold)return clearHover()
   const hit=hitAt(hoverEvent)
   if(!hit)return clearHover()
   const target=partsByMesh.get(hit.object)?.[hit.instanceId??0]
-  const clickable=(rack.visible&&!!hit.object.userData.view)||!!edgeForPart(target)
+  const clickable=exploded||(rack.visible&&!!hit.object.userData.view)||!!edgeForPart(target)||!!partDestination(target)||packageShortcut(target)
   if(!target)return clearHover()
   showPart(target,clickable)
   renderer.domElement.style.cursor=clickable?'pointer':'grab'
   placeHint(hoverEvent)
 }
-renderer.domElement.addEventListener('pointerdown',e=>{clearHover();pointerStart=[e.clientX,e.clientY]})
-renderer.domElement.addEventListener('pointerup',e=>{
-  if(pointerStart&&Math.hypot(e.clientX-pointerStart[0],e.clientY-pointerStart[1])<5&&!transition){
-    const h=hitAt(e)
-    const edge=h&&edgeForPart(partsByMesh.get(h.object)?.[h.instanceId??0])
-    if(edge)openOptical(edge)
-    else if(rack.visible&&h?.object.userData.view)chooseHit(h)
-  }
+// The first click can move the tray. Keep its physical site for the browser's
+// second click rather than raycasting whatever has moved under the pointer.
+let firstPick=null
+renderer.domElement.addEventListener('pointerdown',e=>{
+  clearHover()
+  pointerStart=e.isPrimary&&e.button===0&&!transition?.zoom?[e.clientX,e.clientY]:null
+  // OrbitControls cancels camera motion on press. A repeated press on a site
+  // that already started its zoom must let that same zoom finish.
+  if(transition?.zoom&&e.button===0&&firstPick?.view===selectedView&&
+     Math.hypot(e.clientX-firstPick.x,e.clientY-firstPick.y)<5)e.stopImmediatePropagation()
+},true)
+renderer.domElement.addEventListener('click',e=>{
+  const start=pointerStart
   pointerStart=null
+  if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<5&&!transition){
+    if(e.detail===2&&firstPick){
+      const pick=firstPick
+      firstPick=null
+      if(pick.blade===activeBlade&&pick.view===selectedView&&!exploded){
+        if(pick.site){
+          selectedNpu=pick.site
+          openMenu('npu-package')
+        }
+        return
+      }
+    }
+    firstPick=null
+    const h=hitAt(e)
+    const part=h&&partsByMesh.get(h.object)?.[h.instanceId??0]
+    const edge=part&&edgeForPart(part)
+    const destination=partDestination(part)
+    const site=packageShortcut(part)?Number(part.id):null
+    if(exploded){
+      const layer=pickedLayer(h?.object)
+      if(layer||solo)isolateLayer(layer||solo)
+    }
+    else if(edge)openOptical(edge)
+    else if(rack.visible&&h?.object.userData.view)chooseHit(h)
+    else if(destination==='focus-unit')focusUnit(part.kind,part.id)
+    else if(selectedView==='ai-core'&&unitFocus&&!destination)focusUnit()
+    else if(destination){
+      if(part.kind==='npu')selectedNpu=Number(part.id)
+      if(destination==='ai-die')coreIndex=Number(part.id)*18+coreIndex%18
+      if(destination==='ai-core')coreIndex=Number(part.id)
+      if(menu.has(destination))openMenu(destination)
+      else selectView(destination)
+    }
+    if(site||destination)firstPick={site,blade:activeBlade,view:selectedView,x:e.clientX,y:e.clientY}
+  }
 })
 renderer.domElement.addEventListener('pointermove',e=>{
+  if(pointerStart&&Math.hypot(e.clientX-pointerStart[0],e.clientY-pointerStart[1])>=5)pointerStart=null
   if(!loaded||(!rack.visible&&!detailTargets.length)||e.buttons||transition||e.pointerType==='touch')return
   hoverEvent=e
   if(!hoverFrame)hoverFrame=requestAnimationFrame(hover)
 })
 renderer.domElement.addEventListener('pointerleave',clearHover)
-renderer.domElement.addEventListener('pointercancel',clearHover)
-window.addEventListener('blur',clearHover)
+function cancelPick(){pointerStart=firstPick=null;clearHover()}
+renderer.domElement.addEventListener('pointercancel',cancelPick)
+window.addEventListener('blur',cancelPick)
 controls.addEventListener('start',clearHover)
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('loading').classList.remove('done');$('loading').querySelector('strong').textContent='3D 画面已暂停';$('load-progress').textContent='请刷新页面重新加载';});
 function requestRender(){
@@ -2125,7 +3229,9 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{renderer.shadow
 window.addEventListener('pageshow',requestRender)
 function animate(now){
   framePending=false
+  if(transition?.zoom)return animateZoom(now,transition.zoom)
   const z=orbitItem?.unit.position.z
+  animateExplosion(now)
   const moving=animateTravel(reducedMotion)
   if(orbitItem){
     const travel=orbitItem.unit.position.z-z
@@ -2141,13 +3247,16 @@ function animate(now){
   const damping=controls.update();
   preserveOrbitCenter()
   const focusDistance=camera.position.distanceTo(controls.target);
-  camera.near=Math.max(.02,focusDistance-5);
+  // The die markings sit microns above the stack at this inspection scale.
+  // Keep the near plane just outside the whole package to resolve that gap.
+  camera.near=Math.max(.02,focusDistance-((selectedView==='npu-package'||siliconViews.includes(selectedView))?.2:5));
   camera.far=focusDistance+65;
   camera.updateProjectionMatrix();
   renderer.render(scene,camera);
+  if(exploded)projectLayerLabels()
   // Rotation can move a part out from under a stationary pointer.
   if(hoveredPart&&damping&&!hoverFrame)hoverFrame=requestAnimationFrame(hover)
-  if(moving||transition||damping||controls.autoRotate)requestRender()
+  if(unfold||moving||transition||damping||controls.autoRotate)requestRender()
 }
 camera.position.set(2.4,2.6,4.65);controls.target.set(0,1.16,0);requestRender();
 build().catch(error=>{console.error(error);$('loading').querySelector('strong').textContent='模型加载失败';$('load-progress').textContent='请刷新重试：'+error.message;});

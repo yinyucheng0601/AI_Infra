@@ -18,3 +18,10 @@
 - 16 + 4 产品页未列出逐口上联数量。界面保留“未列出”，不套用云端表格。
 
 字段和计算见 [specifications.mjs](../src/data/specifications.mjs)。后续更新产品参数时，需一并复核来源、适用配置与测试。
+
+
+## 计算柜和封装复核
+
+- [《Atlas 950 SuperPoD 超节点技术白皮书》01 版，第三方转载](https://www.scribd.com/document/1094064499/Atlas-950-SuperPoD-%E8%B6%85%E8%8A%82%E7%82%B9-%E6%8A%80%E6%9C%AF%E7%99%BD%E7%9A%AE%E4%B9%A6-1-pdf)。表 4-6 给出前插槽位，第 4.4 节给出电源框和模块数量，表 7-12 与 8-8 给出 CPU 和 NPU 刀片尺寸，第 8 章说明双芯冷板。表 10-3 与 10-8 用于核对 L1 对接数量和外廓。
+- [华为 WAIC 展示](https://www.huawei.com/cn/news/2026/7/atlas-950-superpod)和[机背实拍报道](https://finance.sina.com.cn/stock/t/2026-07-21/doc-iniiqkny9247346.shtml)用于辨识总体轮廓、光模块与束线形态。设备数量优先采用技术文档。
+- [昇腾 950 NPU 架构白皮书图 3-1](https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=12)与[华为 HiZQ 2.0 发布说明](https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech)用于核对 950DT 组成与内存名称。外框、焊盘、焊球和堆叠几何仍缺少同型号实测资料。

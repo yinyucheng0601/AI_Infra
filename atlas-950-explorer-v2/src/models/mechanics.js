@@ -189,41 +189,50 @@ function coolant(g,path,r,side){
   const curve=new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...p)))
   pipeSegment(g,side,new THREE.TubeGeometry(curve,32,r,8,false))
 }
+function servicePorts(g,x){
+  const mg=piece(g,'service')
+  slab(mg,'edge',x,0,.655,.022,.029,.01)
+  slab(mg,'black',x,0,.661,.018,.022,.003)
+  for(let i=-3;i<=3;i++)slab(mg,brass,x+i*.002,-.008,.663,.0008,.006,.001)
+  for(const s of bilateral){
+    pin(mg,'pale',x+.019,s*.011,.656,.005,.011,'z')
+    pin(mg,'black',x+.019,s*.011,.662,.003,.003,'z')
+  }
+}
 function fascia(g,slot){
   g.userData.part='face'
   const n=slot.kind==='NPU'
-  slab(g,'dark',0,0,.638,geometry.bladeWidth,geometry.bladeHeight,.022)
-  slab(g,'iron',0,0,.65,.456,.083,.004)
+  slab(g,'dark',0,0,.638,geometry.bladeWidth,.09,.022)
+  slab(g,'iron',0,0,.65,.47,.083,.004)
   for(const s of bilateral){
-    slab(g,'black',s*.21,0,.654,.032,.079,.005)
-    grip(g,s*.21,0,.655,1,n?'red':'edge')
-    slab(g,n?'red':'steel',s*.21,-.029,.663,.024,.012,.017)
-    bolt(g,s*.18,.031,.653);bolt(g,s*.18,-.031,.653)
+    slab(g,'black',s*.221,0,.654,.032,.079,.005)
+    grip(g,s*.221,0,.655,1,n?'red':'edge')
+    slab(g,n?'red':'steel',s*.221,-.029,.663,.024,.012,.017)
+    slab(g,'steel',s*.251,0,.65,.022,.074,.006)
+    bolt(g,s*.251,0,.654)
   }
+  servicePorts(g,.158)
   if(n){
-    grille(g,.017,0,.6523,.249,.062)
-    for(let i=0;i<3;i++){
-      slab(g,'iron',-.05+i*.066,0,.654,.006,.066,.004)
-      slab(g,'steel',-.05+i*.066,0,.656,.001,.062,.001)
-    }
-    slab(g,'red',-.147,-.031,.653,.059,.003,.002)
+    grille(g,.005,0,.6523,.264,.063,'front',.005)
+    for(let i=0;i<5;i++)slab(g,'steel',-.083+i*.044,0,.654,.002,.063,.003)
+    slab(g,'red',-.167,-.03,.653,.059,.003,.002)
   }else{
     for(const {id,x} of boards.cpu.drives){
       const bay=piece(g,'bay',serial(id))
-      slab(bay,'black',x,0,.654,.057,.056,.005)
-      grille(bay,x,.006,.657,.048,.032,'front',.005)
-      slab(bay,'steel',x,-.016,.658,.047,.006,.005)
-      slab(g,'led',x+.016,-.016,.661,.009,.003,.001)
+      slab(bay,'black',x,0,.654,.058,.068,.005)
+      grille(bay,x,.008,.657,.049,.033,'front',.005)
+      slab(bay,'edge',x,-.017,.658,.05,.009,.005)
+      slab(bay,'rail',x-.022,.002,.659,.005,.053,.005)
+      slab(g,'led',x+.016,-.017,.661,.009,.004,.001)
+    }
+    for(const s of bilateral)for(const v of bilateral){
+      const riser=piece(g,'riser',(s<0?'A':'B')+(v>0?'1':'2'))
+      slab(riser,'steel',s*.127+.013,v*.018,.654,.009,.028,.004)
+      slab(riser,'black',s*.127+.013,v*.018,.657,.006,.021,.003)
     }
   }
-  placard(g,slot.id,.064,.052,-.148,.003,.6534,'front',(ctx,W,H)=>{
-    ctx.textAlign='center';ctx.textBaseline='middle'
-    ctx.font='bold 202px monospace';ctx.fillStyle='#e6eaec'
-    ctx.fillText(slot.id,W/2,H*.31)
-    ctx.font='bold 116px monospace';ctx.fillStyle=n?'#ff7977':'#c6cdd2'
-    ctx.fillText(slot.kind,W/2,H*.78)
-  })
-  for(let k=0;k<3;k++)pin(g,'led',.158,.019-.019*k,.654,.0032,.003,'z')
+  stamp(g,slot.id+' '+slot.kind,-.166,.005,.6534,.064,.026)
+  for(let k=0;k<3;k++)pin(g,'led',.194,.019-.019*k,.654,.0032,.004,'z')
 }
 function trayBody(tray,kind){
   for(const s of bilateral){
@@ -238,12 +247,17 @@ function trayBody(tray,kind){
     bolt(g,s*.228,.014,.596,'y');bolt(g,s*.228,.014,-.092,'y')
   }
   slab(piece(tray,'tray'),'steel',0,-.041,.252,.462,.006,.746)
-  mountBoard(tray,kind)
+  if(kind==='IO')slab(piece(tray,'board','I/O'),'trayBoard',0,-.034,.25,.445,.006,.733)
+  else mountBoard(tray,kind)
   for(const x of [-.211,.211])for(const z of [-.07,.22,.58])bolt(tray,x,-.03,z,'y')
 }
+// Internal parts share one 90-unit vertical design space, converted to the
+// 46.5 mm envelope once, including connector centres and picking matrices.
 function blade(slot){
   const g=group(null,slot.id)
-  fascia(group(g,'face'),slot)
+  g.scale.y=geometry.bladeScale
+  if(slot.kind==='IO')ioBlade(g,slot)
+  else fascia(group(g,'face'),slot)
   trayBody(group(g,'tray'),slot.kind)
   const joints=group(g,'blindmate'),powerPins=group(g,'power-connector'),links=group(g,'network-connectors')
   for(const s of bilateral){
@@ -260,7 +274,7 @@ function blade(slot){
     slab(bus,'steel',x,.015,z-.002,.05,.004,.043)
   }
   if(slot.kind==='NPU')npuTray(g)
-  else cpuTray(g)
+  else if(slot.kind==='CPU')cpuTray(g)
   flushParts()
   return g
 }

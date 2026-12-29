@@ -1,7 +1,7 @@
 // Viewed from the back (-Z), +X is screen left. Number each column from the bottom.
 function l1Socket(p){
   const {col,row}=fabricMap.l1(p)
-  return {x:(1.5-col)*.039,y:(row-8.5)*.029}
+  return {x:(1.5-col)*.036,y:(row-8.5)*.029}
 }
 const portName=p=>'P'+serial(p)
 const sourceName=e=>'R'+serial(e.rack)+' · L1.'+serial(e.lane)
@@ -180,6 +180,10 @@ function updateOptical(edge){
 function edgeForPart(part){
   if(!part)return
   const {kind,id}=part
+  if(kind==='transceiver'){
+    const [,lane,port]=id.match(/^L1\.(\d+) \/ P(\d+)$/)
+    return fabricMap.pair(route.mode,route.rack,Number(lane),Number(port))
+  }
   const panel=panelRoles.indexOf(kind)
   if(kind==='port'){
     const lane=Number(part.context.match(/L1\.(\d+)/)?.[1])

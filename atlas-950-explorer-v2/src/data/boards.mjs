@@ -25,13 +25,14 @@ export function boardLayout(layout){
   }))))
   const fans=list(6,i=>({id:i+1,x:(i-2.5)*.069,z:.363}))
   const drives=list(4,i=>({id:i+1,x:-.078+i*.061,z:.547}))
-  const modules=slots.filter(s=>s.kind==='NPU').map(s=>({id:s.id,y:s.y-switchY,z:-.36}))
+  const modules=slots.filter(s=>s.kind==='NPU').map(s=>({id:s.id,y:s.y-switchY,z:-.316}))
   return {
     tray:{width:.445,depth:.733,z:.25,top:-.031},
     links:lanes.map(({id,x})=>({id,x,z:joinZ+.025})),
     npu:{rows,npus,edgeCaps,resistors,braces:[center-.0225,center+.0225],headerOffset:.094,
       sinks:npus.slice(0,4).map(({x})=>({x,z:.566}))},
     cpu:{cpus,memory,fans,drives},
-    fabric:{modules,width:.495,depth:.771,z:-.394,top:-.023}
+    fabric:{modules,contacts:layout.front.map(({id,y})=>({id,y:y-switchY})),
+      width:layout.l1.depth-.068,depth:layout.l1.height-.018,z:joinZ-.19,top:-.023}
   }
 }

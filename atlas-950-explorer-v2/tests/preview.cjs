@@ -17,7 +17,7 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  const open=async address=>{
    await p.goto(address)
    await p.waitForFunction(()=>window.__atlas?.ready||document.getElementById('load-progress')?.textContent.includes('重试'))
-   assert.equal(await p.evaluate(()=>window.__atlas?.contacts),32,await p.locator('#load-progress').textContent())
+   assert.equal(await p.evaluate(()=>window.__atlas?.contacts),72,await p.locator('#load-progress').textContent())
    await p.waitForTimeout(950)
    console.log(address,await p.evaluate(()=>window.__atlas))
  }
@@ -34,7 +34,7 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  }
  const view=async name=>{
    await click('#navigation [data-view="'+name+'"]')
-   assert.equal(await p.evaluate(()=>window.__atlas.view),name)
+   assert.equal(await p.evaluate(()=>window.__atlas.view),({compute:"inner","cpu-blade":"inner","npu-blade":"inner",network:"switch-inner"})[name]??name)
  }
  // Probe the rendered part under the pointer, outside the tooltip rectangle.
  const hoverPart=async(x,y,title,name,pipeColor=null)=>{
@@ -124,15 +124,15 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
    await choose(code);assert.deepEqual((await state()).pulled,[code])
  }
  await choose('N06')
- await view('inner');assert.equal((await state()).blade,'N06')
+ await view('compute');assert.equal((await state()).blade,'N06')
  await shot('03-inside')
  await hoverPart(589,434,/NPU 05.*冷板/,'plate')
  await hoverPart(757,421,/横梁/,'brace')
  await p.mouse.move(720,450);await p.mouse.wheel(0,-520)
  await p.mouse.move(5,5);await p.waitForTimeout(480)
  await hoverPart(755,204,/供液管/,'supply','blue')
- await hoverPart(690,266,/回液管/,'return','orange')
- await view('inner')
+ await hoverPart(592,513,/回液管/,'return','orange')
+ await view('compute')
  const boardToggle=async()=>{
    await click('#options-toggle');await click('#show-board');await p.keyboard.press('Escape')
    await p.waitForTimeout(240)
@@ -142,11 +142,11 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  await hoverPart(589,445,/NPU 05.*950DT/,'board-chip')
  assert.match(await p.locator('#hover-label small').textContent(),/N06.*第2行第1列/)
  await hoverPart(733,453,/主板.*NPU/,'board-copper')
- await hoverPart(735,240,/板边电容.*C01/,'board-cap')
+ await hoverPart(735,230,/板边电容.*C01/,'board-cap')
  await p.mouse.move(720,450);await p.mouse.wheel(0,-560)
  await shot('board-close')
  await boardToggle()
- await view('npu');await shot('npu')
+ await view('npu-blade');await view('npu');await shot('npu')
  await hoverPart(573,522,/NPU 06.*950DT/,'npu')
  // At the upper orbit limit, the ceiling reflection must leave room for hover.
  await view('npu-package')
@@ -154,21 +154,50 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  await p.mouse.move(720,650,{steps:6});await p.mouse.up()
  await p.waitForTimeout(850)
  await shot('package-top')
- await hoverPart(720,450,/芯片核心区/,'package-top')
- await view('inner');await choose('C04');await shot('cpu')
+ for(const [x,y,title] of [
+   [675,408,/AI Die 0/],[765,493,/AI Die 1/],
+   [601,337,/I\/O Die 01/],[839,563,/I\/O Die 02/],
+   [720,160,/金属外框/],[720,450,/中介层/],
+   [790,290,/堆叠内存 01/],[880,380,/堆叠内存 02/],
+   [560,520,/堆叠内存 03/],[650,610,/堆叠内存 04/]
+ ])await hoverPart(x,y,title,'package-'+x+'-'+y)
+ const layers=p.locator('#package-labels button:visible')
+ assert.equal(await p.locator('#tour').evaluate(b=>getComputedStyle(b).fontSize),
+   await p.locator('#explode').evaluate(b=>getComputedStyle(b).fontSize))
+ await click('#explode')
+ await shot('package-exploded')
+ assert.equal(await layers.count(),7)
+ for(let i=0;i<7;i++){
+   await layers.nth(i).click()
+   await p.locator('#package-labels button[aria-pressed=true]').waitFor({state:'visible'})
+   assert.equal(await layers.count(),1)
+   await layers.first().click()
+   assert.equal(await layers.count(),7)
+ }
+ await click('#explode')
+ assert.equal(await layers.count(),0)
+ await click('#explode')
+ await view('compute')
+ assert.ok(await p.locator('#explode').isVisible())
+ assert.equal(await p.locator('#explode').getAttribute('aria-pressed'),'false')
+ assert.equal(await layers.count(),0)
+ await choose('C04');await shot('cpu')
  await hoverPart(548,545,/SSD 01/,'ssd')
- await choose('C02');await view('cpu')
+ await choose('C02');await view('cpu-blade');await view('cpu')
  await p.mouse.move(720,420);await p.mouse.wheel(0,-400)
  await shot('cpu-brushed')
  await hoverPart(891,535,/CPU 02/,'cpu')
- await view('ram');await shot('ram')
- await hoverPart(666,397,/DIMM 07/,'dimm')
+ await view('cpu')
+ await p.mouse.click(666,397)
+ assert.equal(await p.evaluate(()=>__atlas.view),'ram')
+ await shot('ram')
+ await hoverPart(678,397,/DIMM 07/,'dimm')
  await view('network')
  for(const code of await p.evaluate(()=>window.__atlas.network)){
-   await choose(code);assert.deepEqual((await state()).pulled,[code])
+   await choose(code);assert.equal((await state()).lane,code)
  }
  await choose('L1.03');await shot('04-interconnect')
- await view('switch-inner');await shot('l1')
+ await shot('l1')
  await view('orthogonal');await shot('05-orthogonal')
  await view('cooling');await shot('06-cooling')
  await view('power');await shot('power')
@@ -184,8 +213,13 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  await click('#about summary')
  await p.locator('#about .attribution').first().waitFor({state:'visible'})
  await p.keyboard.press('Escape')
- for(const target of ['compute','inner','npu','npu-package','coldplate','blindmate','disks','cpu','ram','power-connector','network-connectors','fans','airflow-shroud','network','switch-inner','optical','orthogonal','cooling','power','patch','rack']){
+ for(const target of ['compute','npu-blade','npu','npu-package','ai-die','ai-core','cpu-blade','cpu','network','optical','orthogonal','cooling','power','patch','rack']){
    await view(target)
+   if(target==='ai-core'){
+     await hoverPart(664,458,/Cube/,'cube-metal')
+     await hoverPart(521,312,/Vector 1/,'vector-metal')
+     await hoverPart(792,383,/L1/,'l1-graphite')
+   }
    if(['npu-package','optical','orthogonal'].includes(target)){
      await click('#about-open')
      await panel(target==='npu-package'?'chip':'network')
@@ -203,14 +237,13 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  await p.keyboard.press('Home')
  assert.equal(await p.evaluate(()=>window.__atlas.view),'rack')
  await p.emulateMedia({reducedMotion:'no-preference'})
- await open(url+'dist/')
- await view('compute')
+ await open(url+'dist/?part=compute-drawer')
  await p.waitForTimeout(1500)
  assert.deepEqual((await state()).pulled,['N04'])
  await view('rack')
  await p.waitForFunction(()=>window.__atlas.pulled.length===0)
  await p.emulateMedia({reducedMotion:'reduce'})
- await view('compute');await view('inner');await view('npu-package')
+ await view('compute');await view('npu-blade');await view('npu');await view('npu-package')
  await click('#about-open');await panel('chip')
  for(const [code,viewId] of [['N06','inner'],['C03','inner'],['L1.03','switch-inner']]){
    await open(url+'?board='+code)

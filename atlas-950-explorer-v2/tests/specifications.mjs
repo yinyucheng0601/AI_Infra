@@ -22,7 +22,13 @@ for(const [i,b] of g.slots.entries()){
  if(i)assert.ok(g.slots[i-1].y-b.y>g.bladeHeight)
  if(b.kind==='NPU')assert.ok(Math.abs(b.y-g.switchY)<.36)
 }
-assert.ok(g.bladeWidth<.472)
+assert.deepEqual([g.bladeWidth,g.bladeHeight],[.530,.0465])
+assert.deepEqual(g.front.map(b=>b.ou),[31,30,29,28,27,26,25,24,23,21,20,19,18,17,16,15,14,13])
+assert.deepEqual(g.ioSlots.map(b=>b.ou),[27,13])
+assert.equal(g.shelves.length,3)
+assert.equal(g.ouCenters.length,44)
+assert.equal(g.boards.fabric.contacts.length*g.lanes.length,72)
+for(const b of g.front)assert.ok(Math.abs(b.y-g.switchY)+g.bladeHeight/2<g.l1.height/2)
 assert.ok(g.travel.compute>0&&g.travel.network<0)
 assert.equal(a5.npuPerRack/a5.nodesPerRack,8)
 assert.equal(reference.bladesPerRack*reference.npuPerBlade,64)
@@ -41,10 +47,21 @@ const base=read('../../atlas-950-explorer/index.html'), copy=read('../index.html
 assert.equal(createHash('sha256').update(base).digest('hex'),'b908a5a69c836c1cc8cf3082d113ed10c766bf315758327dcd848d5d7d452eb1')
 const resources=html=>html.split('id="atlas-bundled-resources" type="application/json">')[1].split('</script>')[0]
 assert.equal(resources(copy)===resources(base),true,'asset or module drift')
-const nav=html=>html.match(/data-view="[^"]+"/g)
-assert.equal(nav(copy).length,21)
-assert.deepEqual(nav(copy).filter(k=>k!=='data-view="optical"'),nav(base))
-console.log('PASS · 4 configurations, A5 capacity, 950DT, original hash, identical assets and 21 navigation entries')
+const nav=[...copy.matchAll(/data-view="([^"]+)" data-scene="([^"]+)"(?: data-parent="([^"]+)")?/g)]
+const parents=new Map(nav.map(([,key,,parent])=>[key,parent]))
+assert.equal(nav.length,15)
+assert.equal(parents.size,nav.length)
+assert.deepEqual(nav.filter(m=>m[3]==='compute').map(m=>m[1]),['npu-blade','cpu-blade'])
+assert.equal(parents.get('npu-package'),'npu')
+assert.equal(parents.get('ai-core'),'ai-die')
+assert.equal(parents.get('ai-die'),'npu-package')
+assert.equal(parents.get('npu'),'npu-blade')
+assert.equal(parents.get('cpu'),'cpu-blade')
+assert.deepEqual(nav.filter(m=>m[3]==='npu-blade').map(m=>m[1]),['npu'])
+assert.deepEqual(nav.filter(m=>m[3]==='cpu-blade').map(m=>m[1]),['cpu'])
+assert.equal(parents.has('inner')||parents.has('switch-inner'),false)
+assert.deepEqual(nav.map(m=>m[2]),['rack','inner','inner','npu','npu-package','ai-die','ai-core','inner','cpu','switch-inner','optical','orthogonal','cooling','power','patch'])
+console.log('PASS · 4 configurations, A5 capacity, 950DT, original hash, unchanged assets and navigation tree')
 
 // Technical appendix 02 — disassembly positions, with a single uniform scale.
 const {npu:board,cpu:host,fabric,tray,links}=g.boards

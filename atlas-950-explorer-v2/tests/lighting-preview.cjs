@@ -39,7 +39,7 @@ const base=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
   })
   assert.ok(info.plain&&info.room&&info.shadow>0)
   assert.equal(info.parts.switchModule,32)
-  assert.equal(info.parts.socket,96)
+  assert.equal(info.parts.socket,216)
   assert.ok(info.parts.port&&info.parts.powerPlug&&info.parts.psu&&info.parts.link)
   const focus=async(direction,module=false)=>p.evaluate(({direction,module})=>{
    const {camera,controls,detailRoot,orbitCenter,THREE,boards,requestRender}=lighting
@@ -68,7 +68,6 @@ const base=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
   await focus([1,.55,-.8],true)
   await shot('module-base')
   await p.click('#navigation [data-view="compute"]')
-  await p.click('#navigation [data-view="inner"]')
   await p.click('#options-toggle')
   await p.uncheck('#show-board')
   await p.keyboard.press('Escape')
