@@ -1,0 +1,212 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+const {resolve}=require('node:path')
+
+const root=resolve(__dirname,'..')
+const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
+;(async()=>{
+ const browser=await chromium.launch({args:['--enable-unsafe-swiftshader'],executablePath:process.env.CHROME_PATH})
+ try{
+ const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'})
+ p.setDefaultTimeout(60000)
+ const errors=[]
+ p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
+ p.on('console',msg=>{if(msg.type()==='error')console.log(msg.text().slice(0,240))})
+ p.on('requestfailed',r=>errors.push(r.url().slice(0,120)))
+ const open=async address=>{
+   await p.goto(address)
+   await p.waitForFunction(()=>window.__atlas?.ready||document.getElementById('load-progress')?.textContent.includes('重试'))
+   assert.equal(await p.evaluate(()=>window.__atlas?.contacts),32,await p.locator('#load-progress').textContent())
+   await p.waitForTimeout(950)
+   console.log(address,await p.evaluate(()=>window.__atlas))
+ }
+ const click=s=>p.locator(s).click()
+ const panel=async name=>{
+   await p.locator('#spec-'+name).waitFor({state:'visible'})
+   assert.equal(await p.locator('#about section:visible').count(),1)
+   assert.ok(await p.locator('#about').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+ }
+ const shot=async name=>{
+   await p.mouse.move(5,5)
+   await p.waitForTimeout(230)
+   await p.screenshot({path:resolve(root,'review/round-02/'+name+'.png')})
+ }
+ const view=async name=>{
+   await click('#navigation [data-view="'+name+'"]')
+   assert.equal(await p.evaluate(()=>window.__atlas.view),name)
+ }
+ // Probe the rendered part under the pointer, outside the tooltip rectangle.
+ const hoverPart=async(x,y,title,name,pipeColor=null)=>{
+   const probe=()=>p.screenshot({clip:{x:x-10,y:y-10,width:20,height:20}})
+   const before=await probe()
+   await p.mouse.move(x,y)
+   const tip=p.locator('#hover-label')
+   await tip.waitFor({state:'visible',timeout:4000})
+   assert.match(await tip.locator('strong').innerText(),title)
+   assert.ok((await tip.locator('span').innerText()).length>8)
+   const after=await probe()
+   // Ignore unchanged background pixels and allow for antialiasing at edges.
+   const stats=await p.evaluate(async ({images,pipeColor})=>{
+     const [base,hover]=await Promise.all(images.map(async data=>{
+       const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0))
+       const bmp=await createImageBitmap(new Blob([bytes],{type:'image/png'}))
+       const ctx=new OffscreenCanvas(bmp.width,bmp.height).getContext('2d')
+       ctx.drawImage(bmp,0,0)
+       return ctx.getImageData(0,0,bmp.width,bmp.height).data
+     }))
+     let changed=0,matched=0
+     for(let i=0;i<base.length;i+=4){
+       if([0,1,2].every(c=>base[i+c]===hover[i+c]))continue
+       changed++
+       if(pipeColor){
+         const [r,g,b]=hover.subarray(i,i+3)
+         const gray=Math.abs(base[i]-base[i+2])<12
+         if(gray&&(pipeColor==='blue'?b>g&&g>r:r>g&&g>b))matched++
+       }else if([0,1,2].every(c=>Math.abs(Math.min(255,base[i+c]*1.10)-hover[i+c])<=1.5))matched++
+     }
+     return {changed,matched}
+   },{images:[before,after].map(buffer=>buffer.toString('base64')),pipeColor})
+   console.log(name,stats)
+   assert.ok(stats.changed>10&&stats.matched/stats.changed>.7,name+' expected '+(pipeColor||'10% brighter RGB'))
+   await p.screenshot({path:resolve(root,'review/round-02/hover-'+name+'.png')})
+   await p.mouse.move(5,5)
+   await tip.waitFor({state:'hidden',timeout:4000})
+   assert.ok(before.equals(await probe()))
+ }
+ await open(url)
+ const state=()=>p.evaluate(()=>({blade:window.__atlas.blade,lane:window.__atlas.lane,pulled:window.__atlas.pulled}))
+ const choose=async code=>{await p.selectOption('#slot-picker',code);await p.waitForTimeout(150)}
+ const angle=async key=>{await click('[data-angle="'+key+'"]');await p.waitForTimeout(160)}
+ assert.deepEqual(await p.evaluate(()=>window.__atlas.layout),[8,8])
+ await shot('01-explorer')
+ // A static scene must wake for pointer, wheel and automatic rotation.
+ const snapshot=()=>p.screenshot({clip:{x:550,y:200,width:340,height:480}})
+ const frozen=await snapshot()
+ await p.mouse.move(720,450)
+ await p.mouse.wheel(0,-280)
+ await p.waitForTimeout(360)
+ const zoomed=await snapshot()
+ assert.ok(!zoomed.equals(frozen))
+ await p.mouse.down()
+ await p.mouse.move(810,480,{steps:12})
+ await p.mouse.up()
+ await p.waitForTimeout(400)
+ assert.ok(!zoomed.equals(await snapshot()))
+ await click('#options-toggle')
+ await click('#auto-rotate')
+ await p.waitForTimeout(500)
+ const rotated=await snapshot()
+ await p.waitForTimeout(420)
+ assert.ok(!rotated.equals(await snapshot()))
+ await click('#auto-rotate')
+ await p.keyboard.press('Escape')
+ await p.waitForTimeout(850)
+ await view('rack')
+ for(const key of ['front','back','right']){
+   await angle(key);await shot(key)
+ }
+ await click('#options-toggle');await click('#show-shell');await p.keyboard.press('Escape')
+ await shot('side-open')
+ await angle('iso');await shot('open');await angle('left');await shot('left-open')
+ await click('#options-toggle');await click('#show-shell');await p.keyboard.press('Escape')
+ await angle('front')
+ const point=await p.locator('#stage canvas').first().boundingBox()
+ await p.mouse.move(point.x+point.width/2,point.y+point.height*.535)
+ await p.waitForTimeout(240)
+ assert.match(await p.locator('#hover-label').textContent(),/N06.*NPU/)
+ await p.mouse.click(point.x+point.width/2,point.y+point.height*.535)
+ assert.equal(await p.evaluate(()=>window.__atlas.view),'compute')
+ assert.equal((await state()).blade,'N06')
+ assert.deepEqual((await state()).pulled,['N06'])
+ await shot('02-extracted')
+ for(const code of await p.evaluate(()=>window.__atlas.geometry)){
+   await choose(code);assert.deepEqual((await state()).pulled,[code])
+ }
+ await choose('N06')
+ await view('inner');assert.equal((await state()).blade,'N06')
+ await shot('03-inside')
+ await hoverPart(574,450,/NPU 05.*冷板/,'plate')
+ await hoverPart(757,421,/横梁/,'brace')
+ await p.mouse.move(720,450);await p.mouse.wheel(0,-520)
+ await p.mouse.move(5,5);await p.waitForTimeout(480)
+ await hoverPart(755,204,/供液管/,'supply','blue')
+ await hoverPart(714,244,/回液管/,'return','orange')
+ await view('npu');await shot('npu')
+ await hoverPart(551,546,/NPU 06.*950DT/,'npu')
+ // At the upper orbit limit, the ceiling reflection must leave room for hover.
+ await view('npu-package')
+ await p.mouse.move(720,320);await p.mouse.down()
+ await p.mouse.move(720,650,{steps:6});await p.mouse.up()
+ await p.waitForTimeout(850)
+ await shot('package-top')
+ await hoverPart(720,450,/芯片核心区/,'package-top')
+ await view('inner');await choose('C04');await shot('cpu')
+ await hoverPart(548,545,/SSD 01/,'ssd')
+ await choose('C02');await view('cpu')
+ await p.mouse.move(720,420);await p.mouse.wheel(0,-400)
+ await shot('cpu-brushed')
+ await hoverPart(891,535,/CPU 02/,'cpu')
+ await view('ram');await shot('ram')
+ await hoverPart(666,397,/DIMM 07/,'dimm')
+ await view('network')
+ for(const code of await p.evaluate(()=>window.__atlas.network)){
+   await choose(code);assert.deepEqual((await state()).pulled,[code])
+ }
+ await choose('L1.03');await shot('04-interconnect')
+ await view('switch-inner');await shot('l1')
+ await view('orthogonal');await shot('05-orthogonal')
+ await view('cooling');await shot('06-cooling')
+ await view('power');await shot('power')
+ await view('patch');await shot('patch')
+ await view('rack')
+ await click('#about-open')
+ for(const [key,name] of [['rack','02-rack'],['chip','03-chip'],['network','04-network']]){
+   await click('[aria-controls="spec-'+key+'"]')
+   await panel(key)
+   await shot(name)
+ }
+ assert.equal(await p.locator('[data-config]').count(),4)
+ await click('#about summary')
+ await p.locator('#about .attribution').first().waitFor({state:'visible'})
+ await p.keyboard.press('Escape')
+ for(const target of ['compute','inner','npu','npu-package','coldplate','blindmate','disks','cpu','ram','power-connector','network-connectors','fans','airflow-shroud','network','switch-inner','orthogonal','cooling','power','patch','rack']){
+   await view(target)
+   if(['npu-package','orthogonal'].includes(target)){
+     await click('#about-open')
+     await panel(target==='orthogonal'?'network':'chip')
+     await click('#about .close')
+     assert.equal(await p.evaluate(()=>window.__atlas.view),target)
+   }
+ }
+ for(const angle of ['front','back','left','right','iso'])await click('[data-angle="'+angle+'"]')
+ await click('#options-toggle')
+ await click('#show-shell')
+ await click('#show-grid')
+ await click('#options-reset')
+ await p.keyboard.press('Escape')
+ await click('#tour')
+ await p.keyboard.press('Home')
+ assert.equal(await p.evaluate(()=>window.__atlas.view),'rack')
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ await open(url+'dist/')
+ await view('compute')
+ await p.waitForTimeout(1500)
+ assert.deepEqual((await state()).pulled,['N04'])
+ await view('rack')
+ await p.waitForFunction(()=>window.__atlas.pulled.length===0)
+ await p.emulateMedia({reducedMotion:'reduce'})
+ await view('compute');await view('inner');await view('npu-package')
+ await click('#about-open');await panel('chip')
+ await p.context().setOffline(true)
+ await open(pathToFileURL(resolve(root,'index.html')).href)
+ await click('#about-open');await panel('rack')
+ await p.setViewportSize({width:390,height:844})
+ for(const key of ['rack','chip','network']){
+   await click('[aria-controls="spec-'+key+'"]')
+   await panel(key)
+ }
+ assert.deepEqual(errors,[])
+ console.log('PASS · all views, direction, options, context, standalone, dist, mobile dialog')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

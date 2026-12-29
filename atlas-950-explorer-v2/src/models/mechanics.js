@@ -1,0 +1,213 @@
+// Repeated metalwork is batched per movable part. One instance matrix per solid.
+const unitBox=new THREE.BoxGeometry(1,1,1)
+const unitRound=new THREE.CylinderGeometry(1,1,1,16)
+const swatches={
+  iron:0x202329, black:0x090b0e, dark:0x13161a, steel:0x393e44, edge:0x51585e,
+  pale:0x666e75, red:0xb8262c, pcb:0x1c2026, trayBoard:0x171a1f, fins:0x24282f, gold:0x855632,
+  brass:0x764226, led:0x444444, plate:0x30353c, bevel:0x444c55
+}
+const finish=new THREE.MeshStandardMaterial({roughness:.61,metalness:.40,envMapIntensity:.21})
+const batches=new Map()
+// Keep a physical part's identity across batched solids, decals and detail clones.
+function piece(parent,kind,id=''){
+  return {owner:parent.owner??parent,part:kind+':'+id}
+}
+function group(parent,name,x=0,y=0,z=0){
+  const g=new THREE.Group();g.name=name;g.position.set(x,y,z);parent?.add(g);return g
+}
+function solid(g,geo,mat,x,y,z,w,h,d,rx=0,ry=0,rz=0){
+  const key=mat==='led'?'led:@'+[x,y,z]:g.part
+  g=g.owner??g
+  if(!batches.has(g))batches.set(g,new Map())
+  const byGeo=batches.get(g)
+  if(!byGeo.has(geo))byGeo.set(geo,[])
+  const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz))
+  m.scale(new THREE.Vector3(w,h,d)).setPosition(x,y,z)
+  byGeo.get(geo).push([m,new THREE.Color(swatches[mat]??mat),key])
+}
+function slab(g,mat,x,y,z,w,h,d,rx,ry,rz){solid(g,unitBox,mat,x,y,z,w,h,d,rx,ry,rz)}
+function pin(g,mat,x,y,z,r,h,axis='y'){
+  solid(g,unitRound,mat,x,y,z,r,h,r,axis==='z'?Math.PI/2:0,0,axis==='x'?Math.PI/2:0)
+}
+function flushParts(){
+  for(const [g,lines] of tubeBatches){
+    for(const [side,parts] of lines){
+      const pipe=new THREE.Mesh(parts.length===1?parts[0]:mergeGeometries(parts),pipeGray)
+      pipe.userData.coolantSide=side
+      pipe.userData.part=side<0?'supply':'return'
+      g.add(pipe)
+    }
+  }
+  tubeBatches.clear()
+  for(const [g,parts] of batches)for(const [geo,items] of parts){
+    const mesh=new THREE.InstancedMesh(geo,finish,items.length)
+    mesh.userData.parts=items.map(item=>item[2])
+    items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
+    g.add(mesh)
+  }
+  batches.clear()
+}
+const decals=new Map()
+function placard(g,key,w,h,x,y,z,side,draw,opaque=false){
+  if(!decals.has(key)){
+    const c=document.createElement('canvas')
+    c.width=opaque?1024:512;c.height=Math.round(c.width*h/w)
+    draw(c.getContext('2d'),c.width,c.height)
+    const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+    map.minFilter=THREE.LinearMipmapLinearFilter
+    // Depth bias protects the print at oblique angles. Vents are solid surfaces.
+    const material=new THREE.MeshBasicMaterial({map,transparent:!opaque,depthWrite:opaque,
+      toneMapped:false,polygonOffset:true,polygonOffsetFactor:-.25,polygonOffsetUnits:-2})
+    decals.set(key,material)
+  }
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(w,h),decals.get(key))
+  plane.position.set(x,y,z);plane.rotation.y=side==='back'?Math.PI:side==='left'?-Math.PI/2:side==='right'?Math.PI/2:0
+  if(side==='top')plane.rotation.x=-Math.PI/2
+  if(g.part)plane.userData.part=g.part
+  const parent=g.owner??g
+  parent.add(plane);return plane
+}
+function stamp(g,str,x,y,z,w,h,side='front',color='#dce1e3'){
+  placard(g,str+color+w+'/'+h,w,h,x,y,z,side,(ctx,W,H)=>{
+    ctx.fillStyle=color;ctx.font='bold '+Math.floor(H*.88)+'px monospace'
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(str,W/2,H*.54,W*.98)
+  })
+}
+function grille(g,x,y,z,w,h,side='front',pitch=.008,rim=0){
+  if(!g.part)g=piece(g,'vent','@'+[x,y,z])
+  // One surface including the bezel. Keep the holes inside the stamped opening.
+  const cols=Math.max(1,Math.round((w-2*rim)/pitch))
+  const rows=Math.max(1,Math.round((h-2*rim)/pitch))
+  const face=placard(g,'mesh'+[w,h,pitch,rim].join('/'),w,h,x,y,z,side,(ctx,W,H)=>{
+    const border=rim*W/w,dx=(W-2*border)/(cols+.5),dy=(H-2*border)/rows
+    const r=.37*Math.min(dx,dy)
+    ctx.fillStyle='#171a1d';ctx.fillRect(0,0,W,H)
+    ctx.fillStyle='#1f2226';ctx.fillRect(border,border,W-2*border,H-2*border)
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+      const a=border+(i+.5+(j%2)*.5)*dx,b=border+(j+.5)*dy
+      for(const [offset,col] of [[.065,'#50535a'],[0,'#060709']]){
+        ctx.beginPath();ctx.arc(a,b+offset*dy,r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()
+      }
+    }
+  },true)
+  // Gradually filter subpixel perforations to their area average, including at grazing angles.
+  const material=face.material
+  if(!material.userData.vent){
+    material.userData.vent=true
+    material.onBeforeCompile=shader=>{
+      shader.uniforms.holeCount={value:new THREE.Vector2(w/pitch,h/pitch)}
+      shader.fragmentShader='uniform vec2 holeCount;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+        #include <map_fragment>
+        vec2 rate = fwidth(vMapUv) * holeCount;
+        float fade = smoothstep(.18, .48, max(rate.x,rate.y));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vec3(.0086,.0102,.0128),fade);
+      `)
+    }
+  }
+}
+function grip(g,x,y,z,sign,paint='steel',height=.056){
+  g=piece(g,'grip','@'+[x,y,z])
+  for(const d of [-1,1])slab(g,'dark',x,y+d*height/2,z+sign*.014,.014,.012,.031)
+  pin(g,paint,x,y,z+sign*.027,.0065,height+.008)
+}
+function bolt(g,x,y,z,axis='z'){
+  g=piece(g,'bolt','@'+[g.owner?.name??g.name,x,y,z])
+  pin(g,'steel',x,y,z,.004,.003,axis)
+  pin(g,'dark',x,y,z,.0018,.0035,axis)
+}
+const bilateral=[-1,1]
+const serial=n=>String(n).padStart(2,'0')
+const tubeBatches=new Map()
+// A circuit remains a single pickable mesh, including its straight headers.
+const pipeGray=new THREE.MeshStandardMaterial({color:0x444444,metalness:.53,roughness:.60})
+function pipeSegment(g,side,shape){
+  if(!tubeBatches.has(g))tubeBatches.set(g,new Map())
+  const lines=tubeBatches.get(g)
+  if(!lines.has(side))lines.set(side,[])
+  lines.get(side).push(shape)
+}
+function straightPipe(g,side,x,y,z,r,length,axis='y'){
+  const shape=unitRound.clone().scale(r,length,r)
+  if(axis==='x')shape.rotateZ(Math.PI/2)
+  pipeSegment(g,side,shape.translate(x,y,z))
+}
+function coolant(g,path,r,side){
+  const curve=new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...p)))
+  pipeSegment(g,side,new THREE.TubeGeometry(curve,32,r,8,false))
+}
+function fascia(g,slot){
+  g.userData.part='face'
+  const n=slot.kind==='NPU'
+  slab(g,'dark',0,0,.638,geometry.bladeWidth,geometry.bladeHeight,.022)
+  slab(g,'iron',0,0,.65,.456,.083,.004)
+  for(const s of bilateral){
+    slab(g,'black',s*.21,0,.654,.032,.079,.005)
+    grip(g,s*.21,0,.655,1,n?'red':'edge')
+    slab(g,n?'red':'steel',s*.21,-.029,.663,.024,.012,.017)
+    bolt(g,s*.18,.031,.653);bolt(g,s*.18,-.031,.653)
+  }
+  if(n){
+    grille(g,.017,0,.6523,.249,.062)
+    for(let i=0;i<3;i++){
+      slab(g,'iron',-.05+i*.066,0,.654,.006,.066,.004)
+      slab(g,'steel',-.05+i*.066,0,.656,.001,.062,.001)
+    }
+    slab(g,'red',-.147,-.031,.653,.059,.003,.002)
+  }else{
+    for(let i=0;i<4;i++){
+      const x=-.078+i*.061
+      const bay=piece(g,'bay',serial(i+1))
+      slab(bay,'black',x,0,.654,.057,.056,.005)
+      grille(bay,x,.006,.657,.048,.032,'front',.005)
+      slab(bay,'steel',x,-.016,.658,.047,.006,.005)
+      slab(g,'led',x+.016,-.016,.661,.009,.003,.001)
+    }
+  }
+  placard(g,slot.id,.064,.052,-.148,.003,.6534,'front',(ctx,W,H)=>{
+    ctx.textAlign='center';ctx.textBaseline='middle'
+    ctx.font='bold 202px monospace';ctx.fillStyle='#e6eaec'
+    ctx.fillText(slot.id,W/2,H*.31)
+    ctx.font='bold 116px monospace';ctx.fillStyle=n?'#ff7977':'#c6cdd2'
+    ctx.fillText(slot.kind,W/2,H*.78)
+  })
+  for(let k=0;k<3;k++)pin(g,'led',.158,.019-.019*k,.654,.0032,.003,'z')
+}
+function trayBody(tray){
+  for(const s of bilateral){
+    const g=piece(tray,'rail','@'+s)
+    for(let j=0;j<6;j++){
+      const z=.548-.112*j
+      slab(g,'dark',s*.234,-.018,z,.002,.01,.059)
+      bolt(g,s*.234,-.018,z+.041,'x')
+    }
+    slab(g,'steel',s*.229,-.015,.25,.01,.053,.752)
+    slab(g,'dark',s*.229,.011,.25,.012,.005,.753)
+    bolt(g,s*.228,.014,.596,'y');bolt(g,s*.228,.014,-.092,'y')
+  }
+  slab(piece(tray,'tray'),'steel',0,-.041,.252,.462,.006,.746)
+  slab(piece(tray,'board'),'trayBoard',0,-.034,.25,.445,.006,.733)
+  for(const x of [-.211,.211])for(const z of [-.07,.22,.58])bolt(tray,x,-.03,z,'y')
+}
+function blade(slot){
+  const g=group(null,slot.id)
+  fascia(group(g,'face'),slot)
+  trayBody(group(g,'tray'))
+  const joints=group(g,'blindmate'),powerPins=group(g,'power-connector'),links=group(g,'network-connectors')
+  for(const s of bilateral){
+    const power=piece(powerPins,'powerPlug','@'+s)
+    for(const [z,r,l,mat] of [[-.105,.014,.027,'steel'],[-.121,.011,.016,'edge'],[-.128,.009,.004,'dark']])
+      pin(piece(joints,'coupler',s<0?'供液':'回液'),mat,s*.209,.005,z,r,l,'z')
+    slab(power,'black',s*.202,-.024,-.116,.036,.014,.028)
+    for(let j=0;j<4;j++)slab(power,'gold',s*.202+(j-1.5)*.008,-.024,-.127,.005,.01,.006)
+  }
+  for(const {x,id} of geometry.lanes){
+    const bus=piece(links,'link',id)
+    slab(bus,'dark',x,-.005,geometry.joinZ+.025,.052,.043,.05)
+    for(let i=0;i<10;i++)slab(bus,'gold',x+(i-4.5)*.004,-.005,-.128,.002,.025,.004)
+    slab(bus,'steel',x,.015,-.107,.05,.004,.043)
+  }
+  if(slot.kind==='NPU')npuTray(g)
+  else cpuTray(g)
+  flushParts()
+  return g
+}

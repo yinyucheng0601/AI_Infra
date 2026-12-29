@@ -2004,23 +2004,46 @@
           "path": "atlas-950-explorer/index.html",
           "revision": null,
           "sha256": "b908a5a69c836c1cc8cf3082d113ed10c766bf315758327dcd848d5d7d452eb1"
+        },
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "atlas-950-explorer-v2/index.html",
+          "revision": null,
+          "sha256": "bdf3270028cf658fdba301d3587e5e45c7c735fc39866d6b40ef98a770203928"
         }
       ],
       "validation": [
         "2026-10-10：按用户指定的 index.html 收录，检查源文件、目录字段、链接解析及生成入口。未进行浏览器视觉验收；非华为官方 CAD，机械布局不代表官方产品规格。",
-        "2026-10-10：采用用户提供的整柜截图作为 Pattern 卡片封面；未重新执行浏览器视觉验收。"
+        "2026-10-10：采用用户提供的整柜截图作为 Pattern 卡片封面；未重新执行浏览器视觉验收。",
+        "2026-12-29：同卡增加 V2 独立入口。构建校验覆盖 7 个模块、25 项资源及 20 个导航入口，原版文件指纹不变。"
       ],
       "related": [
         "spatial-systems-ui-style-guide"
       ],
-      "reviewedAt": "2026-10-10",
+      "reviewedAt": "2026-12-29",
       "topics": [
         "operators",
         "visual"
       ],
       "author": "Yucheng",
       "templateRef": "atlas-950-component-selection",
-      "templateEntry": "patterns/atlas-950-components/explorer.html"
+      "templateEntry": "patterns/atlas-950-components/explorer.html",
+      "entries": [
+        {
+          "label": "原版",
+          "description": "打开原版，查看机柜与计算节点",
+          "content": "patterns/atlas-950-components/explorer.html"
+        },
+        {
+          "label": "V2",
+          "description": "打开 V2，抽出 CPU 和 NPU 刀片，查看液冷回路与硬件规格",
+          "content": "patterns/atlas-950-components/explorer-v2.html",
+          "params": {
+            "v": "bdf3270028cf"
+          }
+        }
+      ]
     },
     {
       "id": "pypto-compilation-guide",

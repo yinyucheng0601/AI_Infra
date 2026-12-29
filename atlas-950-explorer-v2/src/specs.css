@@ -1,0 +1,37 @@
+#about-open{font-family:inherit;font-size:13px;font-weight:500;line-height:1;background:#303233;color:#f5f5f5;padding:0 17px;border:0;box-shadow:none;white-space:nowrap}
+#about{width:628px;max-height:90dvh;padding:30px 32px 24px;border:0;background:#202222;color:#eee;box-shadow:none;font-variant-numeric:tabular-nums}
+#about .close{right:22px;top:22px;background:#313434;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;line-height:1;font-size:21px;color:#ddd;padding:0}
+#about .eyebrow{font:12px ui-monospace,monospace;letter-spacing:1px;color:#adb5b4}
+#about h2{font-size:25px;line-height:1.4;font-weight:550;margin:5px 0 18px;color:#fff}
+#about .sections{display:flex;gap:4px;padding:4px;background:#151717;border-radius:999px}
+#about .sections button{flex:1;padding:9px 0;border:0;border-radius:999px;color:#c1c5c5;font:inherit;font-size:13px}
+#about .sections button[aria-pressed=true]{color:#161818;background:#f7f8f8;font-weight:600}
+#about section{position:static;margin:20px 0 0;padding:0;width:auto;max-width:none}
+#about section[hidden]{display:none}
+#about .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#about .metrics div{display:flex;flex-direction:column;gap:6px;padding:16px 14px;border-radius:14px;background:#2d3030}
+#about .metrics strong{font-size:23px;font-weight:500;letter-spacing:-.5px;white-space:nowrap}
+#about .metrics span,#about dt,#about thead th{font-size:12px;color:#b8bfbe}
+#about dl{margin:16px 0 10px}
+#about dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;font-size:13px}
+#about dt{flex-shrink:0}
+#about dd{margin:0;text-align:right}
+#about table{width:100%;border-collapse:collapse;font-size:13px;background:#2d3030;border-radius:14px;overflow:hidden}
+#about th,#about td{text-align:right;padding:9px 12px;font-weight:400;white-space:nowrap}
+#about th:first-child{text-align:left}
+#about tbody tr:nth-child(odd){background:#ffffff07}
+#about .note,#about .attribution{font-size:12px!important;color:#babfbe;line-height:1.75;margin:12px 0;border:0;padding:0}
+#about .references{display:flex;flex-wrap:wrap;gap:8px 18px}
+#about a{color:#e3ebe9;font-size:12px;text-decoration:none}
+#about details{margin-top:20px;font-size:12px;color:#b2b9b8}
+#about summary{width:fit-content;cursor:pointer}
+@media(max-width:650px){
+ #about{padding:20px 15px;max-width:calc(100vw - 16px)}
+ #about-open{padding:0 10px;font-size:12px}
+ #about .metrics{gap:5px}
+ #about .metrics div{padding:12px 6px}
+ #about .metrics strong{font-size:clamp(14px,4vw,20px)}
+ #about .metrics span,#about table,#about thead th{font-size:11px}
+ #about td,#about th{padding:8px 4px}
+ #about dl div{font-size:12px}
+}

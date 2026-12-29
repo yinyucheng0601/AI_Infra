@@ -11,7 +11,7 @@
 
 ## 来源与验证边界
 
-入口为 AI Infra 仓库的 `atlas-950-explorer/index.html`，直接引用自包含原页，不另存一份实现。未收录 `Atlas-950-Spec-Concept.html` 实验副本。
+卡片标题、封面和[原版](atlas-950-components/explorer.html)打开原有机柜。[V2](atlas-950-components/explorer-v2.html) 独立提供 CPU 与 NPU 刀片抽出、液冷回路悬停、灵衢正交对接和硬件规格面板。参见[建模依据](../../atlas-950-explorer-v2/docs/modeling-assumptions.md)与[硬件资料](../../atlas-950-explorer-v2/docs/hardware-sources.md)。
 
 这是非官方概念展示，基础机械资产来自 Oxide Explorer；并非华为官方 CAD，单机柜不等同于完整超节点。模型外形与部件数量不作为华为规格依据。
 

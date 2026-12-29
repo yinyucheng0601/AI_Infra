@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {product,silicon,a5,reference,configurations,planes,portsPerRack,sources} from '../src/data/specifications.mjs'
+const read=path=>readFileSync(new URL(path,import.meta.url),'utf8')
+assert.deepEqual(configurations.map(c=>[c.compute,c.fabric,c.npu,c.uplinks]),[
+  [1,0,64,0],[4,1,256,512],[16,4,1024,null],[16,2,1024,2048]])
+for(const c of configurations){
+  assert.ok(sources[c.source])
+  assert.equal(c.perRack,64)
+}
+import {layout as g} from '../src/data/layout.mjs'
+const npu=g.slots.filter(b=>b.kind==='NPU'),cpu=g.slots.filter(b=>b.kind==='CPU')
+assert.equal(npu.length*g.npuCount,64)
+assert.equal(cpu.length*g.cpuCount,16)
+assert.equal(cpu.length*g.dimms,192)
+assert.equal(g.lanes.length*g.ports,128)
+assert.deepEqual(g.slots.map(b=>b.id).join(' '),'C01 C02 C03 C04 N01 N02 N03 N04 N05 N06 N07 N08 C05 C06 C07 C08')
+assert.equal(new Set(g.lanes.map(l=>l.x)).size,4)
+assert.deepEqual([g.width,g.height,g.depth],[.6,2.25,1.4])
+for(const [i,b] of g.slots.entries()){
+ if(i)assert.ok(g.slots[i-1].y-b.y>g.bladeHeight)
+ if(b.kind==='NPU')assert.ok(Math.abs(b.y-g.switchY)<.36)
+}
+assert.ok(g.bladeWidth<.472)
+assert.ok(g.travel.compute>0&&g.travel.network<0)
+assert.equal(a5.npuPerRack/a5.nodesPerRack,8)
+assert.equal(reference.bladesPerRack*reference.npuPerBlade,64)
+assert.equal(reference.l2Devices*reference.portsPerL2,configurations[1].uplinks)
+assert.equal(planes,8)
+assert.equal(portsPerRack,128)
+assert.equal(planes*a5.l2PerPlane,a5.fabricRacks*a5.l2PerFabricRack)
+assert.equal(planes*a5.l2PerPlane*a5.portsPerL2,configurations[3].uplinks)
+assert.equal(product.memoryGB*a5.npuPerRack,6144)
+assert.equal(silicon.maxMemoryGB,144)
+assert.equal(product.chip,silicon.model)
+assert.equal(product.maxMemoryTBps,silicon.maxMemoryTBps)
+assert.deepEqual([silicon.aiDie,silicon.ioDie,silicon.memoryModules],[2,2,4])
+for(const {cube,vector} of silicon.variants)assert.equal(vector,2*cube)
+const base=read('../../atlas-950-explorer/index.html'), copy=read('../index.html')
+assert.equal(createHash('sha256').update(base).digest('hex'),'b908a5a69c836c1cc8cf3082d113ed10c766bf315758327dcd848d5d7d452eb1')
+const resources=html=>html.split('id="atlas-bundled-resources" type="application/json">')[1].split('</script>')[0]
+assert.equal(resources(copy)===resources(base),true,'asset or module drift')
+const nav=html=>html.match(/data-view="[^"]+"/g)
+assert.equal(nav(copy).length,20)
+assert.deepEqual(nav(copy),nav(base))
+console.log('PASS · 4 configurations, A5 capacity, 950DT, original hash, identical assets and 20 navigation entries')

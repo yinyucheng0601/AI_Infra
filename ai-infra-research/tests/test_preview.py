@@ -90,7 +90,7 @@ class HTTPTests(unittest.TestCase):
             self.assertIn('AI Infra'.encode(), r.read())
 
     def test_atlas_950_template_and_source_routes(self):
-        for wrapper, source in (('index.html', 'atlas-950-anatomy'), ('explorer.html', 'atlas-950-explorer')):
+        for wrapper, source in (('index.html', 'atlas-950-anatomy'), ('explorer.html', 'atlas-950-explorer'), ('explorer-v2.html', 'atlas-950-explorer-v2')):
             with self.subTest(source=source):
                 with urlopen(self.url + '/patterns/atlas-950-components/' + wrapper) as response:
                     self.assertIn(f'{source}/index.html'.encode(), response.read())

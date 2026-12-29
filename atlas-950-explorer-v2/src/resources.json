@@ -1,0 +1,38 @@
+{
+  "modules": [
+    "atlas/three.module.js",
+    "atlas/RoomEnvironment.js",
+    "atlas/three.core.js",
+    "atlas/GLTFLoader.js",
+    "atlas/BufferGeometryUtils.js",
+    "atlas/OrbitControls.js",
+    "atlas/DRACOLoader.js"
+  ],
+  "assets": {
+    "models/perforations.png": "image/png",
+    "models/cosmo/pcb.png": "image/png",
+    "models/patch-panel/lod1/panel.glb": "model/gltf-binary",
+    "models/rack-frame/lod1/cosmo-housing.glb": "model/gltf-binary",
+    "models/rack-frame/lod1/power-housing.glb": "model/gltf-binary",
+    "models/rack-frame/lod1/patch-housing.glb": "model/gltf-binary",
+    "models/rack-frame/lod1/core.glb": "model/gltf-binary",
+    "models/rack-frame/lod1/body.glb": "model/gltf-binary",
+    "models/cosmo/lod1/perforations.glb": "model/gltf-binary",
+    "models/cosmo/lod1/memory.glb": "model/gltf-binary",
+    "models/cosmo/lod1/interior.glb": "model/gltf-binary",
+    "models/cosmo/lod1/heatsink.glb": "model/gltf-binary",
+    "models/cosmo/lod1/fans.glb": "model/gltf-binary",
+    "models/cosmo/lod1/shroud.glb": "model/gltf-binary",
+    "models/cosmo/lod1/exterior.glb": "model/gltf-binary",
+    "models/sidecar/lod1/cover.glb": "model/gltf-binary",
+    "models/sidecar/lod1/perforations.glb": "model/gltf-binary",
+    "models/sidecar/lod1/interior.glb": "model/gltf-binary",
+    "models/sidecar/lod1/exterior.glb": "model/gltf-binary",
+    "models/power-shelf/lod1/perforations.glb": "model/gltf-binary",
+    "models/power-shelf/lod1/shelf.glb": "model/gltf-binary",
+    "draco/draco_decoder.wasm": "application/wasm",
+    "draco/draco_wasm_wrapper.js": "text/javascript",
+    "ascend-mark.svg": "image/svg+xml",
+    "models/cpu/processor.glb": "model/gltf-binary"
+  }
+}

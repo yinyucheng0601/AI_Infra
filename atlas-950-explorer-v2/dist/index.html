@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171b1c">
+  <meta name="description" content="探索 Atlas 950 SuperPoD 的计算、互联、供电与液冷。基于公开资料的交互式 3D 概念展示。">
+  <title>Atlas 950 · 3D Explorer V2</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23171b1c'/%3E%3Cpath d='M12 48 32 12 52 48H40L32 32 24 48Z' fill='%2300d6a0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css"></head>
+<body>
+  <header>
+    <button class="brand" id="brand" aria-label="返回机柜总览"><span class="brand-cn"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMzIwIiB2aWV3Qm94PSIwIDAgMjYgMzIiPjxwYXRoIGZpbGw9IiNDMzFEMjAiIGQ9Ik0yMS4yODgwMywyLjE5Njc1IEMyMS42MjAyMDI3LDEuODM5ODQ3MTEgMjIuMTMzMTA1NSwxLjcxNTIzMzE0IDIyLjU5MjAwNzEsMS44Nzk5Mzc5NCBDMjMuMDUwOTA4OCwyLjA0NDY0Mjc1IDIzLjM2NzUwNywyLjQ2Njk3MzY1IDIzLjM5NjkxLDIuOTUzNjUgTDIzLjM5NjkxLDIuOTUzNjUgTDIzLjQyNTYyLDEwLjMwODYzIEMxOS42Mzg1MSwxMS42ODkzMiAxNS4xOTg5LDE0LjcxNDMxIDEwLjg1MDY0LDE5LjYxODUgTDEwLjg1MDY0LDE5LjYxODUgTDEwLjg0MjgxLDE5LjYyODk0IEw0LjI0NzM0LDI2Ljk5NDM2IEMzLjc5MjI5Nzk2LDI3LjUwNDQxNzQgMy4wOTk3MDk0MiwyNy43MzI5Njc4IDIuNDMwNDY1NzYsMjcuNTkzOTE4NSBDMS43NjEyMjIxMSwyNy40NTQ4NjkyIDEuMjE2OTk3MzgsMjYuOTY5MzQ1MSAxLjAwMjc5NTc2LDI2LjMyMDIzODUgQzAuNzg4NTk0MTQ3LDI1LjY3MTEzMTggMC45MzY5NTc5NjMsMjQuOTU3MDU3NCAxLjM5MiwyNC40NDcgTDEuMzkyLDI0LjQ0NyBMMTcuOTY4MTEsNS43ODI4OSBaIE0xNS4xOTM2OCwxNy43Mjg4NiBDMTcuNDg3ODcsMTUuOTI1MzUgMjAuMTYzMTIsMTQuNjc3NzcgMjMuNDI1NjIsMTUuMDE5NjggTDIzLjQyNTYyLDE1LjAxOTY4IEwyMy4yODQ2OCwyMy42NjkyMiBDMjMuMzA3ODg0NiwyNC4yNTQ1MTM3IDIyLjk4NDI4NDcsMjQuNzk4NTkzIDIyLjQ1ODkxMTgsMjUuMDU3NjExNCBDMjEuOTMzNTM5LDI1LjMxNjYyOTggMjEuMzA0OTEyLDI1LjI0MjAxNTggMjAuODU0NzcsMjQuODY3MjEgTDIwLjg1NDc3LDI0Ljg2NzIxIFoiLz48L3N2Zz4=" alt="昇腾" style="height:30px;width:25px;vertical-align:middle;margin-right:10px">昇腾 <span>ASCEND</span></span><span class="brand-sub">ATLAS 950 · 3D EXPLORER</span></button>
+    <div class="breadcrumb" id="path-nav" data-liquid-glass="control" aria-label="当前层级"><span id="crumb">计算机柜</span></div>
+    <div class="tools"><button data-liquid-glass="control" id="options-toggle" aria-expanded="false" aria-controls="options">⌄ <span>视图选项</span></button><button id="about-open" aria-haspopup="dialog" aria-controls="about">硬件规格</button></div>
+  </header>
+  <section class="hardware-picker" aria-label="硬件导航">
+
+<div id="hardware-menu" data-liquid-glass="panel"><div class="menu-caption">探索硬件</div><nav id="navigation" aria-label="硬件分类"><button data-view="rack" style="--level:0"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="m12 2 9 5-9 5-9-5Z M3 9l8 4v9l-8-5Z M13 13l8-4v8l-8 5Z"/></svg><span>计算机柜</span></button><button data-view="compute" style="--level:0"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 3h20v8H2Zm0 10h20v8H2Z"/></svg><span>计算刀片</span></button><button data-view="inner" data-parent="compute" hidden style="--level:1"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 5h20v14H2Zm3 3v3h4V8Zm0 6v2h4v-2Zm7-6v8h7V8Z"/></svg><span>Inner</span></button><button data-view="npu" data-parent="inner" hidden style="--level:2"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5ZM1 8h4v2H1Zm18 0h4v2h-4ZM8 1h2v4H8Zm0 18h2v4H8Z"/></svg><span>NPU 模组</span></button><button data-view="npu-package" data-parent="inner" hidden style="--level:2"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5ZM1 8h4v2H1Zm18 0h4v2h-4Z"/></svg><span>封装近看 · 950DT</span></button><button data-view="coldplate" data-parent="inner" hidden style="--level:2"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5ZM1 8h4v2H1Zm18 0h4v2h-4ZM8 1h2v4H8Zm0 18h2v4H8Z"/></svg><span>液冷冷板</span></button><button data-view="blindmate" data-parent="inner" hidden style="--level:2"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5ZM1 8h4v2H1Zm18 0h4v2h-4ZM8 1h2v4H8Zm0 18h2v4H8Z"/></svg><span>浮动盲插接口</span></button><button data-view="disks" data-parent="inner" hidden style="--level:2"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 5h8v14H2Zm12 0h8v14h-8ZM4 8v6h4V8Zm12 0v6h4V8Z"/></svg><span>Disks</span></button><button data-view="cpu" data-parent="inner" hidden style="--level:2"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 6h12v12H6ZM8 1h2v4H8Zm6 0h2v4h-2ZM8 19h2v4H8Zm6 0h2v4h-2ZM1 8h4v2H1Zm0 6h4v2H1Zm18-6h4v2h-4Zm0 6h4v2h-4Z"/></svg><span title="外部 CPU 示意模型，不代表昇腾真实芯片">CPU（示意）</span></button><button data-view="ram" data-parent="inner" hidden style="--level:2"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h20v11H2Zm3 12h2v3H5Zm4 0h2v3H9Zm4 0h2v3h-2Zm4 0h2v3h-2Z"/></svg><span>DRAM</span></button><button data-view="power-connector" data-parent="inner" hidden style="--level:2"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 2h3v6h6V2h3v6h3v5l-7 5v5h-4v-5l-7-5V8h3Z"/></svg><span>Power Connector</span></button><button data-view="network-connectors" data-parent="inner" hidden style="--level:2"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 4h20v15H2Zm3 3v7h3V7Zm6 0v7h3V7Zm6 0v7h3V7Z"/></svg><span>Network Connectors</span></button><button data-view="fans" data-parent="inner" hidden style="--level:2"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11 10C2 7 5 0 10 2l3 7c3-9 10-6 8-1l-7 3c9 3 6 10 1 8l-3-7c-3 9-10 6-8 1Z"/></svg><span>Fans</span></button><button data-view="airflow-shroud" data-parent="inner" hidden style="--level:2"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 5q4-4 8 0t8 0l5 2v3q-5-4-9 0T1 8Zm0 8q4-4 8 0t8 0l5 2v3q-5-4-9 0t-12-2Z"/></svg><span>Airflow Shroud</span></button><button data-view="network" style="--level:0"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 2h8v8H2Zm12 0h8v8h-8ZM2 14h8v8H2Zm12 0h8v8h-8Z"/></svg><span>灵衢互联</span></button><button data-view="switch-inner" data-parent="network" hidden style="--level:1"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 5h20v14H2Zm3 3v3h4V8Zm0 6v2h4v-2Zm7-6v8h7V8Z"/></svg><span>Inner</span></button><button data-view="orthogonal" data-parent="network" hidden style="--level:1"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5ZM1 8h4v2H1Zm18 0h4v2h-4ZM8 1h2v4H8Zm0 18h2v4H8Z"/></svg><span>正交对接示意</span></button><button data-view="cooling" style="--level:0"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5ZM1 8h4v2H1Zm18 0h4v2h-4ZM8 1h2v4H8Zm0 18h2v4H8Z"/></svg><span>液冷系统</span></button><button data-view="power" style="--level:0"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="m13 1-10 13h8l-1 9L21 9h-8Z"/></svg><span>供电系统</span></button><button data-view="patch" style="--level:0"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 1h8v7h-3v4h7v4h3v7h-7v-7h2v-2H6v2h2v7H1v-7h3v-4h7V8H8Z"/></svg><span>配线面板</span></button></nav></div>
+</section>
+<section class="view-dial" aria-label="观察方向"><span class="dial-caption">观察方向</span><div class="dial-orbit"></div>
+<button class="dial-center" data-angle="iso" data-liquid-glass="icon" aria-label="默认轴测视角" title="默认轴测视角"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m16 3 12 7v13l-12 7-12-7V10Zm0 14v13M4 10l12 7 12-7M16 3v14"/></svg></button>
+<button class="dial-front" data-angle="front" data-liquid-glass="icon" title="前视图" aria-label="前视图"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10h17v18H5Z" fill="currentColor" opacity=".65"/><path d="M5 10h17v18H5ZM5 10l6-6h17v18l-6 6M22 10l6-6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button><button class="dial-back" data-angle="back" data-liquid-glass="icon" title="后视图" aria-label="后视图"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 4h17v18H11Z" fill="currentColor" opacity=".65"/><path d="M5 10h17v18H5ZM5 10l6-6h17v18l-6 6M22 10l6-6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button><button class="dial-left" data-angle="left" data-liquid-glass="icon" title="左视图" aria-label="左视图"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10 16 16v14L5 24Z" fill="currentColor" opacity=".65"/><path d="M16 3 27 9v15l-11 6-11-6V10ZM5 10l11 6 11-7M16 16v14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button><button class="dial-right" data-angle="right" data-liquid-glass="icon" title="右视图" aria-label="右视图"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16 27 9v15l-11 6Z" fill="currentColor" opacity=".65"/><path d="M16 3 27 9v15l-11 6-11-6V10ZM5 10l11 6 11-7M16 16v14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
+<span id="direction-label" aria-live="polite">轴测</span></section>
+<div class="bottom-tools" data-liquid-glass="control"><button id="tour" class="tour">导览模式 →</button><span class="tool-divider"></span><button id="reset" title="重置当前视角" aria-label="重置当前视角">↺</button><button id="expand" title="全屏展示" aria-label="全屏展示">⛶</button></div>
+  <main id="stage" aria-label="可旋转与缩放的三维硬件展示">
+    <div id="loading"><span class="loader-ring"></span><strong>正在组装机柜</strong><span id="load-progress">加载 3D 资源…</span></div>
+    <div id="hover-label" role="tooltip" hidden><small></small><strong></strong><span></span></div>
+  </main>
+  <div id="options" data-liquid-glass="panel" hidden><h3>视图选项</h3><label><input id="auto-rotate" type="checkbox">自动旋转</label><label><input id="show-grid" type="checkbox" checked>地面网格</label><label><input id="show-shell" type="checkbox" checked>机柜外壳</label><button id="options-reset">恢复默认视图 <span>↺</span></button></div>
+  <dialog id="about" aria-labelledby="spec-title">
+  <form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+  <span class="eyebrow">Atlas 950 SuperPoD</span><h2 id="spec-title">硬件规格</h2>
+  <div class="sections" role="group" aria-label="规格类别"><button aria-pressed="true" aria-controls="spec-rack">计算柜</button><button aria-pressed="false" aria-controls="spec-chip">950DT</button><button aria-pressed="false" aria-controls="spec-network">组网配置</button></div>
+  <section id="spec-rack" aria-label="计算柜" ><div class="metrics"><div><strong>64</strong><span>单柜 NPU 数量</span></div><div><strong>96 GB</strong><span>每颗片上内存</span></div><div><strong>6,144 GB</strong><span>单柜片上内存合计</span></div></div><dl><div><dt>机柜尺寸 · 高 × 宽 × 深</dt><dd>2250 × 600 × 1400 mm · 44 OU</dd></div><div><dt>计算节点</dt><dd>8 个 / 柜 · 每节点 8 颗 950DT</dd></div><div><dt>单柜互联带宽</dt><dd>最高 64 × 1.68 TB/s · 双向</dd></div><div><dt>供电输入</dt><dd>380 V AC / 336 V DC / 240 V DC</dd></div><div><dt>散热方式</dt><dd>液冷</dd></div></dl><p class="note">模型中 8 片 NPU 刀片位于中段，每片 8 颗。上下各 4 片 CPU 刀片，后部 4 片 L1 垂直对接。槽位与管路按参考布局绘制。</p><div class="references"><a href="https://www.hiascend.com/hardware/cluster" title="技术规格" target="_blank" rel="noreferrer">Atlas 950 产品规格 ↗</a><a href="https://support.huaweicloud.com/resmgmt-modelarts/resmgmt-a5_0003.html" title="图 1–3、表 1–2" target="_blank" rel="noreferrer">华为云 A5 组网 ↗</a></div></section><section id="spec-chip" aria-label="950DT" hidden><div class="metrics"><div><strong>2</strong><span>计算裸片 · AI Die</span></div><div><strong>2</strong><span>接口裸片 · IO Die</span></div><div><strong>4</strong><span>片上内存模块</span></div></div><dl><div><dt>整机选用容量</dt><dd>96 GB / 颗</dd></div><div><dt>芯片最高容量</dt><dd>144 GB / 颗</dd></div><div><dt>单颗内存带宽</dt><dd>最高 4 TB/s</dd></div><div><dt>Cube / Vector 核数组合</dt><dd>36 / 72　·　32 / 64　·　28 / 56</dd></div></dl><p class="note">封装构成来自架构白皮书第 3 章。当前三维模型保留原有裸片外形，位置和尺寸尚未校准。</p><div class="references"><a href="https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=12" title="第 3 章、表 3-1" target="_blank" rel="noreferrer">950 架构白皮书 ↗</a><a href="https://www.hiascend.com/hardware/cluster" title="技术规格" target="_blank" rel="noreferrer">Atlas 950 产品规格 ↗</a></div></section><section id="spec-network" aria-label="组网配置" hidden><table aria-label="按配置比较机柜和上联数量">
+  <thead><tr><th>配置依据</th><th>NPU</th><th>计算柜</th><th>互联柜</th><th>上联口</th></tr></thead>
+  <tbody><tr data-config="single"><th scope="row">单柜</th><td>64</td><td>1</td><td>0</td><td>0</td></tr><tr data-config="reference"><th scope="row">参考推演</th><td>256</td><td>4</td><td>1</td><td>512</td></tr><tr data-config="product"><th scope="row">产品规格</th><td>1,024</td><td>16</td><td>4</td><td>未列出</td></tr><tr data-config="cloud"><th scope="row">华为云 A5</th><td>1,024</td><td>16</td><td>2</td><td>2,048</td></tr></tbody>
+  </table><dl><div><dt>A5 多柜 · 每柜 L1</dt><dd>4 片 × 32 口 = 128 个 800G 口</dd></div><div><dt>A5 总线面</dt><dd>8 个平面 · 每平面 2 台 L2 设备</dd></div></dl><p class="note">256 卡方案按 4 个计算柜、每柜 8 片、每片 8 颗推算。互联柜数量和逐口配线取自参考模型，未获官方线表确认。</p><div class="references"><a href="https://support.huaweicloud.com/resmgmt-modelarts/resmgmt-a5_0003.html" title="图 1–3、表 1–2" target="_blank" rel="noreferrer">华为云 A5 组网 ↗</a><a href="https://www.hiascend.com/hardware/cluster" title="技术规格" target="_blank" rel="noreferrer">Atlas 950 产品规格 ↗</a><a href="https://github.com/mengchengTang/ascend-lab-3d/blob/9fe3342755128ae4c2351a6e6c3294702347fe39/index.html#L12794" title="9fe3342 · 950-256" target="_blank" rel="noreferrer">256 卡参考模型 ↗</a></div></section>
+  <details><summary>关于模型与素材授权</summary><p class="attribution">机柜与刀片为参数化模型。原版机械素材来自 <a href="https://explorer.oxide.computer/" target="_blank" rel="noreferrer">Oxide 3D Explorer</a>；原始素材保留在离线资源中。非华为官方 CAD，非官方产品页面。</p><p class="attribution">CPU 示意模型：<a href="https://sketchfab.com/3d-models/pc-cpu-processor-efb6b95b255c4a37a9661df178ea3bb3" target="_blank" rel="noreferrer">PC CPU processor · apleesee</a>，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>。已解压、缩放并调整摆放，仅用于结构示意，不代表昇腾真实芯片。</p></details></dialog>
+  <script>/* Liquid Glass Controls v1.0.0 — classic script, no build step. */
+(() => {
+"use strict";
+if (window.LiquidGlassControls) return;
+/*
+MIT License
+
+Copyright (c) 2026 Riz Roze
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/**
+ * Liquid Glass — Real optical refraction for the web.
+ *
+ * Uses Canvas 2D to generate displacement maps fed into SVG feDisplacementMap
+ * filters. Three separate passes (one per RGB channel) with slightly different
+ * scale values create chromatic aberration at the edges.
+ *
+ * Chromium only. Safari/Firefox fall back to regular backdrop-filter: blur().
+ *
+ * @see https://github.com/rizzytoday/liquid-glass
+ * @license MIT
+ */
+function resolveConfig(el, opts) {
+  const rect = el.getBoundingClientRect();
+  const ab = opts.aberration ?? [0, 10, 20];
+  return {
+    width: opts.width ?? Math.round(rect.width),
+    height: opts.height ?? Math.round(rect.height),
+    radius: opts.borderRadius ?? 50,
+    scale: opts.scale ?? -180,
+    border: opts.border ?? 0.07,
+    lightness: opts.lightness ?? 50,
+    alpha: opts.alpha ?? 0.93,
+    blur: opts.blur ?? 11,
+    r: ab[0],
+    g: ab[1],
+    b: ab[2],
+    frost: opts.frost ?? 0,
+    saturation: opts.saturation ?? 1,
+    displace: opts.displaceBlur ?? 0
+  };
+}
+const isChromium = typeof navigator !== "undefined" && /Chrome\//.test(navigator.userAgent);
+const _mapCache = /* @__PURE__ */ new Map();
+function buildDisplacementMap(c) {
+  const key = `${c.width}:${c.height}:${c.radius}:${c.scale}:${c.border}:${c.blur}:${c.lightness}:${c.alpha}`;
+  const cached = _mapCache.get(key);
+  if (cached) return cached;
+  const maxDisplace = Math.max(Math.abs(c.scale) * 0.5, 20);
+  const padX = Math.ceil(maxDisplace);
+  const padY = Math.ceil(maxDisplace);
+  const totalW = c.width + padX * 2;
+  const totalH = c.height + padY * 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = totalW;
+  canvas.height = totalH;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "rgb(128, 128, 128)";
+  ctx.fillRect(0, 0, totalW, totalH);
+  const ox = padX;
+  const oy = padY;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(ox, oy, c.width, c.height, c.radius);
+  ctx.clip();
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(ox, oy, c.width, c.height);
+  const redGrad = ctx.createLinearGradient(ox + c.width, oy, ox, oy);
+  redGrad.addColorStop(0, "#000000");
+  redGrad.addColorStop(1, "#ff0000");
+  ctx.fillStyle = redGrad;
+  ctx.fillRect(ox, oy, c.width, c.height);
+  ctx.globalCompositeOperation = "difference";
+  const blueGrad = ctx.createLinearGradient(ox, oy, ox, oy + c.height);
+  blueGrad.addColorStop(0, "#000000");
+  blueGrad.addColorStop(1, "#0000ff");
+  ctx.fillStyle = blueGrad;
+  ctx.fillRect(ox, oy, c.width, c.height);
+  ctx.globalCompositeOperation = "source-over";
+  const borderPx = Math.min(c.width, c.height) * (c.border * 0.5);
+  ctx.filter = `blur(${c.blur}px)`;
+  ctx.fillStyle = `hsla(0, 0%, ${c.lightness}%, ${c.alpha})`;
+  ctx.beginPath();
+  ctx.roundRect(
+    ox + borderPx,
+    oy + borderPx,
+    c.width - borderPx * 2,
+    c.height - borderPx * 2,
+    c.radius
+  );
+  ctx.fill();
+  ctx.restore();
+  const uri = canvas.toDataURL();
+  _mapCache.set(key, uri);
+  return uri;
+}
+let _instanceCount = 0;
+function createFilterSVG(id) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  svg.style.cssText = "position:absolute;width:0;height:0;pointer-events:none;";
+  svg.innerHTML = `
+    <defs>
+      <filter id="${id}" color-interpolation-filters="sRGB" x="-38%" y="-188%" width="176%" height="476%">
+        <feImage result="map" preserveAspectRatio="none" />
+        <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="B" result="dispRed" data-channel="red" />
+        <feColorMatrix in="dispRed" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
+        <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="B" result="dispGreen" data-channel="green" />
+        <feColorMatrix in="dispGreen" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
+        <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="B" result="dispBlue" data-channel="blue" />
+        <feColorMatrix in="dispBlue" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
+        <feBlend in="red" in2="green" mode="screen" result="rg" />
+        <feBlend in="rg" in2="blue" mode="screen" result="output" />
+        <feGaussianBlur in="output" stdDeviation="0" />
+      </filter>
+    </defs>
+  `;
+  const filter = svg.querySelector("filter");
+  const feImage = svg.querySelector("feImage");
+  const red = svg.querySelector('[data-channel="red"]');
+  const green = svg.querySelector('[data-channel="green"]');
+  const blue = svg.querySelector('[data-channel="blue"]');
+  const blurEl = svg.querySelector("feGaussianBlur");
+  return { svg, feImage, red, green, blue, blur: blurEl, filter };
+}
+function applyConfig(c, refs) {
+  const uri = buildDisplacementMap(c);
+  const maxD = Math.max(Math.abs(c.scale) * 0.5, 20);
+  const pctX = Math.ceil(maxD / c.width * 100);
+  const pctY = Math.ceil(maxD / c.height * 100);
+  refs.filter.setAttribute("x", `-${pctX}%`);
+  refs.filter.setAttribute("y", `-${pctY}%`);
+  refs.filter.setAttribute("width", `${100 + pctX * 2}%`);
+  refs.filter.setAttribute("height", `${100 + pctY * 2}%`);
+  refs.feImage.setAttributeNS("http://www.w3.org/1999/xlink", "href", uri);
+  refs.feImage.setAttribute("href", uri);
+  refs.red.setAttribute("scale", String(c.scale + c.r));
+  refs.green.setAttribute("scale", String(c.scale + c.g));
+  refs.blue.setAttribute("scale", String(c.scale + c.b));
+  refs.blur.setAttribute("stdDeviation", String(c.displace));
+}
+function createLiquidGlass(element, options = {}) {
+  const fallback = options.fallbackFilter ?? "blur(12px)";
+  if (!isChromium) {
+    const prev = element.style.backdropFilter;
+    const prevWebkit = element.style.getPropertyValue("-webkit-backdrop-filter");
+    element.style.backdropFilter = fallback;
+    element.style.setProperty("-webkit-backdrop-filter", fallback);
+    const dummySvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    return {
+      isActive: false,
+      filterElement: dummySvg,
+      update() {
+      },
+      destroy() {
+        element.style.backdropFilter = prev;
+        element.style.setProperty("-webkit-backdrop-filter", prevWebkit);
+      }
+    };
+  }
+  const id = options.filterId ?? `liquid-glass-${++_instanceCount}`;
+  const refs = createFilterSVG(id);
+  document.body.appendChild(refs.svg);
+  let currentOpts = { ...options };
+  let config = resolveConfig(element, currentOpts);
+  applyConfig(config, refs);
+  const applyStyles = (c) => {
+    element.style.backdropFilter = `url(#${id}) saturate(${c.saturation})`;
+    element.style.setProperty(
+      "-webkit-backdrop-filter",
+      `url(#${id}) saturate(${c.saturation})`
+    );
+    if (c.frost > 0) {
+      element.style.background = `hsl(0 0% 0% / ${c.frost})`;
+    }
+  };
+  applyStyles(config);
+  let resizeRaf = 0;
+  const ro = new ResizeObserver(() => {
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      if (currentOpts.width == null || currentOpts.height == null) {
+        config = resolveConfig(element, currentOpts);
+        if (!config.width || !config.height) return;
+        applyConfig(config, refs);
+        applyStyles(config);
+      }
+    });
+  });
+  ro.observe(element);
+  return {
+    isActive: true,
+    filterElement: refs.svg,
+    update(newOpts) {
+      currentOpts = { ...currentOpts, ...newOpts };
+      config = resolveConfig(element, currentOpts);
+      applyConfig(config, refs);
+      applyStyles(config);
+    },
+    destroy() {
+      ro.disconnect();
+      cancelAnimationFrame(resizeRaf);
+      refs.svg.remove();
+      element.style.backdropFilter = "";
+      element.style.setProperty("-webkit-backdrop-filter", "");
+      element.style.background = "";
+    }
+  };
+}
+
+
+const presets=Object.freeze({
+ control:Object.freeze({scale:-110,aberration:[0,4,8],alpha:1,blur:8,displaceBlur:4,saturation:1,frost:0,fallbackFilter:'blur(12px)'}),
+ panel:Object.freeze({scale:-12,aberration:[0,0,0],alpha:1,blur:8,displaceBlur:18,saturation:1,frost:0,fallbackFilter:'blur(18px)'}),
+ icon:Object.freeze({scale:-36,aberration:[0,1,2],alpha:1,blur:6,displaceBlur:4,saturation:1,frost:0,fallbackFilter:'blur(12px)'})
+});
+const selector='[data-liquid-glass]';
+const instances=new Map();
+const properties=['backdrop-filter','-webkit-backdrop-filter','background'];
+let observer=null,frame=0,started=false;
+function restore(element,record){
+ record.glass.destroy();
+ for(const [name,value,priority] of record.styles){
+  if(value)element.style.setProperty(name,value,priority);else element.style.removeProperty(name);
+ }
+}
+function remove(element){const record=instances.get(element);if(record){instances.delete(element);restore(element,record);}}
+function refresh(){
+ if(!started)return;
+ const candidates=new Set(document.querySelectorAll(selector));
+ for(const element of instances.keys())if(!candidates.has(element))remove(element);
+ for(const element of candidates){
+  const preset=element.getAttribute('data-liquid-glass');
+  const rect=element.getBoundingClientRect(),css=getComputedStyle(element);
+  const visible=rect.width>0&&rect.height>0&&css.visibility!=='hidden';
+  const radius=Math.min(parseFloat(css.borderTopLeftRadius)||0,rect.width/2,rect.height/2);
+  const record=instances.get(element);
+  if(record&&(!visible||record.preset!==preset||record.radius!==radius))remove(element);
+  if(!visible||!presets[preset]||instances.has(element))continue;
+  const styles=properties.map(name=>[name,element.style.getPropertyValue(name),element.style.getPropertyPriority(name)]);
+  const glass=createLiquidGlass(element,{...presets[preset],borderRadius:radius});
+  instances.set(element,{glass,styles,preset,radius});
+ }
+}
+function schedule(){if(!started||frame)return;frame=requestAnimationFrame(()=>{frame=0;refresh();});}
+function start(){
+ if(started)return;started=true;
+ observer=new MutationObserver(schedule);
+ observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-liquid-glass','hidden','class','style']});
+ window.addEventListener('resize',schedule);
+ refresh();
+}
+function disconnect(){
+ started=false;if(observer)observer.disconnect();observer=null;
+ cancelAnimationFrame(frame);frame=0;window.removeEventListener('resize',schedule);
+ for(const element of instances.keys())remove(element);
+}
+window.LiquidGlassControls=Object.freeze({
+ version:'1.0.0',
+ init(element,preset='control'){
+  if(!presets[preset])throw new Error('Unknown liquid glass preset: '+preset);
+  element.setAttribute('data-liquid-glass',preset);start();refresh();return element;
+ },
+ destroy(element){element.removeAttribute('data-liquid-glass');remove(element);},
+ refresh,start,disconnect
+});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+window.addEventListener('pagehide',disconnect);
+window.addEventListener('pageshow',start);
+})();
+</script>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","atlas/":"./vendor/"}}</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

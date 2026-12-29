@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Atlas 950 · 3D Explorer V2</title>
+<script>
+const preview = ['127.0.0.1', 'localhost'].includes(location.hostname) && location.pathname.startsWith('/patterns/');
+location.replace((preview ? '/sources/ai-infra/' : '../../../') + 'atlas-950-explorer-v2/index.html' + location.search + location.hash);
+</script>
+<a href="../../../atlas-950-explorer-v2/index.html">打开 Atlas 950 Explorer V2</a>
+</html>
