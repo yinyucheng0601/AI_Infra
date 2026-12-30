@@ -234,7 +234,7 @@ function utilities(){
 }
 function attach(unit,id,title){
   unit.userData.assembly=title
-  const item={unit,id,title,base:unit.position.z}
+  const item={unit,id,title,base:unit.position.z,homeX:unit.position.x}
   popItems.push(item);mark(unit,id)
   unit.traverse(o=>{if(o.isMesh)o.userData.item=popItems.length-1})
   return item
@@ -288,9 +288,20 @@ async function build(){
   window.__atlas={get optical(){return selectedView==='optical'?{...route}:null},ready:true,view:'rack',layout:[n.length,n[0].unit.getObjectByName('chip-lids').count],
     contacts,geometry:geometry.slots.map(s=>s.id),network:switches.map(b=>b.code),
     get pulled(){return popItems.filter(p=>Math.abs(p.unit.position.z-p.base)>.001).map(p=>p.code||p.id)}}
-  const params=new URLSearchParams(location.search)
+  const incoming=reportEntry(location.hash)
+  if(incoming&&/^https?:$/.test(location.protocol)){
+    const url=new URL(location.href)
+    url.search=new URLSearchParams(incoming).toString()
+    url.hash=''
+    history.replaceState(history.state,'',url)
+  }
+  const params=new URLSearchParams(incoming??location.search)
+  if(params.has('trace')){traceRead(params);return selectView('trace',true)}
+  if(params.has('cluster')){readFleet(params);return selectView('cluster',true)}
+  if(params.has('op')){readOperator(params);return selectView('operators',true)}
+  if(params.has('comm')){readCommunication(params);return selectView('communication',true)}
   if(opticalLink(params))return selectView('optical',true)
-  const part=Atlas950PartBinding.targetFor(location.search,'explorer')
+  const part=Atlas950PartBinding.targetFor('?'+params,'explorer')
   if(siliconViews.includes(part)){
     const n=Number(params.get('core')??29)
     if(Number.isInteger(n)&&n>=0&&n<36)coreIndex=n
@@ -304,4 +315,20 @@ async function build(){
     else activeSwitch=selected
   }
   selectView(part??(selected?(selected.kind?'inner':'switch-inner'):'rack'),true)
+}
+
+// Accept the report's entry fragments. Subsequent selection uses V2's query URLs.
+function reportEntry(hash){
+  const [model,view,name,mode,step]=hash.slice(1).split('/')
+  if(!fleetData.catalog.some(c=>c.id===model))return
+  if(!view)return {cluster:model}
+  if(view==='npu')return {part:'950dt-package'}
+  if(view==='split'&&model==='950-1024-16+2')return {link:name,mode:'split'}
+  if(view==='trace'&&name==='moe')return {trace:name,mode,step}
+  if(view==='run'&&name==='ffn')return {op:'FFN'}
+  if(view==='operator'||view==='comm'){
+    const names=view==='comm'?Object.keys(collectives.operators):operations.names
+    const match=names.find(o=>o.toLowerCase().replace(/[^a-z]/g,'')===name)
+    if(match)return view==='comm'?{comm:match,mode}:{op:match}
+  }
 }

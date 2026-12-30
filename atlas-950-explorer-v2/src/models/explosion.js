@@ -13,7 +13,7 @@ const labels=$('package-labels'),explode=$('explode')
 let exploded=false,spread=0,unfold=null,solo=null
 const markerRadius=4
 const svgNS='http://www.w3.org/2000/svg'
-let layers=[],assembly,home,bladeMode=false
+let layers=[],assembly,home,bladeMode=false,rackMode=false
 const rearParts='blindmate power-connector network-connectors'
 
 // Each layer owns existing, rigid groups. Coordinates here are local metres,
@@ -53,10 +53,23 @@ function bladeLayers(root,id){
     return {name,nodes,node:nodes[0],side,anchor:new THREE.Vector3(...point),delta:new THREE.Vector3(...delta)}
   })
 }
+// Anchor each callout to a moving part, in that part's own coordinates.
+function rackLayers(){
+  const tray=kind=>blades.find(b=>b.kind===kind&&b.code.endsWith('03')).unit
+  return [
+    ['液冷系统','cooling',coolingGroup,-1,[-.253,1.82,-.167]],
+    ['供电系统','power',powerGroup,1,[0,geometry.shelves[1],.64]],
+    ['CPU 刀片','cpu-blade',tray('CPU'),-1,[0,0,.64]],
+    ['NPU 刀片','npu-blade',tray('NPU'),1,[0,0,.64]],
+    ['灵衢互联','network',switches[0].unit,-1,[0,.42,geometry.joinZ]],
+    ['I/O 转换刀片','patch',rack.getObjectByName('patch'),1,[0,geometry.ioSlots[1].y,.64]]
+  ].map(([name,view,node,side,xyz])=>({name,view,node,side,anchor:new THREE.Vector3(...xyz)}))
+}
+
 function addLabel(layer,i){
   const tag=document.createElement('button')
   tag.innerHTML='<small>'+serial(i+1)+'</small>'+layer.name
-  tag.title='单独查看'+layer.name
+  tag.title=(rackMode?'查看':'单独查看')+layer.name
   tag.setAttribute('aria-pressed','false')
   tag.onclick=()=>isolateLayer(layer)
   labels.append(tag)
@@ -67,9 +80,11 @@ function addLabel(layer,i){
 }
 
 function prepareLayers(){
-  assembly=detailRoot.children[0]
-  bladeMode=selectedView!=='npu-package'
-  layers=bladeMode?bladeLayers(assembly,selectedView):packageLayers
+  rackMode=selectedView==='rack'
+  assembly=rackMode?rack:detailRoot.children[0]
+  bladeMode=!rackMode&&selectedView!=='npu-package'
+  layers=rackMode?rackLayers():bladeMode?bladeLayers(assembly,selectedView):packageLayers
+  if(rackMode)spread=rackSpread
   labels.querySelector('svg').replaceChildren()
   labels.querySelectorAll('button').forEach(b=>b.remove())
   layers.forEach(addLabel)
@@ -82,6 +97,10 @@ function prepareLayers(){
 }
 function setSpread(t){
   spread=t
+  if(rackMode){
+    labels.inert=t<=.42
+    return scrubRack(Math.round(t*100))
+  }
   const spacing=THREE.MathUtils.clamp(.74/camera.aspect,1,bladeMode?1.25:1.65)
   const travel=solo?0:t*spacing
   for(const layer of layers){
@@ -113,6 +132,13 @@ function setSpread(t){
   renderer.shadowMap.needsUpdate=true
 }
 function explosionCamera(immediate){
+  if(rackMode){
+    panPixels.set(0,0);applyPan()
+    const w=stage.clientWidth,h=stage.clientHeight
+    const available=w-(w>=1150?866:w<=600&&w/h<.65?54:w<=600?210:275)
+    const span=Math.max(3.72,3.75*h/Math.max(available,135))
+    return aimAt([.07,.36,1],[0,1.13,0],span/(.6096*Math.max(1,.69/camera.aspect)),immediate)
+  }
   const network=selectedView==='switch-inner'
   const clearance=stage.clientWidth>=1150?stage.clientWidth-780:stage.clientWidth-(stage.clientWidth<=600?182:236)
   const factor=Math.max(1,(bladeMode?.74:.61)*stage.clientHeight/Math.max(clearance,120))
@@ -131,6 +157,10 @@ function explosionCamera(immediate){
 function isolateLayer(layer){
   if(!exploded||unfold)return
   clearHover()
+  if(rackMode){
+    if(layer.view==='power'||layer.view==='cooling')return selectView(layer.view)
+    return openMenu(layer.view)
+  }
   solo=solo===layer?null:layer
   setSpread(1)
   refreshDetailTargets()
@@ -145,13 +175,14 @@ function pickedLayer(object){
 function restoreAssembly(){
   solo=null
   setSpread(0)
+  if(rackMode){rackMode=false;labels.inert=false;layers=[];return}
   if(bladeMode)inspect(selectedView==='switch-inner'?activeSwitch:activeBlade,selectedView)
   $('board-option').hidden=!boardViews.includes(selectedView)
   refreshDetailTargets()
   layers=[]
 }
 function resetExplosion(id){
-  explode.hidden=siliconViews.includes(id)||(!innerViews.includes(id)&&id!=='switch-inner')
+  explode.hidden=id!=='rack'&&(siliconViews.includes(id)||(!innerViews.includes(id)&&id!=='switch-inner'))
   if(!layers.length)return
   exploded=false;unfold=null
   labels.hidden=true
@@ -174,7 +205,8 @@ explode.onclick=()=>{
   }else{
     panPixels.set(0,0);applyPan()
     orbitCenter.copy(home.target)
-    aimDetail(selectedView,home.target.toArray(),false)
+    if(rackMode)aimRack(false)
+    else aimDetail(selectedView,home.target.toArray(),false)
     if(!unfold)restoreAssembly()
   }
 }
@@ -206,21 +238,37 @@ function projectLayerLabels(){
     layer.y=(1-labelPoint.y)*h/2
     line.style.display=dot.style.display=node.visible&&Math.abs(labelPoint.x)<=1&&Math.abs(labelPoint.y)<=1&&Math.abs(labelPoint.z)<=1?'':'none'
   }
+  if(rackMode&&w<=600&&w/h<.65){
+    // Two rows keep the cabinet clear and stay below the mobile breadcrumb.
+    const ordered=[...layers].sort((a,b)=>a.y-b.y)
+    for(const row of [0,1]){
+      const items=ordered.slice(row*3,row*3+3).sort((a,b)=>a.x-b.x)
+      const cy=row?Math.min(bottom,h*.5+w*.46):Math.max(top+14,h*.5-w*.46)
+      items.forEach((layer,i)=>{
+        const center=w*(i+.5)/3
+        placeLabel(layer,center-layer.tag.offsetWidth/2,cy,center)
+      })
+    }
+    return
+  }
   for(const side of bilateral){
     const items=layers.filter(l=>l.side===side&&l.node.visible).sort((a,b)=>a.y-b.y)
-    const start=top,gap=Math.min(42,(bottom-start)/Math.max(1,items.length-1))
-    let next=start
-    for(const [i,{x,y,tag,line,dot}] of items.entries()){
-      const cy=THREE.MathUtils.clamp(y,next,bottom-gap*(items.length-1-i))
+    const gap=Math.min(42,(bottom-top)/Math.max(1,items.length-1))
+    let next=top
+    for(const [i,layer] of items.entries()){
+      const cy=THREE.MathUtils.clamp(layer.y,next,bottom-gap*(items.length-1-i))
       next=cy+gap
-      const left=side<0?margin:w-rightMargin-tag.offsetWidth
-      const end=side<0?left+tag.offsetWidth:left
-      tag.style.transform='translate('+Math.round(left)+'px,'+Math.round(cy-tag.offsetHeight/2)+'px)'
-      // The leader stops at the rim so the model shows through the centre.
-      const dx=end-x,dy=cy-y,length=Math.hypot(dx,dy)
-      const t=markerRadius/length
-      line.setAttribute('d',length>markerRadius?'M'+(x+dx*t)+' '+(y+dy*t)+' L'+end+' '+cy:'')
-      dot.setAttribute('cx',x);dot.setAttribute('cy',y)
+      const width=layer.tag.offsetWidth
+      const left=side<0?margin:w-rightMargin-width
+      placeLabel(layer,left,cy,side<0?left+width:left)
     }
   }
+}
+function placeLabel({x,y,tag,line,dot},left,cy,end){
+  tag.style.transform='translate('+Math.round(left)+'px,'+Math.round(cy-tag.offsetHeight/2)+'px)'
+  // The leader stops at the rim so the model shows through the centre.
+  const dx=end-x,dy=cy-y,length=Math.hypot(dx,dy)
+  const t=markerRadius/length
+  line.setAttribute('d',length>markerRadius?'M'+(x+dx*t)+' '+(y+dy*t)+' L'+end+' '+cy:'')
+  dot.setAttribute('cx',x);dot.setAttribute('cy',y)
 }

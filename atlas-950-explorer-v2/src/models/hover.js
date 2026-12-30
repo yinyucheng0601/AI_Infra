@@ -149,7 +149,7 @@ supplyHover.color.setHex(0x1978ac)
 returnHover.color.setHex(0xcf5422)
 // Match CSS brightness(110%) in output sRGB, after lighting, tone mapping and fog.
 // The mask belongs to this batch, never to the unit geometry shared by other blades.
-const hoverGeometry=new WeakMap()
+const hoverGeometry=new WeakMap(),selectionMask=new WeakMap()
 function maskedGeometry(mesh,indices){
   if(!hoverGeometry.has(mesh)){
     const source=mesh.geometry,geometry=new THREE.BufferGeometry()
@@ -160,7 +160,9 @@ function maskedGeometry(mesh,indices){
     hoverGeometry.set(mesh,geometry)
   }
   const geometry=hoverGeometry.get(mesh),mask=geometry.attributes.partHover
-  mask.array.fill(0)
+  const selected=selectionMask.get(mesh)
+  if(selected)mask.array.set(selected)
+  else mask.array.fill(0)
   for(const i of indices)mask.setX(i,1)
   mask.needsUpdate=true
   return geometry
@@ -190,9 +192,30 @@ function brightened(material){
   }
   return hoverPaint.get(material)
 }
+// Selection and hover share a single output gain. Rebuild the mask from
+// the selected instances on pointer exit, including when both states overlap.
+function highlightParts(root,keys){
+  root.traverse(mesh=>{
+    if(!mesh.isMesh)return
+    if(mesh.isInstancedMesh){
+      const selected=Float32Array.from(mesh.userData.parts,tag=>keys.has(tag)?1:0)
+      if(!selected.includes(1))return
+      selectionMask.set(mesh,selected)
+      mesh.geometry=maskedGeometry(mesh,[])
+    }else{
+      if(!keys.has(mesh.userData.part))return
+      selectionMask.set(mesh,true)
+    }
+    mesh.material=brightened(mesh.material)
+  })
+}
 function paintPart(part,on){
   for(const member of part.members){
     const {mesh,indices}=member
+    if(selectionMask.has(mesh)){
+      if(mesh.isInstancedMesh)maskedGeometry(mesh,on?indices:[])
+      continue
+    }
     if(on){
       member.original=mesh.material
       member.geometry=mesh.geometry

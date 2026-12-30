@@ -141,7 +141,7 @@ function placeDetail(object){
 }
 function setViewFill(id){
   // Same luminance, neutral light across the package, dies and individual cores.
-  fill.color.setHex(id==='npu-package'||siliconViews.includes(id)?0xe1e1e1:rackFill)
+  fill.color.setHex(id==='npu-package'||id==='operators'||siliconViews.includes(id)?0xe1e1e1:rackFill)
 }
 function setDetailLighting(detail){
   setViewFill(selectedView)
@@ -209,6 +209,10 @@ function resize(){
     if(transition)transition.to.radius*=factor
     else camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target)
   }
+  if(previousSpan&&loaded&&selectedView==='trace'){camera.aspect=w/h;traceAim(true)}
+  if(previousSpan&&loaded&&selectedView==='cluster'){camera.aspect=w/h;fleetAim(true)}
+  if(selectedView==='operators'&&previousSpan&&loaded){camera.aspect=w/h;aimOperator(true)}
+  if(selectedView==='communication'&&previousSpan&&loaded){camera.aspect=w/h;aimCommunication(true)}
   previousSpan=span
   renderer.setSize(w,h);camera.aspect=w/h;applyPan();requestRender();
 }
@@ -238,13 +242,24 @@ function selectView(id,immediate=false,kind=null){
   if(zoom?.queued)return
   const goal=id
   if(zoom)id=zoom.step
+  if(selectedView==='trace'&&id!=='trace'){traceStop();$('comm-paths').style.visibility='';labURL({})}
+  if(selectedView==='cluster'&&id!=='cluster'){releaseFleet();labURL({})}
+  if(selectedView==='operators'&&id!=='operators')leaveOperator()
+  if(selectedView==='communication'&&id!=='communication')leaveCommunication()
   if(selectedView==='optical'&&id!=='optical')syncRouteUrl(null)
+  $('rack-motion').hidden=id!=='rack'
+  if(rackSpread)scrubRack(0)
   resetExplosion(id)
   selectedView=id;window.__atlas.view=id
   grid.material.opacity=id==='optical'?.12:.65
   optical.hidden=id!=='optical'
+  operatorPanel.hidden=id!=='operators'
+  tracePanel.hidden=id!=='trace'
+  fleetPanel.hidden=id!=='cluster'
+  comm.classList.toggle('on-trace',id==='trace')
+  comm.hidden=id!=='communication'&&id!=='trace'
   panPixels.set(0,0);applyPan()
-  const inner=innerViews.includes(id);
+  const inner=innerViews.includes(id)||['communication','operators','trace','cluster'].includes(id);
   setDetailLighting(inner||networkDetails.includes(id));
 
   if(kind&&activeBlade.kind!==kind){
@@ -308,7 +323,8 @@ function bladeDestination(scene,kind){
 function syncNavigation(id){
   // Inspecting an accessory on the model keeps the blade selected in the tree.
   const scene=innerViews.includes(id)&&!menu.has(id)?'inner':id
-  const current=bladeDestination(scene,activeBlade.kind)??(id==='switch-inner'?'network':id)
+  const accessory={cooling:'液冷系统',power:'供电系统'}[id]
+  const current=accessory?'rack':bladeDestination(scene,activeBlade.kind)??(id==='switch-inner'?'network':id)
   const {path}=menu.get(current)
   for(const ancestor of path.slice(0,-1))disclose(ancestor,true)
   for(const [key,{button}] of menu){
@@ -321,15 +337,15 @@ function syncNavigation(id){
   menu.get(current).button.scrollIntoView({block:'nearest'})
   const nav=$('path-nav')
   nav.replaceChildren()
-  for(const key of current==='rack'?path:['rack',...path]){
-    if(key!=='rack'){
+  for(const key of accessory?[...path,id]:path){
+    if(key!==path[0]){
       const sep=document.createElement('span')
       sep.className='path-separator';sep.textContent='/';nav.append(sep)
     }
     const button=document.createElement('button')
-    button.textContent=menu.get(key).title
-    button.onclick=()=>openMenu(key)
-    if(key===current)button.setAttribute('aria-current','location')
+    button.textContent=menu.get(key)?.title??accessory
+    button.onclick=()=>key===id&&accessory?selectView(id):openMenu(key)
+    if(key===(accessory?id:current))button.setAttribute('aria-current','location')
     nav.append(button)
   }
   setDirection('iso')
@@ -341,7 +357,7 @@ function setDirection(direction){
 document.querySelectorAll('[data-angle]').forEach(b=>b.onclick=()=>{
   if(!loaded)return;
   const angle=b.dataset.angle;
-  const direction={iso:siliconViews.includes(selectedView)?siliconDirection.toArray():[.47,.39,1],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0]}[angle];
+  const direction={iso:selectedView==='communication'?commDirection:siliconViews.includes(selectedView)?siliconDirection.toArray():[.47,.39,1],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0]}[angle];
   const target=selectedView==='rack'?controls.target:orbitCenter,distance=camera.position.distanceTo(controls.target);
   const destination=new THREE.Vector3(...direction).normalize().multiplyScalar(distance/cameraDistanceScale).add(target);
   moveCamera(destination.toArray(),target.toArray());setDirection(angle);
@@ -378,13 +394,13 @@ for(const button of categories)button.onclick=()=>showSpecs(button.getAttribute(
 $('about-open').onclick=()=>{
   const network=['network',...networkDetails].includes(selectedView);
   const chip=['npu','npu-package',...siliconViews].includes(selectedView);
-  showSpecs(network?'spec-network':chip?'spec-chip':'spec-rack');
+  showSpecs(selectedView==='trace'?'spec-sources':selectedView==='cluster'?'spec-fleet':network?'spec-network':chip?'spec-chip':'spec-rack');
   $('about').showModal();
   $('about').scrollTop=0;
 };
 $('about').addEventListener('click',e=>{if(e.target===$('about')){const b=$('about').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('about').close();}});
 $('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('expand').title='当前浏览器不支持全屏';}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');}if(e.key==='Home'&&!$('about').open)selectView('rack');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');}if(e.key==='Home'&&!$('about').open&&!e.target.matches('input,select,textarea'))selectView('rack');});
 controls.addEventListener('start',()=>{
   if(selectedView!=='rack')stopInertia()
   if(!transition)return
@@ -467,7 +483,7 @@ function hover(){
   const hit=hitAt(hoverEvent)
   if(!hit)return clearHover()
   const target=partsByMesh.get(hit.object)?.[hit.instanceId??0]
-  const clickable=exploded||(rack.visible&&!!hit.object.userData.view)||!!edgeForPart(target)||!!partDestination(target)||packageShortcut(target)
+  const clickable=selectedView==='cluster'?['podRack','podSwitch','podCable','podPort','podChip','podCool'].includes(target?.kind):selectedView==='trace'?false:selectedView==='operators'?operatorStepFor(target?.kind)>=0:exploded||(selectedView==='communication'&&target?.kind==='npu')||(rack.visible&&!!hit.object.userData.view)||!!edgeForPart(target)||!!partDestination(target)||packageShortcut(target)
   if(!target)return clearHover()
   showPart(target,clickable)
   renderer.domElement.style.cursor=clickable?'pointer':'grab'
@@ -488,6 +504,24 @@ renderer.domElement.addEventListener('click',e=>{
   const start=pointerStart
   pointerStart=null
   if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<5&&!transition){
+    if(selectedView==='trace')return
+    if(selectedView==='cluster'){
+      const hit=hitAt(e)
+      if(hit)fleetHit(partsByMesh.get(hit.object)?.[hit.instanceId??0])
+      return
+    }
+    if(selectedView==='operators'){
+      const hit=hitAt(e)
+      const step=hit?operatorStepFor(partsByMesh.get(hit.object)?.[hit.instanceId??0]?.kind):-1
+      if(step>=0)goOperatorStep(step)
+      return
+    }
+    if(selectedView==='communication'){
+      const hit=hitAt(e)
+      const part=hit&&partsByMesh.get(hit.object)?.[hit.instanceId??0]
+      if(part?.kind==='npu')pickCommSite(hit.object,Number(part.id),e.detail===2)
+      return
+    }
     if(e.detail===2&&firstPick){
       const pick=firstPick
       firstPick=null
@@ -505,7 +539,9 @@ renderer.domElement.addEventListener('click',e=>{
     const edge=part&&edgeForPart(part)
     const destination=partDestination(part)
     const site=packageShortcut(part)?Number(part.id):null
-    if(exploded){
+    if(exploded&&rackMode){
+      if(!unfold&&h?.object.userData.view)chooseHit(h)
+    }else if(exploded){
       const layer=pickedLayer(h?.object)
       if(layer||solo)isolateLayer(layer||solo)
     }
@@ -563,11 +599,13 @@ function animate(now){
   const focusDistance=camera.position.distanceTo(controls.target);
   // The die markings sit microns above the stack at this inspection scale.
   // Keep the near plane just outside the whole package to resolve that gap.
-  camera.near=Math.max(.02,focusDistance-((selectedView==='npu-package'||siliconViews.includes(selectedView))?.2:5));
+  camera.near=Math.max(.02,focusDistance-((selectedView==='npu-package'||selectedView==='operators'||siliconViews.includes(selectedView))?.2:5));
   camera.far=focusDistance+65;
   camera.updateProjectionMatrix();
   renderer.render(scene,camera);
   if(exploded)projectLayerLabels()
+  if(selectedView==='trace')projectCommunication(traceEvents,0)
+  if(selectedView==='communication')projectCommunication()
   // Rotation can move a part out from under a stationary pointer.
   if(hoveredPart&&damping&&!hoverFrame)hoverFrame=requestAnimationFrame(hover)
   if(unfold||moving||transition||damping||controls.autoRotate)requestRender()

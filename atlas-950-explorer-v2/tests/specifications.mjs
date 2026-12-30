@@ -49,7 +49,10 @@ const resources=html=>html.split('id="atlas-bundled-resources" type="application
 assert.equal(resources(copy)===resources(base),true,'asset or module drift')
 const nav=[...copy.matchAll(/data-view="([^"]+)" data-scene="([^"]+)"(?: data-parent="([^"]+)")?/g)]
 const parents=new Map(nav.map(([,key,,parent])=>[key,parent]))
-assert.equal(nav.length,15)
+assert.equal(nav.length,17)
+assert.deepEqual(nav.filter(m=>m[3]==='rack').map(m=>m[1]),['compute','network'])
+assert.equal(parents.get('patch'),'network')
+assert.ok(!parents.has('power')&&!parents.has('cooling'))
 assert.equal(parents.size,nav.length)
 assert.deepEqual(nav.filter(m=>m[3]==='compute').map(m=>m[1]),['npu-blade','cpu-blade'])
 assert.equal(parents.get('npu-package'),'npu')
@@ -60,7 +63,7 @@ assert.equal(parents.get('cpu'),'cpu-blade')
 assert.deepEqual(nav.filter(m=>m[3]==='npu-blade').map(m=>m[1]),['npu'])
 assert.deepEqual(nav.filter(m=>m[3]==='cpu-blade').map(m=>m[1]),['cpu'])
 assert.equal(parents.has('inner')||parents.has('switch-inner'),false)
-assert.deepEqual(nav.map(m=>m[2]),['rack','inner','inner','npu','npu-package','ai-die','ai-core','inner','cpu','switch-inner','optical','orthogonal','cooling','power','patch'])
+assert.deepEqual(nav.map(m=>m[2]),['rack','inner','inner','npu','npu-package','ai-die','ai-core','inner','cpu','switch-inner','patch','optical','orthogonal','cluster','communication','operators','trace'])
 console.log('PASS · 4 configurations, A5 capacity, 950DT, original hash, unchanged assets and navigation tree')
 
 // Technical appendix 02 — disassembly positions, with a single uniform scale.

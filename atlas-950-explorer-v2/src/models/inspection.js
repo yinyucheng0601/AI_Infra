@@ -30,20 +30,52 @@ function showBladeParts(b,mode){
 }
 function updateAssembly(id){
   renderer.shadowMap.needsUpdate=true
-  shell.visible=$('show-shell').checked&&!['cooling','network','power'].includes(id)
+  shell.visible=$('show-shell').checked&&!rackSpread&&!['cooling','network','power'].includes(id)
   networkGroup.visible=id!=='cooling'
   powerGroup.visible=id!=='cooling'
   coolingGroup.visible=!shell.visible
   rack.getObjectByName('frame').visible=id!=='cooling'
-  rack.getObjectByName('harness').visible=id==='rack'
+  rack.getObjectByName('harness').visible=id==='rack'&&!rackSpread
   rack.getObjectByName('patch').visible=id!=='cooling'
   requestRender()
+}
+let rackSpread=0
+function scrubRack(percent){
+  const wasOpen=rackSpread>0
+  rackSpread=percent/100
+  if(wasOpen!==(rackSpread>0))updateAssembly('rack')
+  coolingGroup.position.x=-1.49*rackSpread
+  powerGroup.position.x=1.31*rackSpread
+  $('rack-spread').value=percent
+  $('rack-percent').textContent=percent+'%'
+  const slide=THREE.MathUtils.smoothstep(rackSpread,.52,1)
+  networkGroup.position.y=slide*.52
+  for(const item of popItems){
+    const side=item.id==='compute'?(item.kind==='CPU'?-1:1):item.id==='network'?Math.sign(item.homeX):0
+    item.unit.position.x=item.homeX+side*slide*(item.id==='network'?.50:.71)
+  }
+  animateTravel(true)
+  renderer.shadowMap.needsUpdate=true
+  requestRender()
+}
+$('rack-spread').oninput=e=>{
+  if(!loaded||selectedView!=='rack')return
+  const percent=Number(e.target.value)
+  if(rackMode){
+    unfold=null
+    if(!percent)return selectView('rack')
+    if(exploded)return setSpread(percent/100)
+    restoreAssembly()
+  }
+  scrubRack(percent)
 }
 function animateTravel(immediate=false){
   let moving=false
   for(const p of popItems){
     const active=selectedView===p.id&&(p.id==='compute'?p===activeBlade:p.id==='network'?p===activeSwitch:true)
-    const goal=p.base+(active?geometry.travel[p.id]:0)
+    const progress=rackSpread&&selectedView==='rack'?THREE.MathUtils.smoothstep(rackSpread,0,.52):0
+    const travel=p.id==='compute'?.96:p.id==='network'?-.65:0
+    const goal=p.base+(active?geometry.travel[p.id]:progress*travel)
     if(rack.visible&&goal!==p.unit.position.z)renderer.shadowMap.needsUpdate=true
     if(immediate||Math.abs(goal-p.unit.position.z)<.0001)p.unit.position.z=goal
     else {p.unit.position.z+=(goal-p.unit.position.z)*.15;moving=true}
@@ -62,7 +94,7 @@ function setScene(id,immediate){
   grid.position.y=-.012
   orbitItem=id==='compute'?activeBlade:id==='network'?activeSwitch:popItems.find(p=>p.id===id)
   const aim=(direction,target,distance)=>aimAt(direction,target,distance,immediate)
-  if(id==='rack')return aim([.47,.39,1],[0,1.135,0],5.69)
+  if(id==='rack')return aimRack(immediate)
   if(rack.visible){
     const center=visibleBounds(orbitItem?.unit||rack).getCenter(new THREE.Vector3()).toArray()
     if(id==='compute')return aim([.85,.83,1],center,2.91)
@@ -71,6 +103,10 @@ function setScene(id,immediate){
     if(id==='power')return aim([1.23,.57,.73],center,3.52)
     if(id==='patch')return aim([.62,.48,1.35],center,2.55)
   }
+  if(id==='trace')return showTrace(immediate)
+  if(id==='cluster')return showFleet(immediate)
+  if(id==='operators')return showOperator(immediate)
+  if(id==='communication')return showCommunication(immediate)
   const object=siliconViews.includes(id)?siliconAssembly(id):id==='optical'?opticalAssembly():id==='npu-package'?npuAssembly:id==='orthogonal'?singleOrthogonal:
     id==='switch-inner'?inspect(activeSwitch,id):inspect(activeBlade,id)
   detailRoot.visible=true
@@ -87,6 +123,9 @@ function setScene(id,immediate){
   }
   if(id==='orthogonal')return aim([1,.44,.7],target,2.53)
   aimDetail(id,target,immediate)
+}
+function aimRack(immediate){
+  aimAt([.47,.39,1],[0,1.135,0],5.69,immediate)
 }
 function aimAt(direction,target,distance,immediate){
   const factor=Math.max(1,1/Math.max(camera.aspect,.3)*(rack.visible?.69:1.12))

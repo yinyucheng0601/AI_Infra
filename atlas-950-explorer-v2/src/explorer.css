@@ -23,12 +23,13 @@ header .tools button:focus-visible{outline:0;text-decoration:underline;text-unde
 @media(max-width:360px){header .brand-sub{display:none}header .tools button{padding:0 8px}}
 .hardware-picker{position:fixed;left:26px;top:100px;z-index:6;width:218px}#hardware-toggle{min-height:44px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;gap:26px;border-radius:999px;font-size:13px;width:100%}#hardware-menu{position:absolute;top:54px;width:100%;padding:8px;border-radius:20px}.menu-caption{font-size:10px;letter-spacing:1px;color:#aaa;padding:9px 10px}
 #hardware-menu[data-liquid-glass]{border:0;box-shadow:none;overscroll-behavior:contain;scrollbar-width:thin}
+#navigation>[role=group]+[role=group]{margin-top:10px}
 #navigation{display:block;padding:2px;height:auto;overflow:visible}
 #navigation .nav-row{display:flex;align-items:stretch;margin:2px 0;border-radius:10px;color:#ccc}
 #navigation .ancestor{color:#f2f2f2;background:#2b2b2b}
 #navigation .active{background:#eee;color:#111}
 #navigation button{display:flex;align-items:center;flex-direction:row;justify-content:flex-start;min-width:0;
-  min-height:38px;gap:9px;padding:0 6px 0 calc(10px + 16px * var(--level));margin:0;
+  min-height:38px;gap:9px;padding:0 6px 0 calc(10px + 13px * var(--level));margin:0;
   border:0;border-radius:9px;flex:1;color:inherit;transition:none}
 #navigation button span{font-size:12px;white-space:nowrap}
 #navigation button svg{width:16px;height:16px}
@@ -41,7 +42,7 @@ header .tools button:focus-visible{outline:0;text-decoration:underline;text-unde
   #navigation .active:hover{background:#fff}
   #navigation [data-branch]:hover{background:rgb(128 128 128 / 14%)}}
 @media(max-width:600px){
-  #navigation button{gap:6px;padding-left:calc(6px + 10px * var(--level))}
+  #navigation button{gap:6px;padding-left:calc(6px + 9px * var(--level))}
   #navigation button[data-branch]{flex-basis:30px}
 }
 .view-dial{position:fixed;right:30px;top:108px;width:178px;height:210px;z-index:4}.dial-caption{display:block;text-align:center;font-size:10px;color:#aaa;letter-spacing:2px}.dial-orbit{position:absolute;left:23px;top:46px;width:132px;height:132px;border:1px solid #ffffff25;border-radius:50%;pointer-events:none}.view-dial button{position:absolute;width:40px;height:40px;border-radius:50%;padding:0;font-size:11px}.view-dial button[aria-pressed=true]{background:#eee!important;color:#111}.view-dial .dial-center{left:61px;top:84px;width:56px;height:56px;padding:13px}.dial-center svg{width:100%;height:100%}.dial-front{top:158px;left:69px}.dial-back{top:26px;left:69px}.dial-left{left:3px;top:92px}.dial-right{right:3px;top:92px}#direction-label{position:absolute;top:214px;width:100%;text-align:center;font-size:11px;color:#aaa}

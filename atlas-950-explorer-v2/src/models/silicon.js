@@ -186,6 +186,7 @@ function siliconNav(id){
   const bar=$('silicon-nav')
   bar.hidden=!siliconViews.includes(id)
   unitFocus=null
+  $('cube-open').hidden=!core
   $('unit-back').hidden=true
   if(bar.hidden)return
   const die=$('die-picker'),picker=$('core-picker')

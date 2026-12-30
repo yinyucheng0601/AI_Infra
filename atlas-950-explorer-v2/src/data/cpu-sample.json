@@ -1,0 +1,1430 @@
+{
+ "torch": "2.14.0+cpu",
+ "steps": {
+  "norm1": [
+   {
+    "op": "aten.pow.Tensor_Scalar",
+    "inputs": [
+     [
+      8,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      16
+     ]
+    ],
+    "line": 35
+   },
+   {
+    "op": "aten.mean.dim",
+    "inputs": [
+     [
+      8,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      1
+     ]
+    ],
+    "line": 35
+   },
+   {
+    "op": "aten.add.Tensor",
+    "inputs": [
+     [
+      8,
+      1
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      1
+     ]
+    ],
+    "line": 35
+   },
+   {
+    "op": "aten.rsqrt.default",
+    "inputs": [
+     [
+      8,
+      1
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      1
+     ]
+    ],
+    "line": 35
+   },
+   {
+    "op": "aten.mul.Tensor",
+    "inputs": [
+     [
+      8,
+      16
+     ],
+     [
+      8,
+      1
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      16
+     ]
+    ],
+    "line": 35
+   },
+   {
+    "op": "aten.mul.Tensor",
+    "inputs": [
+     [
+      8,
+      16
+     ],
+     [
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      16
+     ]
+    ],
+    "line": 35
+   }
+  ],
+  "logits": [
+   {
+    "op": "aten.mm.default",
+    "inputs": [
+     [
+      8,
+      16
+     ],
+     [
+      16,
+      384
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      384
+     ]
+    ],
+    "line": 128
+   }
+  ],
+  "scores": [
+   {
+    "op": "aten.softplus.default",
+    "inputs": [
+     [
+      8,
+      384
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      384
+     ]
+    ],
+    "line": 130
+   },
+   {
+    "op": "aten.sqrt.default",
+    "inputs": [
+     [
+      8,
+      384
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      384
+     ]
+    ],
+    "line": 130
+   }
+  ],
+  "bias": [
+   {
+    "op": "aten.add.Tensor",
+    "inputs": [
+     [
+      8,
+      384
+     ],
+     [
+      384
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      384
+     ]
+    ],
+    "line": 132
+   }
+  ],
+  "topk": [
+   {
+    "op": "aten.sort.stable",
+    "inputs": [
+     [
+      8,
+      384
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      384
+     ],
+     [
+      8,
+      384
+     ]
+    ],
+    "line": 134
+   },
+   {
+    "op": "aten.slice.Tensor",
+    "inputs": [
+     [
+      8,
+      384
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "line": 134
+   }
+  ],
+  "weights": [
+   {
+    "op": "aten.gather.default",
+    "inputs": [
+     [
+      8,
+      384
+     ],
+     [
+      8,
+      6
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "line": 136
+   },
+   {
+    "op": "aten.sum.dim_IntList",
+    "inputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      1
+     ]
+    ],
+    "line": 39
+   },
+   {
+    "op": "aten.add.Tensor",
+    "inputs": [
+     [
+      8,
+      1
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      1
+     ]
+    ],
+    "line": 39
+   },
+   {
+    "op": "aten.div.Tensor",
+    "inputs": [
+     [
+      8,
+      6
+     ],
+     [
+      8,
+      1
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "line": 39
+   },
+   {
+    "op": "aten.mul.Tensor",
+    "inputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "line": 39
+   }
+  ],
+  "pack": [
+   {
+    "op": "aten.floor_divide.default",
+    "inputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "line": 52,
+    "pre": true
+   },
+   {
+    "op": "aten.view.default",
+    "inputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "outputs": [
+     [
+      4,
+      12
+     ]
+    ],
+    "line": 52,
+    "pre": true
+   },
+   {
+    "op": "aten.arange.default",
+    "inputs": [],
+    "outputs": [
+     [
+      4
+     ]
+    ],
+    "line": 53,
+    "pre": true
+   },
+   {
+    "op": "aten.unsqueeze.default",
+    "inputs": [
+     [
+      4
+     ]
+    ],
+    "outputs": [
+     [
+      4,
+      1
+     ]
+    ],
+    "line": 53,
+    "pre": true
+   },
+   {
+    "op": "aten.mul.Tensor",
+    "inputs": [
+     [
+      4,
+      1
+     ]
+    ],
+    "outputs": [
+     [
+      4,
+      1
+     ]
+    ],
+    "line": 53,
+    "pre": true
+   },
+   {
+    "op": "aten.mul.Tensor",
+    "inputs": [
+     [
+      4,
+      1
+     ]
+    ],
+    "outputs": [
+     [
+      4,
+      1
+     ]
+    ],
+    "line": 53,
+    "pre": true
+   },
+   {
+    "op": "aten.sort.stable",
+    "inputs": [
+     [
+      4,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      4,
+      12
+     ],
+     [
+      4,
+      12
+     ]
+    ],
+    "line": 54,
+    "pre": true
+   },
+   {
+    "op": "aten.add.Tensor",
+    "inputs": [
+     [
+      4,
+      12
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "outputs": [
+     [
+      4,
+      12
+     ]
+    ],
+    "line": 54,
+    "pre": true
+   },
+   {
+    "op": "aten.view.default",
+    "inputs": [
+     [
+      4,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ]
+    ],
+    "line": 54,
+    "pre": true
+   },
+   {
+    "op": "aten.view.default",
+    "inputs": [
+     [
+      4,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ]
+    ],
+    "line": 55,
+    "pre": true
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      48
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ]
+    ],
+    "line": 55,
+    "pre": true
+   },
+   {
+    "op": "aten.bincount.default",
+    "inputs": [
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      4
+     ]
+    ],
+    "line": 56,
+    "pre": true
+   },
+   {
+    "op": "aten.sort.stable",
+    "inputs": [
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ],
+     [
+      48
+     ]
+    ],
+    "line": 65,
+    "pre": true
+   },
+   {
+    "op": "aten.unsqueeze.default",
+    "inputs": [
+     [
+      8,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      1,
+      16
+     ]
+    ],
+    "line": 141
+   },
+   {
+    "op": "aten.expand.default",
+    "inputs": [
+     [
+      8,
+      1,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      6,
+      16
+     ]
+    ],
+    "line": 141
+   },
+   {
+    "op": "aten.clone.default",
+    "inputs": [
+     [
+      8,
+      6,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      6,
+      16
+     ]
+    ],
+    "line": 141
+   },
+   {
+    "op": "aten.view.default",
+    "inputs": [
+     [
+      8,
+      6,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      16
+     ]
+    ],
+    "line": 141
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      48,
+      16
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      16
+     ]
+    ],
+    "line": 141
+   }
+  ],
+  "dispatch": [
+   {
+    "op": "aten.clone.default",
+    "inputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "line": 75
+   },
+   {
+    "op": "aten._unsafe_view.default",
+    "inputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ]
+    ],
+    "line": 75
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      48
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ]
+    ],
+    "line": 75
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      48,
+      16
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      16
+     ]
+    ],
+    "line": 77
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      48
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ]
+    ],
+    "line": 77
+   }
+  ],
+  "sort": [
+   {
+    "op": "aten.sort.stable",
+    "inputs": [
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ],
+     [
+      48
+     ]
+    ],
+    "line": 145,
+    "pre": true
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      48,
+      16
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      16
+     ]
+    ],
+    "line": 146
+   }
+  ],
+  "gateup": [
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      48
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ]
+    ],
+    "line": 149,
+    "pre": true
+   },
+   {
+    "op": "aten.sub.Tensor",
+    "inputs": [
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ]
+    ],
+    "line": 149,
+    "pre": true
+   },
+   {
+    "op": "aten.unsqueeze.default",
+    "inputs": [
+     [
+      48,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      1,
+      16
+     ]
+    ],
+    "line": 97
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      384,
+      16,
+      12
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      16,
+      12
+     ]
+    ],
+    "line": 97
+   },
+   {
+    "op": "aten.bmm.default",
+    "inputs": [
+     [
+      48,
+      1,
+      16
+     ],
+     [
+      48,
+      16,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      1,
+      12
+     ]
+    ],
+    "line": 97
+   },
+   {
+    "op": "aten.squeeze.dim",
+    "inputs": [
+     [
+      48,
+      1,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      12
+     ]
+    ],
+    "line": 97
+   },
+   {
+    "op": "aten.unsqueeze.default",
+    "inputs": [
+     [
+      48,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      1,
+      16
+     ]
+    ],
+    "line": 97
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      384,
+      16,
+      12
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      16,
+      12
+     ]
+    ],
+    "line": 97
+   },
+   {
+    "op": "aten.bmm.default",
+    "inputs": [
+     [
+      48,
+      1,
+      16
+     ],
+     [
+      48,
+      16,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      1,
+      12
+     ]
+    ],
+    "line": 97
+   },
+   {
+    "op": "aten.squeeze.dim",
+    "inputs": [
+     [
+      48,
+      1,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      12
+     ]
+    ],
+    "line": 97
+   }
+  ],
+  "silu": [
+   {
+    "op": "aten.clamp.default",
+    "inputs": [
+     [
+      48,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      12
+     ]
+    ],
+    "line": 153
+   },
+   {
+    "op": "aten.silu.default",
+    "inputs": [
+     [
+      48,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      12
+     ]
+    ],
+    "line": 153
+   },
+   {
+    "op": "aten.clamp.default",
+    "inputs": [
+     [
+      48,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      12
+     ]
+    ],
+    "line": 153
+   },
+   {
+    "op": "aten.mul.Tensor",
+    "inputs": [
+     [
+      48,
+      12
+     ],
+     [
+      48,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      12
+     ]
+    ],
+    "line": 153
+   }
+  ],
+  "down": [
+   {
+    "op": "aten.unsqueeze.default",
+    "inputs": [
+     [
+      48,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      1,
+      12
+     ]
+    ],
+    "line": 97
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      384,
+      12,
+      16
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      12,
+      16
+     ]
+    ],
+    "line": 97
+   },
+   {
+    "op": "aten.bmm.default",
+    "inputs": [
+     [
+      48,
+      1,
+      12
+     ],
+     [
+      48,
+      12,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      1,
+      16
+     ]
+    ],
+    "line": 97
+   },
+   {
+    "op": "aten.squeeze.dim",
+    "inputs": [
+     [
+      48,
+      1,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      16
+     ]
+    ],
+    "line": 97
+   }
+  ],
+  "return": [
+   {
+    "op": "aten.sort.default",
+    "inputs": [
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ],
+     [
+      48
+     ]
+    ],
+    "line": 87
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      48,
+      16
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      16
+     ]
+    ],
+    "line": 87
+   },
+   {
+    "op": "aten.sort.default",
+    "inputs": [
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ],
+     [
+      48
+     ]
+    ],
+    "line": 89
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      48,
+      16
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      16
+     ]
+    ],
+    "line": 89
+   },
+   {
+    "op": "aten.sort.default",
+    "inputs": [
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48
+     ],
+     [
+      48
+     ]
+    ],
+    "line": 92
+   },
+   {
+    "op": "aten.index.Tensor",
+    "inputs": [
+     [
+      48,
+      16
+     ],
+     [
+      48
+     ]
+    ],
+    "outputs": [
+     [
+      48,
+      16
+     ]
+    ],
+    "line": 92
+   },
+   {
+    "op": "aten.view.default",
+    "inputs": [
+     [
+      48,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      6,
+      16
+     ]
+    ],
+    "line": 92
+   }
+  ],
+  "combine": [
+   {
+    "op": "aten.unsqueeze.default",
+    "inputs": [
+     [
+      8,
+      6
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      6,
+      1
+     ]
+    ],
+    "line": 160
+   },
+   {
+    "op": "aten.mul.Tensor",
+    "inputs": [
+     [
+      8,
+      6,
+      16
+     ],
+     [
+      8,
+      6,
+      1
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      6,
+      16
+     ]
+    ],
+    "line": 160
+   },
+   {
+    "op": "aten.sum.dim_IntList",
+    "inputs": [
+     [
+      8,
+      6,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      16
+     ]
+    ],
+    "line": 160
+   }
+  ],
+  "shared": [
+   {
+    "op": "aten.mm.default",
+    "inputs": [
+     [
+      8,
+      16
+     ],
+     [
+      16,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      12
+     ]
+    ],
+    "line": 101
+   },
+   {
+    "op": "aten.mm.default",
+    "inputs": [
+     [
+      8,
+      16
+     ],
+     [
+      16,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      12
+     ]
+    ],
+    "line": 101
+   },
+   {
+    "op": "aten.clamp.default",
+    "inputs": [
+     [
+      8,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      12
+     ]
+    ],
+    "line": 102
+   },
+   {
+    "op": "aten.silu.default",
+    "inputs": [
+     [
+      8,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      12
+     ]
+    ],
+    "line": 102
+   },
+   {
+    "op": "aten.clamp.default",
+    "inputs": [
+     [
+      8,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      12
+     ]
+    ],
+    "line": 102
+   },
+   {
+    "op": "aten.mul.Tensor",
+    "inputs": [
+     [
+      8,
+      12
+     ],
+     [
+      8,
+      12
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      12
+     ]
+    ],
+    "line": 102
+   },
+   {
+    "op": "aten.mm.default",
+    "inputs": [
+     [
+      8,
+      12
+     ],
+     [
+      12,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      16
+     ]
+    ],
+    "line": 102
+   }
+  ],
+  "add": [
+   {
+    "op": "aten.add.Tensor",
+    "inputs": [
+     [
+      8,
+      16
+     ],
+     [
+      8,
+      16
+     ]
+    ],
+    "outputs": [
+     [
+      8,
+      16
+     ]
+    ],
+    "line": 164
+   }
+  ]
+ }
+}

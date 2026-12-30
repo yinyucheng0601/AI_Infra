@@ -1,0 +1,92 @@
+.lab{position:fixed;inset:0;pointer-events:none;color:#eee;z-index:5;font-size:12px;font-variant-numeric:tabular-nums;--lab-x:calc(50% - 44px)}
+.lab[hidden],#communication.on-trace>:not(#comm-paths,#comm-ranks),body:has(.lab:not([hidden])) .view-dial{display:none!important}
+.lab :is(aside,.lab-choices,#trace-player){position:absolute;pointer-events:auto;background:rgba(25,25,25,.97);border-radius:22px}
+.lab-choices,#trace-player{left:var(--lab-x);transform:translateX(-50%);width:max-content;max-width:96vw}
+.lab-choices{top:79px;padding:5px}
+.lab :is(button,select,input),#about #peak-form select,#spec-fleet button,#optical #opt-chart,#cube-open{font:inherit;font-weight:500;background-color:#343434;color:#eee;border:none;box-shadow:none;border-radius:999px;cursor:pointer;white-space:nowrap;min-width:0;height:30px;padding:0 11px}
+.lab select,#about #peak-form select{appearance:none;background-image:var(--chevron-light);background-position:right 10px center;background-repeat:no-repeat;background-size:12px;padding-right:28px}
+.lab :is(button,select):hover,#spec-fleet button:hover,#opt-chart:hover{filter:brightness(1.1)}
+.lab :focus-visible,#peak-form :focus-visible{outline:2px solid white;outline-offset:2px}
+.lab button:disabled{opacity:.45;cursor:default}
+.lab :is([aria-pressed=true],#trace-play,.lab-choices select:first-child,#fleet-optical,#trace-ring){background-color:#eee;color:#161616}
+.lab .lab-choices select:first-child{background-image:var(--chevron-dark);color-scheme:light}
+.lab aside{width:318px;padding:19px;right:22px;top:50%;transform:translateY(-50%);max-height:calc(100dvh - 175px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.lab h3,.lab h4,.fleet-count{display:flex;align-items:center;justify-content:space-between}
+.lab h3{font-size:15px;font-weight:550;margin:0 0 12px}
+.lab h4{font-size:12px;margin:15px 0 7px;font-weight:550}
+.lab small,.lab p,.lab .op-pair span,.lab summary,.lab label,#peak-result span{color:#bbb;font-size:11px;font-weight:450;line-height:1.7}
+.lab b,#peak-result b{font-weight:500}
+.lab summary{cursor:pointer;margin-top:10px}
+.lab p{margin:6px 0}
+.lab .op-pair{min-height:24px}
+.lab-tabs,.lab-choices,.edit-token,.fleet-picks,#peak-form,#trace-track{display:flex;align-items:center;justify-content:center;gap:5px}
+.lab aside .lab-tabs{margin:8px 0}
+.lab aside .lab-tabs button{flex:1;padding:0 3px;font-size:11px;height:27px}
+.lab aside .lab-tabs:has([data-slot]){display:grid;grid-template-columns:repeat(3,1fr)}
+#trace [data-slot][aria-pressed=true],#trace [data-pair][aria-pressed=true],#trace-track [aria-pressed=true]{background:#8ce8fc;color:#141414}
+.lab aside :is(input,select){font-size:11px;height:26px}
+.edit-token{margin-top:14px;justify-content:space-between}
+.lab input{width:112px;cursor:text}
+.lab .edit-token button{font-size:11px;height:26px}
+.aten{font:11px/1.6 ui-monospace,monospace;margin:10px 0;color:#bbb;overflow-wrap:anywhere}
+.aten b{color:white}
+.job-grid{display:grid;grid-template-columns:26px repeat(4,1fr);gap:4px;align-items:center;font-size:11px;text-align:center;color:#ccc}
+.job-grid button{border-radius:6px;height:27px}
+.job-grid .local:not([aria-pressed=true]){background:#252525;color:#c1c1c1}
+#trace-player{bottom:84px;display:grid;gap:8px;padding:11px 18px;text-align:center}
+#trace-code{font-size:12px;color:#ceeff5;line-height:16px}
+#trace-track{gap:4px}
+#trace-track button{width:14px;height:8px;padding:0}
+#trace-player .lab-tabs button{width:28px;padding:0;font-size:18px;height:28px}
+#trace-player #trace-play{font-size:11px}
+.fleet-count{font-size:15px;padding:10px 0}
+.fleet-count b{color:#8ce8fc}
+.fleet-picks{margin:10px 0;justify-content:flex-start;flex-wrap:wrap}
+.lab .fleet-target{font:12px/1.65 ui-monospace,monospace;color:#b7f1ff;margin:6px 0}
+.lab aside>button,.lab details button{font-size:11px;margin:6px 5px 4px 0}
+.lab aside svg{display:block;width:100%;margin-bottom:7px}
+#about #peak-form{justify-content:flex-start;flex-wrap:wrap;font-size:12px}
+#about #peak-result{font-size:12px;margin:12px 0}
+#spec-sources ol{font-size:12px;line-height:1.8;padding-left:18px;color:#ccc}
+#about section h3{font-weight:550;margin:19px 0 10px;font-size:14px}
+#about #spec-fleet :is(th,td){padding:5px 7px;font-size:12px}
+#about #spec-fleet button{font-size:12px}
+#optical #opt-chart{font-size:11px}
+#cube-open[hidden],#options #rack-motion[hidden]{display:none}
+#options #rack-motion{display:flex;flex-wrap:wrap;justify-content:space-between;padding:6px 0;gap:5px}
+#rack-motion output{font-variant-numeric:tabular-nums}
+#options #rack-spread{display:block;width:100%;height:20px;margin:0;appearance:auto;background:none;accent-color:#8ce8fc;cursor:pointer}
+#options #rack-spread::before,#options #rack-spread::after{content:none}
+@media(max-width:1120px),(max-height:700px){
+ body:has(.lab:not([hidden])) .hardware-picker{display:none}
+ .lab{--lab-x:calc(50% - 171px)}
+}
+@media(max-width:930px),(max-height:700px){
+ body:has(.lab:not([hidden])) .breadcrumb{display:none}
+ .lab aside{right:10px;max-height:calc(100dvh - 140px)}
+}
+@media(max-width:800px) and (min-height:541px){
+ .lab{--lab-x:50%}
+ .lab aside{width:min(96vw,410px);top:auto;bottom:76px;right:auto;left:50%;transform:translateX(-50%);max-height:min(345px,38dvh);padding:14px 16px;border-radius:17px}
+ .lab-choices{top:67px}
+ .lab .lab-choices :is(button,select){height:27px;font-size:11px}
+ #trace-player{bottom:calc(83px + min(345px,38dvh));gap:5px;padding:8px 10px}
+ #trace-code{font-size:11px}
+ .lab aside .lab-tabs:has([data-slot]){grid-template-columns:repeat(6,1fr);gap:3px}
+ .lab h4{margin-top:9px}
+ .lab aside .op-pair{min-height:21px}
+ .job-grid button{height:23px}
+}
+@media(max-height:540px){
+ .lab{--lab-x:28%}
+ .lab aside{width:41vw;top:59px;right:8px;bottom:8px;max-height:none;transform:none;padding:12px}
+ .lab-choices{top:59px;max-width:54vw}
+ #trace-player{bottom:66px;max-width:54vw;gap:5px;padding:7px 10px}
+ #trace-code{font-size:10px}
+ #trace-track button{width:10px}
+}
+@media(max-width:600px){
+ #about .sections button{font-size:11px;white-space:nowrap}
+ #about #spec-fleet :is(th,td,button){padding:3px;font-size:10px}
+ #optical #opt-chart{height:23px;padding:0 6px}
+}

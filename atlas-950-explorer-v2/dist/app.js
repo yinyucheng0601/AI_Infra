@@ -176,6 +176,309 @@ const fabricMap=(function createFabric(configurations){
   }
   return {modes,l1,l2,pair,source}
 })([{"id":"single","label":"单柜","source":"cloud","compute":1,"fabric":0,"perRack":64,"uplinks":0,"npu":64},{"id":"reference","label":"参考推演","source":"reference","compute":4,"fabric":1,"perRack":64,"uplinks":512,"npu":256},{"id":"product","label":"产品规格","source":"product","compute":16,"fabric":4,"perRack":64,"uplinks":null,"npu":1024},{"id":"cloud","label":"华为云 A5","source":"cloud","compute":16,"fabric":2,"perRack":64,"uplinks":2048,"npu":1024}])
+const collectives=(function createCollectives(){
+  const ranks=[0,1,2,3]
+  const sizes=[4,16,64,256,1024,2048,4096,8192,16384,65536,262144,1048576,160,2560,20480,81920].sort((a,b)=>a-b).map(n=>n*1024)
+  const operators={
+    AllReduce:'每卡输入',AllGather:'每卡输出',ReduceScatter:'每卡输入',AlltoAll:'每卡输入',
+    Broadcast:'根卡输入',Reduce:'每卡输入',Gather:'根卡输出',Scatter:'根卡输入','Send/Recv':'消息大小'
+  }
+  const placements={node:'同节点',rack:'同柜跨节点',cross:'跨柜'}
+  function locate(mode,blade=1,npu=1){
+    const i=npu-1,col=i%4,row=Math.floor(i/4),other=col<2?3:0
+    const corners=[i,4*row+other,4*(1-row)+other,4*(1-row)+col]
+    return ranks.map(rank=>({rank,rack:mode==='cross'?rank+1:1,
+      blade:mode==='node'?blade:1+(blade-1+rank*2)%8,
+      npu:1+(mode==='node'?corners[rank]:(i+rank*3)%8)}))
+  }
+  function compute({op='AllReduce',mode='node',size=1048576,blade=1,npu=1,root=0,peer=1,gbps=800}={}){
+    if(!Object.hasOwn(operators,op)||!Object.hasOwn(placements,mode)||!sizes.includes(size)||
+      ![blade,npu].every(n=>Number.isInteger(n)&&n>=1&&n<=8)||!ranks.includes(root)||
+      !ranks.includes(peer)||(op==='Send/Recv'&&root===peer)||![400,800,1600].includes(gbps))throw Error('通信配置无效')
+    const sites=locate(mode,blade,npu),rounds=[],sent=[0,0,0,0],received=[0,0,0,0]
+    // Bit r records the contribution of rank r. Read a snapshot so concurrent
+    // events never consume data that was received during the same round.
+    let cells=ranks.map(r=>ranks.map(c=>{
+      if(op==='AllReduce'||op==='ReduceScatter')return 1<<r
+      if(op==='Scatter')return r===root?1<<root:0
+      return r===c?1<<r:0
+    }))
+    const message=(from,to,chunk='',bytes=size/4)=>({from,to,chunk,bytes})
+    const rooted=(from,to)=>message((root+from)%4,(root+to)%4,'',size)
+    function round(phase,events){
+      const loads=new Map()
+      let total=0,cross=0
+      for(const e of events){
+        sent[e.from]+=e.bytes;received[e.to]+=e.bytes;total+=e.bytes
+        const a=sites[e.from],b=sites[e.to]
+        if(a.rack!==b.rack)cross+=e.bytes
+        // Assume one independent directed link per local pair, or one
+        // ingress/egress per participating tray and rack for remote transfers.
+        const path=mode==='node'?['ub'+e.from+'-'+e.to]:['tx'+e.from,'rx'+e.to]
+        if(mode==='cross')path.push('up'+a.rack,'down'+b.rack)
+        for(const link of path)loads.set(link,(loads.get(link)||0)+e.bytes)
+      }
+      if(events[0].chunk){
+        const before=cells
+        cells=before.map(row=>row.slice())
+        for(const {from,to,chunk} of events){
+          const i='ABCD'.indexOf(chunk)
+          if(op==='AlltoAll')cells[to][from]=1<<from
+          else{
+            cells[to][i]|=before[from][i]
+            if(phase==='分片求和'||op==='Scatter')cells[from][i]=0
+          }
+        }
+      }
+      rounds.push({phase,events,total,cross,cells:events[0].chunk?cells:null,us:Math.max(...loads.values())*8/(gbps*1000)})
+    }
+    function ring(phase,shift){
+      for(let step=0;step<3;step++){
+        round(phase,ranks.map(r=>message(r,(r+1)%4,'ABCD'[(r+shift-step+4)%4])))
+      }
+    }
+    if(op==='AllReduce'||op==='ReduceScatter')ring('分片求和',0)
+    if(op==='AllReduce'||op==='AllGather')ring('收集分片',op==='AllReduce'?1:0)
+    if(op==='AlltoAll')for(const mask of [1,2,3])round('交换分片',ranks.map(r=>message(r,r^mask,'ABCD'[r^mask])))
+    if(op==='Broadcast'){
+      round('广播',[rooted(0,1)]);round('广播',[rooted(0,2),rooted(1,3)])
+    }
+    if(op==='Reduce'){
+      round('归约',[rooted(2,0),rooted(3,1)]);round('归约',[rooted(1,0)])
+    }
+    if(op==='Gather'||op==='Scatter')for(const r of ranks)if(r!==root){
+      round(op==='Gather'?'汇聚':'分发',[op==='Gather'?message(r,root,'ABCD'[r]):message(root,r,'ABCD'[r])])
+    }
+    if(op==='Send/Recv')round('点对点',[message(root,peer,'',size)])
+    const sum=key=>rounds.reduce((n,r)=>n+r[key],0)
+    return {sites,rounds,sent,received,total:sum('total'),cross:sum('cross'),us:sum('us')}
+  }
+  return {operators,placements,sizes,compute,locate}
+})()
+const operations=(function createOperators(collectives){
+  const names=['MatMul','GELU','SiLU','Add','RMSNorm','Softmax','Attention','MatMul + GELU']
+  const X=[[1,2,0,-1],[-1,.5,1.5,2],[1,-2,-.5,.5],[.25,-1.5,2,0]]
+  const W=[[1,0,-1,1],[-1,2,1,0],[2,1,0,-1],[1,-1,2,1]]
+  const V=[[1,2,0,-1],[2,-1,1,0],[0,1,-1,2],[-1,0,2,1]]
+  // Ascend Lab 3D @ 9fe3342, o6 / s6 / i0. Only W is shared.
+  const fusedX=[[1,2,0,-1],[0,1,-1,2],[1,0,2,1],[-2,1,1,0]]
+  const gamma=[1.25,1,.75,1.5]
+  const sum=a=>a.reduce((s,x)=>s+x,0)
+  const dot=(a,b)=>sum(a.map((x,k)=>x*b[k]))
+  const softmax=a=>{
+    const max=Math.max(...a),exp=a.map(x=>Math.exp(x-max)),total=sum(exp)
+    return {max,exp,total,weights:exp.map(x=>x/total)}
+  }
+  // Integrate the normal density by its power series on the sample's [-2,2].
+  function phi(x){
+    let p=x,term=x
+    for(let k=1;k<=24;k++){
+      term*=-x*x/(2*k)
+      p+=term/(2*k+1)
+    }
+    return .5+p/Math.sqrt(2*Math.PI)
+  }
+  function sample(op,i,j){
+    const fused=op==='MatMul + GELU',a=(fused?fusedX:X)[i],x=a[j],w=W[i][j]
+    const base={a,x,w,i,j}
+    if(op==='MatMul'||fused){
+      const b=W.map(row=>row[j]),y=dot(a,b)
+      return {...base,b,y,value:fused ? .5*y*(1+Math.tanh(Math.sqrt(2/Math.PI)*(y+.044715*y**3))):y}
+    }
+    if(op==='Attention'){
+      const scores=W.map(k=>dot(a,k)/Math.sqrt(a.length)),b=V.map(row=>row[j])
+      const {weights}=softmax(scores)
+      return {...base,b,keys:W,scores,weights,value:dot(weights,b)}
+    }
+    if(op==='Softmax'){
+      const norm=softmax(a)
+      return {...base,...norm,value:norm.weights[j]}
+    }
+    if(op==='RMSNorm'){
+      const mean=dot(a,a)/a.length
+      return {...base,mean,gamma,g:gamma[j],value:x*gamma[j]/Math.sqrt(mean+1e-5)}
+    }
+    if(op==='Add')return {...base,value:x+w}
+    if(op==='GELU'){const p=phi(x);return {...base,p,value:x*p}}
+    if(op==='SiLU')return {...base,value:x/(1+Math.exp(-x))}
+    throw Error('Unknown operator')
+  }
+  const inputs=[[3,1,4,2],[1,3,2,5],[2,2,1,1],[4,2,5,6]]
+  const lengths=[128,512,2048]
+  function ffn(t,rank,tile){
+    if(!lengths.includes(t)||!Number.isInteger(rank)||rank<0||rank>3||
+      !Number.isInteger(tile)||tile<1||tile>64)throw RangeError('Invalid FFN slice')
+    const width=4096,size=t*width*2,ring=collectives.compute({op:'AllReduce',size})
+    const rounds=ring.rounds.map(({phase,cells,events})=>({
+      phase,events,cells:cells.map(row=>row.map((mask,c)=>{
+        const terms=inputs.flatMap((values,r)=>mask&(1<<r)?[values[c]]:[])
+        return {mask,terms,value:mask?sum(terms):null}
+      }))
+    }))
+    return {t,rank,tile,size,rows:t/4,chunk:size/4,sent:ring.sent[rank],total:ring.total,
+      flops:4*t*width**2,first:rank*width,last:(rank+1)*width-1,
+      k:(tile-1)*64,mac:128*64*128,inputs,rounds}
+  }
+  // Each step names visible endpoints on the existing AI Core floorplan.
+  const read=['读取输入','GM → L2 → L1','busIF','l1Store']
+  const load=['装入操作数','L1 → L0A / L0B','l0aStore','l0bStore']
+  const mul=['矩阵乘加','Cube → L0C · FP32 64 KiB','cubeUnit','l0cStore']
+  const cast=['转换精度','Fixpipe → UB · FP16 32 KiB','l0cStore','ubStore']
+  const write=['写回结果','UB → GM · FP16 32 KiB','ubStore','busIF']
+  const vector=title=>[title,'UB → Vector → UB · 16,384 项','vectorUnit','ubStore','registers']
+  function path(op){
+    if(op==='FFN')return [
+      ['上投影','按列切分 W₁ · Cube → L0C','l0aStore','l0bStore','cubeUnit','l0cStore'],
+      ['激活','Fixpipe → UB → Vector · GELU','ubStore','vectorUnit'],
+      ['下投影','按行切分 W₂ · 局部乘加','cubeUnit','l0cStore'],
+      ['四卡归约','局部输出 → AllReduce','busIF']]
+    if(op==='Attention')return [
+      ['读取 Q、K','GM → L2 → L1 · 64 KiB','busIF','l1Store'],load,
+      ['计算 QKᵀ',mul[1],'cubeUnit','l0cStore'],
+      ['传递分数','L0C → UB · FP32 64 KiB','l0cStore','ubStore'],
+      ['缩放与归一化','Vector · ÷ √128 → Softmax','vectorUnit','ubStore'],
+      ['装入 P、V','P → L0A · V → L0B','l0aStore','l0bStore'],
+      ['计算 PV',mul[1],'cubeUnit','l0cStore'],cast,write]
+    if(op.startsWith('MatMul'))return [
+      [read[0],read[1]+' · 2 × 32 KiB',...read.slice(2)],load,mul,cast,
+      ...(op==='MatMul'?[]:[vector('GELU 激活')]),write]
+    const size=op==='Add'?'2 × 32 KiB':op==='RMSNorm'?'32 KiB + γ 256 B':'32 KiB'
+    return [['读取输入','GM → L2 → UB · '+size,'busIF','ubStore'],vector(op),write]
+  }
+  return {names,lengths,sample,ffn,path}
+})(collectives)
+const cpuSample={"torch":"2.14.0+cpu","steps":{"norm1":[{"op":"aten.pow.Tensor_Scalar","inputs":[[8,16]],"outputs":[[8,16]],"line":35},{"op":"aten.mean.dim","inputs":[[8,16]],"outputs":[[8,1]],"line":35},{"op":"aten.add.Tensor","inputs":[[8,1]],"outputs":[[8,1]],"line":35},{"op":"aten.rsqrt.default","inputs":[[8,1]],"outputs":[[8,1]],"line":35},{"op":"aten.mul.Tensor","inputs":[[8,16],[8,1]],"outputs":[[8,16]],"line":35},{"op":"aten.mul.Tensor","inputs":[[8,16],[16]],"outputs":[[8,16]],"line":35}],"logits":[{"op":"aten.mm.default","inputs":[[8,16],[16,384]],"outputs":[[8,384]],"line":128}],"scores":[{"op":"aten.softplus.default","inputs":[[8,384]],"outputs":[[8,384]],"line":130},{"op":"aten.sqrt.default","inputs":[[8,384]],"outputs":[[8,384]],"line":130}],"bias":[{"op":"aten.add.Tensor","inputs":[[8,384],[384]],"outputs":[[8,384]],"line":132}],"topk":[{"op":"aten.sort.stable","inputs":[[8,384]],"outputs":[[8,384],[8,384]],"line":134},{"op":"aten.slice.Tensor","inputs":[[8,384]],"outputs":[[8,6]],"line":134}],"weights":[{"op":"aten.gather.default","inputs":[[8,384],[8,6]],"outputs":[[8,6]],"line":136},{"op":"aten.sum.dim_IntList","inputs":[[8,6]],"outputs":[[8,1]],"line":39},{"op":"aten.add.Tensor","inputs":[[8,1]],"outputs":[[8,1]],"line":39},{"op":"aten.div.Tensor","inputs":[[8,6],[8,1]],"outputs":[[8,6]],"line":39},{"op":"aten.mul.Tensor","inputs":[[8,6]],"outputs":[[8,6]],"line":39}],"pack":[{"op":"aten.floor_divide.default","inputs":[[8,6]],"outputs":[[8,6]],"line":52,"pre":true},{"op":"aten.view.default","inputs":[[8,6]],"outputs":[[4,12]],"line":52,"pre":true},{"op":"aten.arange.default","inputs":[],"outputs":[[4]],"line":53,"pre":true},{"op":"aten.unsqueeze.default","inputs":[[4]],"outputs":[[4,1]],"line":53,"pre":true},{"op":"aten.mul.Tensor","inputs":[[4,1]],"outputs":[[4,1]],"line":53,"pre":true},{"op":"aten.mul.Tensor","inputs":[[4,1]],"outputs":[[4,1]],"line":53,"pre":true},{"op":"aten.sort.stable","inputs":[[4,12]],"outputs":[[4,12],[4,12]],"line":54,"pre":true},{"op":"aten.add.Tensor","inputs":[[4,12],[4,1]],"outputs":[[4,12]],"line":54,"pre":true},{"op":"aten.view.default","inputs":[[4,12]],"outputs":[[48]],"line":54,"pre":true},{"op":"aten.view.default","inputs":[[4,12]],"outputs":[[48]],"line":55,"pre":true},{"op":"aten.index.Tensor","inputs":[[48],[48]],"outputs":[[48]],"line":55,"pre":true},{"op":"aten.bincount.default","inputs":[[48]],"outputs":[[4]],"line":56,"pre":true},{"op":"aten.sort.stable","inputs":[[48]],"outputs":[[48],[48]],"line":65,"pre":true},{"op":"aten.unsqueeze.default","inputs":[[8,16]],"outputs":[[8,1,16]],"line":141},{"op":"aten.expand.default","inputs":[[8,1,16]],"outputs":[[8,6,16]],"line":141},{"op":"aten.clone.default","inputs":[[8,6,16]],"outputs":[[8,6,16]],"line":141},{"op":"aten.view.default","inputs":[[8,6,16]],"outputs":[[48,16]],"line":141},{"op":"aten.index.Tensor","inputs":[[48,16],[48]],"outputs":[[48,16]],"line":141}],"dispatch":[{"op":"aten.clone.default","inputs":[[8,6]],"outputs":[[8,6]],"line":75},{"op":"aten._unsafe_view.default","inputs":[[8,6]],"outputs":[[48]],"line":75},{"op":"aten.index.Tensor","inputs":[[48],[48]],"outputs":[[48]],"line":75},{"op":"aten.index.Tensor","inputs":[[48,16],[48]],"outputs":[[48,16]],"line":77},{"op":"aten.index.Tensor","inputs":[[48],[48]],"outputs":[[48]],"line":77}],"sort":[{"op":"aten.sort.stable","inputs":[[48]],"outputs":[[48],[48]],"line":145,"pre":true},{"op":"aten.index.Tensor","inputs":[[48,16],[48]],"outputs":[[48,16]],"line":146}],"gateup":[{"op":"aten.index.Tensor","inputs":[[48],[48]],"outputs":[[48]],"line":149,"pre":true},{"op":"aten.sub.Tensor","inputs":[[48]],"outputs":[[48]],"line":149,"pre":true},{"op":"aten.unsqueeze.default","inputs":[[48,16]],"outputs":[[48,1,16]],"line":97},{"op":"aten.index.Tensor","inputs":[[384,16,12],[48]],"outputs":[[48,16,12]],"line":97},{"op":"aten.bmm.default","inputs":[[48,1,16],[48,16,12]],"outputs":[[48,1,12]],"line":97},{"op":"aten.squeeze.dim","inputs":[[48,1,12]],"outputs":[[48,12]],"line":97},{"op":"aten.unsqueeze.default","inputs":[[48,16]],"outputs":[[48,1,16]],"line":97},{"op":"aten.index.Tensor","inputs":[[384,16,12],[48]],"outputs":[[48,16,12]],"line":97},{"op":"aten.bmm.default","inputs":[[48,1,16],[48,16,12]],"outputs":[[48,1,12]],"line":97},{"op":"aten.squeeze.dim","inputs":[[48,1,12]],"outputs":[[48,12]],"line":97}],"silu":[{"op":"aten.clamp.default","inputs":[[48,12]],"outputs":[[48,12]],"line":153},{"op":"aten.silu.default","inputs":[[48,12]],"outputs":[[48,12]],"line":153},{"op":"aten.clamp.default","inputs":[[48,12]],"outputs":[[48,12]],"line":153},{"op":"aten.mul.Tensor","inputs":[[48,12],[48,12]],"outputs":[[48,12]],"line":153}],"down":[{"op":"aten.unsqueeze.default","inputs":[[48,12]],"outputs":[[48,1,12]],"line":97},{"op":"aten.index.Tensor","inputs":[[384,12,16],[48]],"outputs":[[48,12,16]],"line":97},{"op":"aten.bmm.default","inputs":[[48,1,12],[48,12,16]],"outputs":[[48,1,16]],"line":97},{"op":"aten.squeeze.dim","inputs":[[48,1,16]],"outputs":[[48,16]],"line":97}],"return":[{"op":"aten.sort.default","inputs":[[48]],"outputs":[[48],[48]],"line":87},{"op":"aten.index.Tensor","inputs":[[48,16],[48]],"outputs":[[48,16]],"line":87},{"op":"aten.sort.default","inputs":[[48]],"outputs":[[48],[48]],"line":89},{"op":"aten.index.Tensor","inputs":[[48,16],[48]],"outputs":[[48,16]],"line":89},{"op":"aten.sort.default","inputs":[[48]],"outputs":[[48],[48]],"line":92},{"op":"aten.index.Tensor","inputs":[[48,16],[48]],"outputs":[[48,16]],"line":92},{"op":"aten.view.default","inputs":[[48,16]],"outputs":[[8,6,16]],"line":92}],"combine":[{"op":"aten.unsqueeze.default","inputs":[[8,6]],"outputs":[[8,6,1]],"line":160},{"op":"aten.mul.Tensor","inputs":[[8,6,16],[8,6,1]],"outputs":[[8,6,16]],"line":160},{"op":"aten.sum.dim_IntList","inputs":[[8,6,16]],"outputs":[[8,16]],"line":160}],"shared":[{"op":"aten.mm.default","inputs":[[8,16],[16,12]],"outputs":[[8,12]],"line":101},{"op":"aten.mm.default","inputs":[[8,16],[16,12]],"outputs":[[8,12]],"line":101},{"op":"aten.clamp.default","inputs":[[8,12]],"outputs":[[8,12]],"line":102},{"op":"aten.silu.default","inputs":[[8,12]],"outputs":[[8,12]],"line":102},{"op":"aten.clamp.default","inputs":[[8,12]],"outputs":[[8,12]],"line":102},{"op":"aten.mul.Tensor","inputs":[[8,12],[8,12]],"outputs":[[8,12]],"line":102},{"op":"aten.mm.default","inputs":[[8,12],[12,16]],"outputs":[[8,16]],"line":102}],"add":[{"op":"aten.add.Tensor","inputs":[[8,16],[8,16]],"outputs":[[8,16]],"line":164}]}}
+const moe=(function createTrace(){
+  const arr=(n,f)=>Array.from({length:n},(_,k)=>f(k))
+  const sum=a=>a.reduce((s,x)=>s+x,0)
+  function input(t,i){
+    const scale=t===1?64:t===4?512:256
+    return (37*i+13*(i*i%97)+17*t+3*t*Math.floor(i/7))%101/scale-50/scale
+  }
+  const project=(row,type,n,expert=0)=>arr(n,j=>sum(row.map((x,i)=>x*input(type,(expert*row.length+i)*n+j))))
+  function runExpert(x,id){
+    const gate=project(x,5,12,id),up=project(x,6,12,id)
+    const act=gate.map((v,j)=>{
+      const g=Math.min(v,10),u=Math.max(-10,Math.min(10,up[j]))
+      return u*g/(1+Math.exp(-g))
+    })
+    return {gate,up,act,out:project(act,7,16,id)}
+  }
+  function run(edits={}){
+    const tokens=arr(8,i=>{
+      const x=arr(16,j=>j===0&&Number.isFinite(edits[i])?edits[i]:input(1,16*i+j))
+      const rms=Math.sqrt(sum(x.map(v=>v*v))/16+1e-20)
+      const norm=x.map((v,j)=>v*(1+input(2,j))/rms)
+      const logits=project(norm,3,384)
+      const scores=logits.map(z=>Math.sqrt(Math.log1p(Math.exp(z))))
+      const biased=scores.map((v,j)=>v+input(4,j))
+      const ids=arr(384,j=>j).sort((a,b)=>biased[b]-biased[a]||a-b).slice(0,6)
+      const denom=sum(ids.map(id=>scores[id]))+1e-20
+      const tasks=ids.map((id,slot)=>({id,slot,token:i,from:Math.floor(i/2),to:Math.floor(id/96),
+        weight:scores[id]*1.5/denom,...runExpert(norm,id)}))
+      const combined=arr(16,j=>sum(tasks.map(task=>task.out[j]*task.weight)))
+      const shared=runExpert(norm,384)
+      const result=combined.map((v,j)=>v+shared.out[j])
+      return {x,rms,norm,logits,scores,biased,tasks,combined,shared,result}
+    })
+    const jobs=tokens.flatMap(t=>t.tasks)
+    const counts=arr(4,()=>[0,0,0,0])
+    for(const job of jobs)counts[job.from][job.to]++
+    // Stable ordering retains the token and slot within each source/destination pair.
+    for(let r=0;r<4;r++){
+      jobs.filter(j=>j.from===r).sort((a,b)=>a.to-b.to).forEach((j,i)=>j.send=i)
+      const received=jobs.filter(j=>j.to===r)
+      received.forEach((j,i)=>j.receive=i)
+      received.sort((a,b)=>a.id-b.id).forEach((j,i)=>j.compute=i)
+    }
+    return {tokens,jobs,counts,remote:jobs.filter(j=>j.from!==j.to).length}
+  }
+  function traffic(data,count,from,to){
+    const {counts,remote}=data
+    const n=from===to?0:counts[from][to],back=from===to?0:counts[to][from]
+    const group=[48,remote*64,remote*4,remote*64],pair=[from===to?0:4,n*64,n*4,back*64]
+    const scale=count/8,rows=remote*scale,one=rows*5120*2,size=count*5120*4
+    return {group,pair,total:sum(group),direct:sum(pair),one,rows,size,scale,send:1.5*size,ring:6*size}
+  }
+  // A separate four-way K split for the introductory walkthrough.
+  function guide(){
+    const x=[2,1,3,2],w=[3,-2,1,-1],products=x.map((n,i)=>n*w[i]),y=sum(products)
+    const gelu=v=>{
+      const h=v/1024
+      let area=0
+      for(let i=0;i<1024;i++)area+=Math.exp(-(((i+.5)*h)**2)/2)*h
+      return v*(.5+area/Math.sqrt(2*Math.PI))
+    }
+    return {x,w,products,y,after:gelu(y),before:sum(products.map(gelu))}
+  }
+  return {run,traffic,guide,input}
+})()
+const fleetData=(function createFleet(){
+  // Appendix 09. Coordinates, branch choices and cable runs are model parameters.
+  const catalog=[
+    ['950-64','950 单柜',1,8,8,0,'单柜电互联'],
+    ['950-128','950',2,8,8,1,'扩展组合'],
+    ['950-256','950',4,8,8,1,'参考配线','reference'],
+    ['950-512','950',8,8,8,2,'扩展组合'],
+    ['950-1024','950 产品版',16,8,8,4,'官网柜数 · 配线推演','product'],
+    ['950-1024-16+2','950 华为云',16,8,8,2,'A5 配对 · 柜位示例','cloud'],
+    ['950-8192','950 规划版',128,8,8,32,'2025 规划 · 8 组仅展示接入'],
+    ['flex-4','950 Flex 高密',2,4,16,1,'47U · 每柜 4 节点'],
+    ['flex-2','950 Flex 灵活',4,2,16,2,'47U · 每柜 2 节点'],
+    ['850e-32','850E',2,2,8,1,'单层 · 柜位示例'],
+    ['850e-64','850E',2,4,8,1,'单层 · 柜位示例'],
+    ['850e-96','850E',4,3,8,1,'单层 · 柜位示例'],
+    ['850e-768','850E',32,3,8,8,'双层 · 仅展示接入'],
+    ['850-32','850',2,2,8,1,'950PR · 参考组合'],
+    ['850-64','850',2,4,8,1,'950PR · 参考组合'],
+    ['650e-16','650E 双机',1,2,8,0,'两机直连 · 56 条机内边 + 64 条跨机边'],
+    ['a2-256','800T A2',4,8,8,0,'RoCE 双平面 · 柜间 400GE 为模型值']
+  ].map(([id,name,racks,nodes,chips,fabric,note,map])=>({
+    id,name,racks,nodes,chips,fabric,note,map,type:id.split('-')[0],total:racks*nodes*chips
+  }))
+  const specs={
+    '950':['950DT','液冷 · 44 OU','8 片 NPU / 8 片 CPU','4 张 L1 · 每张 32 个上行口'],
+    flex:['950DT','上下抽屉各 8 颗 · 8 块双芯冷板','双路鲲鹏 950 · 24 槽 · 6400 MT/s','10 盘位 · 5 组风扇 · 双路 380 V AC'],
+    '850e':['950DT','14U · 447 × 920 × 618.8 mm','30 风扇 N+1 · 6 × 3 kW 5+1','最大输入 15.6 kW · 模型值'],
+    '850':['950PR','风冷 · 上下各 4 颗','中部 CPU · 背部风扇墙 · 顶部电源'],
+    '650e':['950DT','14U · 447 × 920 × 618.8 mm','30 风扇 N+1 · 6 × 3 kW 5+1','最大输入 14.5 kW · 双机 1.68 TB/s'],
+    a2:['A2','4U · 447 × 790 × 175 mm','4 颗鲲鹏 920 · 32 槽 DDR4 3200 MT/s','8 风扇 · 4 × 2.6 kW 2+2 · 8 × 200GE']
+  }
+  const averages={
+    '950':[1024,{FP8:1000,MXFP4:2000}],flex:[128,{FP8:117,MXFP4:228}],
+    '850e':[8,{FP8:7.35,MXFP4:14.27,FP16:3.88}],
+    '650e':[8,{FP8:6.43,MXFP4:12.48,FP16:3.4}],a2:[8,{FP16:3,INT8:6,FP32:.79}]
+  }
+  const peaks={
+    FP16:[[547,486,425],[486,432,378],[60,54,47]],
+    MXFP4:[[2007,1784,1561],[1946,1730,1513]],
+    FP8:[[1034,919,804],[973,865,756]],
+    TF32:[[273,243,212],[243,216,189]],
+    INT8:[[1034,919,804],[973,865,756],[60,54,47]],
+    FP32:[null,null,[30,27,23]],INT32:[null,null,[15,13,11]],INT64:[null,null,[7,6,5]]
+  }
+  peaks.BF16=peaks.FP16
+  peaks.INT16=peaks.FP32
+  peaks.HiF8=peaks.MXFP8=peaks.FP8
+  function peak(precision,cores,n){
+    const slot=[36,32,28].indexOf(cores)
+    const [total,cube,vector]=peaks[precision].map(a=>a?.[slot])
+    const ops=2*n**3
+    return {total,cube,vector,ops,us:cube?ops/(cube*1e6):null}
+  }
+  function samples(number,access,length,rate){
+    const history=Array.from({length:60},(_,k)=>Math.round(10*((access?56:62)+14*Math.sin(2.4*number)+
+      9*Math.sin(.27*k+number)+3*Math.sin(k+2*number)+6*Math.cos(.12*k)))/10)
+    const u=history[59]
+    return {history,u,length,throughput:rate*u/100,latency:.26+.022*length+.007*u+(access?0:.39)}
+  }
+  function direct(){
+    const pairs=[]
+    for(let i=0;i<16;i++)for(let j=i+1;j<16;j++)pairs.push([i,j])
+    return pairs
+  }
+  return {catalog,specs,averages,peaks,peak,samples,direct:direct()}
+})()
 // Repeated metalwork is batched per movable part. One instance matrix per solid.
 const unitBox=new THREE.BoxGeometry(1,1,1)
 const unitRound=new THREE.CylinderGeometry(1,1,1,16)
@@ -830,6 +1133,7 @@ function siliconNav(id){
   const bar=$('silicon-nav')
   bar.hidden=!siliconViews.includes(id)
   unitFocus=null
+  $('cube-open').hidden=!core
   $('unit-back').hidden=true
   if(bar.hidden)return
   const die=$('die-picker'),picker=$('core-picker')
@@ -1088,7 +1392,7 @@ const labels=$('package-labels'),explode=$('explode')
 let exploded=false,spread=0,unfold=null,solo=null
 const markerRadius=4
 const svgNS='http://www.w3.org/2000/svg'
-let layers=[],assembly,home,bladeMode=false
+let layers=[],assembly,home,bladeMode=false,rackMode=false
 const rearParts='blindmate power-connector network-connectors'
 
 // Each layer owns existing, rigid groups. Coordinates here are local metres,
@@ -1128,10 +1432,23 @@ function bladeLayers(root,id){
     return {name,nodes,node:nodes[0],side,anchor:new THREE.Vector3(...point),delta:new THREE.Vector3(...delta)}
   })
 }
+// Anchor each callout to a moving part, in that part's own coordinates.
+function rackLayers(){
+  const tray=kind=>blades.find(b=>b.kind===kind&&b.code.endsWith('03')).unit
+  return [
+    ['液冷系统','cooling',coolingGroup,-1,[-.253,1.82,-.167]],
+    ['供电系统','power',powerGroup,1,[0,geometry.shelves[1],.64]],
+    ['CPU 刀片','cpu-blade',tray('CPU'),-1,[0,0,.64]],
+    ['NPU 刀片','npu-blade',tray('NPU'),1,[0,0,.64]],
+    ['灵衢互联','network',switches[0].unit,-1,[0,.42,geometry.joinZ]],
+    ['I/O 转换刀片','patch',rack.getObjectByName('patch'),1,[0,geometry.ioSlots[1].y,.64]]
+  ].map(([name,view,node,side,xyz])=>({name,view,node,side,anchor:new THREE.Vector3(...xyz)}))
+}
+
 function addLabel(layer,i){
   const tag=document.createElement('button')
   tag.innerHTML='<small>'+serial(i+1)+'</small>'+layer.name
-  tag.title='单独查看'+layer.name
+  tag.title=(rackMode?'查看':'单独查看')+layer.name
   tag.setAttribute('aria-pressed','false')
   tag.onclick=()=>isolateLayer(layer)
   labels.append(tag)
@@ -1142,9 +1459,11 @@ function addLabel(layer,i){
 }
 
 function prepareLayers(){
-  assembly=detailRoot.children[0]
-  bladeMode=selectedView!=='npu-package'
-  layers=bladeMode?bladeLayers(assembly,selectedView):packageLayers
+  rackMode=selectedView==='rack'
+  assembly=rackMode?rack:detailRoot.children[0]
+  bladeMode=!rackMode&&selectedView!=='npu-package'
+  layers=rackMode?rackLayers():bladeMode?bladeLayers(assembly,selectedView):packageLayers
+  if(rackMode)spread=rackSpread
   labels.querySelector('svg').replaceChildren()
   labels.querySelectorAll('button').forEach(b=>b.remove())
   layers.forEach(addLabel)
@@ -1157,6 +1476,10 @@ function prepareLayers(){
 }
 function setSpread(t){
   spread=t
+  if(rackMode){
+    labels.inert=t<=.42
+    return scrubRack(Math.round(t*100))
+  }
   const spacing=THREE.MathUtils.clamp(.74/camera.aspect,1,bladeMode?1.25:1.65)
   const travel=solo?0:t*spacing
   for(const layer of layers){
@@ -1188,6 +1511,13 @@ function setSpread(t){
   renderer.shadowMap.needsUpdate=true
 }
 function explosionCamera(immediate){
+  if(rackMode){
+    panPixels.set(0,0);applyPan()
+    const w=stage.clientWidth,h=stage.clientHeight
+    const available=w-(w>=1150?866:w<=600&&w/h<.65?54:w<=600?210:275)
+    const span=Math.max(3.72,3.75*h/Math.max(available,135))
+    return aimAt([.07,.36,1],[0,1.13,0],span/(.6096*Math.max(1,.69/camera.aspect)),immediate)
+  }
   const network=selectedView==='switch-inner'
   const clearance=stage.clientWidth>=1150?stage.clientWidth-780:stage.clientWidth-(stage.clientWidth<=600?182:236)
   const factor=Math.max(1,(bladeMode?.74:.61)*stage.clientHeight/Math.max(clearance,120))
@@ -1206,6 +1536,10 @@ function explosionCamera(immediate){
 function isolateLayer(layer){
   if(!exploded||unfold)return
   clearHover()
+  if(rackMode){
+    if(layer.view==='power'||layer.view==='cooling')return selectView(layer.view)
+    return openMenu(layer.view)
+  }
   solo=solo===layer?null:layer
   setSpread(1)
   refreshDetailTargets()
@@ -1220,13 +1554,14 @@ function pickedLayer(object){
 function restoreAssembly(){
   solo=null
   setSpread(0)
+  if(rackMode){rackMode=false;labels.inert=false;layers=[];return}
   if(bladeMode)inspect(selectedView==='switch-inner'?activeSwitch:activeBlade,selectedView)
   $('board-option').hidden=!boardViews.includes(selectedView)
   refreshDetailTargets()
   layers=[]
 }
 function resetExplosion(id){
-  explode.hidden=siliconViews.includes(id)||(!innerViews.includes(id)&&id!=='switch-inner')
+  explode.hidden=id!=='rack'&&(siliconViews.includes(id)||(!innerViews.includes(id)&&id!=='switch-inner'))
   if(!layers.length)return
   exploded=false;unfold=null
   labels.hidden=true
@@ -1249,7 +1584,8 @@ explode.onclick=()=>{
   }else{
     panPixels.set(0,0);applyPan()
     orbitCenter.copy(home.target)
-    aimDetail(selectedView,home.target.toArray(),false)
+    if(rackMode)aimRack(false)
+    else aimDetail(selectedView,home.target.toArray(),false)
     if(!unfold)restoreAssembly()
   }
 }
@@ -1281,23 +1617,39 @@ function projectLayerLabels(){
     layer.y=(1-labelPoint.y)*h/2
     line.style.display=dot.style.display=node.visible&&Math.abs(labelPoint.x)<=1&&Math.abs(labelPoint.y)<=1&&Math.abs(labelPoint.z)<=1?'':'none'
   }
+  if(rackMode&&w<=600&&w/h<.65){
+    // Two rows keep the cabinet clear and stay below the mobile breadcrumb.
+    const ordered=[...layers].sort((a,b)=>a.y-b.y)
+    for(const row of [0,1]){
+      const items=ordered.slice(row*3,row*3+3).sort((a,b)=>a.x-b.x)
+      const cy=row?Math.min(bottom,h*.5+w*.46):Math.max(top+14,h*.5-w*.46)
+      items.forEach((layer,i)=>{
+        const center=w*(i+.5)/3
+        placeLabel(layer,center-layer.tag.offsetWidth/2,cy,center)
+      })
+    }
+    return
+  }
   for(const side of bilateral){
     const items=layers.filter(l=>l.side===side&&l.node.visible).sort((a,b)=>a.y-b.y)
-    const start=top,gap=Math.min(42,(bottom-start)/Math.max(1,items.length-1))
-    let next=start
-    for(const [i,{x,y,tag,line,dot}] of items.entries()){
-      const cy=THREE.MathUtils.clamp(y,next,bottom-gap*(items.length-1-i))
+    const gap=Math.min(42,(bottom-top)/Math.max(1,items.length-1))
+    let next=top
+    for(const [i,layer] of items.entries()){
+      const cy=THREE.MathUtils.clamp(layer.y,next,bottom-gap*(items.length-1-i))
       next=cy+gap
-      const left=side<0?margin:w-rightMargin-tag.offsetWidth
-      const end=side<0?left+tag.offsetWidth:left
-      tag.style.transform='translate('+Math.round(left)+'px,'+Math.round(cy-tag.offsetHeight/2)+'px)'
-      // The leader stops at the rim so the model shows through the centre.
-      const dx=end-x,dy=cy-y,length=Math.hypot(dx,dy)
-      const t=markerRadius/length
-      line.setAttribute('d',length>markerRadius?'M'+(x+dx*t)+' '+(y+dy*t)+' L'+end+' '+cy:'')
-      dot.setAttribute('cx',x);dot.setAttribute('cy',y)
+      const width=layer.tag.offsetWidth
+      const left=side<0?margin:w-rightMargin-width
+      placeLabel(layer,left,cy,side<0?left+width:left)
     }
   }
+}
+function placeLabel({x,y,tag,line,dot},left,cy,end){
+  tag.style.transform='translate('+Math.round(left)+'px,'+Math.round(cy-tag.offsetHeight/2)+'px)'
+  // The leader stops at the rim so the model shows through the centre.
+  const dx=end-x,dy=cy-y,length=Math.hypot(dx,dy)
+  const t=markerRadius/length
+  line.setAttribute('d',length>markerRadius?'M'+(x+dx*t)+' '+(y+dy*t)+' L'+end+' '+cy:'')
+  dot.setAttribute('cx',x);dot.setAttribute('cy',y)
 }
 
 // A single opaque board per tray. Local print axes are (x,z) or (-z,-y) on L1.
@@ -2086,7 +2438,7 @@ function utilities(){
 }
 function attach(unit,id,title){
   unit.userData.assembly=title
-  const item={unit,id,title,base:unit.position.z}
+  const item={unit,id,title,base:unit.position.z,homeX:unit.position.x}
   popItems.push(item);mark(unit,id)
   unit.traverse(o=>{if(o.isMesh)o.userData.item=popItems.length-1})
   return item
@@ -2140,9 +2492,20 @@ async function build(){
   window.__atlas={get optical(){return selectedView==='optical'?{...route}:null},ready:true,view:'rack',layout:[n.length,n[0].unit.getObjectByName('chip-lids').count],
     contacts,geometry:geometry.slots.map(s=>s.id),network:switches.map(b=>b.code),
     get pulled(){return popItems.filter(p=>Math.abs(p.unit.position.z-p.base)>.001).map(p=>p.code||p.id)}}
-  const params=new URLSearchParams(location.search)
+  const incoming=reportEntry(location.hash)
+  if(incoming&&/^https?:$/.test(location.protocol)){
+    const url=new URL(location.href)
+    url.search=new URLSearchParams(incoming).toString()
+    url.hash=''
+    history.replaceState(history.state,'',url)
+  }
+  const params=new URLSearchParams(incoming??location.search)
+  if(params.has('trace')){traceRead(params);return selectView('trace',true)}
+  if(params.has('cluster')){readFleet(params);return selectView('cluster',true)}
+  if(params.has('op')){readOperator(params);return selectView('operators',true)}
+  if(params.has('comm')){readCommunication(params);return selectView('communication',true)}
   if(opticalLink(params))return selectView('optical',true)
-  const part=Atlas950PartBinding.targetFor(location.search,'explorer')
+  const part=Atlas950PartBinding.targetFor('?'+params,'explorer')
   if(siliconViews.includes(part)){
     const n=Number(params.get('core')??29)
     if(Number.isInteger(n)&&n>=0&&n<36)coreIndex=n
@@ -2156,6 +2519,22 @@ async function build(){
     else activeSwitch=selected
   }
   selectView(part??(selected?(selected.kind?'inner':'switch-inner'):'rack'),true)
+}
+
+// Accept the report's entry fragments. Subsequent selection uses V2's query URLs.
+function reportEntry(hash){
+  const [model,view,name,mode,step]=hash.slice(1).split('/')
+  if(!fleetData.catalog.some(c=>c.id===model))return
+  if(!view)return {cluster:model}
+  if(view==='npu')return {part:'950dt-package'}
+  if(view==='split'&&model==='950-1024-16+2')return {link:name,mode:'split'}
+  if(view==='trace'&&name==='moe')return {trace:name,mode,step}
+  if(view==='run'&&name==='ffn')return {op:'FFN'}
+  if(view==='operator'||view==='comm'){
+    const names=view==='comm'?Object.keys(collectives.operators):operations.names
+    const match=names.find(o=>o.toLowerCase().replace(/[^a-z]/g,'')===name)
+    if(match)return view==='comm'?{comm:match,mode}:{op:match}
+  }
 }
 
 const detailClones=new Map()
@@ -2190,20 +2569,52 @@ function showBladeParts(b,mode){
 }
 function updateAssembly(id){
   renderer.shadowMap.needsUpdate=true
-  shell.visible=$('show-shell').checked&&!['cooling','network','power'].includes(id)
+  shell.visible=$('show-shell').checked&&!rackSpread&&!['cooling','network','power'].includes(id)
   networkGroup.visible=id!=='cooling'
   powerGroup.visible=id!=='cooling'
   coolingGroup.visible=!shell.visible
   rack.getObjectByName('frame').visible=id!=='cooling'
-  rack.getObjectByName('harness').visible=id==='rack'
+  rack.getObjectByName('harness').visible=id==='rack'&&!rackSpread
   rack.getObjectByName('patch').visible=id!=='cooling'
   requestRender()
+}
+let rackSpread=0
+function scrubRack(percent){
+  const wasOpen=rackSpread>0
+  rackSpread=percent/100
+  if(wasOpen!==(rackSpread>0))updateAssembly('rack')
+  coolingGroup.position.x=-1.49*rackSpread
+  powerGroup.position.x=1.31*rackSpread
+  $('rack-spread').value=percent
+  $('rack-percent').textContent=percent+'%'
+  const slide=THREE.MathUtils.smoothstep(rackSpread,.52,1)
+  networkGroup.position.y=slide*.52
+  for(const item of popItems){
+    const side=item.id==='compute'?(item.kind==='CPU'?-1:1):item.id==='network'?Math.sign(item.homeX):0
+    item.unit.position.x=item.homeX+side*slide*(item.id==='network'?.50:.71)
+  }
+  animateTravel(true)
+  renderer.shadowMap.needsUpdate=true
+  requestRender()
+}
+$('rack-spread').oninput=e=>{
+  if(!loaded||selectedView!=='rack')return
+  const percent=Number(e.target.value)
+  if(rackMode){
+    unfold=null
+    if(!percent)return selectView('rack')
+    if(exploded)return setSpread(percent/100)
+    restoreAssembly()
+  }
+  scrubRack(percent)
 }
 function animateTravel(immediate=false){
   let moving=false
   for(const p of popItems){
     const active=selectedView===p.id&&(p.id==='compute'?p===activeBlade:p.id==='network'?p===activeSwitch:true)
-    const goal=p.base+(active?geometry.travel[p.id]:0)
+    const progress=rackSpread&&selectedView==='rack'?THREE.MathUtils.smoothstep(rackSpread,0,.52):0
+    const travel=p.id==='compute'?.96:p.id==='network'?-.65:0
+    const goal=p.base+(active?geometry.travel[p.id]:progress*travel)
     if(rack.visible&&goal!==p.unit.position.z)renderer.shadowMap.needsUpdate=true
     if(immediate||Math.abs(goal-p.unit.position.z)<.0001)p.unit.position.z=goal
     else {p.unit.position.z+=(goal-p.unit.position.z)*.15;moving=true}
@@ -2222,7 +2633,7 @@ function setScene(id,immediate){
   grid.position.y=-.012
   orbitItem=id==='compute'?activeBlade:id==='network'?activeSwitch:popItems.find(p=>p.id===id)
   const aim=(direction,target,distance)=>aimAt(direction,target,distance,immediate)
-  if(id==='rack')return aim([.47,.39,1],[0,1.135,0],5.69)
+  if(id==='rack')return aimRack(immediate)
   if(rack.visible){
     const center=visibleBounds(orbitItem?.unit||rack).getCenter(new THREE.Vector3()).toArray()
     if(id==='compute')return aim([.85,.83,1],center,2.91)
@@ -2231,6 +2642,10 @@ function setScene(id,immediate){
     if(id==='power')return aim([1.23,.57,.73],center,3.52)
     if(id==='patch')return aim([.62,.48,1.35],center,2.55)
   }
+  if(id==='trace')return showTrace(immediate)
+  if(id==='cluster')return showFleet(immediate)
+  if(id==='operators')return showOperator(immediate)
+  if(id==='communication')return showCommunication(immediate)
   const object=siliconViews.includes(id)?siliconAssembly(id):id==='optical'?opticalAssembly():id==='npu-package'?npuAssembly:id==='orthogonal'?singleOrthogonal:
     id==='switch-inner'?inspect(activeSwitch,id):inspect(activeBlade,id)
   detailRoot.visible=true
@@ -2247,6 +2662,9 @@ function setScene(id,immediate){
   }
   if(id==='orthogonal')return aim([1,.44,.7],target,2.53)
   aimDetail(id,target,immediate)
+}
+function aimRack(immediate){
+  aimAt([.47,.39,1],[0,1.135,0],5.69,immediate)
 }
 function aimAt(direction,target,distance,immediate){
   const factor=Math.max(1,1/Math.max(camera.aspect,.3)*(rack.visible?.69:1.12))
@@ -2465,7 +2883,7 @@ supplyHover.color.setHex(0x1978ac)
 returnHover.color.setHex(0xcf5422)
 // Match CSS brightness(110%) in output sRGB, after lighting, tone mapping and fog.
 // The mask belongs to this batch, never to the unit geometry shared by other blades.
-const hoverGeometry=new WeakMap()
+const hoverGeometry=new WeakMap(),selectionMask=new WeakMap()
 function maskedGeometry(mesh,indices){
   if(!hoverGeometry.has(mesh)){
     const source=mesh.geometry,geometry=new THREE.BufferGeometry()
@@ -2476,7 +2894,9 @@ function maskedGeometry(mesh,indices){
     hoverGeometry.set(mesh,geometry)
   }
   const geometry=hoverGeometry.get(mesh),mask=geometry.attributes.partHover
-  mask.array.fill(0)
+  const selected=selectionMask.get(mesh)
+  if(selected)mask.array.set(selected)
+  else mask.array.fill(0)
   for(const i of indices)mask.setX(i,1)
   mask.needsUpdate=true
   return geometry
@@ -2506,9 +2926,30 @@ function brightened(material){
   }
   return hoverPaint.get(material)
 }
+// Selection and hover share a single output gain. Rebuild the mask from
+// the selected instances on pointer exit, including when both states overlap.
+function highlightParts(root,keys){
+  root.traverse(mesh=>{
+    if(!mesh.isMesh)return
+    if(mesh.isInstancedMesh){
+      const selected=Float32Array.from(mesh.userData.parts,tag=>keys.has(tag)?1:0)
+      if(!selected.includes(1))return
+      selectionMask.set(mesh,selected)
+      mesh.geometry=maskedGeometry(mesh,[])
+    }else{
+      if(!keys.has(mesh.userData.part))return
+      selectionMask.set(mesh,true)
+    }
+    mesh.material=brightened(mesh.material)
+  })
+}
 function paintPart(part,on){
   for(const member of part.members){
     const {mesh,indices}=member
+    if(selectionMask.has(mesh)){
+      if(mesh.isInstancedMesh)maskedGeometry(mesh,on?indices:[])
+      continue
+    }
     if(on){
       member.original=mesh.material
       member.geometry=mesh.geometry
@@ -2810,6 +3251,1250 @@ function syncOpticalControls(e,group){
   })
 }
 
+// Device placement for the four-rank, 256-NPU example. The actual 950 blade
+// clones keep their instance transforms, labels, materials and hover targets.
+const comm=$('communication'),commDirection=[.65,1.24,1]
+const commConfig={op:'AllReduce',mode:'node',blade:1,npu:1,size:1048576,root:0,peer:1,gbps:800}
+const commChoices={op:Object.keys(collectives.operators),mode:Object.keys(collectives.placements),
+  size:collectives.sizes,blade:[1,2,3,4,5,6,7,8],npu:[1,2,3,4,5,6,7,8],root:[0,1,2,3],peer:[0,1,2,3],gbps:[400,800,1600]}
+const bytesText=n=>{
+  const scale=n>=2**30?3:n>=2**20?2:n>=1024?1:0
+  return n/1024**scale+' '+['B','KiB','MiB','GiB'][scale]
+}
+const commFields={
+  op:v=>v,mode:v=>collectives.placements[v],size:bytesText,blade:v=>'N'+serial(v),
+  npu:v=>'NPU '+serial(v),root:v=>(commConfig.op==='Send/Recv'?'发端 ':'根卡 ')+v,peer:v=>'收端 '+v,gbps:v=>v+' Gbit/s'
+}
+const commAssembly=group(null,'communication'),commTrays=new Map(),commAnchors=[]
+const commLabels=[],commLines=[]
+commAssembly.userData.assembly='通信组'
+let commData,commRound=0,commEdge=0,commTimer=null
+const commLocation=s=>'R'+serial(s.rack)+' · N'+serial(s.blade)+' · NPU '+serial(s.npu)
+function readCommunication(params){
+  for(const [key,values] of Object.entries(commChoices)){
+    const value=values.find(v=>String(v)===params.get(key==='op'?'comm':key))
+    if(value!==undefined)commConfig[key]=value
+  }
+  if(commConfig.peer===commConfig.root)commConfig.peer=(commConfig.root+1)%4
+  commRound=Number(params.get('round'))-1
+  commEdge=Number(params.get('edge'))
+}
+function commURL(active){
+  if(!/^https?:$/.test(location.protocol))return
+  const url=new URL(location.href)
+  if(active)for(const k of ['part','board','die','core','link','mode'])url.searchParams.delete(k)
+  const data={...commConfig,comm:commConfig.op,round:commRound+1,edge:commEdge}
+  delete data.op
+  for(const [key,value] of Object.entries(data)){
+    if(active&&(key==='comm'||key==='mode'||value!==commConfigDefaults[key]))url.searchParams.set(key,value)
+    else url.searchParams.delete(key)
+  }
+  if(url.href!==location.href)history.replaceState(history.state,'',url)
+}
+const commConfigDefaults={...commConfig,round:1,edge:0}
+function stopCommunication(){
+  clearInterval(commTimer);commTimer=null
+  $('comm-play').textContent='▶'
+  $('comm-play').setAttribute('aria-label','播放')
+}
+function leaveCommunication(){
+  stopCommunication()
+  commURL(false)
+  delete window.__atlas.communication
+}
+function syncCommInputs(){
+  const point=commConfig.op==='Send/Recv'
+  $('comm-peer').hidden=!point
+  $('comm-root').hidden=!point&&!['Reduce','Broadcast','Gather','Scatter'].includes(commConfig.op)
+  for(const [key,values] of Object.entries(commChoices)){
+    const el=$('comm-'+key)
+    el.replaceChildren(...values.map(v=>new Option(commFields[key](v),String(v))))
+    el.value=String(commConfig[key])
+    if(key==='peer')el.options[commConfig.root].disabled=true
+  }
+  $('comm-size').title=collectives.operators[commConfig.op]
+}
+function computeComm(){
+  commData=collectives.compute(commConfig)
+  if(!Number.isInteger(commRound)||!commData.rounds[commRound])commRound=0
+  if(!Number.isInteger(commEdge)||!commData.rounds[commRound].events[commEdge])commEdge=0
+  syncCommInputs()
+  drawCommStep()
+}
+for(const key of Object.keys(commChoices)){
+  $('comm-'+key).onchange=e=>{
+    stopCommunication()
+    commConfig[key]=typeof commConfig[key]==='string'?e.target.value:Number(e.target.value)
+    if(commConfig.peer===commConfig.root)commConfig.peer=(commConfig.root+1)%4
+    if(key==='op'||key==='root'||key==='peer')commRound=commEdge=0
+    if(['mode','npu','blade'].includes(key))selectView('communication',true)
+    else{
+      computeComm()
+      if(key==='op')aimCommunication(true)
+    }
+  }
+}
+function aimCommunication(immediate){
+  const w=stage.clientWidth,h=stage.clientHeight
+  const above=comm.querySelector('.comm-controls').getBoundingClientRect().bottom+10
+  const compact=matchMedia('(max-width:930px),(max-height:700px)').matches
+  const below=$(compact?'comm-stats':'comm-player').getBoundingClientRect().top-22
+  const width=Math.max(200,w-(w>1120?534:w>930?460:28)),height=Math.max(160,below-above)
+  const single=commConfig.mode==='node'
+  const span=Math.max((single?.94:1.99)*h/width,(single?.78:1.68)*h/height)
+  panPixels.set(0,(h-above-below)/2)
+  applyPan()
+  aimAt(commDirection,detailRoot.position.toArray(),span/(.6096*Math.max(1,1.12/Math.max(camera.aspect,.3))),immediate)
+}
+function showCommunication(immediate){
+  stopCommunication()
+  computeComm()
+  mountCommSites(commData.sites,commConfig.mode)
+  aimCommunication(immediate)
+}
+function mountCommSites(sites,mode){
+  commAssembly.clear()
+  commAnchors.length=0
+  const single=mode==='node'
+  for(const site of sites){
+    const code='N'+serial(site.blade)
+    if(!commTrays.has(code)){
+      const original=blades.find(b=>b.code===code)
+      const tray=original.unit.clone()
+      for(const part of tray.children)part.visible=part.name!=='coldplate'
+      commTrays.set(code,tray)
+    }
+    const tray=commTrays.get(code)
+    if(!site.rank||!single){
+      const x=[-1,1,1,-1][site.rank],z=[-1,-1,1,1][site.rank]
+      tray.position.set(single?0:x*.315,0,single?0:z*.465)
+      tray.userData.assembly='R'+serial(site.rack)+' · '+code+' · NPU 刀片'
+      commAssembly.add(tray)
+    }
+    const lids=tray.getObjectByName('chip-lids'),m=new THREE.Matrix4()
+    lids.getMatrixAt(site.npu-1,m)
+    commAnchors.push({lids,p:new THREE.Vector3().setFromMatrixPosition(m)})
+  }
+  // Scope hover descriptions to the currently represented cabinet.
+  indexedRoots.delete(commAssembly)
+  detailRoot.visible=true
+  prepareShadows(commAssembly)
+  const {bounds}=placeDetail(commAssembly)
+  buildCommRoutes(single)
+  grid.position.y=.8-bounds.getSize(new THREE.Vector3()).y/2-.035
+}
+function pickCommSite(mesh,npu,drill){
+  let tray=mesh
+  while(tray&&tray.parent!==commAssembly)tray=tray.parent
+  if(!tray||selectedView!=='communication')return
+  const site=commData.sites.find(s=>s.npu===npu&&commTrays.get('N'+serial(s.blade))===tray)
+  if(drill){
+    activeBlade=blades.find(b=>b.code===tray.name)
+    selectedNpu=npu
+    openMenu('npu-package')
+  }else if(site)focusCommRank(site.rank)
+  else if(commConfig.mode==='node'){
+    commConfig.npu=npu
+    selectView('communication',true)
+  }
+}
+function focusCommRank(rank){
+  const events=commData.rounds[commRound].events
+  let index=events.findIndex(e=>e.from===rank)
+  if(index<0)index=events.findIndex(e=>e.to===rank)
+  if(index<0){
+    commRound=commData.rounds.findIndex(r=>r.events.some(e=>e.from===rank||e.to===rank))
+    if(commRound<0){commRound=0;return}
+    index=commData.rounds[commRound].events.findIndex(e=>e.from===rank||e.to===rank)
+  }
+  commEdge=index
+  drawCommStep()
+}
+function stepComm(delta){
+  commRound=(commRound+delta+commData.rounds.length)%commData.rounds.length
+  if(!commData.rounds[commRound].events[commEdge])commEdge=0
+  drawCommStep()
+}
+$('comm-prev').onclick=()=>{stopCommunication();stepComm(-1)}
+$('comm-next').onclick=()=>{stopCommunication();stepComm(1)}
+$('comm-return').onclick=()=>openMenu('rack')
+$('comm-play').onclick=()=>{
+  if(commTimer)return stopCommunication()
+  if(commRound===commData.rounds.length-1)stepComm(1)
+  $('comm-play').textContent='Ⅱ'
+  $('comm-play').setAttribute('aria-label','暂停')
+  commTimer=setInterval(()=>{
+    if(commRound===commData.rounds.length-1)return stopCommunication()
+    stepComm(1)
+  },1650)
+}
+for(let i=0;i<4;i++){
+  const label=document.createElement('button')
+  label.ondblclick=()=>{
+    if(selectedView==='trace')return
+    const site=commData.sites[i]
+    pickCommSite(commAnchors[i].lids,site.npu,true)
+  }
+  label.onclick=()=>{if(selectedView==='trace')return traceRank(i);stopCommunication();focusCommRank(i)}
+  $('comm-ranks').append(label)
+  commLabels.push(label)
+  const base=document.createElementNS(svgNS,'path')
+  base.classList.add('under')
+  const path=document.createElementNS(svgNS,'path')
+  const arrow=document.createElementNS(path.namespaceURI,'path')
+  $('comm-paths').append(base,path,arrow)
+  commLines.push({base,path,arrow})
+}
+function drawCommStep(){
+  const {sites,rounds,sent,received,total,cross,us}=commData
+  const round=rounds[commRound],edge=round.events[commEdge]
+  const src=sites[edge.from],dst=sites[edge.to]
+  // Incoming and outgoing links share a riser at each site. Draw the selected one last.
+  const selected=commLines[commEdge]
+  $('comm-paths').append(selected.base,selected.path,selected.arrow)
+  window.__atlas.communication={...commConfig,round:commRound+1,edge,...commData}
+  $('comm-phase').textContent=round.phase+'　'+(commRound+1)+' / '+rounds.length
+  const once=rounds.length===1
+  for(const id of ['comm-prev','comm-play','comm-next'])$(id).disabled=once
+  $('comm-steps').replaceChildren(...rounds.map((r,i)=>{
+    const b=document.createElement('button')
+    b.title=r.phase+' · 第 '+(i+1)+' 轮'
+    b.setAttribute('aria-label',b.title)
+    b.setAttribute('aria-pressed',String(i===commRound))
+    b.onclick=()=>{stopCommunication();stepComm(i-commRound);$('comm-steps').children[i].focus({preventScroll:true})}
+    return b
+  }))
+  $('comm-events').replaceChildren(...round.events.map((e,i)=>{
+    const b=document.createElement('button')
+    b.textContent=e.from+' → '+e.to+(e.chunk?'　'+e.chunk:'')
+    b.title=commLocation(sites[e.from])+' → '+commLocation(sites[e.to])+' · '+bytesText(e.bytes)
+    b.setAttribute('aria-pressed',String(i===commEdge))
+    b.onclick=()=>{stopCommunication();commEdge=i;drawCommStep();$('comm-events').children[i].focus({preventScroll:true})}
+    return b
+  }))
+  const target=commConfig.mode==='node'?'NPU '+serial(dst.npu):commLocation(dst)
+  const hops={node:'刀片内 UB',rack:'L1',cross:'L1 → L2 → L1'}
+  const routeLabel=$('comm-route')
+  routeLabel.textContent=commLocation(src)+' → '+hops[commConfig.mode]+' → '+target+'　'+bytesText(edge.bytes)
+  if(commConfig.mode==='cross'){
+    // Reuse the 4+1 optical map. Pick the same plane and L2 device at both
+    // ends. A deterministic example route, not a trace of an HCCL runtime.
+    const path=document.createElement('div')
+    const links=[src,dst].map(s=>fabricMap.pair('reference',s.rack,edge.from+1,1))
+    const link=e=>{
+      const a=document.createElement('a'),url=new URL(location.href)
+      url.search=''
+      url.searchParams.set('link','R'+serial(e.rack)+'-L1.'+serial(e.lane)+'-'+portName(e.port))
+      a.href=url.href;a.target='_blank';a.rel='noopener'
+      a.textContent=linkName(e)+' ↗'
+      a.title=sourceName(e)+' '+portName(e.port)+' → '+receiverName(e)+' '+portName(e.peer)
+      return a
+    }
+    path.append('参考路径　',link(links[0]),' → '+receiverName(links[0])+' → ',link(links[1]))
+    routeLabel.append(path)
+  }
+  const row=(k,v)=>'<div><span>'+k+'</span><b>'+v+'</b></div>'
+  const opticalTotals=new Map()
+  if(commConfig.mode==='cross')for(const r of rounds)for(const e of r.events){
+    for(const rank of [e.from,e.to]){
+      const id=fabricMap.pair('reference',sites[rank].rack,e.from+1,1).number
+      opticalTotals.set(id,(opticalTotals.get(id)||0)+e.bytes)
+    }
+  }
+  window.__atlas.communication.opticalBytes=Object.fromEntries(opticalTotals)
+  showCommCells(round,edge)
+  $('comm-totals').innerHTML=row(collectives.operators[commConfig.op],bytesText(commConfig.size))+
+    row('本轮发送',bytesText(round.total))+row('全组发送',bytesText(total))+row('跨柜发送',bytesText(cross))+
+    row(edge.from+' → '+edge.to+' 合计',bytesText(rounds.flatMap(r=>r.events)
+      .reduce((n,e)=>n+(e.from===edge.from&&e.to===edge.to?e.bytes:0),0)))+
+    (opticalTotals.size?row('光纤逐跳累计',bytesText([...opticalTotals.values()].reduce((a,b)=>a+b,0))):'')+
+    row('Rank '+edge.from+' 发送',bytesText(sent[edge.from]))+row('Rank '+edge.from+' 接收',bytesText(received[edge.from]))
+  $('comm-time').innerHTML=row('本次理论耗时',(edge.bytes*8/(commConfig.gbps*1000)).toFixed(3)+' μs')+
+    row('全程理论耗时',us.toFixed(3)+' μs')
+  commLabels.forEach((label,i)=>{
+    const site=sites[i]
+    label.textContent='Rank '+i
+    label.title=commLocation(site)+' · 发送 '+bytesText(sent[i])+' · 接收 '+bytesText(received[i])
+    label.dataset.note=commConfig.mode==='node'?'NPU '+serial(site.npu):commLocation(site).replaceAll(' · ',' / ').replace('NPU ','')
+    label.dataset.role=i===edge.from?'source':i===edge.to?'target':''
+    label.disabled=!rounds.some(r=>r.events.some(e=>e.from===i||e.to===i))
+  })
+  commURL(true)
+  requestRender()
+}
+// Build the twelve directed routes once per placement in world space.
+// Y sets the sender's level. X and Z follow the blade width and depth.
+let commRoutes=[]
+function buildCommRoutes(single){
+  const sites=commAnchors.map(anchor=>{
+    anchor.world=anchor.p.clone().applyMatrix4(anchor.lids.matrixWorld)
+    return anchor.world
+  })
+  commRoutes=sites.map((a,from)=>sites.map((b,to)=>{
+    if(from===to)return null
+    const height=Math.max(a.y,b.y)+(single ? .092+.022*from : .185+.048*from)
+    const rise=a.clone().setY(height),drop=b.clone().setY(height)
+    if(a.x===b.x||a.z===b.z)return [a,rise,drop,b]
+
+    // Adjacent trays turn above their shared aisle. Opposite corners
+    // take different axes so the two diagonals do not trace the same run.
+    const diagonal=Math.abs(from-to)===2
+    const axis=diagonal?(from%2?'z':'x'):((from<2)===(to<2)?'x':'z')
+    const bend=single?(a[axis]+b[axis])/2:detailRoot.position[axis]
+    const enter=rise.clone(),exit=drop.clone()
+    enter[axis]=exit[axis]=bend
+    return [a,rise,enter,exit,drop,b]
+  }))
+}
+const commPoint=new THREE.Vector3()
+function projectCommunication(events=commData.rounds[commRound].events,selected=commEdge){
+  const w=stage.clientWidth,h=stage.clientHeight
+  function screen(world){
+    commPoint.copy(world).project(camera)
+    return {x:(1+commPoint.x)*w/2,y:(1-commPoint.y)*h/2}
+  }
+  commAnchors.forEach(({world},i)=>{
+    const {x,y}=screen(world)
+    commLabels[i].style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)'
+  })
+  commLines.forEach(({base,path,arrow},i)=>{
+    const e=events[i]
+    base.style.display=path.style.display=arrow.style.display=e?'':'none'
+    if(!e)return
+    const route=commRoutes[e.from][e.to].map(screen)
+    const d='M'+route.map(p=>p.x+' '+p.y).join('L')
+    path.setAttribute('d',d)
+    base.setAttribute('d',d)
+    // Choose a visible straight run, never the chord across two corners.
+    let segment=1,longest=0
+    for(let j=1;j<route.length-2;j++){
+      const p=route[j],q=route[j+1]
+      const len=Math.hypot(q.x-p.x,q.y-p.y)
+      if(len>longest){longest=len;segment=j}
+    }
+    if(longest<18)segment=route.length-2
+    const start=route[segment],end=route[segment+1]
+    const x=(start.x+end.x)/2,y=(start.y+end.y)/2
+    const angle=Math.atan2(end.y-start.y,end.x-start.x)*180/Math.PI
+    arrow.setAttribute('d','M8 0L-5 -5L-5 5Z')
+    arrow.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')')
+    path.classList.toggle('active',i===selected)
+    arrow.classList.toggle('active',i===selected)
+    arrow.classList.add('head')
+  })
+}
+
+$('comm-toggle').onclick=()=>{
+  const next=$('comm-stats').classList.toggle('expanded')
+  $('comm-toggle').textContent=next?'流量':'分片'
+  $('comm-toggle').setAttribute('aria-expanded',String(next))
+  aimCommunication(true)
+}
+function showCommCells(round,edge){
+  const el=$('comm-matrix')
+  el.hidden=$('comm-toggle').hidden=!round.cells
+  if(!round.cells){
+    $('comm-stats').classList.remove('expanded')
+    $('comm-toggle').textContent='分片'
+    $('comm-toggle').setAttribute('aria-expanded','false')
+    return
+  }
+  const reduce=['AllReduce','ReduceScatter'].includes(commConfig.op)
+  const header=commConfig.op==='AlltoAll'?'来源':'分片'
+  let html='<small>本轮结束 · '+(reduce?'已合并的卡数':'来源 Rank')+'</small><div><span>'+header+'</span>'
+  for(const c of (commConfig.op==='AlltoAll'?'0123':'ABCD'))html+='<span>'+c+'</span>'
+  round.cells.forEach((row,r)=>{
+    html+='<span>Rank '+r+'</span>'
+    row.forEach((mask,i)=>{
+      const ranks=[0,1,2,3].filter(k=>mask&(1<<k))
+      const active=r===edge.to&&i===(commConfig.op==='AlltoAll'?edge.from:'ABCD'.indexOf(edge.chunk))
+      const value=mask?(reduce?ranks.length:ranks[0]):'–'
+      html+='<b class="'+(active?'received':mask?'present':'')+'" title="'+(mask?'来自 Rank '+ranks.join('、'):'空位或已转发')+'">'+value+'</b>'
+    })
+  })
+  el.innerHTML=html+'</div>'
+}
+
+const operatorPanel=$('operators'),opName=$('op-name'),opLength=$('op-length')
+const opState={op:'MatMul',step:0,cell:0,t:128,rank:0,tile:1,round:0}
+let opTimer=null
+for(const name of operations.names)opName.add(new Option(name,name))
+for(const n of operations.lengths)opLength.add(new Option('T = '+n,n))
+function readOperator(params){
+  const name=params.get('op')
+  if([...operations.names,'FFN'].includes(name))opState.op=name
+  const t=Number(params.get('t'))
+  if(operations.lengths.includes(t))opState.t=t
+  for(const [key,min,max] of [['step',1,operations.path(opState.op).length],['tile',1,64],['rank',0,3],['cell',1,16],['round',1,6]]){
+    const n=Number(params.get(key))
+    if(params.has(key)&&Number.isInteger(n)&&n>=min&&n<=max)opState[key]=n-(['step','round','cell'].includes(key)?1:0)
+  }
+}
+function syncOperatorURL(active){
+  if(!/^https?:$/.test(location.protocol))return
+  const url=new URL(location.href),{op,step,t,rank,tile,round,cell}=opState
+  for(const key of ['op','step','t','rank','tile','round','cell'])url.searchParams.delete(key)
+  if(active){
+    for(const key of ['part','board','die','core','link','comm','mode','edge','size'])url.searchParams.delete(key)
+    const args=op==='FFN'?{op,t,rank,tile,round:round+1}:{op,cell:cell+1}
+    for(const [key,v] of Object.entries({...args,step:step+1}))url.searchParams.set(key,v)
+  }
+  history.replaceState(null,'',url)
+}
+
+// Separate sibling so cached AI Core materials, pick targets and shadows stay intact.
+const opHighlight=new THREE.Group()
+const opPlane=new THREE.PlaneGeometry().rotateX(-Math.PI/2)
+const opTint=new THREE.MeshBasicMaterial({color:0x79e6ff,transparent:true,opacity:.42,depthWrite:false,toneMapped:false})
+for(const [kind,,,,x,z,w,d,y] of coreLayout()){
+  const face=new THREE.Mesh(opPlane,opTint)
+  face.name=kind
+  face.position.set(x,y+.002,z)
+  face.scale.set(w,1,d)
+  face.raycast=()=>{}
+  opHighlight.add(face)
+}
+function showOperator(immediate){
+  const core=siliconAssembly('ai-core')
+  detailRoot.visible=true
+  prepareShadows(core)
+  placeDetail(core)
+  opHighlight.scale.copy(core.scale)
+  opHighlight.position.copy(core.position)
+  detailRoot.add(opHighlight)
+  grid.position.y=.76
+  aimOperator(immediate)
+  renderOperator()
+}
+function aimOperator(immediate){
+  const w=stage.clientWidth,h=stage.clientHeight
+  const compact=h<=540&&w>=600,mobile=w<=780&&!compact,menu=w>1120&&h>700
+  const left=menu?272:14,right=compact?w*.44+14:mobile?14:348
+  const top=compact?98:mobile?108:130,bottom=compact?148:mobile?Math.min(346,h*.41)+169:185
+  const span=Math.max(.136*h/Math.max(w-left-right,180),.091*h/Math.max(h-top-bottom,110))
+  panPixels.set((right-left)/2,(bottom-top)/2)
+  applyPan()
+  aimAt([.18,2.1,1],detailRoot.position.toArray(),span/(.6096*Math.max(1,1.12/Math.max(camera.aspect,.3))),immediate)
+}
+function stopOperator(){
+  clearInterval(opTimer)
+  opTimer=null
+  $('op-play').textContent='▶'
+  $('op-play').setAttribute('aria-label','播放')
+}
+function leaveOperator(){
+  stopOperator()
+  syncOperatorURL(false)
+}
+function operatorStepFor(kind){
+  const path=operations.path(opState.op)
+  for(let n=1;n<=path.length;n++){
+    const i=(opState.step+n)%path.length
+    if(path[i].slice(2).includes(kind))return i
+  }
+  return -1
+}
+function goOperatorStep(index){
+  stopOperator()
+  opState.step=index
+  renderOperator()
+}
+function chooseOperator(op){
+  opState.op=op
+  goOperatorStep(0)
+}
+opName.onchange=()=>chooseOperator(opName.value)
+$('op-ffn').onclick=()=>chooseOperator(opState.op==='FFN'?opName.value:'FFN')
+opLength.onchange=()=>{opState.t=Number(opLength.value);renderOperator()}
+$('op-return').onclick=()=>openMenu('rack')
+$('op-prev').onclick=()=>goOperatorStep(opState.step-1)
+$('op-next').onclick=()=>goOperatorStep(opState.step+1)
+$('op-play').onclick=()=>{
+  if(opTimer)return stopOperator()
+  const last=operations.path(opState.op).length-1
+  if(opState.step===last)opState.step=0
+  $('op-play').textContent='Ⅱ'
+  $('op-play').setAttribute('aria-label','暂停')
+  renderOperator()
+  opTimer=setInterval(()=>{
+    if(++opState.step===last)stopOperator()
+    renderOperator()
+  },1500)
+}
+const opFmt=(x,digits=3)=>String(Number(x.toFixed(digits))).replace('-','−')
+const opMetric=(key,value)=>`<div class="op-pair"><span>${key}</span><b>${value}</b></div>`
+const opStrip=(key,items,at=-1)=>`<div class="op-strip"><span>${key}</span>${items.map((n,i)=>`<b class="${i===at?'hot':''}">${opFmt(n)}</b>`).join('')}</div>`
+function opTrace(op,s){
+  const {a,b,x,i,j,y,w,g,mean,p,exp,max,total,scores,weights}=s
+  const f=opFmt,row=opStrip('X 行 '+(i+1),a,j)
+  if(op.startsWith('MatMul')){
+    const acc=a.map((v,k)=>v*b[k])
+    return opStrip('X 行 '+(i+1),a)+opStrip('W 列 '+(j+1),b)+opStrip('逐项积',acc)+
+      opMetric('点积',`${acc.map(v=>f(v)).join(' + ').replaceAll('+ −','− ')} = ${f(y)}`)+
+      (op==='MatMul'?'':opMetric('GELU · tanh 近似',`GELU(${f(y)}) ≈ ${f(s.value)}`))
+  }
+  if(op==='Attention')return opStrip('Q 行 '+(i+1),a)+
+    '<details><summary>K 的四行</summary>'+s.keys.map((k,n)=>opStrip('K 行 '+(n+1),k)).join('')+'</details>'+opStrip('QKᵀ / √4',scores)+opStrip('P',weights)+
+    opStrip('V 列 '+(j+1),b)+opMetric('Softmax 权重 × V',`P[${i+1}, :] · V[:, ${j+1}] ≈ ${f(s.value)}`)
+  if(op==='RMSNorm')return row+opStrip('γ',s.gamma,j)+opMetric('Σx² / 4',f(mean,6))+
+    opMetric('归一化',`${f(x)} × ${g} / √(${f(mean,6)} + 10⁻⁵)`)
+  if(op==='Softmax')return row+opStrip('exp(x−m)',exp,j)+opMetric('行最大值 m',f(max))+
+    opMetric('归一化',`exp(${f(x-max)}) / ${f(total,6)}`)
+  if(op==='Add')return row+opMetric('对应位置相加',`${f(x)} + (${f(w)}) = ${f(s.value)}`)
+  if(op==='SiLU')return row+opMetric('x · σ(x)',`${f(x)} / (1 + exp(${f(-x)}))`)
+  return row+opMetric('x · Φ(x)',`${f(x)} × ${f(p,6)}`)
+}
+function sampleInspector(){
+  const {op,cell}=opState
+  const samples=Array.from({length:16},(_,n)=>operations.sample(op,n>>2,n%4))
+  const s=samples[cell],mat=op.startsWith('MatMul'),att=op==='Attention'
+  const work=att?'8.39 MFLOP':mat?'4.19 MFLOP':'16,384 项'
+  const inputs=att?'Q / K / V · 96 KiB':mat||op==='Add'?'X / W · 64 KiB':op==='RMSNorm'?'X + γ · 32 KiB + 256 B':'X · 32 KiB'
+  return `<h3>输出矩阵 <small>4 × 4 算例</small></h3>
+    <div class="op-matrix">${samples.map(({value,i,j},n)=>`<button data-cell="${n}" aria-pressed="${cell===n}" aria-label="第 ${i+1} 行第 ${j+1} 列 ${opFmt(value)}">${opFmt(value)}</button>`).join('')}</div>
+    <div class="op-result"><span>Y [${s.i+1}, ${s.j+1}]</span><strong>${opFmt(s.value,6)}</strong></div>
+    ${opTrace(op,s)}
+    <h3>计算规模 <small>128 × 128</small></h3>
+    ${opMetric('输入 · FP16',inputs)}
+    ${opMetric(att?'两次矩阵乘':mat?'矩阵乘':'元素数',work)}
+    ${opMetric('输出 · FP16','32 KiB')}`
+}
+function tileCaption(tile){
+  return `K ${64*(tile-1)}–${64*tile-1} · ${tile} / 64`
+}
+function ffnInspector(){
+  const {t,rank,tile,round,step}=opState
+  const d=operations.ffn(t,rank,tile),r=d.rounds[round]
+  const tab=(field,n,label,active)=>`<button data-${field}="${n}" aria-pressed="${n===active}">${label}</button>`
+  const rankTabs=d.inputs.map((_,i)=>tab('rank',i,'Rank '+i,rank)).join('')
+  const shape=step===0?'4096 → 16384':step===1?'16384 → 16384':step===2?'16384 → 4096':'4096 → 4096'
+  const slice=`<h3>四卡 FFN <small>全层特征 · ${shape}</small></h3>
+    <div class="op-ranks">${rankTabs}</div>
+    ${opMetric('W₁ 列 / W₂ 行',`${d.first}–${d.last}`)}
+    ${opMetric('每卡两次矩阵乘',(d.flops/1e9).toFixed(2)+' GFLOP')}
+    ${opMetric('局部输出 · FP16',`${t} × 4096 · ${bytesText(d.size)}`)}`
+  const activate=`<h3>GELU 激活 <small>各卡独立</small></h3>
+    ${opMetric('每卡元素数',(t*4096).toLocaleString('en-US'))}
+    ${opMetric('128 × 128 输出块',t/128*32+' 块')}
+    ${opMetric('L0C → Fixpipe','FP32 → FP16')}
+    ${opMetric('UB → Vector','每块 16,384 项')}
+    ${opMetric('本卡特征',d.first+'–'+d.last)}`
+  const down=`<h3>下投影分块 <small>每卡独立求部分和</small></h3>
+    ${opMetric('激活值',t+' × 4096')}
+    ${opMetric('W₂ 行分片','4096 × 4096')}
+    ${opMetric('全局 K 范围',d.first+'–'+d.last)}
+    ${opMetric('每项局部乘加','4,096 / 16,384')}
+    ${opMetric('待合并输出',t+' × 4096')}`
+  const compute=`<h3>上投影分块 <small>128 × 128</small></h3>
+    <label class="op-pair" for="op-tile">K 分块 <b id="op-k">${tileCaption(tile)}</b></label>
+    <input id="op-tile" data-mac="${d.mac}" type="range" min="1" max="64" step="1" value="${tile}">
+    ${opMetric('左块 · FP16','128 × 64 · 16 KiB')}
+    ${opMetric('右块 · FP16','64 × 128 · 16 KiB')}
+    ${opMetric('每块乘加',d.mac.toLocaleString('en-US')+' 次')}
+    <div class="op-pair"><span>当前块累计乘加</span><b id="op-mac">${(tile*d.mac).toLocaleString('en-US')} 次</b></div>
+    ${opMetric('L0C 累加 · FP32','64 KiB')}
+    ${opMetric('Fixpipe → FP16','32 KiB')}
+    ${opMetric('GELU 激活','16,384 项')}`
+  const rows=r.cells.map((cells,i)=>`<span>R${i}</span>`+cells.map(({terms,value,mask},j)=>
+    `<b class="${i===rank?'hot':''}" title="${'ABCD'[j]} · Rank ${i} · ${mask?terms.join(' + ')+' = '+value:'已发送'}">${value??'–'}</b>`).join('')).join('')
+  const trace=r.cells.find(row=>row[0].terms.length===Math.min(4,round+2))[0]
+  const reduce=`<h3>AllReduce <small>${r.phase} · ${round+1} / 6</small></h3>
+    <div class="op-rounds">${d.rounds.map((_,i)=>tab('round',i,i+1,round)).join('')}</div>
+    <div class="op-sums"><span></span><span>A</span><span>B</span><span>C</span><span>D</span>${rows}</div>
+    ${opMetric('分片首项 A',trace.terms.join(' + ')+' = '+trace.value)}
+    ${opMetric('每轮每卡',d.rows+' 行 · '+bytesText(d.chunk))}
+    ${opMetric('每卡 / 全组发送',bytesText(d.sent)+' / '+bytesText(d.total))}`
+  return slice+[compute,activate,down,reduce][step]+
+    `<button id="op-ring">${step===3?'查看第 '+(round+1)+' 轮通信 ↗':'四卡归约 · '+bytesText(d.total)+' →'}</button>`
+}
+const opInspector=$('op-inspector')
+opInspector.onclick=e=>{
+  const btn=e.target.closest('button')
+  if(!btn)return
+  if(btn.id==='op-ring'){
+    if(opState.step!==3)return goOperatorStep(3)
+    Object.assign(commConfig,{op:'AllReduce',mode:'node',blade:1,npu:1,size:opState.t*4096*2})
+    commRound=opState.round
+    commEdge=opState.rank
+    return openMenu('communication')
+  }
+  for(const key of ['cell','rank','round'])if(key in btn.dataset){
+    opState[key]=Number(btn.dataset[key])
+    renderOperator()
+    opInspector.querySelector('[data-'+key+'="'+opState[key]+'"]').focus({preventScroll:true})
+    return
+  }
+}
+opInspector.oninput=e=>{
+  if(e.target.id!=='op-tile')return
+  opState.tile=Number(e.target.value)
+  $('op-k').textContent=tileCaption(opState.tile)
+  $('op-mac').textContent=(opState.tile*Number(e.target.dataset.mac)).toLocaleString('en-US')+' 次'
+  syncOperatorURL(true)
+}
+$('op-steps').onclick=e=>{
+  if(e.target.dataset.step!==undefined)goOperatorStep(Number(e.target.dataset.step))
+}
+function renderOperator(){
+  const {op,t,step}=opState,ffn=op==='FFN'
+  const path=operations.path(op),[title,description,...kinds]=path[step]
+  for(const face of opHighlight.children)face.visible=kinds.includes(face.name)
+  if(!ffn)opName.value=op
+  opName.hidden=ffn
+  opLength.hidden=!ffn
+  opLength.value=String(t)
+  $('op-ffn').setAttribute('aria-pressed',String(ffn))
+  $('op-ffn').textContent=ffn?'← 单算子':'四卡 FFN'
+  $('op-status').innerHTML=`<span>${step+1} / ${path.length}</span><strong>${title}</strong>${description}`
+  $('op-prev').disabled=step===0
+  $('op-next').disabled=step===path.length-1
+  $('op-steps').innerHTML=path.map(([name],n)=>`<button data-step="${n}" title="${name}" aria-label="${name}" aria-pressed="${step===n}"></button>`).join('')
+  // Preserve matrix focus and expanded K rows while the hardware path plays.
+  const panelKey=ffn?[op,t,opState.rank,step,opState.round,opState.tile].join('/'):op+'/'+opState.cell
+  if(opInspector.dataset.key!==panelKey){
+    opInspector.dataset.key=panelKey
+    const scroll=opInspector.scrollTop
+    const expanded=opInspector.querySelector('details')?.open
+    opInspector.innerHTML=ffn?ffnInspector():sampleInspector()
+    if(expanded&&opInspector.querySelector('details'))opInspector.querySelector('details').open=true
+    opInspector.scrollTop=scroll
+  }
+  syncOperatorURL(true)
+  requestRender()
+}
+
+const tracePanel=$('trace'),traceInfo=$('trace-info')
+const traceState={mode:'cross',step:8,token:0,expert:null,slot:0,count:8,col:0,tab:'任务',edits:{},guide:false}
+let traceData,traceTimer,traceEvents=[]
+const traceSteps=[
+  ['RMSNorm','x / rms(x) × γ','8 × 16'],
+  ['路由投影','logits = norm @ router','8 × 384'],
+  ['专家评分','score = sqrt(softplus(logits))','8 × 384'],
+  ['加入偏置','priority = score + bias','8 × 384'],
+  ['选择专家','ids = stable_topk(priority, 6)','8 × 6'],
+  ['分配权重','w = normalize(score[ids]) × 1.5','8 × 6'],
+  ['按目的卡打包','send = group_by(ids // 96)','48 × 16'],
+  ['分发','recv = all_to_all(send, ids)','48 × 16'],
+  ['按专家排序','work = stable_sort(recv, ids)','48 × 16'],
+  ['双路投影','gate, up = x @ Wg, x @ Wu','48 × 24'],
+  ['门控激活','act = SiLU(clip_gate) × clip_up','48 × 12'],
+  ['下投影','down = act @ Wd','48 × 16'],
+  ['回传','slots = restore(all_to_all(unsort(down)))','8 × 6 × 16'],
+  ['加权合并','routed = sum(w × slots)','8 × 16'],
+  ['共享专家','shared = expert_384(norm)','8 × 16'],
+  ['输出','output = routed + shared','8 × 16']
+]
+const guideSteps=[
+  ['定位','256 NPU → Rank 0–3','从 256 颗 NPU 中定位 4 颗。选择放置方式，查看同一组 Rank 对应的设备。'],
+  ['沿 K 切分','X @ W = Σ Xᵢ @ Wᵢ','X 为 128 × 4096，W 为 4096 × 4096。沿共同维度分四段，每卡取 1024 项。'],
+  ['搬入','Xᵢ → 256 KiB    Wᵢ → 8 MiB','FP16 每项 2 B。每卡搬入 128 × 1024 个输入值和 1024 × 4096 个权重。'],
+  ['下发','zᵢ = Xᵢ @ Wᵢ','本地结果为 128 × 4096。此时若调用 z.cpu()，每卡会额外读回 1 MiB。'],
+  ['乘加','2 × 128 × 1024 × 4096','每卡 1,073,741,824 FLOP。每轮沿 K 处理 128 项，共 8 轮。'],
+  ['全组求和','z = AllReduce(zᵢ)','每卡输入 1 MiB。Ring 运行六轮，每卡发送 1.5 MiB，全组发送 6 MiB。'],
+  ['激活','y = GELU(z)','先求和再激活。若各卡先做非线性激活，合并时结果会改变。'],
+  ['读回','y.cpu()','首项写入 FP16 时舍入为 5。读回整个 128 × 4096 输出块需要传输 1 MiB。']
+]
+const labChoice=(key,items,value,label)=>`<select id="${key}" aria-label="${label}">${items.map(([id,title])=>`<option value="${id}" ${id===value?'selected':''}>${title}</option>`).join('')}</select>`
+const labTabs=(key,list,value)=>`<div class="lab-tabs">${list.map((label,i)=>`<button data-${key}="${i}" aria-pressed="${i===value}">${label}</button>`).join('')}</div>`
+const numbered=(count,f)=>Array.from({length:count},(_,i)=>[i,f(i)])
+const traceSizes=[8,128,1024,4096]
+const traceTabs=['任务','流量','ATen']
+function traceRead(p){
+  const s=traceState
+  s.guide=p.get('trace')==='guide'
+  if(s.guide)s.step=1
+  if(Object.hasOwn(collectives.placements,p.get('mode')))s.mode=p.get('mode')
+  for(const [key,max] of [['step',s.guide?8:16],['token',7],['slot',5],['col',15]]){
+    const n=Number(p.get(key))
+    if(p.has(key)&&Number.isInteger(n)&&n>=(key==='step'?1:0)&&n<=max)s[key]=n
+  }
+  if(p.has('expert')&&Number.isInteger(+p.get('expert'))&&+p.get('expert')>=0&&+p.get('expert')<384)s.expert=+p.get('expert')
+  if(traceSizes.includes(+p.get('count')))s.count=+p.get('count')
+  if(traceTabs.includes(p.get('tab')))s.tab=p.get('tab')
+  for(let i=0;i<8;i++)if(p.has('x'+i)&&Math.abs(+p.get('x'+i))<=1000)s.edits[i]=+p.get('x'+i)
+}
+function labURL(params){
+  if(!/^https?:$/.test(location.protocol))return
+  const url=new URL(location.href)
+  url.search=new URLSearchParams(params).toString()
+  history.replaceState(history.state,'',url)
+}
+function traceStop(){
+  clearInterval(traceTimer)
+  traceTimer=null
+  $('trace-play').textContent='▶'
+  $('trace-play').setAttribute('aria-label','播放')
+}
+function labFit(spanX,spanY,dir,now){
+  const w=stage.clientWidth,h=stage.clientHeight
+  const vertical=w<=800&&h>540,compact=h<=540,menu=w>1120&&h>700
+  const left=menu?267:12,right=vertical?12:compact?w*.43:355
+  const top=compact?106:vertical?121:135
+  const bottom=(selectedView==='trace'?185:85)+(vertical?Math.min(345,h*.38)+8:0)
+  panPixels.set((right-left)/2,(bottom-top)/2);applyPan()
+  const span=Math.max(spanX*h/Math.max(140,w-left-right),spanY*h/Math.max(105,h-top-bottom))
+  aimAt(dir,detailRoot.position.toArray(),span/(.6096*Math.max(1,1.12/camera.aspect)),now)
+}
+function traceAim(now){
+  const single=traceState.mode==='node'
+  labFit(single?1:2.04,single?.8:1.7,commDirection,now)
+}
+function showTrace(now){
+  traceStop()
+  traceData??=moe.run(traceState.edits)
+  mountCommSites(collectives.locate(traceState.mode),traceState.mode)
+  traceAim(now)
+  drawTrace()
+}
+function traceChange(step){
+  traceStop()
+  traceState.step=step
+  drawTrace()
+}
+function traceChoose(job){
+  if(!job)return
+  traceState.token=job.token
+  traceState.slot=job.slot
+  traceState.expert=null
+  traceStop()
+  drawTrace()
+}
+function traceRank(i){
+  const s=traceState
+  if(s.guide)return
+  const task=traceData.tokens[s.token].tasks.find(j=>j.to===i)
+  traceChoose(task||traceData.jobs.find(j=>j.from===i))
+}
+function traceValues(t,j){
+  const {step,col,token}=traceState
+  const k=Math.min(col,11),e=step>=2&&step<=4?(traceState.expert??j.id):j.id,f=v=>opFmt(v,8)
+  const value=(label,x)=>opMetric(label,f(x))
+  const detail=[
+    ()=>value('输入 · 第 '+col+' 列',t.x[col])+value('RMS · ε = 10⁻²⁰',t.rms)+value('归一化',t.norm[col]),
+    ()=>value('E'+e+' · 投影',t.logits[e]),
+    ()=>value('logit',t.logits[e])+value('无偏置得分',t.scores[e]),
+    ()=>value('偏置',moe.input(4,e))+value('排序分',t.biased[e]),
+    ()=>opMetric('稳定降序 · 第 '+(j.slot+1)+' 名','E'+e)+value('排序分',t.biased[e]),
+    ()=>value('无偏置得分',t.scores[e])+value('路由权重',j.weight)+value('六项合计',t.tasks.reduce((a,b)=>a+b.weight,0)),
+    ()=>opMetric('发送行',j.send)+value('归一化输入',t.norm[col]),
+    ()=>opMetric('到达 R'+j.to,traceData.counts.reduce((a,r)=>a+r[j.to],0)+' 条')+value('接收值',t.norm[col]),
+    ()=>opMetric('接收行 → 计算行',j.receive+' → '+j.compute)+value('排序后',t.norm[col]),
+    ()=>value('Gate',j.gate[k])+value('Up',j.up[k]),
+    ()=>value('Gate · 最大 10',Math.min(j.gate[k],10))+value('Up · ±10',Math.max(-10,Math.min(j.up[k],10)))+value('激活',j.act[k]),
+    ()=>value('专家输出',j.out[col]),
+    ()=>opMetric('恢复位置',`T${token} · 槽 ${j.slot}`)+value('返回值',j.out[col]),
+    ()=>t.tasks.map(a=>opMetric('E'+a.id,opFmt(a.weight,5)+' × '+opFmt(a.out[col],6))).join('')+value('六路加权和',t.combined[col]),
+    ()=>value('共享专家 · 独立分支',t.shared.out[col]),
+    ()=>value('路由分支',t.combined[col])+value('共享分支',t.shared.out[col])+value('输出',t.result[col])
+  ]
+  const width=[10,11].includes(step)?12:16
+  const picker=step>=2&&step<=4?labChoice('trace-expert',numbered(384,n=>'E'+n),e,'投影专家'):
+    step===5||step===6?'':labChoice('trace-col',numbered(width,n=>'列 '+n),width===12?k:col,'输出列')
+  return `<h4>${traceSteps[step-1][2]} ${picker}</h4>`+detail[step-1]()
+}
+function traceTraffic(from,to){
+  const {count,step}=traceState,d=moe.traffic(traceData,count,from,to)
+  const bytes=n=>n.toLocaleString('en-US')+' B'
+  return `<h4>四进程 · FP32 <small>固定 8 token</small></h4>`+
+    opMetric('载荷',`R${from} → R${to}　 /　 全组`)+
+    ['计数','分发','专家编号','回传','四次合计'].map((name,i)=>opMetric(name,bytes(d.pair[i]??d.direct)+'　/　'+bytes(d.group[i]??d.total))).join('')+
+    `<h4>模型宽度 · BF16 ${labChoice('trace-count',traceSizes.map(n=>[n,n+' token']),count,'估算 token 数')}</h4>`+
+    opMetric('5120 列 · 路由 × '+d.scale,d.rows+' 行 / 程')+
+    opMetric('单程 / 两程',bytesText(d.one)+' / '+bytesText(2*d.one))+
+    ([14,16].includes(step)?`<details open><summary>归约对照 · 独立 FP32 Ring</summary>${opMetric('每卡输入 / 分片',bytesText(d.size)+' / '+bytesText(d.size/4))}${opMetric('每卡 / 全组发送',bytesText(d.send)+' / '+bytesText(d.ring))}<button id="trace-ring">查看六轮归约 →</button></details>`:'')
+}
+function traceMatrix(reverse,from,to){
+  const counts=traceData.counts
+  const rows=counts.map((row,i)=>`<span>R${i}</span>`+row.map((v,j)=>{
+    const n=reverse?counts[j][i]:v
+    return `<button data-pair="${i*4+j}" ${n?"":"disabled"} ${i===j?'class="local"':''} aria-pressed="${from===i&&to===j}" aria-label="Rank ${i} 到 ${j}，${n} 条">${n}</button>`
+  }).join('')).join('')
+  return `<h4>${reverse?'回传':'分发'} · 行发列收 <small>${traceData.remote} / 48 跨卡</small></h4><div class="job-grid"><span></span><span>R0</span><span>R1</span><span>R2</span><span>R3</span>${rows}</div>`
+}
+function traceCPU(step){
+  const records=cpuSample.steps[Object.keys(cpuSample.steps)[step-1]]
+  const shape=a=>a.map(v=>'['+v.join('×')+']').join(' ')
+  return `<h4>原始 CPU 样例 <small>PyTorch ${cpuSample.torch}</small></h4><p>固定输入的操作记录。编辑 token 后，此处保留原始记录。</p>`+
+    (records.map(r=>`<div class="aten"><b>${r.op}</b> · L${r.line}<br>${shape(r.inputs)} → ${shape(r.outputs)}</div>`).join('')||'<p>本步无 ATen 记录。</p>')
+}
+function traceGuide(step){
+  const d=moe.guide()
+  return `<h3>四卡入门 <small>GELU(X @ W)</small></h3><p>${guideSteps[step-1][2]}</p>`+
+    opStrip('Rank',[0,1,2,3])+opStrip('X',d.x)+opStrip('W',d.w)+opStrip('局部积',d.products)+
+    (step>=6?opMetric('全局求和',d.y):'')+(step>=7?opMetric('先求和再激活',d.after.toFixed(6))+opMetric('先激活再求和',d.before.toFixed(6)):'')+
+    (step===6?'<button id="trace-ring">查看六轮归约 →</button>':'')
+}
+function drawTrace(){
+  const {step,mode,guide,slot,token,col,count,tab,edits}=traceState
+  const steps=guide?guideSteps:traceSteps
+  const t=traceData.tokens[token],j=t.tasks[slot],reverse=step===13
+  const [from,to]=(reverse?[j.to,j.from]:[j.from,j.to])
+  const local=from===to,site=collectives.locate(mode)
+  const ring=guide&&step===6
+  traceEvents=ring?site.map(({rank})=>({from:rank,to:(rank+1)%4})):
+    !guide&&step>=7&&step<=13&&!local?[{from,to}]:[]
+  $('comm-paths').style.visibility=traceEvents.length?'':'hidden'
+  commLabels.forEach((el,i)=>{
+    el.disabled=guide
+    el.dataset.role=guide?(i===0?'source':''):i===from?'source':i===to&&traceEvents.length?'target':''
+    el.dataset.note=commLocation(site[i]).replaceAll(' · ',' / ').replace('NPU ','')
+    el.title=commLocation(site[i])
+    el.textContent='Rank '+i
+  })
+  $('trace-choices').innerHTML=labChoice('trace-kind',[[false,'MoE 单步'],[true,'四卡入门']],guide,'单步示例')+
+    labChoice('trace-mode',Object.entries(collectives.placements),mode,'设备放置')+
+    (guide?'':labChoice('trace-token',numbered(8,i=>'T'+i),token,'Token'))
+  $('trace-code').textContent=steps[step-1][1]
+  $('trace-index').innerHTML=labChoice('trace-step',steps.map(([name],i)=>[i+1,serial(i+1)+'  '+name]),step,'代码步骤')
+  $('trace-prev').disabled=step===1
+  $('trace-next').disabled=step===steps.length
+  $('trace-track').innerHTML=steps.map(([name],i)=>`<button aria-label="${name}" title="${name}" data-jump="${i+1}" aria-pressed="${i+1===step}"></button>`).join('')
+  const chosen=`<h3>T${token} · Top 6 <small>Rank ${from} → ${local?'本卡':'Rank '+to}</small></h3>`+
+    labTabs('slot',t.tasks.map(a=>'E'+a.id),slot)+(reverse?opMetric('计算 / 接收 / 原发送行',`${j.compute} → ${j.receive} → ${j.send}`):opMetric('发送 / 接收 / 计算行',`${j.send} → ${j.receive} → ${j.compute}`))
+  const edit=`<div class="edit-token"><label for="trace-x">T${token} 首列</label><input type="number" step="any" min="-1000" max="1000" id="trace-x" value="${t.x[0]}"><button id="trace-clear">复原</button></div>`
+  const data=tab==='ATen'?traceCPU(step):tab==='流量'?traceTraffic(from,to):
+    edit+traceValues(t,j)+([7,8,9,13].includes(step)?traceMatrix(reverse,from,to):'')
+  traceInfo.innerHTML=guide?traceGuide(step):chosen+labTabs('tab',traceTabs,traceTabs.indexOf(tab))+data
+  const params={trace:guide?'guide':'moe',mode,step}
+  if(!guide){
+    Object.assign(params,{token,slot,col,count,tab})
+    if(traceState.expert!==null)params.expert=traceState.expert
+    for(const [i,v] of Object.entries(edits))params['x'+i]=v
+  }
+  labURL(params)
+  requestRender()
+}
+function launchRing(size,mode){
+  Object.assign(commConfig,{op:'AllReduce',size,mode,npu:1,blade:1})
+  commRound=commEdge=0
+  openMenu('communication')
+}
+tracePanel.onchange=e=>{
+  const s=traceState,el=e.target
+  traceStop()
+  if(el.id==='trace-mode'){s.mode=el.value;return selectView('trace',true)}
+  if(el.id==='trace-kind'){s.guide=el.value==='true';s.tab='任务';return traceChange(1)}
+  if(el.id==='trace-step')return traceChange(+el.value)
+  if(el.id==='trace-token'){s.token=+el.value;s.slot=0;s.expert=null}
+  if(el.id==='trace-expert')s.expert=+el.value
+  if(el.id==='trace-count')s.count=+el.value
+  if(el.id==='trace-col')s.col=+el.value
+  if(el.id==='trace-x'){
+    if(el.value===''||!el.validity.valid)return drawTrace()
+    s.edits[s.token]=+el.value
+    traceData=moe.run(s.edits)
+  }
+  drawTrace()
+}
+tracePanel.onclick=e=>{
+  const el=e.target.closest('button')
+  if(!el)return
+  const s=traceState,{jump,tab,slot,pair}=el.dataset
+  if(el.id==='trace-play'){
+    if(traceTimer)return traceStop()
+    const last=s.guide?8:16
+    if(s.step===last)s.step=1
+    el.textContent='Ⅱ';el.setAttribute('aria-label','暂停')
+    drawTrace()
+    traceTimer=setInterval(()=>{
+      if(++s.step===last)traceStop()
+      drawTrace()
+    },2000)
+    return
+  }
+  traceStop()
+  if(jump)return traceChange(+jump)
+  if(el.id==='trace-prev'||el.id==='trace-next')return traceChange(s.step+(el.id==='trace-next'?1:-1))
+  if(el.id==='trace-ring')return launchRing(s.guide?1048576:s.count*5120*4,s.mode)
+  if(el.id==='trace-clear'){delete s.edits[s.token];traceData=moe.run(s.edits)}
+  if(tab)s.tab=traceTabs[+tab]
+  if(slot){s.slot=+slot;s.expert=null}
+  if(pair){
+    const i=Math.floor(+pair/4),j=+pair%4
+    const matches=traceData.jobs.filter(a=>s.step===13?a.to===i&&a.from===j:a.from===i&&a.to===j)
+    const current=matches.indexOf(traceData.tokens[s.token].tasks[s.slot])
+    return traceChoose(matches[(current+1)%matches.length])
+  }
+  drawTrace()
+}
+
+const fleetPanel=$('fleet')
+const fleetState={id:'950-256',rack:1,node:1,chip:1,lane:1,port:1,detail:false,access:false,split:false,peer:8}
+const fleetConfig=()=>fleetData.catalog.find(c=>c.id===fleetState.id)
+let fleetRoot,fleetDir,fleetExtent
+Object.assign(partTips,{
+  podRack:['计算柜 R#','查看本柜节点及其接入路径。'],
+  podSwitch:['互联柜 U#','查看接入这台互联柜的计算柜。'],
+  podCable:['互联链路','沿正交路径连接两端。'],
+  podNode:['计算节点 #','选择节点查看内部器件。'],
+  podChip:['NPU #','选择处理器以定位所属节点和关联接口。'],
+  podCpu:['主处理器','负责通用计算与调度。'],
+  podFan:['风扇组','从机框后部排出热空气。'],
+  podSlot:['内存槽','主处理器的内存接口。'],
+  podDrive:['存储盘位','位于节点前部的存储接口。'],
+  podPort:['网络接口 #','连接节点和外部网络。'],
+  podPower:['供电模块','为节点供电。'],
+  podCool:['液冷冷板 #','覆盖相邻两颗处理器。']
+})
+function readFleet(p){
+  const s=fleetState
+  if(fleetData.catalog.some(c=>c.id===p.get('cluster')))s.id=p.get('cluster')
+  const c=fleetConfig()
+  for(const [key,max] of Object.entries({rack:c.racks,node:c.nodes,chip:c.chips,lane:4,port:32,peer:15})){
+    const n=Number(p.get(key))
+    if(Number.isInteger(n)&&n>=(key==='peer'?0:1)&&n<=max)s[key]=n
+  }
+  s.detail=p.get('detail')==='1'
+  s.access=!c.fabric||p.get('access')==='1'
+  s.split=c.map==='cloud'&&p.get('split')==='1'
+}
+function fleetLink(c){
+  const {rack,node,chip,lane,port,access,split,peer}=fleetState
+  const local=((rack-1)*c.nodes+node-1)*c.chips+chip
+  if(c.type==='650e'){
+    const id=local-1,other=id===peer?(peer+8)%16:peer
+    const n=fleetData.direct.findIndex(([a,b])=>a===Math.min(id,other)&&b===Math.max(id,other))+1
+    return {number:n,title:`N${Math.floor(id/8)+1} · ${serial(id%8+1)} → N${Math.floor(other/8)+1} · ${serial(other%8+1)}`,rate:112,unit:'GB/s',peer:other,access:true}
+  }
+  if(access||!c.fabric){
+    const a2=c.type==='a2',dt=c.type==='950'
+    const end=a2?'RoCE '+(chip%2?'A':'B'):dt?'L1.'+serial(lane):c.type==='flex'?'P'+serial(4*((chip-1)%8)+1)+'–'+serial(4*((chip-1)%8)+4):'节点接入'
+    return {number:local,title:`N${serial(node)} · NPU ${serial(chip)} → ${end}`,access:true,
+      rate:a2?200:dt?1.68:0,unit:a2?'Gbit/s':'TB/s'}
+  }
+  if(c.map){
+    const edge=fabricMap.pair(split?'split':c.map,rack,lane,port)
+    return {edge,number:edge.number,cabinet:edge.cabinet,title:`L1.${serial(lane)} / ${portName(port)} → ${receiverName(edge)} / ${portName(edge.peer)}`,rate:800,unit:'Gbit/s'}
+  }
+  const cabinet=1+Math.floor((rack-1)*c.fabric/c.racks)
+  return {number:c.total+rack,cabinet,title:`R${serial(rack)} → U${serial(cabinet)} · 接入段`,rate:0}
+}
+function fleetPlan(c){
+  const groups=c.racks>32?8:c.racks>8?c.racks/8:1
+  const nr=c.racks/groups,nu=c.fabric/groups,cols=nr+nu
+  const result=[]
+  for(let row=0;row<groups;row++){
+    let r=row*nr,u=row*nu
+    for(let i=0;i<cols;i++){
+      const net=i>=Math.floor(nr/2)&&i<Math.floor(nr/2)+nu
+      result.push({net,id:net?++u:++r,x:(i-(cols-1)/2)*.8,z:(row-(groups-1)/2)*2.05})
+    }
+  }
+  return result
+}
+function fleetPart(root,kind,id,selected){
+  const part=piece(root,kind,id)
+  if(selected)root.userData.selection.add(part.part)
+  return part
+}
+function fleetCable(root,points,active){
+  const g=fleetPart(root,'podCable','@'+root.userData.cableIndex++,active)
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],center=a.map((x,k)=>(x+b[k])/2)
+    const thick=active?.036:.014
+    const size=a.map((x,k)=>Math.abs(b[k]-x)+thick)
+    slab(g,'edge',...center,...size)
+  }
+}
+function fleetOverview(root,c,link){
+  const layout=fleetPlan(c),s=fleetState
+  const anchor=layout.find(p=>p.id===s.rack&&!p.net)
+  const compact=c.racks>32
+  for(const p of layout){
+    const {net,id,x,z}=p,chosen=net?id===link.cabinet:id===s.rack
+    const body=fleetPart(root,net?'podSwitch':'podRack',id,chosen)
+    slab(body,'iron',x,1.125,z,.60,2.25,1.34)
+    slab(body,'dark',x,1.10,z+.67,.55,2.13,.046)
+    for(const side of bilateral)slab(body,'steel',x+side*.285,1.125,z+.69,.026,2.25,.042)
+    slab(body,'edge',x,2.26,z,.6,.024,1.34)
+    if(!compact||chosen)stamp(body,(net?'U':'R')+serial(id),x,2.028,z+.703,.36,.126)
+    const fullRack=!net&&c.type==='950'&&!compact
+    const rows=net&&c.map?c.racks/c.fabric:net?8:fullRack?18:c.nodes
+    for(let j=0;j<rows;j++){
+      const y=1.05+(.5-(j+.5)/rows)*1.54,h=1.54/rows
+      const computeRow=!fullRack||j>=5&&j<13
+      const converter=fullRack&&(j===4||j===13)
+      slab(body,net?'steel':'plate',x,y,z+.703,.51,h*.9,.033)
+      slab(body,'black',x,y,z+.722,.43,h*.69,.016)
+      if(compact)continue
+      if(net||converter){
+        for(let col=0;col<8;col++)slab(body,'pale',x+(col-3.5)*.05,y,z+.735,.04,h*.39,.012)
+      }else{
+        grille(body,x,y,z+.733,.40,h*.6,'front',.012)
+        for(const side of bilateral)slab(body,fullRack&&computeRow?'red':'edge',x+.24*side,y,z+.74,.018,h*.66,.044)
+      }
+    }
+    if(!net&&c.fabric){
+      const cabinet=chosen&&link.cabinet?link.cabinet:1+Math.floor((id-1)*c.fabric/c.racks)
+      const end=layout.find(o=>o.net&&o.id===cabinet)
+      const h=2.48+.055*(id%4),a=z-.4+.096*(id%8)
+      const points=[[x,2.27,a],[x,h,a],[end.x,h,a],[end.x,h,end.z+(a-z)],[end.x,2.27,end.z+(a-z)]]
+      fleetCable(root,points,chosen&&!link.access)
+      if(chosen&&!link.access)link.length=Math.ceil(points.slice(1).reduce((v,b,i)=>v+b.reduce((n,t,j)=>n+Math.abs(t-points[i][j]),0),0)*2)/2
+    }
+  }
+  if(c.type==='a2')for(let i=0;i<3;i++)for(const z of [-.27,.27]){
+    const x=layout[i].x
+    fleetCable(root,[[x,2.27,z],[x,2.48,z],[x+.8,2.48,z],[x+.8,2.27,z]],s.rack===i+1||s.rack===i+2)
+  }
+  if(link.access){
+    const x=anchor.x,z=anchor.z
+    const y=1.05+(.5-(c.type==='950'&&!compact?(s.node+4.5)/18:(s.node-.5)/c.nodes))*1.54
+    fleetCable(root,[[x,y,z+.75],[x+.33,y,z+.75],[x+.33,y,z-.48],[x+.33,1.8,z-.48],[x,1.8,z-.48]],true)
+  }
+  fleetDir=compact?[.22,1.24,1]:[.38,.58,1]
+}
+function fleetNode(root,c,link){
+  const s=fleetState,a2=c.type==='a2',flex=c.type==='flex',dual=c.type==='650e'
+  const air=!flex&&!a2&&c.type!=='950'
+  const centers=[]
+  const units=flex||dual?2:1
+  for(let q=0;q<units;q++){
+    const x=(q-(units-1)/2)*1.38,base=piece(root,'podNode',dual?q+1:s.node)
+    slab(base,'iron',x,0,0,1.18,.09,1.89)
+    slab(base,'trayBoard',x,.05,0,1.13,.024,1.84)
+    for(const side of bilateral)slab(base,'edge',x+side*.574,.09,0,.022,.15,1.87)
+    for(let k=0;k<8;k++){
+      const id=q*8+k+1,px=x+((k%4)-1.5)*.256,pz=Math.floor(k/4)*.85-.44
+      centers.push([px,.143,pz])
+      const chosen=dual?(id===(s.node-1)*8+s.chip||id===link.peer+1):id===s.chip
+      const chip=fleetPart(root,'podChip',id,chosen)
+      slab(chip,'dark',px,.09,pz,.238,.063,.25)
+      slab(chip,brass,px,.124,pz,.209,.012,.216)
+      slab(chip,0xc9c9c9,px,.144,pz,.198,.03,.205)
+      stamp(chip,serial(k+1),px,.16,pz,.114,.066,'top','#282828')
+    }
+    // Mounting rails, heat spreaders and paired contact runs stay batched.
+    for(let i=0;i<4;i++){
+      const dx=x+(i-1.5)*.256
+      for(const side of bilateral){
+        const dz=side*.44
+        for(let j=0;j<8;j++)slab(base,brass,dx+(j-3.5)*.016,.065,dz-side*.16,.003,.003,.08)
+        for(const r of bilateral)for(const k of bilateral)pin(base,'pale',dx+r*.109,.127,dz+k*.112,.007,.009)
+        for(let j=0;j<10;j++)slab(base,'steel',dx+(j-4.5)*.021,.102,side*.608,.01,.081,.048)
+      }
+    }
+    if(flex||c.type==='950')for(let k=0;k<4;k++){
+      const g=piece(root,'podCool',q*4+k+1)
+      const dx=x+(k%2-.5)*.512,dz=Math.floor(k/2)*.85-.44
+      slab(g,'steel',dx,.34,dz,.48,.03,.185)
+      for(const side of bilateral)pin(g,brass,dx+.185*side,.37,dz,.021,.04)
+    }
+    const cpu=piece(root,'podCpu'),mem=piece(root,'podSlot')
+    const count=a2?4:flex?(q?0:2):air?1:0
+    const height=a2?.42:.13
+    if(a2)slab(cpu,'pcb',x,.36,0,1.1,.03,.45)
+    for(let i=0;i<count;i++){
+      const cx=x+((i+.5)/count-.5)*1.05
+      slab(cpu,'plate',cx,height,0,.18,.068,.19)
+      slab(cpu,0xbcbcbc,cx,height+.041,0,.143,.02,.15)
+    }
+    if(a2||flex&&!q)for(let i=0;i<(a2?32:24);i++)slab(mem,'steel',x+((i+.5)/(a2?32:24)-.5)*1.06,height,i%2?.167:-.167,.015,.092,.108)
+    const fans=air?30:a2?8:flex&&!q?5:0,cols=air?10:fans
+    const fan=piece(root,'podFan')
+    for(let i=0;i<fans;i++){
+      const dx=x+(((i%cols)+.5)/cols-.5)*1.08,dy=.14+Math.floor(i/cols)*.115
+      slab(fan,'dark',dx,dy,-.81,1.05/cols,.11,.12)
+      pin(fan,'edge',dx,dy,-.74,.047,.025,'z')
+      pin(fan,'black',dx,dy,-.72,.035,.02,'z')
+    }
+    if(!q||dual)for(let i=0;i<(air?6:a2?4:flex?2:0);i++){
+      const n=air?6:a2?4:2
+      const g=piece(root,'podPower')
+      slab(g,'steel',x+((i+.5)/n-.5)*1.1,air?.5:.29,-.79,1.04/n,.11,.27)
+    }
+    if(a2||flex&&!q)for(let i=0;i<10;i++)slab(piece(root,'podDrive'),'iron',x+(i-4.5)*.106,.156,.736,.097,.048,.21)
+    for(const side of bilateral)for(let k=0;k<5;k++)pin(base,'pale',x+.573*side,.172,(k-2)*.418,.014,.009)
+    const ports=flex?32:a2?8:0
+    for(let i=0;i<ports;i++){
+      const chosen=Math.floor(i/(flex?4:1))+q*8+1===s.chip
+      const g=fleetPart(root,'podPort',q*32+i+1,chosen)
+      const dx=x+((i%16+.5)/Math.min(ports,16)-.5)*1.07,dy=.084+Math.floor(i/16)*.053
+      slab(g,'edge',dx,dy,.938,.058,.046,.059)
+      slab(g,'black',dx,dy,.97,.045,.034,.008)
+    }
+    stamp(base,flex?(q?'上层':'下层'):c.type==='650e'?'N0'+(q+1):fleetData.specs[c.type][0],x,.064,.61,.32,.072,'top')
+  }
+  if(dual){
+    const a=centers[(s.node-1)*8+s.chip-1],b=centers[link.peer]
+    fleetCable(root,[a,[a[0],.33,a[2]],[a[0],.33,b[2]],[b[0],.33,b[2]],b],true)
+  }
+  fleetDir=[.34,1.43,1]
+}
+function releaseFleet(){
+  if(!fleetRoot)return
+  fleetRoot.traverse(o=>{
+    if(o.isInstancedMesh){
+      hoverGeometry.get(o)?.dispose()
+      o.dispose()
+    }
+    else if(o.isMesh&&o.geometry!==unitBox&&o.geometry!==unitRound)o.geometry.dispose()
+  })
+  fleetRoot.removeFromParent()
+  fleetRoot=null
+}
+function fleetAim(now){
+  const {x,y,z}=fleetExtent
+  const v=new THREE.Vector3(...fleetDir).normalize(),u=new THREE.Vector3(v.z,0,-v.x).normalize()
+  const up=new THREE.Vector3().crossVectors(v,u)
+  labFit((x*u.x-z*u.z)*1.14,(x*Math.abs(up.x)+y*up.y+z*Math.abs(up.z))*1.14,fleetDir,now)
+}
+function showFleet(now){
+  releaseFleet()
+  const c=fleetConfig(),link=fleetLink(c),s=fleetState
+  const root=fleetRoot=group(null,c.name)
+  root.userData.assembly=c.name+' · '+c.total+' 卡'
+  root.userData.selection=new Set()
+  root.userData.cableIndex=0
+  if(s.detail)fleetNode(root,c,link)
+  else{
+    fleetOverview(root,c,link)
+    // Normalize only display units. The 3° camera has a 200-unit orbit limit.
+    // Leave modeled cable lengths in metres before scaling.
+    root.scale.setScalar(1/Math.max(2,c.racks>32?12:c.racks>8?6:c.racks))
+  }
+  flushParts()
+  detailRoot.visible=true
+  prepareShadows(root)
+  highlightParts(root,root.userData.selection)
+  const {bounds}=placeDetail(root)
+  fleetExtent=bounds.getSize(new THREE.Vector3())
+  grid.position.y=.8-fleetExtent.y/2-.04
+  fleetAim(now)
+  drawFleet(c,link)
+}
+function fleetRefresh(){
+  selectView('cluster',true)
+}
+function fleetHit(part){
+  if(!part)return
+  const s=fleetState,c=fleetConfig(),id=+part.id
+  if(part.kind==='podRack'){
+    if(id===s.rack)s.detail=true
+    s.rack=id
+  }else if(part.kind==='podSwitch'){
+    s.rack=1+Math.floor((id-1)*c.racks/c.fabric)
+    s.access=false
+    if(c.map)s.lane=1+Math.floor((id-1)*4/c.fabric)
+    s.split=false
+  }else if(part.kind==='podChip'||part.kind==='podPort'||part.kind==='podCool'){
+    let n=part.kind==='podPort'?Math.ceil(id/(c.type==='flex'?4:1)):part.kind==='podCool'?2*id-1:id
+    if(c.type==='650e'){s.node=Math.ceil(n/8);n=(n-1)%8+1}
+    s.chip=n
+    s.access=true
+  }else if(part.kind==='podCable'){
+    const edge=fleetLink(c).edge
+    if(edge)return openOptical(edge)
+    s.detail=true
+  }else return
+  fleetRefresh()
+}
+function sparkline(stats){
+  const path=stats.history.map((n,i)=>(i?'L':'M')+(i*4.6).toFixed(1)+' '+(60-.6*n).toFixed(1)).join('')
+  return `<svg viewBox="0 0 272 62" role="img" aria-label="60 个利用率样本"><path fill="#244149" d="${path}V62H0Z"/><path d="${path}" stroke="#8ce8fc" stroke-width="1.6" fill="none"/></svg>`
+}
+function drawFleet(c,link){
+  const s=fleetState,{detail,rack,node,chip,lane,port}=s
+  const choose=(key,n,v,prefix)=>labChoice('fleet-'+key,numbered(n,i=>prefix+serial(i+1)).map(([i,name])=>[i+1,name]),v,prefix)
+  const specs=fleetData.specs[c.type]
+  const avg=c.id==='950-8192'?[8192,{FP8:8000,FP4:16000}]:fleetData.averages[c.type]
+  const avgText=avg?Object.entries(avg[1]).map(([key,p])=>opMetric(key+' · '+(key==='INT8'?'TOPS':'TFLOPS'),opFmt(p*1000/avg[0],4))).join(''):''
+  $('fleet-choices').innerHTML=labChoice('fleet-id',fleetData.catalog.map(a=>[a.id,a.name+' · '+a.total+' 卡']),s.id,'设备配置')+
+    choose('rack',c.racks,rack,'R')+`<button id="fleet-detail">${detail?'集群概览':'节点拆解'}</button>`
+  const addr=choose('node',c.nodes,node,'N')+choose('chip',c.chips,chip,'NPU ')
+  const access=link.access
+  const ports=c.map&&!access?choose('lane',4,lane,'L1.')+choose('port',32,port,'P')+
+    (c.map==='cloud'?labChoice('fleet-split',[[false,'同柜'],[true,'跨柜']],s.split,'L2 配对'):''):''
+  const branches=access&&c.type==='950'?choose('lane',4,lane,'L1.'):''
+  const length=access?(35+5*((node-1)%4))/100:link.length
+  const stats=length&&link.rate&&fleetData.samples(link.number,access,length,link.rate)
+  const peer=c.type==='650e'?labChoice('fleet-peer',numbered(16,i=>`N${1+Math.floor(i/8)} · ${serial(i%8+1)}`).filter(([i])=>i!==(node-1)*8+chip-1),link.peer,'直连对端'):''
+  const controls=access?addr+branches:ports
+  $('fleet-info').innerHTML=`<h3>${c.name}<small>${specs[0]}</small></h3>
+    <div class="fleet-count">${c.racks} × ${c.nodes} × ${c.chips} <b>= ${c.total} NPU</b></div>
+    ${opMetric('计算柜 / 互联柜',c.racks+' / '+c.fabric)}
+    <p>${c.note}</p>
+    ${c.fabric?labTabs('branch',['柜内接入','柜间上联'],access?0:1):''}
+    <div class="fleet-picks">${controls}</div>
+    ${peer?opMetric('直连对端',peer):''}
+    <h4>${c.map||access?'L'+String(link.number).padStart(3,'0'):'柜间路径'} <small>R${serial(rack)}</small></h4>
+    <div class="fleet-target">${link.title}</div>
+    ${link.edge?`<button id="fleet-optical">查看两端光口 →</button>`:''}
+    ${stats&&c.type==='950'?`<h4>模拟采样 · 60 秒 <small>${stats.u}%</small></h4>
+      ${sparkline(stats)}${opMetric('吞吐量',opFmt(stats.throughput)+' '+link.unit)}
+      ${opMetric('模型线长 / 时延',length.toFixed(2)+' m / '+stats.latency.toFixed(2)+' μs')}`:''}
+    ${!link.rate&&c.type==='950'?'<p>仅展示柜组接入，未分配逐口带宽。</p>':''}
+    ${c.type==='650e'?opMetric('每条双向 / 单向','896 / 448 Gbit/s'):''}
+    ${c.type==='950'&&c.map?opMetric('L1 / 上联口',c.racks*4+' / '+c.racks*128):''}
+    ${c.type==='flex'&&access?opMetric('所在抽屉',chip<=8?'下层':'上层'):''}
+    ${detail&&!access?`<div class="fleet-picks">${addr}</div>`:''}
+    ${c.type==='950'?'<button id="fleet-rack">进入计算柜 →</button><button id="fleet-blade">定位刀片 →</button>':''}
+    <details ${detail?'open':''}><summary>设备规格</summary>${specs.slice(1).map(line=>`<p>${line}</p>`).join('')}</details>
+    ${avg?`<details><summary>整机折算 · 每颗均值</summary>${opMetric('配置除数',avg[0]+' 颗')}${avgText}</details>`:''}`
+  const {id,...rest}=s
+  labURL({cluster:id,...rest,access:+s.access,split:+s.split,detail:+s.detail})
+}
+fleetPanel.onchange=e=>{
+  const key=e.target.id.slice(6),v=e.target.value,s=fleetState
+  if(key==='id'){
+    Object.assign(s,{id:v,node:1,chip:1,rack:1,lane:1,port:1,peer:8,split:false,access:!fleetConfig().fabric})
+  }else s[key]=key==='split'?v==='true':Number(v)
+  fleetRefresh()
+}
+fleetPanel.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  const s=fleetState
+  if(b.id==='fleet-rack')return openMenu('rack')
+  if(b.id==='fleet-blade'){
+    activeBlade=blades.find(v=>v.code==='N'+serial(s.node))
+    return openMenu('npu-blade')
+  }
+  if(b.id==='fleet-optical')return openOptical(fleetLink(fleetConfig()).edge)
+  if(b.id==='fleet-detail')s.detail=!s.detail
+  else if(b.dataset.branch!==undefined)s.access=b.dataset.branch==='0'
+  else return
+  fleetRefresh()
+}
+
+const estimateForm=$('peak-form')
+const peakSelect=(id,items,label)=>labChoice(id,items.map(v=>[v,v]),items[0],label)
+estimateForm.innerHTML=peakSelect('peak-format',Object.keys(fleetData.peaks),'计算精度')+
+  labChoice('peak-cores',[36,32,28].map(v=>[v,v+' Cube']),36,'芯片档位')+
+  labChoice('peak-n',[1024,4096,8192].map(n=>[n,'N = '+n]),1024,'方阵边长')
+function renderPeak(){
+  const format=$('peak-format').value,n=+$('peak-n').value,count=+$('peak-cores').value
+  const {ops,us,total,cube,vector}=fleetData.peak(format,count,n)
+  const unit=format.startsWith('INT')?'TOPS':'TFLOPS'
+  const show=v=>v?v+' '+unit:'未单列'
+  $('peak-result').innerHTML=opMetric('合计 · 原表',show(total))+opMetric('Cube',show(cube))+opMetric('Vector',show(vector))+
+    (total?opMetric('刀片 / 柜 / 256 卡', [8,64,256].map(k=>opFmt(k*total/1000)).join(' / ')+' P'+unit.slice(1)):'')+
+    (cube?opMetric('单 Cube 均值',show(opFmt(cube/count,4)))+opMetric('2N³',opFmt(ops/1e9,4)+(format.startsWith('INT')?' GOP':' GFLOP'))+
+    opMetric('仅 Cube · 理论下限',us.toFixed(4)+' μs'):'')+
+    (vector?opMetric('单 Vector 均值',show(opFmt(vector/(count*2),4))):'')
+}
+estimateForm.onchange=renderPeak
+renderPeak()
+$('cube-open').onclick=()=>{
+  showSpecs('spec-chip')
+  $('about').showModal()
+  $('peak-form').scrollIntoView({block:'center'})
+}
+$('opt-chart').onclick=()=>{
+  const {mode,rack,lane,port}=route
+  const c=fleetData.catalog.find(c=>c.map===(mode==='split'?'cloud':mode))
+  Object.assign(fleetState,{id:c.id,rack,lane,port,split:mode==='split',detail:false,access:false,node:1,chip:1})
+  openMenu('cluster')
+}
+$('spec-fleet').onclick=e=>{
+  const b=e.target.closest('[data-cluster]')
+  if(!b)return
+  $('about').close()
+  Object.assign(fleetState,{id:b.dataset.cluster,rack:1,node:1,chip:1,lane:1,port:1,peer:8,split:false,detail:false})
+  fleetState.access=!fleetConfig().fabric
+  openMenu('cluster')
+}
+
 function visibleBounds(object){
   object.updateWorldMatrix(true,true)
   const bounds=new THREE.Box3(),box=new THREE.Box3()
@@ -2827,7 +4512,7 @@ function placeDetail(object){
 }
 function setViewFill(id){
   // Same luminance, neutral light across the package, dies and individual cores.
-  fill.color.setHex(id==='npu-package'||siliconViews.includes(id)?0xe1e1e1:rackFill)
+  fill.color.setHex(id==='npu-package'||id==='operators'||siliconViews.includes(id)?0xe1e1e1:rackFill)
 }
 function setDetailLighting(detail){
   setViewFill(selectedView)
@@ -2895,6 +4580,10 @@ function resize(){
     if(transition)transition.to.radius*=factor
     else camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target)
   }
+  if(previousSpan&&loaded&&selectedView==='trace'){camera.aspect=w/h;traceAim(true)}
+  if(previousSpan&&loaded&&selectedView==='cluster'){camera.aspect=w/h;fleetAim(true)}
+  if(selectedView==='operators'&&previousSpan&&loaded){camera.aspect=w/h;aimOperator(true)}
+  if(selectedView==='communication'&&previousSpan&&loaded){camera.aspect=w/h;aimCommunication(true)}
   previousSpan=span
   renderer.setSize(w,h);camera.aspect=w/h;applyPan();requestRender();
 }
@@ -2924,13 +4613,24 @@ function selectView(id,immediate=false,kind=null){
   if(zoom?.queued)return
   const goal=id
   if(zoom)id=zoom.step
+  if(selectedView==='trace'&&id!=='trace'){traceStop();$('comm-paths').style.visibility='';labURL({})}
+  if(selectedView==='cluster'&&id!=='cluster'){releaseFleet();labURL({})}
+  if(selectedView==='operators'&&id!=='operators')leaveOperator()
+  if(selectedView==='communication'&&id!=='communication')leaveCommunication()
   if(selectedView==='optical'&&id!=='optical')syncRouteUrl(null)
+  $('rack-motion').hidden=id!=='rack'
+  if(rackSpread)scrubRack(0)
   resetExplosion(id)
   selectedView=id;window.__atlas.view=id
   grid.material.opacity=id==='optical'?.12:.65
   optical.hidden=id!=='optical'
+  operatorPanel.hidden=id!=='operators'
+  tracePanel.hidden=id!=='trace'
+  fleetPanel.hidden=id!=='cluster'
+  comm.classList.toggle('on-trace',id==='trace')
+  comm.hidden=id!=='communication'&&id!=='trace'
   panPixels.set(0,0);applyPan()
-  const inner=innerViews.includes(id);
+  const inner=innerViews.includes(id)||['communication','operators','trace','cluster'].includes(id);
   setDetailLighting(inner||networkDetails.includes(id));
 
   if(kind&&activeBlade.kind!==kind){
@@ -2994,7 +4694,8 @@ function bladeDestination(scene,kind){
 function syncNavigation(id){
   // Inspecting an accessory on the model keeps the blade selected in the tree.
   const scene=innerViews.includes(id)&&!menu.has(id)?'inner':id
-  const current=bladeDestination(scene,activeBlade.kind)??(id==='switch-inner'?'network':id)
+  const accessory={cooling:'液冷系统',power:'供电系统'}[id]
+  const current=accessory?'rack':bladeDestination(scene,activeBlade.kind)??(id==='switch-inner'?'network':id)
   const {path}=menu.get(current)
   for(const ancestor of path.slice(0,-1))disclose(ancestor,true)
   for(const [key,{button}] of menu){
@@ -3007,15 +4708,15 @@ function syncNavigation(id){
   menu.get(current).button.scrollIntoView({block:'nearest'})
   const nav=$('path-nav')
   nav.replaceChildren()
-  for(const key of current==='rack'?path:['rack',...path]){
-    if(key!=='rack'){
+  for(const key of accessory?[...path,id]:path){
+    if(key!==path[0]){
       const sep=document.createElement('span')
       sep.className='path-separator';sep.textContent='/';nav.append(sep)
     }
     const button=document.createElement('button')
-    button.textContent=menu.get(key).title
-    button.onclick=()=>openMenu(key)
-    if(key===current)button.setAttribute('aria-current','location')
+    button.textContent=menu.get(key)?.title??accessory
+    button.onclick=()=>key===id&&accessory?selectView(id):openMenu(key)
+    if(key===(accessory?id:current))button.setAttribute('aria-current','location')
     nav.append(button)
   }
   setDirection('iso')
@@ -3027,7 +4728,7 @@ function setDirection(direction){
 document.querySelectorAll('[data-angle]').forEach(b=>b.onclick=()=>{
   if(!loaded)return;
   const angle=b.dataset.angle;
-  const direction={iso:siliconViews.includes(selectedView)?siliconDirection.toArray():[.47,.39,1],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0]}[angle];
+  const direction={iso:selectedView==='communication'?commDirection:siliconViews.includes(selectedView)?siliconDirection.toArray():[.47,.39,1],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0]}[angle];
   const target=selectedView==='rack'?controls.target:orbitCenter,distance=camera.position.distanceTo(controls.target);
   const destination=new THREE.Vector3(...direction).normalize().multiplyScalar(distance/cameraDistanceScale).add(target);
   moveCamera(destination.toArray(),target.toArray());setDirection(angle);
@@ -3064,13 +4765,13 @@ for(const button of categories)button.onclick=()=>showSpecs(button.getAttribute(
 $('about-open').onclick=()=>{
   const network=['network',...networkDetails].includes(selectedView);
   const chip=['npu','npu-package',...siliconViews].includes(selectedView);
-  showSpecs(network?'spec-network':chip?'spec-chip':'spec-rack');
+  showSpecs(selectedView==='trace'?'spec-sources':selectedView==='cluster'?'spec-fleet':network?'spec-network':chip?'spec-chip':'spec-rack');
   $('about').showModal();
   $('about').scrollTop=0;
 };
 $('about').addEventListener('click',e=>{if(e.target===$('about')){const b=$('about').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('about').close();}});
 $('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('expand').title='当前浏览器不支持全屏';}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');}if(e.key==='Home'&&!$('about').open)selectView('rack');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('options').hidden=true;$('options-toggle').setAttribute('aria-expanded','false');}if(e.key==='Home'&&!$('about').open&&!e.target.matches('input,select,textarea'))selectView('rack');});
 controls.addEventListener('start',()=>{
   if(selectedView!=='rack')stopInertia()
   if(!transition)return
@@ -3153,7 +4854,7 @@ function hover(){
   const hit=hitAt(hoverEvent)
   if(!hit)return clearHover()
   const target=partsByMesh.get(hit.object)?.[hit.instanceId??0]
-  const clickable=exploded||(rack.visible&&!!hit.object.userData.view)||!!edgeForPart(target)||!!partDestination(target)||packageShortcut(target)
+  const clickable=selectedView==='cluster'?['podRack','podSwitch','podCable','podPort','podChip','podCool'].includes(target?.kind):selectedView==='trace'?false:selectedView==='operators'?operatorStepFor(target?.kind)>=0:exploded||(selectedView==='communication'&&target?.kind==='npu')||(rack.visible&&!!hit.object.userData.view)||!!edgeForPart(target)||!!partDestination(target)||packageShortcut(target)
   if(!target)return clearHover()
   showPart(target,clickable)
   renderer.domElement.style.cursor=clickable?'pointer':'grab'
@@ -3174,6 +4875,24 @@ renderer.domElement.addEventListener('click',e=>{
   const start=pointerStart
   pointerStart=null
   if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<5&&!transition){
+    if(selectedView==='trace')return
+    if(selectedView==='cluster'){
+      const hit=hitAt(e)
+      if(hit)fleetHit(partsByMesh.get(hit.object)?.[hit.instanceId??0])
+      return
+    }
+    if(selectedView==='operators'){
+      const hit=hitAt(e)
+      const step=hit?operatorStepFor(partsByMesh.get(hit.object)?.[hit.instanceId??0]?.kind):-1
+      if(step>=0)goOperatorStep(step)
+      return
+    }
+    if(selectedView==='communication'){
+      const hit=hitAt(e)
+      const part=hit&&partsByMesh.get(hit.object)?.[hit.instanceId??0]
+      if(part?.kind==='npu')pickCommSite(hit.object,Number(part.id),e.detail===2)
+      return
+    }
     if(e.detail===2&&firstPick){
       const pick=firstPick
       firstPick=null
@@ -3191,7 +4910,9 @@ renderer.domElement.addEventListener('click',e=>{
     const edge=part&&edgeForPart(part)
     const destination=partDestination(part)
     const site=packageShortcut(part)?Number(part.id):null
-    if(exploded){
+    if(exploded&&rackMode){
+      if(!unfold&&h?.object.userData.view)chooseHit(h)
+    }else if(exploded){
       const layer=pickedLayer(h?.object)
       if(layer||solo)isolateLayer(layer||solo)
     }
@@ -3249,11 +4970,13 @@ function animate(now){
   const focusDistance=camera.position.distanceTo(controls.target);
   // The die markings sit microns above the stack at this inspection scale.
   // Keep the near plane just outside the whole package to resolve that gap.
-  camera.near=Math.max(.02,focusDistance-((selectedView==='npu-package'||siliconViews.includes(selectedView))?.2:5));
+  camera.near=Math.max(.02,focusDistance-((selectedView==='npu-package'||selectedView==='operators'||siliconViews.includes(selectedView))?.2:5));
   camera.far=focusDistance+65;
   camera.updateProjectionMatrix();
   renderer.render(scene,camera);
   if(exploded)projectLayerLabels()
+  if(selectedView==='trace')projectCommunication(traceEvents,0)
+  if(selectedView==='communication')projectCommunication()
   // Rotation can move a part out from under a stationary pointer.
   if(hoveredPart&&damping&&!hoverFrame)hoverFrame=requestAnimationFrame(hover)
   if(unfold||moving||transition||damping||controls.autoRotate)requestRender()

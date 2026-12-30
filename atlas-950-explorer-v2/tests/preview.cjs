@@ -199,9 +199,17 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  await choose('L1.03');await shot('04-interconnect')
  await shot('l1')
  await view('orthogonal');await shot('05-orthogonal')
- await view('cooling');await shot('06-cooling')
- await view('power');await shot('power')
+ for(const [name,id] of [['液冷系统','cooling'],['供电系统','power']]){
+   await view('rack')
+   await click('#explode')
+   await p.locator('#package-labels button').filter({hasText:name}).click()
+   assert.equal(await p.evaluate(()=>__atlas.view),id)
+   assert.deepEqual(await p.locator('#path-nav button').allTextContents(),['计算机柜',name])
+   assert.equal(await p.locator('#rack-spread').inputValue(),'0')
+   await shot(id==='cooling'?'06-cooling':id)
+ }
  await view('patch');await shot('patch')
+ assert.deepEqual(await p.locator('#path-nav button').allTextContents(),['计算机柜','灵衢互联','I/O 转换刀片'])
  await view('rack')
  await click('#about-open')
  for(const [key,name] of [['rack','02-rack'],['chip','03-chip'],['network','04-network']]){
@@ -213,7 +221,7 @@ const url=process.env.PREVIEW_URL||'http://127.0.0.1:8926/'
  await click('#about summary')
  await p.locator('#about .attribution').first().waitFor({state:'visible'})
  await p.keyboard.press('Escape')
- for(const target of ['compute','npu-blade','npu','npu-package','ai-die','ai-core','cpu-blade','cpu','network','optical','orthogonal','cooling','power','patch','rack']){
+ for(const target of ['compute','npu-blade','npu','npu-package','ai-die','ai-core','cpu-blade','cpu','network','optical','orthogonal','patch','rack']){
    await view(target)
    if(target==='ai-core'){
      await hoverPart(664,458,/Cube/,'cube-metal')
