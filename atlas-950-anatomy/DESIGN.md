@@ -1,39 +1,26 @@
-# NPU supernode anatomy
+# Atlas 950 Anatomy · V2
 
-Source: ../atlas-950-explorer/index.html, ABOUT dialog. This is a separate
-artifact; the source explorer is unchanged. Local source claims are retained,
-not independently certified or refreshed from the external links.
+Follow R16 from the 1,024-card product configuration into slot N05. Pulling the blade reveals four cold plates above two rows of chips. Five groups lift along the vertical axis to expose NPU 05, then the camera looks inside its 950DT package. The sixth step enters AI Die 1 with AI Core 29 selected by default. The seventh step lifts the 15 functional units over their corresponding sites. The positions follow the 36-Cube logical layout in V2 silicon.js.
 
-Concept: choose one cabinet in a scale array, pull its compute drawer along
-its rails, then lift the cold plates to expose the NPU packages. The motion
-explains containment, mechanical insertion and thermal contact, not traffic,
-latency or performance.
+The white-on-white drawing uses the original 48° azimuth and 30° elevation, with four side shades, thin outlines, recessed top edges and round alignment marks. The package, die and core share that projection throughout the zoom. Only the magnification and framing change. The single-core drawing scales all vertical thicknesses to 42% of the logical layout heights. The exploded pose lifts units 295 drawing units and increases centre spacing by 30%. Each annotation follows the same translation as its unit. These display transforms do not represent hardware dimensions.
 
-The 16-cabinet equivalent is 1024 / 64. It is not a bill of materials or a
-documented physical topology. The 32 x 2 drawer arrangement is explicitly
-inherited as a layout assumption. 950DT specifications remain separate from
-the 1024-card, 256-TB, 1-EFLOPS display configuration.
+## Sources and boundaries
 
-Parts inventory, before geometry:
-- Base: floor bed, four supporting pads, rack plinth, four rack feet (10).
-- Structure: two cabinet sides, back, crown, two front posts, two drawer
-  rails, drawer floor, two drawer sides, front fascia (12).
-- Mechanism: 32 drawer fronts; two pull mounts and pull bar; backplane
-  carrier; six blind-mate connector shells; eight contact inlays (50).
-- Subject: two NPU substrates, two package caps, eight memory regions,
-  two cold plates and eight mounting pads (22).
-- Support: CPU substrate and cap, four DIMMs and four sockets, two lower
-  equipment chassis, ventilation slots, mounting screws (12+).
+- The 8926 root served the same file as ../atlas-950-explorer-v2/index.html on 2026-12-30. Build against its src/data/specifications.mjs, layout.mjs and boards.mjs. Use the product configuration (16 compute + 4 fabric), separate from the A5 16+2 configuration and the 4+1 reference.
+- Follow src/models/fleet.js (two rows, switches in the middle), rack.js (OU positions, management and blanks), mechanics.js (face, rail and termination), blades.js (four paired blocks), explosion.js and package.js. Drawings show selected surfaces. The rear toggle exposes four L1 faces using the port order of optical.js. CPU blade interiors are outside this cutaway.
+- Coordinates in mm for rack and board. Fleet spacing, screw positions and copper traces are illustration details from the reference scene. The package uses a separate inspection scale. Die patterns and ball positions have no specification or core-count meaning. Do not multiply the silicon memory ceiling into the product configuration.
 
-Revision: full-viewport, automatic animation with a compact bottom stepper. One world projection and one cabinet template are reused across all 16 cabinets. The top drawer contains the exact detailed assembly from the beginning; no scene swap or substitute geometry. Camera moves from array to cabinet to drawer, which slides 70 world units forward. NPU assemblies and cold plates then separate vertically. Surrounding cabinets and enclosure fade as focus narrows. A 46-second reversible timeline returns to its starting pose without a jump. Reduced motion starts paused. Source and specification boundaries above remain unchanged.
+## Lingqu branch
 
-Visual revision: neutral white/gray materials, darker side faces and outlines, blurred projected ground and component contact shadows. Single bottom transport bar controls the same continuous timeline.
+The rear view and orthogonal cutaway share the rear-facing x convention. Board positions and contacts come from layout.mjs and boards.mjs. Each of the 18 horizontal trays mates with all four vertical boards. The selected N05 contact shows access to the blade. It does not bind N05 to a specific optical uplink.
 
-Source-alignment correction: buildRackSystems/build() in the original explorer places 32 drawers in two banks, each 8 rows by 2 columns (x = ±.13; bank starts .16 and 1.384). Two Lingqu sidecars are at .99 and 1.26; two power shelves at 1.115 and 1.1623; patch at 2.2. The selected drawer is the lower left drawer of the upper bank (source computeUnits[16]). SVG dimensions follow these relative positions; authored silhouettes are still SVG reconstructions, not the original GLB meshes. The long tray now retains front disks, rear fans/connectors, bilateral memory, two longitudinal NPU packages/cold plates, longitudinal liquid pipes, rear blind-mate couplings and removable front shroud. No hardware layout inferred beyond source. Ground shadow shares the frame bottom elevation, with the former floating decorative plinth removed.
+The build uses createFabric from Explorer V2 src/data/optical.mjs in product mode and checks all 128 R16 pairs against the reverse index. Each L1 exposes two columns of 16 sockets numbered bottom to top. The extracted L1 grid keeps the blade’s front-face projection and scales both axes uniformly. Both 128-port L2 panels use column-major numbering from the top. The default view follows one fiber. The optional PIC view shows four fibers. The selected endpoints track the panels into their owning cabinets and then follow the cabinet roofs to the overview. The final view aggregates R16 links into four routes to U01–U04. Cabinet counts follow the product configuration. The port rate is the A5 model parameter and the pairing and curves are a reference mapping, not a site wiring survey.
 
+## Parts before geometry
 
-## Five-step assembly flow
-Overview keeps simplified double-column drawer banks and network/power bands, with lower contrast than the cabinet outline. The selected rack resolves into full detail before the same drawer slides forward. The exploded state separates components into distinct vertical bands; bilingual callouts use pale horizontal leaders at actual anchor heights. Drive carriers include depth. The airflow shroud is removed. A fifth step focuses on the first existing NPU package, fading other objects rather than substituting a new model. Playback is a reversible 64-second sequence, with selection stops at 0, 8.5, 17, 24, and 32 seconds. Package geometry remains the existing reconstruction, not an independently validated die layout.
-
-
-Playback revision: a 30-second round trip maps five stop points to 0, 3.5, 7, 11, 15 seconds. Each transition retains quintic ease-in/out, with short endpoint dwell. Exploded components now preserve their original projected horizontal positions and move vertically only; blind-mate couplings share the cold-plate lift.
+- Fleet: 16 compute cabinets and 4 fabric cabinets shown with solid plinths, backed recessed rows and plain roofs. The detailed enclosure has 4 feet per cabinet, lower beam, recessed face, two upright strips with 44 mounting positions each, three side panels, vent screens, roof, four roof vents, badge.
+- Rack: 8 CPU blades with four drive faces each, 8 NPU blades with two handles each, 2 I/O blades with 8 connectors each, a management unit, 7 filler plates, three shelves with 6 power modules and controller each.
+- Blade: tray, two guides, PCB, four orthogonal connector banks, two power plugs, board traces, 22 edge capacitors, two braces, 16 short fin banks, four front fin banks, eight bases and eight lids.
+- Cooling: four copper seats, four dual cold plates, eight windows, 24 fasteners. Pipe runs and all associated fittings are omitted in every pose.
+- Package: BGA, substrate with a raised shoulder, interposer, passive banks, two AI dies, two I/O dies, four HiZQ 2.0 stacks, chamfered retaining frame.
+- Die and core: 18 AI Core sites, 2 CPU sites, cache and peripheral banks, bus interface, three scalars, two vectors and register banks, two UBs, L1, L0A/B/C, and the central Cube.
