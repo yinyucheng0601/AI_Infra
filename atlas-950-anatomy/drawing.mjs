@@ -1,6 +1,7 @@
 import * as k from '/Users/yin/.codex/skills/anatomy/kit/iso-kit.mjs';
 export {k};
-export const P={origin:[0,0],scale:1,azimuth:48,elevation:30};
+export const topView=process.argv.includes('--top-scene');
+export const P=topView?{origin:[0,0],scale:1,azimuth:90,elevation:90}:{origin:[0,0],scale:1,azimuth:48,elevation:30};
 export const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 export const g=(content,attrs='')=>`<g ${attrs}>${content}</g>`;
 export const tip=(name,content,attrs='')=>g(content,`data-tip="${name}" ${attrs}`);
@@ -11,13 +12,14 @@ export const screw=(x,y,r=3)=>dot(x,y,r,'var(--fastener)');
 export function drawing(projection){
   const P=projection;
   const at=p=>k.iso(p,P);
-  const plane=(x,y,z,content,side='top')=>g(content,`transform="${side==='top'?k.topMatrix([x,y],z,P):k.sideMatrix([x,y],z,P,side)}"`);
+  const plane=(x,y,z,content,side='top')=>topView&&side!=='top'?'':g(content,`transform="${side==='top'?k.topMatrix([x,y],z,P):k.sideMatrix([x,y],z,P,side)}"`);
   function inset(x,y,z,w,d,r=4){
     return k.lineSvg(k.planOutline({x:x-w/2,y:y-d/2,w,d,r},z,P,4),{tone:'faint'});
   }
   const translate=(p,body,sc=1)=>g(body,`transform="translate(${at(p)}) scale(${sc})"`);
   const use=(id,x=0,y=0)=>`<use href="#${id}" x="${x}" y="${y}"/>`;
   function slab(x,y,z,w,d,h,material='alloy',r=1){
+    if(topView)return plane(x,y,z,`<rect class="plan-slab iso-top iso-edge ${material}" x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" rx="${r}"/>`);
     const plan={x:x-w/2,y:y-d/2,w,d,r:Math.min(r,w/2,d/2)};
     return k.solidSvg(k.slabOf(plan,z,h,P,3,Math.min(h/4,r/2)),{tone:material==='subject'?'hi':'mid',className:material});
   }

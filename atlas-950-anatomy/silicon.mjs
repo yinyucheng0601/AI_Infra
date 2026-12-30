@@ -123,6 +123,6 @@ export function coreArt(){
     const offset=at(travel(x,y));
     return tip(name+' · '+info,body,`data-unit="${name}" data-offset="${offset}"`);
   });
-  return g(base(690,depth)+g(seats,'id="unit-seats"')+units.join(''),'id="core-map"');
+  return g(g(base(690,depth),'id="core-substrate"')+g(seats,'id="unit-seats"')+units.join(''),'id="core-map"');
 }
 export const siliconArt=()=>translate(dieAt,dieArt()+g(translate(coreAt,coreArt(),coreScale),'id="core-position"'),dieScale);

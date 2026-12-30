@@ -1,6 +1,6 @@
 import {layout,slot,chips,pairs,target,serial} from './model.mjs';
 import {siliconArt} from './silicon.mjs';
-import {g,seq,tip,inset,slab,plane,mark,rect,dot,screw,translate,use} from './drawing.mjs';
+import {topView,g,seq,tip,inset,slab,plane,mark,rect,dot,screw,translate,use} from './drawing.mjs';
 import {fascia} from './rack.mjs';
 import {packageArt} from './package.mjs';
 
@@ -80,6 +80,6 @@ export const packageScale=.088;
 export function buildBlade(){
   const art=[tray(),fins(),chips.map(base).join('')+
     g(translate([target.x,target.y,-9],g(packageArt(),'id="package-parts"')+siliconArt(),packageScale),'id="package"'),chips.map(lid).join(''),pairs.map(plate).join('')];
-  const nose=slab(0,638,-23,530,22,46,'iron')+tip(slot.id+' · NPU 刀片前面板',fascia(slot));
+  const nose=slab(0,638,-23,530,22,46,'iron')+(topView?'':tip(slot.id+' · NPU 刀片前面板',fascia(slot)));
   return g(art.map((body,i)=>g(body,`data-group="${i}"`)).join('')+g(nose,'id="nose"'),'id="node-root"');
 }

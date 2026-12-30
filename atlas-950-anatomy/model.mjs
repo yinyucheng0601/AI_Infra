@@ -19,13 +19,12 @@ const n=kind=>layout.front.filter(s=>s.kind===kind).length;
 assert.equal(n('NPU')*chips.length*config.compute,product.maxNpu);
 assert.deepEqual([r,u,n('CPU'),n('IO'),pairs.length],[16,4,8,2,4]);
 assert(pairs.every(([a,b])=>a.y===b.y&&Math.abs(b.x-a.x-100)<1e-6));
-export const stops=[0,3.5,7,11,15,18.5,23];
+export const stops=[0,3.5,7,15,18.5,23];
 export const steps=[
   ['机柜群','Atlas 950 SuperPoD',config.compute+' 个计算柜 · '+config.fabric+' 个互联柜 · '+config.npu.toLocaleString('en-US')+' 颗 NPU'],
   ['计算机柜',rack.id+' · '+product.rack.ou+' OU 计算柜',n('CPU')+' 片 CPU · '+n('NPU')+' 片 NPU · '+n('IO')+' 片 I/O · '+config.perRack+' 颗 NPU'],
-  ['拉出刀片',slot.id+' · NPU 刀片','槽位 OU '+slot.ou+' · '+chips.length+' 颗 950DT · '+pairs.length+' 块双芯冷板'],
-  ['组件展开',slot.id+' · 刀片拆解','从双芯冷板到主板与托盘 · 5 组组件'],
+  ['NPU 刀片',slot.id+' · NPU 刀片','槽位 OU '+slot.ou+' · '+chips.length+' 颗 950DT · '+pairs.length+' 块双芯冷板'],
   ['950DT 封装','950DT · NPU '+serial(target.id),silicon.aiDie+' 颗 AI 裸片 · '+silicon.ioDie+' 颗 I/O 裸片 · '+silicon.memoryModules+' 组 HiZQ 2.0'],
   ['AI Die','AI Die 1 · 计算裸片','18 个 AI Core · 2 个 CPU 位 · L2 缓存'],
-  ['AI Core 拆解','AI Die 1 · AI Core 29','1 个 Cube · 2 个 Vector · 3 个 Scalar'],
+  ['AI Core','AI Die 1 · AI Core 29','1 个 Cube · 2 个 Vector · 3 个 Scalar'],
 ];

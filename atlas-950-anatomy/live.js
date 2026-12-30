@@ -1,8 +1,12 @@
 const $=selector=>document.querySelector(selector),all=selector=>[...document.querySelectorAll(selector)];
-const svg=$('#world'),annotation=$('#annotations'),detail=$('#detail-rack'),overview=$('#overview-rack'),
-  drawer=$('#drawer'),shell=$('.rack-shell'),neighbors=all('.neighbor'),groups=all('[data-group]'),
-  layers=all('[data-layer],[data-ride]'),bases=all('[data-base]'),pkg=$('#package'),separate=$('#separate'),
-  timeline=$('#timeline'),play=$('#play'),buttons=all('[data-step]'),tip=$('#tip');
+const transportHost=$('#transport');
+transportHost.innerHTML=atlasTransport.render('拆解动画');
+transportHost.querySelector('[data-ts-progress]').id='timeline';
+transportHost.querySelector('[data-ts-play]').id='play';
+transportHost.querySelector('[data-ts-reset]').id='reset';
+let rate=1;
+const svg=$('#world'),annotation=$('#annotations'),separate=$('#separate'),
+  timeline=$('#timeline'),play=$('#play'),buttons=all('[data-step]'),tip=$('#ui-tooltip');
 const stage=$('main');
 // Fit keyframes to the clear area, but project and hit-test across the whole window.
 const camera={x:0,y:0,zoom:1};
@@ -26,15 +30,35 @@ function zoomAt(x,y,factor){
   camera.zoom=zoom;
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const {network}=scene;
+let network=scene.network,topView=false,projectionControl;
+function updateProjectionLabel(){
+  const label=active===1?(lingqu||back?'Back':'Front'):'Top';
+  if(projectionControl&&projectionControl.flatLabel!==label){
+    projectionControl.update(topView?'top':'iso',label);
+  }
+}
 let stops=scene.stops,duration=stops.at(-1);
 let lingqu=false;
-const branch=$('#interconnect'),routeTools=$('#route-tools');
-const dieMap=$('#die-map'),coreMap=$('#core-map'),units=all('[data-unit]'),
-  packageParts=$('#package-parts'),assemble=$('#assemble'),seats=$('#unit-seats');
-const moves=units.map(el=>el.dataset.offset.split(',').map(Number));
+const routeTools=$('#route-tools'),assemble=$('#assemble');
+let detail,overview,drawer,shell,neighbors,groups,layers,bases,pkg,branch,dieMap,coreMap,units,packageParts,seats,moves;
+function bindHardware(){
+  detail=$('#detail-rack');overview=$('#overview-rack');drawer=$('#drawer');shell=$('.rack-shell');
+  neighbors=all('.neighbor');groups=all('#node-root [data-group]');layers=all('[data-layer],[data-ride]');
+  bases=all('[data-base]');pkg=$('#package');branch=$('#interconnect');dieMap=$('#die-map');
+  coreMap=$('#core-map');units=all('[data-unit]');packageParts=$('#package-parts');seats=$('#unit-seats');
+  if(topView)for(const [items,rows,y] of [[groups,scene.groups,940],[layers,scene.layers,755]]){
+    items.forEach((el,i)=>{
+      if(el.hasAttribute('data-ride')||el.querySelector(':scope > .plan-caption'))return;
+      el.insertAdjacentHTML('beforeend',`<text class="plan-caption" y="${y}">${rows[el.dataset.layer??i][0]}</text>`);
+    });
+  }
+  moves=units.map(el=>el.dataset.offset.split(',').map(Number));
+}
+bindHardware();
 let folded=0,foldTarget=0;
-const rear=$('#rear');
+const rear=$('#rear'),bladeToggle=$('#blade-toggle');
+const bladeOpenTime=11;
+let bladeTarget=null;
 let back=false;
 let time=0,last=0,playing=!reduced.matches,active=-1,apart=0,goal=0,frame=0;
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -138,6 +162,7 @@ function annotate(items,origin,k,amount,view,opacity){
   }
 
 }
+const layerMove=(i,t)=>[(i%4-(i<4?1.5:1))*1110*t,(i<4?-595:595)*t,0];
 function render(){
   const zoom=ramp(time,.4,3.2),open=ramp(time,3.7,5.95),close=ramp(time,4.9,7);
   const explode=ramp(time,7.25,10.65),focus=ramp(time,11.45,14.8);
@@ -148,7 +173,7 @@ function render(){
   routeTools.hidden=!lingqu||time<3.2;
   groupPorts.hidden=!lingqu||time<14.5||time>17.5;
   if(lingqu){
-    assemble.hidden=separate.hidden=rear.hidden=true;
+    bladeToggle.hidden=assemble.hidden=separate.hidden=rear.hidden=true;
     show(shell,1);
     drawNetwork(poses,margin,zoom);
     updateProgress();
@@ -161,18 +186,18 @@ function render(){
   show(overview,resolve<1?1:0);show(detail,resolve);
   overview.style.pointerEvents=resolve>=.65?'none':'';
   neighbors.forEach(n=>show(n,1-ramp(time,1,2.7)));
-  show(shell,1-ramp(time,5.1,6.8));
+  show(shell,1-(topView?ramp(time,4.85,5.65):ramp(time,5.1,6.8)));
   rear.hidden=zoom<1||open>0||playing;
   if(rear.hidden)back=false;
   rear.textContent=back?'查看正面':'查看背面';rear.setAttribute('aria-pressed',String(back));
   show(frontFace,back?0:1);
   show(rearFace,back?1:0);
-  show(drawer,back?0:1);
-  show($('#nose'),1-ramp(focus,0,.7));
+  show(drawer,back?0:topView?ramp(time,5.25,5.95):1);
+  show($('#nose'),1-ramp(topView?explode:focus,0,.7));
   const travel=scene.travel*open;
   drawer.setAttribute('transform',`translate(${project([0,travel,0])})`);
   // Occlude the section behind the front plane until the tray clears the slot.
-  if(shell.style.display!=='none'){
+  if(!topView&&shell.style.display!=='none'){
     const y=652-travel-105*ramp(time,5.65,6.8);
     const points=[[-266,y,24],[266,y,24],[266,y,-24],[266,653,-24],[-266,653,-24],[-266,653,24]];
     $('#aperture').setAttribute('d','M'+points.map(([x,d,z])=>project([x,d,z+scene.slotZ])).join('L')+'Z');
@@ -180,30 +205,39 @@ function render(){
   }else drawer.removeAttribute('clip-path');
   const hide=ramp(focus,.05,.9),reveal=ramp(focus,.53,.94);
   groups.forEach((el,i)=>{
-    el.setAttribute('transform',`translate(${project([0,0,scene.groups[i][3]*explode])})`);
+    el.setAttribute('transform',`translate(${project(topView?[(i-2)*575*explode,0,0]:[0,0,scene.groups[i][3]*explode])})`);
+    if(topView)show(el.querySelector(':scope > .plan-caption'),ramp(explode,.7,1)*(1-hide));
     if(i!==2)show(el,1-hide);
   });
   bases.forEach(el=>show(el,1-reveal));show(pkg,reveal);
   layers.forEach(el=>{
     const i=el.dataset.layer??el.dataset.ride;
-    el.setAttribute('transform',`translate(${project([0,0,scene.layers[i][3]*apart])})`);
+    if(topView&&el.hasAttribute('data-layer'))show(el.querySelector('.plan-caption'),ramp(apart,.7,1));
+    el.setAttribute('transform',`translate(${project(topView?layerMove(i,apart):[0,0,scene.layers[i][3]*apart])})`);
   });
   show(packageParts,1-ramp(die,.28,.9));
   show($('#contacts'),ramp(apart,0,.32));
   show(dieMap,ramp(die,.21,.76)*(1-ramp(core,.42,.91)));
   dieSite.setAttribute('transform',`translate(${project([0,0,scene.silicon.siteLift*ramp(time,19,19.65)])})`);
   show(coreMap,ramp(core,.18,.82));
-  show(seats,lift);
+  show(seats,topView?0:lift);
+  if(topView)show($('#core-substrate'),1-ramp(lift,0,.3));
   units.forEach((el,i)=>el.setAttribute('transform',`translate(${moves[i][0]*lift} ${moves[i][1]*lift})`));
   assemble.hidden=time<duration;
-  if(core>.7)annotate(scene.coreLabels,coreOrigin,scene.unitScale,lift,view,ramp(core,.9,1));
+  if(topView&&(focus<.8||apart>.5))annotation.style.display='none';
+  else if(core>.7)annotate(scene.coreLabels,coreOrigin,scene.unitScale,lift,view,ramp(core,.9,1));
   else if(die>.7)annotate(dieLabels,scene.dieOrigin,scene.silicon.dieScale,0,view,ramp(die,.88,1)*(1-ramp(time,19,19.35)));
   else if(focus>.8)annotate(apart>.5?scene.layers:packageLabels,scene.packageOrigin,scene.packageScale,apart,view,(1-ramp(die,0,.15))*ramp(focus,.86,1)*(1-ramp(apart,0,.18)+ramp(apart,.82,1)));
   else if(explode>.5)annotate(scene.groups,scene.origin,1,explode,view,ramp(explode,.83,1)*(1-ramp(focus,0,.12)));
   else annotate(back?rearLabels:rackLabels,scene.rackOrigin,1,0,view,ramp(zoom,.94,1)*(1-ramp(open,0,.14)));
   separate.hidden=focus<1||die>0;
-  const next=time<2?0:time<5.6?1:time<8.8?2:time<13.1?3:time<16.5?4:time<20.5?5:6;
+  bladeToggle.hidden=time<scene.stops[2]||focus>0;
+  const expanded=bladeTarget===null?explode>=.5:bladeTarget===bladeOpenTime;
+  bladeToggle.textContent=expanded?'合拢刀片':'展开刀片';
+  bladeToggle.setAttribute('aria-pressed',String(expanded));
+  const next=time<2?0:time<5.6?1:time<13.1?2:time<16.5?3:time<20.5?4:5;
   updateHeading(next);
+  if(topView&&next===1)$('h1').textContent='R16 · 44 OU · '+(back?'背面':'正面');
   updateProgress();
 }
 function updateHeading(next){
@@ -211,17 +245,18 @@ function updateHeading(next){
     rear.dataset.view=String(back);
     active=next;
     const [,title,facts]=back?['','R16 · 机柜背面','4 片 L1 · 每片 32 个上行光口']:scene.steps[active];
-    $('h1').textContent=active===6?'AI Die 1 · AI Core '+chosen:title;$('#facts').textContent=facts;
+    $('h1').textContent=active===5?'AI Die 1 · AI Core '+chosen:title;$('#facts').textContent=facts;
     buttons.forEach((b,i)=>b.setAttribute('aria-current',i===active?'step':'false'));
   }
 }
 function updateProgress(){
+  updateProjectionLabel();
   svg.dataset.time=time.toFixed(3);
-  timeline.value=time;timeline.style.setProperty('--progress',time/duration*100+'%');
+  updatePlay();
 }
 function updatePlay(){
-  play.innerHTML=playing?'<svg viewBox="0 0 20 20"><path d="M7 5v10M13 5v10"/></svg>':'<svg viewBox="0 0 20 20"><path d="m7 4 9 6-9 6z"/></svg>';
-  play.setAttribute('aria-label',playing?'暂停播放':'继续播放');
+  atlasTransport.update(transportHost,100*time/duration,playing,lingqu?'灵衢互联':'NPU 拆解');
+  timeline.setAttribute('aria-valuetext',time.toFixed(2)+' / '+duration+' 秒');
   play.setAttribute('aria-pressed',String(playing));
 }
 function setGoal(value){
@@ -235,20 +270,26 @@ function setFold(value){
   assemble.setAttribute('aria-pressed',String(!value));
 }
 let jumpTarget=null;
-function pause(){jumpTarget=null;playing=false;updatePlay();rear.hidden=time<3.2||time>3.7||lingqu}
+function pause(){bladeTarget=null;jumpTarget=null;playing=false;updatePlay();rear.hidden=time<3.2||time>3.7||lingqu}
 function seek(value){
-  pause();clearTip();back=false;time=Math.max(0,Math.min(duration,value));last=0;apart=0;folded=0;setFold(0);setGoal(0);render();
+  pause();clearTip();back=false;time=Math.max(0,Math.min(duration,value));last=0;apart=0;folded=Number(topView);setFold(folded);setGoal(0);render();
 }
-function schedule(){if(!frame&&!document.hidden&&(playing||apart!==goal||folded!==foldTarget))frame=requestAnimationFrame(tick)}
+function schedule(){if(!frame&&!document.hidden&&(playing||bladeTarget!==null||apart!==goal||folded!==foldTarget))frame=requestAnimationFrame(tick)}
 function tick(now){
   frame=0;
   const dt=last?Math.min((now-last)/1000,.1):0;
+  const advance=dt*rate;
   last=now;
-  if(playing&&jumpTarget!==null){
+  if(bladeTarget!==null){
+    // Replay just the tray's existing keyframes, in either direction.
+    const diff=bladeTarget-time;
+    if(Math.abs(diff)<=dt*5||reduced.matches){time=bladeTarget;bladeTarget=null}
+    else time+=Math.sign(diff)*dt*5;
+  }else if(playing&&jumpTarget!==null){
     const diff=jumpTarget-time;
-    if(Math.abs(diff)<=dt*1.85){time=jumpTarget===21.6?duration:stops[4];pause()}
-    else time+=Math.sign(diff)*dt*1.85;
-  }else if(playing&&apart===0){time=Math.min(duration,time+dt);if(time>=duration)pause()}
+    if(Math.abs(diff)<=advance*1.85){time=jumpTarget===21.6?duration:stops[4];pause()}
+    else time+=Math.sign(diff)*advance*1.85;
+  }else if(playing&&apart===0){time=Math.min(duration,time+advance);if(time>=duration)pause()}
   if(apart!==goal){
     apart+= (goal-apart)*(1-Math.exp(-dt*8));
     if(Math.abs(goal-apart)<.001||reduced.matches)apart=goal;
@@ -259,11 +300,15 @@ function tick(now){
   }
   render();schedule();
 }
-play.onclick=()=>{
-  if(time>=duration)seek(0);
-  jumpTarget=null;clearTip();setGoal(0);playing=!playing;last=0;updatePlay();schedule();
-};
-$('#reset').onclick=()=>{resetCamera();seek(0)};
+atlasTransport.bind(transportHost,{
+  getRate:()=>rate, onRate:next=>{rate=next},
+  onSeek:percent=>seek(duration*percent/100),
+  onReset(){resetCamera();seek(0)},
+  onPlay(){
+    if(time>=duration)seek(0);
+    bladeTarget=null;jumpTarget=null;clearTip();setGoal(0);playing=!playing;last=0;updatePlay();schedule();
+  }
+});
 function goToStep(i){
   if(lingqu&&!reduced.matches&&((active===4&&i===5)||(active===5&&i===4))){
     seek(Math.max(17.5,Math.min(21.6,time)));
@@ -271,11 +316,14 @@ function goToStep(i){
     playing=true;updatePlay();schedule();
   }else seek(stops[i]);
 }
-buttons.forEach((b,i)=>b.onclick=()=>goToStep(i));
-timeline.oninput=()=>seek(+timeline.value);
-rear.onclick=()=>{pause();clearTip();back=!back;render()};
-assemble.onclick=()=>{pause();clearTip();setFold(1-foldTarget);last=0;schedule()};
-separate.onclick=()=>{pause();clearTip();setGoal(1-goal);last=0;schedule()};
+AtlasUI.mountOptionList($('.steps'),{attribute:'data-step',onChange:id=>goToStep(+id)});
+AtlasUI.mountButton(rear,{variant:'secondary',onClick(){pause();clearTip();back=!back;render()}});
+AtlasUI.mountButton(assemble,{variant:'secondary',onClick(){pause();clearTip();setFold(1-foldTarget);last=0;schedule()}});
+AtlasUI.mountButton(bladeToggle,{variant:'secondary',onClick(){
+  const target=bladeToggle.getAttribute('aria-pressed')==='true'?scene.stops[2]:bladeOpenTime;
+  pause();clearTip();bladeTarget=target;last=0;render();schedule();
+}});
+AtlasUI.mountButton(separate,{variant:'secondary',onClick(){pause();clearTip();setGoal(1-goal);last=0;schedule()}});
 // A wrapped heading or player changes the initial fit even without a window resize.
 new ResizeObserver(render).observe(stage);
 document.addEventListener('visibilitychange',()=>{last=0;schedule()});
@@ -331,7 +379,7 @@ function clearTip(){
   hovered?.classList.remove('over');hovered=null;tip.hidden=true;
 }
 svg.addEventListener('pointermove',e=>{
-  if(pointers.size||playing||apart!==goal||folded!==foldTarget||e.pointerType==='touch')return;
+  if(pointers.size||playing||bladeTarget!==null||apart!==goal||folded!==foldTarget||e.pointerType==='touch')return;
   const el=e.target.closest('[data-tip]');
   if(el!==hovered){
     clearTip();if(!el)return;
@@ -346,17 +394,45 @@ svg.addEventListener('pointermove',e=>{
 });
 svg.addEventListener('pointerleave',clearTip);
 window.anatomySeek=seek;
-dieMap.addEventListener('click',e=>{
+svg.addEventListener('click',e=>{
   const site=e.target.closest('[data-core-site]');
-  if(!site||active!==5)return;
+  if(!site||active!==4)return;
   selectCore(site.dataset.coreSite);
-  seek(reduced.matches?stops[6]:stops[5]);
+  seek(reduced.matches?stops[5]:stops[4]);
   if(!reduced.matches)play.click();
 });
 const query=new URLSearchParams(location.search),part=query.get('part');
+const views={iso:$('#geometry'),top:$('#plan').content.querySelector('#geometry')};
+function switchProjection(next){
+  if(scene===scenes[next])return;
+  clearTip();
+  $('#geometry').replaceWith(views[next]);
+  scene=scenes[next];network=scene.network;topView=next==='top';
+  folded=Number(topView);setFold(folded);
+  bindHardware();bindNetwork();
+  selectCore(chosen);updateLink();active=-1;
+  resetCamera();render();
+}
 function start(){
+  const theme=$('#theme');
+  function applyTheme(mode){
+    document.documentElement.dataset.theme=document.body.dataset.theme=mode;
+    theme.setAttribute('aria-pressed',String(mode==='dark'));
+    theme.title=mode==='dark'?'切换浅色模式':'切换深色模式';
+  }
+  let initial=document.body.dataset.theme;
+  try{if(initial==='light')initial=localStorage.getItem('atlas-anatomy-theme')||initial}catch{}
+  applyTheme((query.get('theme')||initial)==='dark'?'dark':'light');
+  AtlasUI.mountButton(theme,{variant:"icon",onClick(){
+    const next=document.body.dataset.theme==='dark'?'light':'dark';
+    applyTheme(next);
+    try{localStorage.setItem('atlas-anatomy-theme',next)}catch{}
+  }});
+  const value=query.get('view')==='top'?'top':'iso';
+  projectionControl=AtlasUI.mountProjectionSwitch($('#view-dial'),{value,onChange:switchProjection});
+  switchProjection(value);
   selectCore(query.get('core'));
-  const localSteps=new Map([['cluster',0],['ai-die',5],['ai-core',6],['lingqu',1],['orthogonal',2],['l1',3],['optical',4],['fabric',5]]);
+  const localSteps=new Map([['cluster',0],['950dt-package',3],['ai-die',4],['ai-core',5],['lingqu',1],['orthogonal',2],['l1',3],['optical',4],['fabric',5]]);
   setRoute(query.get('route')==='lingqu'||['lingqu','orthogonal','l1','optical','fabric'].includes(part));
   const initialStep=localSteps.get(part)??Atlas950PartBinding.targetFor(location.search,'anatomy');
   if(initialStep!==null)seek(stops[initialStep]);

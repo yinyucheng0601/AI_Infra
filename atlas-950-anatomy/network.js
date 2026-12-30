@@ -1,9 +1,20 @@
 // Both routes share the clock, navigation controls, cabinet and projection.
-const groupPorts=$('#group-ports'),packet=$('#packet');
-const owners=all('[data-owner]').map(el=>({
+const groupPorts=$('#group-ports');
+let packet,owners,badges,switches,joins,cables,strands,rearLanes,panels,mating,cross,vertical,
+  cableGroup,rearFace,frontFace,sourcePanel,receivers,fiberGroup;
+function bindNetwork(){
+  packet=$('#packet');
+  owners=all('[data-owner]').map(el=>({
   node:el,cab:el.querySelector('.owner'),label:el.querySelector('.owner-label'),
   leader:el.querySelector('.locator')
 }));
+  badges=all('[data-badge]');switches=all('[data-switch]');joins=all('[data-join]');cables=all('[data-cable]');
+  strands=all('[data-strand]');rearLanes=all('[data-lane]');
+  panels=$('#panels');mating=$('#mating');cross=$('#horizontal');vertical=$('#vertical');
+  cableGroup=$('#cables');rearFace=$('#rear-face');frontFace=$('#front-face');
+  sourcePanel=$('#uplinks');receivers=$('#receivers');fiberGroup=$('#strands');
+}
+bindNetwork();
 let grouped=false,trace;
 const laneSelect=$('#choose-lane'),portSelect=$('#choose-port');
 const two=n=>String(n).padStart(2,'0');
@@ -14,11 +25,7 @@ const edge=()=>network.edges[line-1][port-1];
 const laneName=()=> 'L1.'+two(line);
 const endpoint=e=>'U'+two(e.cabinet)+' · S'+two(e.device)+' · P'+two(e.peer);
 const nameOf=e=>'R16 · L1.'+two(e.lane)+' · P'+two(e.port)+' → '+endpoint(e);
-const badges=all('[data-badge]');
-const switches=all('[data-switch]'),joins=all('[data-join]'),cables=all('[data-cable]');
-const strands=all('[data-strand]'),rearLanes=all('[data-lane]');
-const panels=$('#panels'),mating=$('#mating'),cross=$('#horizontal'),vertical=$('#vertical');
-const cableGroup=$('#cables'),rearFace=$('#rear-face'),frontFace=$('#front-face');
+
 const jack=(i,p)=>$('[data-panel="'+i+'"][data-jack="'+p+'"]');
 const laneArt=i=>switches.find(el=>+el.dataset.switch===i);
 const portArt=(i,p)=>laneArt(i).querySelector('[data-uplink="'+p+'"]');
@@ -57,7 +64,7 @@ function updateLink(){
     const [x,y]=plus(from,scene.vx,-14*network.portScale),[u,v]=plus(to,scene.vx,17);
     const bend=32+12*i;
     // The second column exits between rows so all socket numbers remain visible.
-    const [a,b]=r.port>16?plus(plus(from,scene.vx,-65*network.portScale),scene.vz,-14.5*network.portScale):[x,y];
+    const [a,b]=r.port>16?plus(plus(from,scene.vx,-65*network.portScale),topView?scene.vy:scene.vz,topView?14.5*network.portScale:-14.5*network.portScale):[x,y];
     const lead=r.port>16?` Q${x-5},${y+4} ${x-5},${y+20} L${a},${b}`:'';
     const d=`M${x},${y}${lead} C${a-100},${b+bend} ${u+104},${v+bend} ${u},${v}`;
     const active=r.port===port;
@@ -80,17 +87,19 @@ function setRoute(useLink){
   lingqu=useLink;
   active=-1;
   svg.classList.toggle('lingqu',lingqu);
+  svg.classList.remove('plan-bundles');
   stops=lingqu?network.stops:scene.stops;
-  timeline.max=duration=stops.at(-1);
+  duration=stops.at(-1);
+  timeline.step=1/duration; // 0.01 s on the shared 0–100 range
   const rows=lingqu?network.steps:scene.steps;
-  $('.steps').classList.toggle('six',lingqu);
+  $('.steps').classList.toggle('six',rows.length===6);
   buttons.forEach((b,i)=>{
     b.hidden=i>=rows.length;
     if(b.hidden)return;
     b.lastChild.textContent=rows[i][0];
     b.setAttribute('aria-label','步骤 '+(i+1)+' · '+rows[i][0]);
   });
-  all('[data-route]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.route==='lingqu')===lingqu)));
+  routeControl.update(lingqu?'lingqu':'compute');
   svg.setAttribute('aria-label',lingqu?'Atlas 950 灵衢互联，从计算机柜正交对接到 L1、L2 光口配对与跨柜连接':'Atlas 950 从计算柜、NPU 刀片和 950DT 封装到 AI Die 与 AI Core');
 }
 function changeRoute(next){
@@ -101,27 +110,29 @@ function changeRoute(next){
   seek(keepPlaying?Math.min(time,stops[1]):stops[1]);
   if(keepPlaying)play.click();
 }
-all('[data-route]').forEach(b=>b.onclick=()=>changeRoute(b.dataset.route==='lingqu'));
+const routeControl=mountAnatomyRoutes($('.routes'),{
+  onChange:value=>changeRoute(value==='lingqu')
+});
 function pickLink(l,p,step){
   line=l;port=p;
   updateLink();
   if(step!==undefined)seek(stops[step]);
   else{pause();clearTip();render()}
 }
-groupPorts.onclick=()=>{
+AtlasUI.mountButton(groupPorts,{variant:'secondary',onClick(){
   pause();clearTip();grouped=!grouped;
   updateLink();render();
-};
-laneSelect.onchange=()=>pickLink(+laneSelect.value,port);
-portSelect.onchange=()=>pickLink(line,+portSelect.value);
-rearFace.addEventListener('click',event=>{
+}});
+AtlasUI.mountSelect(laneSelect,value=>pickLink(+value,port));
+AtlasUI.mountSelect(portSelect,value=>pickLink(line,+value));
+svg.addEventListener('click',event=>{
   const lane=event.target.closest('[data-lane]');
   if(!lane)return;
   const socket=event.target.closest('[data-port]');
   if(!lingqu)setRoute(true);
   pickLink(+lane.dataset.lane.slice(-2),socket?+socket.dataset.port.slice(-2):port,1);
 });
-branch.addEventListener('click',event=>{
+svg.addEventListener('click',event=>{
   const el=event.target.closest('[data-switch],[data-cable],[data-jack],[data-strand],[data-badge]');
   if(!el)return;
   const item=el.dataset;
@@ -145,11 +156,14 @@ function networkHeading(index){
   $('h1').textContent=index===3?'R16 · '+laneName()+' 互联刀片':index===4?route+' · 光口配对':index===5?route+' · 跨柜互联':title;
   $('#facts').textContent=index===4?(grouped?'PIC '+two(e.pic)+' · 4 路光纤 · 选中子口 '+e.sub:'L1 上行光口 → L2 接收光口 · '+network.portRate+'G')+' · 参考配线':
     index===5?'蓝线包含 '+laneName()+' 的 P'+two(port)+' 等 32 路上联 · 参考配线':facts;
+  if(topView&&index>0&&index<5)$('#facts').textContent=[
+    '', '机柜背面 · 4 片 L1 · 每片 32 个上行光口','N05 与 4 片 L1 的对接位置','L1 俯视 · 32 个光口平铺','光口面板平铺 · '+$('#facts').textContent
+  ][index];
   buttons.forEach((b,i)=>b.setAttribute('aria-current',i===index?'step':'false'));
   active=index;
 }
 const place=(box,anchor)=>plus(box,[...anchor,0,0]);
-const sourcePanel=$('#uplinks'),receivers=$('#receivers'),fiberGroup=$('#strands');
+
 // Match the source panel to the blade's 2 × 16 socket grid, then move
 // that same grid into the pairing view without losing the picked port.
 function expandPorts(amount,bladeOrigin){
@@ -174,6 +188,7 @@ function drawNetwork(poses,margin,zoom){
   show(drawer,0);
   show(detail,resolve*(1-ramp(cut,.12,.75)));
   const fleet=ramp(wide,.76,.99);
+  if(topView)svg.classList.toggle('plan-bundles',wide>.75);
   show(overview,resolve<1?1:fleet);
   overview.style.pointerEvents=resolve<.65||wide>=.65?'':'none';
   neighbors.forEach(n=>show(n,1-ramp(time,1,2.7)+fleet));
@@ -201,6 +216,7 @@ function drawNetwork(poses,margin,zoom){
   show(cross,1-ramp(pull,.03,.57));
   vertical.setAttribute('transform',`translate(${delta})`);
   for(const b of switches){
+    if(topView)show(b.querySelector('.blade-grid'),ramp(pull,.65,.98)*(1-ramp(optical,0,.01)));
     show(b,+b.dataset.switch===line?1:1-ramp(pull,.04,.65));
   }
   joins.forEach((path,i)=>{
@@ -223,13 +239,13 @@ function drawNetwork(poses,margin,zoom){
   }
   cableGroup.style.setProperty('--travel',1-ramp(wide,.79,.99));
   if(optical>0)linkToFleet(panelShot,poses[0],optical,wide,stacked);
-  if(optical>.6)annotation.style.display='none';
+  if(topView||optical>.6)annotation.style.display='none';
   else if(pull>.5)annotate(network.bladeLabels,shift,1,0,view,ramp(pull,.83,1)*(1-ramp(optical,0,.15)));
   else if(cut>.5)annotate(network.labels,base,1,0,view,ramp(slide,.82,1)*(1-ramp(pull,0,.13)));
   else annotate(rearLabels,scene.rackOrigin,1,0,view,ramp(zoom,.94,1)*(1-ramp(cut,0,.25)));
   const index=time<2?0:time<5.3?1:time<9.6?2:time<13.2?3:time<19.62?4:5;
-  if(active!==index||rear.dataset.link!==String(edge().number)||rear.dataset.group!==String(grouped)){
-    rear.dataset.group=String(grouped);
+  if(active!==index||rear.dataset.link!==String(edge().number)||rear.dataset.grouped!==String(grouped)){
+    rear.dataset.grouped=String(grouped);
     networkHeading(index);
     rear.dataset.link=String(edge().number);
   }
@@ -255,9 +271,9 @@ function linkToFleet(shot,overviewShot,optical,wide,stacked){
     roofs.push(roof);
     const scale=size*u*(1-move)+ratio*move;
     cab.setAttribute('transform',`translate(${roof}) scale(${scale}) translate(0,${-project([0,0,2250])[1]})`);
-    label.setAttribute('transform',`translate(${roof[0]},${roof[1]+3000*scale+22*u}) scale(${u})`);
-    const anchor=i?[-730,edge().half?-110:-530]:[320,-130];
-    const start=screen(x+(i?1:-1)*size*920,y+1200*size);
+    label.setAttribute('transform',`translate(${roof[0]},${roof[1]+(topView?1200:3000)*scale+22*u}) scale(${u})`);
+    const anchor=topView?(i?[-1007,edge().half?242:-242]:[228,0]):i?[-730,edge().half?-110:-530]:[320,-130];
+    const start=screen(x+(i?1:-1)*size*(topView?380:920),y+(topView?0:1200)*size);
     leader.setAttribute('d',`M${start} H${(start[0]+anchor[0])/2} L${anchor}`);
     show(node,ramp(optical,.75,1)*(1-ramp(wide,.91,1)));
     show(leader,stacked?0:1-ramp(wide,0,.12));

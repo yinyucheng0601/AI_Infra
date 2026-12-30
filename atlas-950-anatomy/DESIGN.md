@@ -1,6 +1,6 @@
 # Atlas 950 Anatomy · V2
 
-Follow R16 from the 1,024-card product configuration into slot N05. Pulling the blade reveals four cold plates above two rows of chips. Five groups lift along the vertical axis to expose NPU 05, then the camera looks inside its 950DT package. The sixth step enters AI Die 1 with AI Core 29 selected by default. The seventh step lifts the 15 functional units over their corresponding sites. The positions follow the 36-Cube logical layout in V2 silicon.js.
+Follow R16 from the 1,024-card product configuration into slot N05. Pulling the blade reveals four cold plates above two rows of chips. Five groups lift along the vertical axis to expose NPU 05, then the camera looks inside its 950DT package. The fifth step enters AI Die 1 with AI Core 29 selected by default. The sixth step lifts the 15 functional units over their corresponding sites. The positions follow the 36-Cube logical layout in V2 silicon.js.
 
 The white-on-white drawing uses the original 48° azimuth and 30° elevation, with four side shades, thin outlines, recessed top edges and round alignment marks. The package, die and core share that projection throughout the zoom. Only the magnification and framing change. The single-core drawing scales all vertical thicknesses to 42% of the logical layout heights. The exploded pose lifts units 295 drawing units and increases centre spacing by 30%. Each annotation follows the same translation as its unit. These display transforms do not represent hardware dimensions.
 

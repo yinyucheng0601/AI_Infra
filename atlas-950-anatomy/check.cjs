@@ -35,8 +35,23 @@ const url=pathToFileURL(path.join(__dirname,'index.html')).href;
       await p.goto(theme==='dark'?url.replace('index.html','index-dark.html'):url);
       assert.deepEqual(errors,[]);
       assert.equal(await p.getAttribute('body','data-theme'),theme);
+      await count('.routes .view-toggles[data-liquid-glass] [aria-pressed=true]',1);
+      await count('#view-dial .dial-btn .dial-cube path',3);
+      await count('.training-progress.tensor-transport [data-ts-rate]',1);
+      await count('button.ui-icon-button',3);
+      await p.waitForFunction(()=>['.view-toggles','#theme'].every(s=>document.querySelector(s+' .liquid-b-shine')?.style.backgroundImage));
+      await count('select.ui-select',2);
+      for (const selector of ['#choose-lane','#choose-port']) {
+        const styles=await p.locator(selector).evaluate(el=>{
+          const s=getComputedStyle(el);
+          return [s.appearance,s.backgroundPosition,s.backgroundImage!=='none'];
+        });
+        assert.equal(styles[0],'none');
+        assert.match(styles[1],/10px/);
+        assert(styles[2]);
+      }
       for(const [s,n] of Object.entries({'[data-cabinet^="R"]':16,'[data-cabinet^="U"]':4,'[data-slot]':18,
-        '[data-unit]':15,'[data-core-site]':18,'[data-step]':7,'[data-lane]':4,'[data-port]':128,'[data-psu]':18,'[data-link]':4,'[data-plate]':4,'[data-base]':8,'[data-lid]':8,
+        '[data-unit]':15,'[data-core-site]':18,'[data-step]':6,'[data-lane]':4,'[data-port]':128,'[data-psu]':18,'[data-link]':4,'[data-plate]':4,'[data-base]':8,'[data-lid]':8,
         '[data-die]':4,'[data-memory]':4,'[data-layer]':7,'[data-group]':5,'[data-loop]':0,'.tb':0,'[data-tip*=管路],[data-tip*=接头],[data-tip*=供液],[data-tip*=回液]':0}))await count(s,n);
       for(const id of ['compute','fabric']){
         await count('#'+id+' .overview-plinth',1);
@@ -46,15 +61,20 @@ const url=pathToFileURL(path.join(__dirname,'index.html')).href;
       }
       let packageAxes;
       for(let i=0;i<=8;i++){
-        if(i<5)await step(i);
+        if(i<3)await step(i);
+        else if(i===3){await p.click('#blade-toggle');await p.waitForFunction(()=>time===11)}
+        else if(i===4){
+          await p.click('#blade-toggle');await p.waitForFunction(()=>time===7);
+          await step(3);
+        }
         else if(i===5){await p.click('#separate');await p.waitForFunction(()=>apart===1)}
         else if(i===6){
           await p.click('#separate');await p.waitForFunction(()=>apart===0);
-          await step(5);
+          await step(4);
           assert(await p.locator('#die-map').isVisible());
           assert(!await p.locator('#core-map').isVisible());
         }else if(i===7){
-          await step(6);
+          await step(5);
           assert(await p.locator('[data-unit="CUBE"]').isVisible());
           await count('[data-unit] .banks',15);
           assert(await p.locator('#unit-seats').isVisible());
@@ -90,7 +110,7 @@ const url=pathToFileURL(path.join(__dirname,'index.html')).href;
         });
         console.log(theme,w,i,rect);
         if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,theme+w+'-'+i+'.jpg'),quality:90});
-        assert.equal(+rect.active,[0,1,2,3,4,4,5,6,6][i]);assert.equal(rect.overflow+rect.overlap,0);
+        assert.equal(+rect.active,[0,1,2,2,3,3,4,5,5][i]);assert.equal(rect.overflow+rect.overlap,0);
       }
       await p.click('#assemble');await p.waitForFunction(()=>folded===0);
       await step(1);await p.click('#rear');
@@ -98,17 +118,17 @@ const url=pathToFileURL(path.join(__dirname,'index.html')).href;
       assert(!await p.locator('#drawer').isVisible());
       if(process.env.SHOTS&&w===1440&&theme==='light')await p.screenshot({path:path.join(process.env.SHOTS,'back.jpg')});
       await p.click('#rear');assert(await p.locator('#drawer').isVisible());
-      await step(5);
+      await step(4);
       await p.locator('[data-core-site="18"] .engraved').click();
       assert.match(await p.textContent('h1'),/AI Core 18$/);
       assert(await p.locator('#core-map').isVisible());
       const cube=await p.locator('[data-unit="CUBE"] .engraved').first().boundingBox();
       assert(cube.x>w*.2&&cube.x<w*.7,'Selected core did not follow the camera');
-      await p.click('[data-route="lingqu"]');
+      await p.click('[data-view="lingqu"]');
       assert(await p.locator('#rear-face').isVisible());
       assert.equal(await p.getAttribute('[aria-current=step]','data-step'),'1');
       await count('[data-step]:visible',6);
-      assert.equal(await p.getAttribute('#timeline','max'),'22');
+      assert.equal(await p.evaluate(()=>duration),22);
       assert(!await p.locator('#front-face').isVisible());
       await count('[data-horizontal]',18);
       await count('[data-mate]',72);
@@ -202,11 +222,11 @@ const url=pathToFileURL(path.join(__dirname,'index.html')).href;
       assert.equal(await p.inputValue('#choose-lane'),'2');
       assert.equal(await p.textContent('#receiver'),'→ U02 · S01 · P121');
       await p.click('#reset');
-      assert.equal(await p.getAttribute('[data-route="lingqu"]','aria-pressed'),'true');
+      assert.equal(await p.getAttribute('[data-view="lingqu"]','aria-pressed'),'true');
       await step(1);
-      await p.click('[data-route="compute"]');
-      await count('[data-step]:visible',7);
-      assert.equal(await p.getAttribute('#timeline','max'),'23');
+      await p.click('[data-view="compute"]');
+      await count('[data-step]:visible',6);
+      assert.equal(await p.evaluate(()=>duration),23);
       assert(await p.locator('#front-face').isVisible());
       await step(2);
       assert(await p.locator('[data-plate]').first().isVisible());
@@ -215,7 +235,7 @@ const url=pathToFileURL(path.join(__dirname,'index.html')).href;
       await p.click('#reset');assert.equal(await p.inputValue('#timeline'),'0');
       await p.click('#play');await p.waitForFunction(()=>time>.1);await p.click('#play');
       assert.equal(await p.getAttribute('#play','aria-pressed'),'false');
-      await p.locator('#timeline').press('End');assert.equal(await p.inputValue('#timeline'),'23');
+      await p.locator('#timeline').press('End');assert.equal(await p.evaluate(()=>time),23);
     }
     await p.setViewportSize({width:1440,height:1000});
     if(process.env.SHOTS){
@@ -233,9 +253,60 @@ const url=pathToFileURL(path.join(__dirname,'index.html')).href;
         await p.screenshot({clip:{x:310,y:180,width:830,height:626},path:path.join(process.env.SHOTS,'detail'+t+'.jpg')});
       }
     }
-    for(const [part,i] of [['cluster',0],['compute-cabinet',1],['compute-drawer',2],['950dt-package',4],['ai-die',5],['ai-core',6],['lingqu',1],['orthogonal',2],['l1',3],['optical',4],['fabric',5]]){
+    for(const [part,i] of [['cluster',0],['compute-cabinet',1],['compute-drawer',2],['950dt-package',3],['ai-die',4],['ai-core',5],['lingqu',1],['orthogonal',2],['l1',3],['optical',4],['fabric',5]]){
       await p.goto(url+'?part='+part);
       assert.equal(await p.getAttribute('[aria-current=step]','data-step'),i+'');
+    }
+    await p.goto(url+'?part=ai-die&view=top&theme=dark');
+    assert.equal(await p.getAttribute('body','data-theme'),'dark');
+    await p.click('#theme');
+    assert.equal(await p.getAttribute('html','data-theme'),'light');
+    await p.click('[data-core-site="24"]');
+    for(const mode of ['iso','top']){
+      await p.click('#dial-btn');
+      assert.equal(await p.getAttribute('#view-dial','data-projection'),mode);
+      assert.equal(await p.innerText('.dial-caption'),mode==='top'?'Top':'2.5D');
+      assert.match(await p.textContent('h1'),/Core 24/);
+      await count('[data-unit]:visible',15);
+    }
+    assert(await p.evaluate(()=>units.every(el=>el.getAttribute('transform')==='translate(0 0)')));
+    await count('#unit-seats:visible',0);
+    await p.click('#assemble');await p.waitForFunction(()=>folded===0);
+    await count('#core-substrate:visible',0);
+    await step(1);
+    assert.equal(await p.innerText('.dial-caption'),'Front');
+    await count('#front-face [data-slot]:visible',18);
+    await count('#front-face [data-psu]:visible',18);
+    await count('#drawer:visible',0);
+    await p.click('#rear');
+    assert.equal(await p.innerText('.dial-caption'),'Back');
+    await count('#rear-face [data-port]:visible',128);
+    await step(2);
+    assert.equal(await p.innerText('.dial-caption'),'Top');
+    await p.click('#blade-toggle');await p.waitForFunction(()=>time===11);
+    await count('.plan-caption:visible',5);
+    await step(3);
+    await p.click('#separate');
+    await p.waitForFunction(()=>apart===1);
+    await count('.plan-caption:visible',7);
+    await p.click('[data-view=lingqu]');
+    await step(4);
+    await p.selectOption('#choose-lane','4');
+    await p.selectOption('#choose-port','32');
+    for(const mode of ['iso','top','iso','top']){
+      await p.click('#dial-btn');
+      assert.equal(await p.getAttribute('#view-dial','data-projection'),mode);
+      assert.equal(await p.innerText('.dial-caption'),mode==='top'?'Top':'2.5D');
+      assert.equal(await p.textContent('#receiver'),'→ U04 · S04 · P128');
+      assert.equal(await p.getAttribute('[aria-current=step]','data-step'),'4');
+      assert(await p.evaluate(()=>{
+        const path=trace.el.querySelector('.fiber');
+        return [jack(0,32),jack(2,128)].every((node,i)=>{
+          const q=path.getPointAtLength(i*path.getTotalLength()).matrixTransform(path.getScreenCTM());
+          const r=node.getBoundingClientRect();
+          return q.x>=r.left-1&&q.x<=r.right+1&&q.y>=r.top-1&&q.y<=r.bottom+1;
+        });
+      }));
     }
     assert.deepEqual(errors,[]);
     console.log('Anatomy smoke passed');

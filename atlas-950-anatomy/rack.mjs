@@ -1,6 +1,6 @@
 import {slot,layout,product,serial,fleet,rack} from './model.mjs';
-import {slab,rect,seq,plane,mark,dot,g,screw,tip,use,translate,shade,at} from './drawing.mjs';
-const front=(y,z,art)=>plane(0,y,z,art,'left');
+import {topView,slab,rect,seq,plane,mark,dot,g,screw,tip,use,translate,shade,at} from './drawing.mjs';
+const front=(y,z,art)=>topView?plane(0,H/2-z,0,art):plane(0,y,z,art,'left');
 const grille=(x,y,w,h)=>rect(x,y,w,h,'var(--seam)',2)+rect(x,y,w,h,'url(#mesh)',2);
 const {widthMm:W,heightMm:H,depthMm:D}=product.rack;
 const face=D/2-48;
@@ -18,12 +18,12 @@ export function fascia(s){
     return rect(a,-17,57,34,'var(--slot)',2)+grille(a+4,-14,49,17)+rect(a+5,8,47,4,'var(--case)',1);
   }).join('');
   art+=seq(2,i=>rect(146,-14+i*16,28,12,'var(--trace)',1)+rect(148,-12+i*16,24,8,'var(--slot)'))+seq(3,i=>dot(191,-10+i*10,2.25,'var(--trace)'));
-  for(const x of [-221,221])art+=rect(x-14,-20,28,40,'var(--fastener)',3)+rect(x-8,-17,16,34,'var(--slot)',2)+rect(x-6,-17,12,34,color,2)+rect(x-6,-17,3,34,'#ffffff55',1)+screw(x*1.13,0,5);
+  for(const x of [-221,221])art+=rect(x-14,-20,28,40,'var(--fastener)',3)+rect(x-8,-17,16,34,'var(--slot)',2)+rect(x-6,-17,12,34,color,2)+rect(x-6,-17,3,34,'var(--handle-glint,#ffffff55)',1)+screw(x*1.13,0,5);
   return front(face,0,art);
 }
 function panel(s){
   const name=s.kind==='IO'?'灵衢 I/O 转换刀片':s.kind+' 刀片';
-  return tip(s.id+' · '+name+' · OU '+s.ou,translate([0,0,s.y*1000],fascia(s)),`data-slot="${s.id}" data-ou="${s.ou}"`);
+  return tip(s.id+' · '+name+' · OU '+s.ou,translate(topView?[0,-s.y*1000,0]:[0,0,s.y*1000],fascia(s)),`data-slot="${s.id}" data-ou="${s.ou}"`);
 }
 function enclosure(){
   let art=g(shade(0,0,W,D),'class="footprint"');
@@ -59,7 +59,7 @@ function rackFront(){
     })+label(row?'RME10':'RM310',220,-21,12)+rect(197,-5,46,20,'var(--slot)');
     art+=tip('电源框 '+serial(row+1)+' · 6 个电源模块',front(face,y*1000,psu));
   });
-  return art+layout.front.filter(s=>s!==slot).map(panel).join('');
+  return art+layout.front.filter(s=>topView||s!==slot).map(panel).join('');
 }
 // Align the recessed trays with R16. Close the space behind the trays
 // across the whole opening, including the gaps between adjacent slots.
@@ -92,7 +92,33 @@ function overviewCabinet(net){
   return (shell+g(backing+inside,'class="overview-interior"')+frame)
     .replaceAll('<path ', '<path vector-effect="non-scaling-stroke" ');
 }
+// The fleet uses a roof plan. The selected rack opens into a full elevation.
+function planFleet(blade){
+  const frame=slab(0,0,0,W,D,1,'steel',12)+plane(0,0,1,rect(-270,-666,540,1332,'var(--case)',8)+
+    [-280,280].map(x=>seq(11,i=>screw(x,i*126-630,7))).join(''));
+  const lid=net=>frame+plane(0,0,2,[-440,440].map(y=>seq(net?10:16,i=>
+    rect(-220,y+(i-(net?4.5:7.5))*22,440,9,'var(--trace)',4))).join(''));
+  const defs=g(lid(false),'id="compute"')+g(lid(true),'id="fabric"');
+  // Project the cabinet elevation with the same slots and faceplates as 2.5D.
+  const chassis=front(face,0,
+    rect(-W/2,-H,W,H-34,'var(--anatomy-top)',5)+
+    rect(-268,-2208,536,2100,'var(--slot)')+
+    [-282,282].map(x=>rect(x-14,-2208,28,2100,'var(--seam)')+
+      layout.ouCenters.map(y=>rect(x-6,-1000*y-9,12,18,'var(--slot)',1)).join('')+
+      rect(x*.88-24,-34,48,34,'var(--seam)',4)).join('')+
+    rect(-W/2,-108,W,74,'var(--anatomy-shade-3)'));
+  const detail=g(chassis+g(rackFront(),'id="front-face"')+g(rearFace(),'id="rear-face"'),'class="rack-shell"')+
+    g(blade,'id="drawer"');
+  const world=fleet.map(c=>{
+    const panel=tip(c.id+(c.net?' · 互联柜':' · 计算柜'),use(c.net?'fabric':'compute')+
+      g(plane(0,0,2,mark(c.id,0,0,130,'var(--ink)')+mark(c.net?'L2':'64 NPU',0,136,69)),c.net||c===rack?'class="bundle-owner"':''));
+    return g(c===rack?g(panel,'id="overview-rack"')+g(detail,'id="detail-rack"'):panel,
+      `transform="translate(${at([c.x,c.y,0])})" data-cabinet="${c.id}" ${c===rack?'id="selected"':'class="neighbor"'}`);
+  }).join('');
+  return {defs,world};
+}
 export function buildFleet(blade){
+  if(topView)return planFleet(blade);
   const defs=g(overviewCabinet(false),'id="compute"')+g(overviewCabinet(true),'id="fabric"');
   const detail=g(enclosure()+g(rackFront(),'id="front-face"')+g(rearFace(),'id="rear-face"'),'class="rack-shell"')+
     g(translate([0,0,slot.y*1000],blade),'id="drawer" data-slot="'+slot.id+'" data-ou="'+slot.ou+'"');
