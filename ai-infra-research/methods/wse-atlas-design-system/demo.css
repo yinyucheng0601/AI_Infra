@@ -37,3 +37,6 @@ body[data-example="Legend"] #host i{display:inline-block;width:10px;height:10px;
 
 body#top-chrome {inset:auto;pointer-events:auto;transform:none;height:100%;width:100%;margin:0}
 #top-chrome #global-nav {position:relative;inset:auto;transform:none}
+
+body#top-chrome{display:flex;justify-content:center;align-items:center;padding:0}
+#top-chrome #global-nav{max-width:100%;justify-content:center}

@@ -1,6 +1,6 @@
 /* The gallery owns placement only. Product selectors own the previews. */
-:root{--paper:var(--ref-gray-22);--box:var(--ref-gray-33);--docs-quiet:var(--ref-gray-169);--key:#9ac5ff;--pad:var(--ref-gray-45);--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--image:url("canvas.png")}
-:root[data-theme=light]{--paper:var(--ref-gray-241);--box:var(--ref-neutral-0);--docs-quiet:var(--ref-gray-104);--key:#125db9;--pad:var(--ref-gray-235);--image:url("canvas.png")}
+:root{--paper:var(--ref-gray-22);--box:var(--ref-gray-33);--docs-quiet:var(--ref-gray-169);--key:#9ac5ff;--pad:var(--ref-gray-45);--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--image:url("chip-dark.png")}
+:root[data-theme=light]{--paper:var(--ref-gray-241);--box:var(--ref-neutral-0);--docs-quiet:var(--ref-gray-104);--key:#125db9;--pad:var(--ref-gray-235);--image:url("chip-light.png")}
 html,body{height:auto;overflow:visible}
 body{background:var(--paper);margin:0}
 a{color:inherit;text-decoration:none}

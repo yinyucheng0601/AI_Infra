@@ -202,7 +202,7 @@ function render(){
      const d=frame.contentDocument;
      if(['ViewSwitcher','Popover','Inspector','ZoomToolbar','ProjectionDial'].includes(f.key)){
        const style=d.createElement('style');
-       style.textContent='html[data-preview] body{background-image:url("canvas.png")!important;background-size:180% auto!important;background-position:50% 40%!important}html[data-theme=dark][data-preview] body{background-color:var(--muted)!important;background-blend-mode:difference}';
+       style.textContent='html[data-preview] body{background-image:url("chip-'+root.dataset.theme+'.png")!important;background-size:cover!important;background-position:50% 32%!important}';
        d.head.append(style);
        d.documentElement.toggleAttribute('data-preview',!stage.classList.contains('plain'));
        frame.parentElement.classList.add('canvasDemo');

@@ -61,7 +61,7 @@
   }
   function detailHref(a){return C.stateQuery({...state,asset:a.id});}
   function coverArt(a) {
-    if(a.cover)return `<img class="document-figure" src="${esc((config.mode==='pto'?config.serviceBase:'')+C.encodePath(a.cover))}" alt="${esc(a.title)}">`;
+    if(a.cover)return `<img class="document-figure" src="${esc(a.coverData || (config.mode==='pto'?config.serviceBase:'')+C.encodePath(a.cover))}" alt="${esc(a.title)}">`;
     if(documentFigures[a.id])return `<img class="document-figure document-figure-${esc(a.id)}" src="${documentFigures[a.id].src}" alt="${esc(documentFigures[a.id].alt)}">`;
     const frame=content=>`<svg viewBox="0 0 240 150" role="img" aria-label="${esc(a.title)} 主题插画">${content}</svg>`;
     const arts={

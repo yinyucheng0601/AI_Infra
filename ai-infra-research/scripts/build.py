@@ -54,6 +54,11 @@ def build(mode='standalone', service='http://127.0.0.1:8766/', collection='knowl
     refresh(ROOT)
     data = json.loads((ROOT / 'catalog/assets.json').read_text())
     validate(data)
+    if collection == 'skills':
+        for asset in data['assets']:
+            if asset['id'] == 'wse-atlas-design-system':
+                # Keep the cover available in standalone previews too.
+                asset['coverData'] = 'data:image/png;base64,' + base64.b64encode((ROOT / asset['cover']).read_bytes()).decode('ascii')
     template = (ROOT / 'web/index.template.html').read_text()
     if collection == 'skills':
         template = template.replace('<title>AI Infra 设计知识库</title>', '<title>AI Infra Skill 库</title>')
