@@ -652,6 +652,60 @@
       "reviewedAt": "2026-12-31"
     },
     {
+      "id": "atlas-950-library",
+      "title": "Atlas 950 硬件图元库",
+      "type": "method",
+      "form": "图元库",
+      "author": "Yucheng",
+      "skillRole": "3D 与 SVG · 四档 LOD · 同屏预览",
+      "summary": "对照 Atlas 950 从集群、机柜到刀片、芯片和计算单元的 3D 与 SVG 图元，比较四档细节在不同显示规模下的可读性。",
+      "designValue": "在俯视和 2.5D 视角下核对硬件比例、部件布局和层次，按同屏数量选择合适的细节级别。",
+      "outline": [
+        "浏览 118 个硬件图元",
+        "对照 3D 与 SVG，切换投影与主题",
+        "比较 LOD 0–3 和多实例预览",
+        "检查原版和精简版的文件体积与绘制开销"
+      ],
+      "domains": [
+        "Atlas 950",
+        "Ascend",
+        "AI Infra",
+        "Visualization"
+      ],
+      "media": [
+        "web",
+        "3d"
+      ],
+      "topics": [
+        "visual",
+        "experience"
+      ],
+      "status": "reviewed",
+      "visibility": "public",
+      "publicationReview": "按用户授权发布图元预览、深色截图和可下载的场景文件，保留模型来源及许可说明，排除本机服务、开发工具和临时文件。",
+      "content": "methods/atlas-950-library/index.html",
+      "cover": "methods/atlas-950-library/cover.png",
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/methods/atlas-950-library/index.html",
+          "revision": null,
+          "sha256": "ff1fd23d3b47a1bf850d9a7578f98958008cdd792b4a2307b711c6a80757eba2"
+        }
+      ],
+      "related": [
+        "atlas-950-anatomy",
+        "atlas-950-explorer",
+        "wse-atlas-design-system",
+        "ai-infra-glyphs"
+      ],
+      "validation": [
+        "核对 118 个目录条目及两种投影，复测深浅色和 16 至 4096 个重复实例。重复图元预览不代表完整集群的帧率。"
+      ],
+      "reviewedAt": "2026-12-31"
+    },
+    {
       "id": "operator-mapping-investigation",
       "title": "算子映射调查",
       "type": "method",

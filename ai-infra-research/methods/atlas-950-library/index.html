@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas 950 · 硬件图元库</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="dist/ui.css"><link rel="stylesheet" href="library.css?v=anatomy-1">
+<script src="dist/ui.js" defer></script>
+<script type="importmap">{"imports":{"./lod.js":"./lod.js?v=blade-light1","./lod-palette.mjs":"./lod-palette.mjs?v=blade-light1","./lod-gl.js":"./lod-gl.js?v=blade-light1","./lod-symbols.mjs":"./lod-symbols.mjs?v=blade-light1","./lod-svg.js":"./lod-svg.js?v=blade-light1"}}</script>
+<script type="module" src="library.js?v=blade-light1"></script>
+</head>
+<body id="workspace-stage">
+<header>
+ <div class="brand"><button id="menu" data-ui-action="menu" aria-label="选择图元"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+ <svg class="mark" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 2 31 10 16 18 1 10Z"/><path opacity=".62" d="m1 16 4-2 11 6 11-6 4 2-15 8Z"/><path opacity=".32" d="m1 22 4-2 11 6 11-6 4 2-15 8Z"/></svg>
+ <b>Atlas 950</b><span>硬件图元库</span></div>
+ <div id="modes"></div>
+ <div class="actions"><a href="dist/audit.json" download="atlas-950-audit.json">导出清单 ↓</a><button id="theme" data-ui-action="theme" title="切换主题" aria-label="切换主题"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button></div>
+</header>
+<div id="layout">
+<aside>
+ <div class="side-head"><div class="ui-search"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="搜索图元" placeholder="搜索图元或 ID"></div>
+ <div class="filters"><select id="group" class="ui-select" aria-label="硬件分类"></select><span id="count"></span></div>
+ <div id="filter"></div></div>
+ <nav id="list" class="ui-choice" aria-label="全部图元"></nav>
+</aside>
+<main>
+<section id="detail">
+ <div class="heading">
+  <div><div class="path" id="path"></div><h1 id="name"></h1><div id="desc"></div></div>
+  <div class="toolbar"><div id="type"></div><div id="open"></div><button data-ui-action="fit" id="reset" title="适配画布" aria-label="适配画布"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
+  <div class="dialHost"></div>
+ </div>
+ <div id="panes"></div>
+ <div class="notes" id="notes"></div>
+ <section id="density" hidden></section>
+ <section class="evidence"><div class="evidence-title"><h2 id="section-title">来源与开销</h2><a id="more" href="#audit">查看资产盘点 ↗</a></div>
+ <div id="proof"></div></section>
+</section>
+<section id="audit" hidden>
+ <div class="heading"><div><div class="path">ATLAS 950 &nbsp; / &nbsp; INVENTORY</div><h1>资产盘点</h1></div><div class="actions"><a href="dist/audit.json" download>下载 JSON ↓</a><a href="README.md" target="_blank">审查说明 ↗</a></div></div>
+ <div id="stats"></div><div id="ablation"></div><div id="findings"></div>
+ <div class="evidence-title"><h2>对象清单</h2><span id="range"></span></div>
+ <div id="matrix"></div>
+</section>
+</main>
+</div>
+</body></html>

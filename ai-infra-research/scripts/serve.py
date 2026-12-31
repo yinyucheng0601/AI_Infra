@@ -188,6 +188,16 @@ class Preview:
             skill_files.extend((asset['content'], asset['readmePath']))
             example = Path(asset['readmePath']).parent / 'assets/readme-example.png'
             skill_files.append(example.as_posix())
+        # The blade library resolves its two previews and their downloads at runtime.
+        hardware = 'methods/atlas-950-library/'
+        skill_files.extend(hardware + name for name in (
+            'index.html', 'cover.png', 'README.md', 'library.css', 'library.js',
+            'preview.html', 'gl-bridge.js', 'svg-bridge.js', 'lod.js', 'lod-gl.js',
+            'lod-svg.js', 'lod-symbols.mjs', 'lod-palette.mjs', 'dist/ui.js', 'dist/ui.css',
+            'dist/audit.json', 'dist/cpu-top.svg', 'dist/cpu-iso.svg',
+            'dist/gl-base.html', 'dist/gl-lean.html', 'dist/svg-base.html', 'dist/svg-lean.html',
+            'dist/NOTICE.md', 'dist/ANATOMY-LICENSE.txt', 'dist/draco-LICENSE.txt',
+            'dist/vendor-LICENSE-three.txt'))
         skill_files.append('methods/README.md')
         self.files.update({'/' + p: ROOT / p for p in skill_files if (ROOT / p).is_file()})
         for repo, root in config.get('repositories', {}).items():

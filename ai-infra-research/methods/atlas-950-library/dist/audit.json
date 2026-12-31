@@ -1,0 +1,4934 @@
+{
+  "removed": [
+    {
+      "name": "models/perforations.png",
+      "encoded": 47616
+    },
+    {
+      "name": "models/cosmo/pcb.png",
+      "encoded": 220752
+    },
+    {
+      "name": "models/patch-panel/lod1/panel.glb",
+      "encoded": 26668
+    },
+    {
+      "name": "models/rack-frame/lod1/cosmo-housing.glb",
+      "encoded": 128008
+    },
+    {
+      "name": "models/rack-frame/lod1/power-housing.glb",
+      "encoded": 17976
+    },
+    {
+      "name": "models/rack-frame/lod1/patch-housing.glb",
+      "encoded": 7820
+    },
+    {
+      "name": "models/rack-frame/lod1/core.glb",
+      "encoded": 48012
+    },
+    {
+      "name": "models/rack-frame/lod1/body.glb",
+      "encoded": 45324
+    },
+    {
+      "name": "models/cosmo/lod1/perforations.glb",
+      "encoded": 9344
+    },
+    {
+      "name": "models/cosmo/lod1/memory.glb",
+      "encoded": 10364
+    },
+    {
+      "name": "models/cosmo/lod1/interior.glb",
+      "encoded": 222028
+    },
+    {
+      "name": "models/cosmo/lod1/heatsink.glb",
+      "encoded": 49548
+    },
+    {
+      "name": "models/cosmo/lod1/fans.glb",
+      "encoded": 33116
+    },
+    {
+      "name": "models/cosmo/lod1/shroud.glb",
+      "encoded": 4264
+    },
+    {
+      "name": "models/cosmo/lod1/exterior.glb",
+      "encoded": 68440
+    },
+    {
+      "name": "models/sidecar/lod1/cover.glb",
+      "encoded": 2312
+    },
+    {
+      "name": "models/sidecar/lod1/perforations.glb",
+      "encoded": 5164
+    },
+    {
+      "name": "models/sidecar/lod1/interior.glb",
+      "encoded": 490332
+    },
+    {
+      "name": "models/sidecar/lod1/exterior.glb",
+      "encoded": 108140
+    },
+    {
+      "name": "models/power-shelf/lod1/perforations.glb",
+      "encoded": 4012
+    },
+    {
+      "name": "models/power-shelf/lod1/shelf.glb",
+      "encoded": 63452
+    }
+  ],
+  "stats": [
+    {
+      "projection": "2.5D",
+      "groups": 43,
+      "before": 20029,
+      "after": 15986
+    },
+    {
+      "projection": "Top",
+      "groups": 29,
+      "before": 11341,
+      "after": 8559
+    }
+  ],
+  "files": {
+    "gl": {
+      "before": 5715712,
+      "after": 4101782,
+      "originalHash": "a22fb0fe3343abed58c1031aa92e8326d75c539b2b6f2a6a2e2742d24658c475",
+      "leanHash": "3cbc2e2fd2bd7598c10dca2ba4afaaf1e7b9af2a03ce0e38c0a457981cdefb66"
+    },
+    "svg": {
+      "before": 3567340,
+      "after": 2969446,
+      "originalHash": "dfdd5a5a7a4b71713aeea17769673fba6011a6581fb3ca8a39b3f50816f509f6",
+      "leanHash": "ffdfce3b612a14edb1676fd10c25133d189f950c42d4c47c894e4953f26f79bb"
+    }
+  },
+  "entries": [
+    {
+      "id": "950dt-package",
+      "title": "950DT 封装",
+      "desc": "2 颗 AI Die、2 颗 I/O Die 和 4 组 HiZQ，共 7 层封装组件。",
+      "group": "整机与组件",
+      "view": "npu-package",
+      "svg": [
+        3,
+        "#package-parts"
+      ],
+      "explode": true,
+      "lod": {
+        "profile": "package",
+        "preview": "?tab=lod&id=950dt-package"
+      },
+      "glFiles": [
+        "package.js"
+      ],
+      "svgFile": "package",
+      "metrics": {
+        "gl": {
+          "calls": 25,
+          "triangles": 60050
+        },
+        "base": {
+          "iso": 1362,
+          "top": 947
+        },
+        "lean": {
+          "iso": 1292,
+          "top": 947
+        }
+      }
+    },
+    {
+      "id": "cluster",
+      "title": "Atlas 950 SuperPoD",
+      "desc": "16 个计算柜与 4 个互联柜，合计 1,024 颗 NPU。",
+      "group": "整机与组件",
+      "view": "cluster",
+      "svg": [
+        0,
+        "#geometry"
+      ],
+      "lod": {
+        "profile": "cluster",
+        "preview": "?tab=lod&id=cluster",
+        "fleet": {
+          "w": 600,
+          "h": 2250,
+          "d": 1400,
+          "shelves": [
+            107,
+            203,
+            299
+          ],
+          "trays": [
+            [
+              "CPU",
+              707
+            ],
+            [
+              "CPU",
+              755
+            ],
+            [
+              "CPU",
+              803
+            ],
+            [
+              "CPU",
+              851
+            ],
+            [
+              "IO",
+              899
+            ],
+            [
+              "NPU",
+              947
+            ],
+            [
+              "NPU",
+              995
+            ],
+            [
+              "NPU",
+              1043
+            ],
+            [
+              "NPU",
+              1091
+            ],
+            [
+              "NPU",
+              1187
+            ],
+            [
+              "NPU",
+              1235
+            ],
+            [
+              "NPU",
+              1283
+            ],
+            [
+              "NPU",
+              1331
+            ],
+            [
+              "CPU",
+              1379
+            ],
+            [
+              "CPU",
+              1427
+            ],
+            [
+              "CPU",
+              1475
+            ],
+            [
+              "CPU",
+              1523
+            ],
+            [
+              "IO",
+              1571
+            ]
+          ],
+          "units": [
+            [
+              0,
+              0,
+              false
+            ],
+            [
+              800,
+              0,
+              false
+            ],
+            [
+              1600,
+              0,
+              false
+            ],
+            [
+              2400,
+              0,
+              false
+            ],
+            [
+              3200,
+              0,
+              true
+            ],
+            [
+              4000,
+              0,
+              true
+            ],
+            [
+              4800,
+              0,
+              false
+            ],
+            [
+              5600,
+              0,
+              false
+            ],
+            [
+              6400,
+              0,
+              false
+            ],
+            [
+              7200,
+              0,
+              false
+            ],
+            [
+              0,
+              2050,
+              false
+            ],
+            [
+              800,
+              2050,
+              false
+            ],
+            [
+              1600,
+              2050,
+              false
+            ],
+            [
+              2400,
+              2050,
+              false
+            ],
+            [
+              3200,
+              2050,
+              true
+            ],
+            [
+              4000,
+              2050,
+              true
+            ],
+            [
+              4800,
+              2050,
+              false
+            ],
+            [
+              5600,
+              2050,
+              false
+            ],
+            [
+              6400,
+              2050,
+              false
+            ],
+            [
+              7200,
+              2050,
+              false
+            ]
+          ]
+        }
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "svgFile": "rack",
+      "metrics": {
+        "gl": {
+          "calls": 277,
+          "triangles": 20568
+        },
+        "base": {
+          "iso": 20030,
+          "top": 11354
+        },
+        "lean": {
+          "iso": 15987,
+          "top": 8572
+        }
+      }
+    },
+    {
+      "id": "compute-cabinet",
+      "title": "计算机柜",
+      "desc": "44 OU，8 片 NPU 刀片、8 片 CPU 刀片、2 片 I/O 刀片。",
+      "group": "整机与组件",
+      "view": "rack",
+      "svg": [
+        1,
+        "#detail-rack"
+      ],
+      "lod": {
+        "profile": "rack",
+        "preview": "?tab=lod&id=compute-cabinet",
+        "rack": {
+          "w": 600,
+          "h": 2250,
+          "d": 1400,
+          "shelves": [
+            107,
+            203,
+            299
+          ],
+          "trays": [
+            [
+              "CPU",
+              707
+            ],
+            [
+              "CPU",
+              755
+            ],
+            [
+              "CPU",
+              803
+            ],
+            [
+              "CPU",
+              851
+            ],
+            [
+              "IO",
+              899
+            ],
+            [
+              "NPU",
+              947
+            ],
+            [
+              "NPU",
+              995
+            ],
+            [
+              "NPU",
+              1043
+            ],
+            [
+              "NPU",
+              1091
+            ],
+            [
+              "NPU",
+              1187
+            ],
+            [
+              "NPU",
+              1235
+            ],
+            [
+              "NPU",
+              1283
+            ],
+            [
+              "NPU",
+              1331
+            ],
+            [
+              "CPU",
+              1379
+            ],
+            [
+              "CPU",
+              1427
+            ],
+            [
+              "CPU",
+              1475
+            ],
+            [
+              "CPU",
+              1523
+            ],
+            [
+              "IO",
+              1571
+            ]
+          ]
+        }
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "svgFile": "rack",
+      "metrics": {
+        "gl": {
+          "calls": 276,
+          "triangles": 118402
+        },
+        "base": {
+          "iso": 10289,
+          "top": 6926
+        },
+        "lean": {
+          "iso": 7564,
+          "top": 4995
+        }
+      }
+    },
+    {
+      "id": "compute-drawer",
+      "title": "NPU 刀片",
+      "desc": "N05 · OU 21，8 颗 950DT 与 4 块双芯冷板。",
+      "group": "整机与组件",
+      "view": "inner",
+      "svg": [
+        2,
+        "#node-root"
+      ],
+      "explode": true,
+      "lod": {
+        "profile": "blade",
+        "preview": "?tab=lod&id=compute-drawer",
+        "plan": {
+          "chips": [
+            [
+              -150.00000000000006,
+              77.67757009345789
+            ],
+            [
+              -50.00000000000001,
+              77.67757009345789
+            ],
+            [
+              50.00000000000001,
+              77.67757009345789
+            ],
+            [
+              150.00000000000006,
+              77.67757009345789
+            ],
+            [
+              -150.00000000000006,
+              361.3224299065421
+            ],
+            [
+              -50.00000000000001,
+              361.3224299065421
+            ],
+            [
+              50.00000000000001,
+              361.3224299065421
+            ],
+            [
+              150.00000000000006,
+              361.3224299065421
+            ]
+          ],
+          "contact": [
+            73,
+            90
+          ],
+          "links": [
+            [
+              -150.00000000000003,
+              -105.00000000000001
+            ],
+            [
+              -50,
+              -105.00000000000001
+            ],
+            [
+              50,
+              -105.00000000000001
+            ],
+            [
+              150.00000000000003,
+              -105.00000000000001
+            ]
+          ],
+          "sinks": [
+            [
+              -150.00000000000006,
+              566
+            ],
+            [
+              -50.00000000000001,
+              566
+            ],
+            [
+              50.00000000000001,
+              566
+            ],
+            [
+              150.00000000000006,
+              566
+            ]
+          ]
+        }
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "svgFile": "blade",
+      "metrics": {
+        "gl": {
+          "calls": 46,
+          "triangles": 23496
+        },
+        "base": {
+          "iso": 8530,
+          "top": 5259
+        },
+        "lean": {
+          "iso": 6262,
+          "top": 3802
+        }
+      }
+    },
+    {
+      "id": "cpu-drawer",
+      "title": "CPU 刀片",
+      "desc": "3D 可查看内部器件，SVG 收录 C05 前面板。",
+      "group": "整机与组件",
+      "view": "inner",
+      "svg": [
+        1,
+        "[data-slot=\"C05\"]"
+      ],
+      "cpu": true,
+      "partial": "前面板",
+      "lod": {
+        "profile": "host",
+        "preview": "?tab=lod&id=cpu-drawer",
+        "plan": {
+          "chips": [
+            [
+              -103.5,
+              180
+            ],
+            [
+              103.5,
+              180
+            ]
+          ],
+          "contact": [
+            85,
+            120
+          ],
+          "links": [
+            [
+              -150.00000000000003,
+              -105.00000000000001
+            ],
+            [
+              -50,
+              -105.00000000000001
+            ],
+            [
+              50,
+              -105.00000000000001
+            ],
+            [
+              150.00000000000003,
+              -105.00000000000001
+            ]
+          ],
+          "drives": [
+            [
+              -91.5,
+              540
+            ],
+            [
+              -30.5,
+              540
+            ],
+            [
+              30.5,
+              540
+            ],
+            [
+              91.5,
+              540
+            ]
+          ],
+          "risers": [
+            [
+              -167,
+              540
+            ],
+            [
+              167,
+              540
+            ]
+          ]
+        },
+        "assembly": {
+          "iso": "dist/cpu-iso.svg?v=f79f5392cd",
+          "top": "dist/cpu-top.svg?v=2f1761743c"
+        }
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "svgFile": "rack",
+      "metrics": {
+        "gl": {
+          "calls": 39,
+          "triangles": 13770
+        },
+        "base": {
+          "iso": 40,
+          "top": 40
+        },
+        "lean": {
+          "iso": 15,
+          "top": 15
+        }
+      }
+    },
+    {
+      "id": "ai-die",
+      "title": "AI Die",
+      "desc": "AI Die 1 · 18 个 AI Core 位点、2 个 CPU 位点以及共享缓存。",
+      "group": "整机与组件",
+      "view": "ai-die",
+      "svg": [
+        4,
+        "#die-map"
+      ],
+      "lod": {
+        "profile": "die",
+        "preview": "?tab=lod&id=ai-die",
+        "die": {
+          "w": 1036,
+          "d": 892,
+          "base": 40,
+          "cell": [
+            201,
+            113,
+            51
+          ],
+          "tiles": [
+            [
+              -318,
+              -248,
+              false
+            ],
+            [
+              -106,
+              -248,
+              true
+            ],
+            [
+              106,
+              -248,
+              true
+            ],
+            [
+              318,
+              -248,
+              true
+            ],
+            [
+              -318,
+              -124,
+              true
+            ],
+            [
+              -106,
+              -124,
+              true
+            ],
+            [
+              106,
+              -124,
+              true
+            ],
+            [
+              318,
+              -124,
+              true
+            ],
+            [
+              -318,
+              0,
+              true
+            ],
+            [
+              -106,
+              0,
+              true
+            ],
+            [
+              106,
+              0,
+              true
+            ],
+            [
+              318,
+              0,
+              true
+            ],
+            [
+              -318,
+              124,
+              true
+            ],
+            [
+              -106,
+              124,
+              true
+            ],
+            [
+              106,
+              124,
+              true
+            ],
+            [
+              318,
+              124,
+              true
+            ],
+            [
+              -318,
+              248,
+              true
+            ],
+            [
+              -106,
+              248,
+              true
+            ],
+            [
+              106,
+              248,
+              true
+            ],
+            [
+              318,
+              248,
+              false
+            ]
+          ]
+        }
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 20112
+        },
+        "base": {
+          "iso": 3141,
+          "top": 1825
+        },
+        "lean": {
+          "iso": 1613,
+          "top": 809
+        }
+      }
+    },
+    {
+      "id": "ai-core",
+      "title": "AI Core",
+      "desc": "AI Core 29 · Cube、Vector、Scalar 和片内存储，共 15 个单元。",
+      "group": "整机与组件",
+      "view": "ai-core",
+      "svg": [
+        5,
+        "#core-map"
+      ],
+      "lod": {
+        "profile": "core",
+        "preview": "?tab=lod&id=ai-core",
+        "core": {
+          "w": 1036,
+          "d": 690,
+          "base": 16.8,
+          "units": [
+            [
+              "BUS INTERFACE",
+              0,
+              -292,
+              978,
+              47,
+              11.76
+            ],
+            [
+              "SCALAR 2",
+              -331.5,
+              -232,
+              315,
+              51,
+              16.8
+            ],
+            [
+              "SCALAR 0",
+              0,
+              -232,
+              315,
+              51,
+              16.8
+            ],
+            [
+              "SCALAR 1",
+              331.5,
+              -232,
+              315,
+              51,
+              16.8
+            ],
+            [
+              "VECTOR 1",
+              -373.5,
+              15.7,
+              231,
+              423.5,
+              27.72
+            ],
+            [
+              "REG 1",
+              -373.5,
+              276.7,
+              231,
+              76,
+              20.16
+            ],
+            [
+              "UB1",
+              -210.5,
+              59.3,
+              73.5,
+              511,
+              21.419999999999998
+            ],
+            [
+              "L1",
+              0,
+              -149,
+              315,
+              94,
+              20.58
+            ],
+            [
+              "L0A",
+              -81.6,
+              -50.6,
+              152,
+              84,
+              20.58
+            ],
+            [
+              "L0B",
+              81.6,
+              -50.6,
+              152,
+              84,
+              20.58
+            ],
+            [
+              "CUBE",
+              0,
+              114.8,
+              315,
+              225,
+              30.24
+            ],
+            [
+              "L0C",
+              0,
+              276.7,
+              315,
+              76,
+              22.259999999999998
+            ],
+            [
+              "UB0",
+              210.5,
+              59.3,
+              73.5,
+              511,
+              21.419999999999998
+            ],
+            [
+              "VECTOR 0",
+              373.5,
+              15.7,
+              231,
+              423.5,
+              27.72
+            ],
+            [
+              "REG 0",
+              373.5,
+              276.7,
+              231,
+              76,
+              20.16
+            ]
+          ]
+        }
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 6,
+          "triangles": 13410
+        },
+        "base": {
+          "iso": 1992,
+          "top": 1299
+        },
+        "lean": {
+          "iso": 1381,
+          "top": 900
+        }
+      }
+    },
+    {
+      "id": "fabric",
+      "title": "跨柜互联",
+      "desc": "3D 展示集群接入，SVG 聚合 R16 到 4 个互联柜的上行链路。",
+      "group": "整机与组件",
+      "view": "cluster",
+      "svg": [
+        15,
+        "#geometry"
+      ],
+      "access": true,
+      "lod": {
+        "profile": "fabric",
+        "preview": "?tab=lod&id=fabric",
+        "fleet": {
+          "w": 600,
+          "h": 2250,
+          "d": 1400,
+          "shelves": [
+            107,
+            203,
+            299
+          ],
+          "trays": [
+            [
+              "CPU",
+              707
+            ],
+            [
+              "CPU",
+              755
+            ],
+            [
+              "CPU",
+              803
+            ],
+            [
+              "CPU",
+              851
+            ],
+            [
+              "IO",
+              899
+            ],
+            [
+              "NPU",
+              947
+            ],
+            [
+              "NPU",
+              995
+            ],
+            [
+              "NPU",
+              1043
+            ],
+            [
+              "NPU",
+              1091
+            ],
+            [
+              "NPU",
+              1187
+            ],
+            [
+              "NPU",
+              1235
+            ],
+            [
+              "NPU",
+              1283
+            ],
+            [
+              "NPU",
+              1331
+            ],
+            [
+              "CPU",
+              1379
+            ],
+            [
+              "CPU",
+              1427
+            ],
+            [
+              "CPU",
+              1475
+            ],
+            [
+              "CPU",
+              1523
+            ],
+            [
+              "IO",
+              1571
+            ]
+          ],
+          "units": [
+            [
+              0,
+              0,
+              false
+            ],
+            [
+              800,
+              0,
+              false
+            ],
+            [
+              1600,
+              0,
+              false
+            ],
+            [
+              2400,
+              0,
+              false
+            ],
+            [
+              3200,
+              0,
+              true
+            ],
+            [
+              4000,
+              0,
+              true
+            ],
+            [
+              4800,
+              0,
+              false
+            ],
+            [
+              5600,
+              0,
+              false
+            ],
+            [
+              6400,
+              0,
+              false
+            ],
+            [
+              7200,
+              0,
+              false
+            ],
+            [
+              0,
+              2050,
+              false
+            ],
+            [
+              800,
+              2050,
+              false
+            ],
+            [
+              1600,
+              2050,
+              false
+            ],
+            [
+              2400,
+              2050,
+              false
+            ],
+            [
+              3200,
+              2050,
+              true
+            ],
+            [
+              4000,
+              2050,
+              true
+            ],
+            [
+              4800,
+              2050,
+              false
+            ],
+            [
+              5600,
+              2050,
+              false
+            ],
+            [
+              6400,
+              2050,
+              false
+            ],
+            [
+              7200,
+              2050,
+              false
+            ]
+          ],
+          "uplink": 19
+        }
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "svgFile": "lingqu",
+      "metrics": {
+        "gl": {
+          "calls": 277,
+          "triangles": 20616
+        },
+        "base": {
+          "iso": 20030,
+          "top": 11354
+        },
+        "lean": {
+          "iso": 15987,
+          "top": 8572
+        }
+      }
+    },
+    {
+      "id": "npu",
+      "title": "NPU 顶盖",
+      "desc": "执行神经网络中的矩阵运算和向量运算。",
+      "group": "封装结构",
+      "view": "inner",
+      "svg": [
+        2,
+        "[data-lid=\"5\"]"
+      ],
+      "kind": "npu",
+      "cpu": false,
+      "detail": false,
+      "partial": "顶盖",
+      "subset": "npu-tops",
+      "lod": {
+        "profile": "chip",
+        "preview": "?tab=lod&id=npu"
+      },
+      "glFiles": [
+        "blades.js",
+        "communication.js",
+        "inspection.js",
+        "rack.js",
+        "zoom.js"
+      ],
+      "svgFile": "blade",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 16
+        },
+        "base": {
+          "iso": 24,
+          "top": 8
+        },
+        "lean": {
+          "iso": 24,
+          "top": 8
+        }
+      }
+    },
+    {
+      "id": "die",
+      "title": "AI Die · 封装内",
+      "desc": "封装上的 AI Die 1，共有 18 个 AI Core 位点。",
+      "group": "封装结构",
+      "view": "npu-package",
+      "svg": [
+        3,
+        "[data-die=\"AI DIE 1\"]"
+      ],
+      "kind": "die",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "tile",
+        "preview": "?tab=lod&id=die"
+      },
+      "glFiles": [
+        "package.js",
+        "communication.js",
+        "inspection.js",
+        "operators.js",
+        "rack.js"
+      ],
+      "svgFile": "package",
+      "metrics": {
+        "gl": {
+          "calls": 4,
+          "triangles": 662
+        },
+        "base": {
+          "iso": 58,
+          "top": 11
+        },
+        "lean": {
+          "iso": 37,
+          "top": 11
+        }
+      }
+    },
+    {
+      "id": "ioDie",
+      "title": "I/O Die · 接口裸片",
+      "desc": "负责计算裸片和封装外设备之间的数据传输。",
+      "group": "封装结构",
+      "view": "npu-package",
+      "svg": [
+        3,
+        "[data-die^=\"I/O\"]"
+      ],
+      "kind": "ioDie",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "vertical",
+        "preview": "?tab=lod&id=ioDie"
+      },
+      "glFiles": [
+        "package.js"
+      ],
+      "svgFile": "package",
+      "metrics": {
+        "gl": {
+          "calls": 4,
+          "triangles": 494
+        },
+        "base": {
+          "iso": 51,
+          "top": 11
+        },
+        "lean": {
+          "iso": 37,
+          "top": 11
+        }
+      }
+    },
+    {
+      "id": "mem",
+      "title": "HiZQ 2.0",
+      "desc": "HiZQ 2.0 高速片上内存，供计算裸片读写权重和中间结果。",
+      "group": "封装结构",
+      "view": "npu-package",
+      "svg": [
+        3,
+        "[data-memory=\"1\"]"
+      ],
+      "kind": "mem",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "stack",
+        "preview": "?tab=lod&id=mem"
+      },
+      "glFiles": [
+        "package.js"
+      ],
+      "svgFile": "package",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 146
+        },
+        "base": {
+          "iso": 75,
+          "top": 19
+        },
+        "lean": {
+          "iso": 75,
+          "top": 19
+        }
+      }
+    },
+    {
+      "id": "frame950",
+      "title": "金属外框",
+      "desc": "围绕裸片和堆叠内存，为封装提供机械支撑。",
+      "group": "封装结构",
+      "view": "npu-package",
+      "svg": [
+        3,
+        "[data-layer=\"6\"]"
+      ],
+      "kind": "frame950",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "frame",
+        "preview": "?tab=lod&id=frame950"
+      },
+      "glFiles": [
+        "package.js"
+      ],
+      "svgFile": "package",
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 208
+        },
+        "base": {
+          "iso": 9,
+          "top": 10
+        },
+        "lean": {
+          "iso": 9,
+          "top": 10
+        }
+      }
+    },
+    {
+      "id": "interposer",
+      "title": "中介层",
+      "desc": "连接两颗计算裸片、两颗 I/O 裸片与四个内存模块。",
+      "group": "封装结构",
+      "view": "npu-package",
+      "svg": [
+        3,
+        "[data-layer=\"2\"]"
+      ],
+      "kind": "interposer",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "base",
+        "preview": "?tab=lod&id=interposer"
+      },
+      "glFiles": [
+        "package.js"
+      ],
+      "svgFile": "package",
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 2
+        },
+        "base": {
+          "iso": 170,
+          "top": 163
+        },
+        "lean": {
+          "iso": 170,
+          "top": 163
+        }
+      }
+    },
+    {
+      "id": "substrate",
+      "title": "封装基板",
+      "desc": "承载芯片和存储器件，将电源与信号引到封装底部。",
+      "group": "封装结构",
+      "view": "npu-package",
+      "svg": [
+        3,
+        "[data-layer=\"1\"]"
+      ],
+      "kind": "substrate",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "base",
+        "preview": "?tab=lod&id=substrate"
+      },
+      "glFiles": [
+        "package.js"
+      ],
+      "svgFile": "package",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 1324
+        },
+        "base": {
+          "iso": 25,
+          "top": 10
+        },
+        "lean": {
+          "iso": 25,
+          "top": 10
+        }
+      }
+    },
+    {
+      "id": "ball",
+      "title": "BGA 焊球阵列",
+      "desc": "通过焊点将封装连接到电路板，传递电源和信号。",
+      "group": "封装结构",
+      "view": "npu-package",
+      "svg": [
+        3,
+        "[data-layer=\"0\"]"
+      ],
+      "kind": "ball",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "grid",
+        "preview": "?tab=lod&id=ball"
+      },
+      "glFiles": [
+        "package.js"
+      ],
+      "svgFile": "package",
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 50240
+        },
+        "base": {
+          "iso": 629,
+          "top": 630
+        },
+        "lean": {
+          "iso": 629,
+          "top": 630
+        }
+      }
+    },
+    {
+      "id": "pad",
+      "title": "金属焊盘",
+      "desc": "为封装表面提供金属接触点。",
+      "group": "封装结构",
+      "view": "npu-package",
+      "svg": null,
+      "kind": "pad",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "pad",
+        "preview": "?tab=lod&id=pad"
+      },
+      "glFiles": [
+        "package.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 64
+        }
+      }
+    },
+    {
+      "id": "cap",
+      "title": "去耦电容",
+      "desc": "在电流快速变化时稳定芯片附近的供电电压。",
+      "group": "封装结构",
+      "view": "npu-package",
+      "svg": null,
+      "kind": "cap",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "component",
+        "preview": "?tab=lod&id=cap"
+      },
+      "glFiles": [
+        "package.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 36
+        }
+      }
+    },
+    {
+      "id": "coreSite",
+      "title": "AI Core 位点",
+      "desc": "AI Die 1 上的第 29 号核位点，包含一个 Cube、两个 Vector 和核内存储。",
+      "group": "裸片与缓存",
+      "view": "ai-die",
+      "svg": [
+        4,
+        "[data-core-site=\"29\"]"
+      ],
+      "kind": "coreSite",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "tile",
+        "preview": "?tab=lod&id=coreSite"
+      },
+      "glFiles": [
+        "silicon.js",
+        "inspection.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 386
+        },
+        "base": {
+          "iso": 79,
+          "top": 40
+        },
+        "lean": {
+          "iso": 37,
+          "top": 11
+        }
+      }
+    },
+    {
+      "id": "linx",
+      "title": "Linx816",
+      "desc": "执行通用处理任务，与 AI Core 共享片上内存。",
+      "group": "裸片与缓存",
+      "view": "ai-die",
+      "svg": [
+        4,
+        "[data-tip=\"CPU\"]"
+      ],
+      "kind": "linx",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "tile",
+        "preview": "?tab=lod&id=linx"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 386
+        },
+        "base": {
+          "iso": 81,
+          "top": 42
+        },
+        "lean": {
+          "iso": 37,
+          "top": 11
+        }
+      }
+    },
+    {
+      "id": "stars",
+      "title": "STARS · 任务调度",
+      "desc": "将任务分发给计算单元。",
+      "group": "裸片与缓存",
+      "view": "ai-die",
+      "svg": [
+        4,
+        "[data-tip=\"STARS\"]"
+      ],
+      "kind": "stars",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "vertical",
+        "preview": "?tab=lod&id=stars"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 170
+        },
+        "base": {
+          "iso": 80,
+          "top": 50
+        },
+        "lean": {
+          "iso": 38,
+          "top": 12
+        }
+      }
+    },
+    {
+      "id": "memIF",
+      "title": "内存接口",
+      "desc": "向片上内存发送读写请求。",
+      "group": "裸片与缓存",
+      "view": "ai-die",
+      "svg": [
+        4,
+        "[data-tip=\"MEMORY I/F\"]"
+      ],
+      "kind": "memIF",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "vertical",
+        "preview": "?tab=lod&id=memIF"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 1442
+        },
+        "base": {
+          "iso": 157,
+          "top": 74
+        },
+        "lean": {
+          "iso": 37,
+          "top": 11
+        }
+      }
+    },
+    {
+      "id": "l2Store",
+      "title": "L2 Cache · 共享缓存",
+      "desc": "缓存多个计算核可复用的数据，减少对片上内存的重复访问。",
+      "group": "裸片与缓存",
+      "view": "ai-die",
+      "svg": [
+        4,
+        "[data-tip=\"L2 CACHE\"]"
+      ],
+      "kind": "l2Store",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "bank",
+        "preview": "?tab=lod&id=l2Store"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 1442
+        },
+        "base": {
+          "iso": 157,
+          "top": 74
+        },
+        "lean": {
+          "iso": 37,
+          "top": 11
+        }
+      }
+    },
+    {
+      "id": "d2d",
+      "title": "D2D · 片间互连",
+      "desc": "传输不同裸片之间的数据。",
+      "group": "裸片与缓存",
+      "view": "ai-die",
+      "svg": [
+        4,
+        "[data-tip=\"D2D\"]"
+      ],
+      "kind": "d2d",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "vertical",
+        "preview": "?tab=lod&id=d2d"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 170
+        },
+        "base": {
+          "iso": 68,
+          "top": 38
+        },
+        "lean": {
+          "iso": 38,
+          "top": 12
+        }
+      }
+    },
+    {
+      "id": "dvpp",
+      "title": "DVPP · 媒体处理",
+      "desc": "处理图片和视频的编解码及预处理任务。",
+      "group": "裸片与缓存",
+      "view": "ai-die",
+      "svg": [
+        4,
+        "[data-tip=\"DVPP\"]"
+      ],
+      "kind": "dvpp",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "vertical",
+        "preview": "?tab=lod&id=dvpp"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 170
+        },
+        "base": {
+          "iso": 68,
+          "top": 38
+        },
+        "lean": {
+          "iso": 38,
+          "top": 12
+        }
+      }
+    },
+    {
+      "id": "siliconBase",
+      "title": "互连层",
+      "desc": "连接上方的功能单元，传递数据与控制信号。",
+      "group": "裸片与缓存",
+      "view": "ai-die",
+      "svg": null,
+      "kind": "siliconBase",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "base",
+        "preview": "?tab=lod&id=siliconBase"
+      },
+      "glFiles": [
+        "silicon.js",
+        "inspection.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 5604
+        }
+      }
+    },
+    {
+      "id": "cubeUnit",
+      "title": "Cube · 矩阵乘加",
+      "desc": "读取 L0A、L0B 的矩阵分块，在 L0C 累加结果。图中的 FP16 分块包含 4,096 次乘加。",
+      "group": "核内单元",
+      "view": "ai-core",
+      "svg": [
+        5,
+        "[data-unit=\"CUBE\"]"
+      ],
+      "kind": "cubeUnit",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "tile",
+        "preview": "?tab=lod&id=cubeUnit"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 578
+        },
+        "base": {
+          "iso": 106,
+          "top": 59
+        },
+        "lean": {
+          "iso": 85,
+          "top": 59
+        }
+      }
+    },
+    {
+      "id": "vectorUnit",
+      "title": "Vector · 向量单元",
+      "desc": "通过寄存器读写对应的 UB，执行逐元素运算和归约。",
+      "group": "核内单元",
+      "view": "ai-core",
+      "svg": [
+        5,
+        "[data-unit=\"VECTOR 0\"]"
+      ],
+      "kind": "vectorUnit",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "vertical",
+        "preview": "?tab=lod&id=vectorUnit"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 434
+        },
+        "base": {
+          "iso": 116,
+          "top": 75
+        },
+        "lean": {
+          "iso": 38,
+          "top": 12
+        }
+      }
+    },
+    {
+      "id": "scalarUnit",
+      "title": "Scalar · 标量单元",
+      "desc": "执行标量运算，计算地址并控制指令流程。",
+      "group": "核内单元",
+      "view": "ai-core",
+      "svg": [
+        5,
+        "[data-unit=\"SCALAR 0\"]"
+      ],
+      "kind": "scalarUnit",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "bar",
+        "preview": "?tab=lod&id=scalarUnit"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 578
+        },
+        "base": {
+          "iso": 81,
+          "top": 34
+        },
+        "lean": {
+          "iso": 37,
+          "top": 11
+        }
+      }
+    },
+    {
+      "id": "busIF",
+      "title": "总线接口",
+      "desc": "连接核内搬运通道和核外共享存储。",
+      "group": "核内单元",
+      "view": "ai-core",
+      "svg": [
+        5,
+        "[data-unit=\"BUS INTERFACE\"]"
+      ],
+      "kind": "busIF",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "bar",
+        "preview": "?tab=lod&id=busIF"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 1682
+        },
+        "base": {
+          "iso": 179,
+          "top": 86
+        },
+        "lean": {
+          "iso": 179,
+          "top": 86
+        }
+      }
+    },
+    {
+      "id": "registers",
+      "title": "Reg · 寄存器组",
+      "desc": "保存相应 Vector 正在使用的操作数和运算结果。",
+      "group": "核内单元",
+      "view": "ai-core",
+      "svg": [
+        5,
+        "[data-unit=\"REG 0\"]"
+      ],
+      "kind": "registers",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "bank",
+        "preview": "?tab=lod&id=registers"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 434
+        },
+        "base": {
+          "iso": 78,
+          "top": 37
+        },
+        "lean": {
+          "iso": 37,
+          "top": 11
+        }
+      }
+    },
+    {
+      "id": "ubStore",
+      "title": "UB · 256 KB",
+      "desc": "Unified Buffer 暂存向量输入、输出与中间值。两个 UB 合计 512 KB。",
+      "group": "核内单元",
+      "view": "ai-core",
+      "svg": [
+        5,
+        "[data-unit=\"UB0\"]"
+      ],
+      "kind": "ubStore",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "vertical",
+        "preview": "?tab=lod&id=ubStore"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 170
+        },
+        "base": {
+          "iso": 102,
+          "top": 72
+        },
+        "lean": {
+          "iso": 39,
+          "top": 13
+        }
+      }
+    },
+    {
+      "id": "l1Store",
+      "title": "L1 · 512 KB",
+      "desc": "缓存矩阵分块，供 L0A 和 L0B 分次读取。",
+      "group": "核内单元",
+      "view": "ai-core",
+      "svg": [
+        5,
+        "[data-unit=\"L1\"]"
+      ],
+      "kind": "l1Store",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "bank",
+        "preview": "?tab=lod&id=l1Store"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 578
+        },
+        "base": {
+          "iso": 106,
+          "top": 59
+        },
+        "lean": {
+          "iso": 85,
+          "top": 59
+        }
+      }
+    },
+    {
+      "id": "l0aStore",
+      "title": "L0A · 64 KB",
+      "desc": "保存 Cube 执行矩阵乘法时的左矩阵分块。",
+      "group": "核内单元",
+      "view": "ai-core",
+      "svg": [
+        5,
+        "[data-unit=\"L0A\"]"
+      ],
+      "kind": "l0aStore",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "bank",
+        "preview": "?tab=lod&id=l0aStore"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 290
+        },
+        "base": {
+          "iso": 64,
+          "top": 29
+        },
+        "lean": {
+          "iso": 38,
+          "top": 12
+        }
+      }
+    },
+    {
+      "id": "l0bStore",
+      "title": "L0B · 64 KB",
+      "desc": "保存 Cube 执行矩阵乘法时的右矩阵分块。",
+      "group": "核内单元",
+      "view": "ai-core",
+      "svg": [
+        5,
+        "[data-unit=\"L0B\"]"
+      ],
+      "kind": "l0bStore",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "bank",
+        "preview": "?tab=lod&id=l0bStore"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 290
+        },
+        "base": {
+          "iso": 64,
+          "top": 29
+        },
+        "lean": {
+          "iso": 38,
+          "top": 12
+        }
+      }
+    },
+    {
+      "id": "l0cStore",
+      "title": "L0C · 256 KB",
+      "desc": "保存 Cube 多次矩阵乘加得到的部分和。",
+      "group": "核内单元",
+      "view": "ai-core",
+      "svg": [
+        5,
+        "[data-unit=\"L0C\"]"
+      ],
+      "kind": "l0cStore",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "bank",
+        "preview": "?tab=lod&id=l0cStore"
+      },
+      "glFiles": [
+        "silicon.js"
+      ],
+      "svgFile": "silicon",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 578
+        },
+        "base": {
+          "iso": 94,
+          "top": 47
+        },
+        "lean": {
+          "iso": 73,
+          "top": 47
+        }
+      }
+    },
+    {
+      "id": "cpu",
+      "title": "CPU · 鲲鹏 950",
+      "desc": "运行通用计算任务，调度数据并协调加速器工作。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "cpu",
+      "cpu": true,
+      "detail": false,
+      "lod": {
+        "profile": "chip",
+        "preview": "?tab=lod&id=cpu"
+      },
+      "glFiles": [
+        "blades.js",
+        "inspection.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 450
+        }
+      }
+    },
+    {
+      "id": "dimm",
+      "title": "DIMM · 内存条",
+      "desc": "为 CPU 暂存正在使用的指令和数据。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "dimm",
+      "cpu": true,
+      "detail": false,
+      "lod": {
+        "profile": "bar",
+        "preview": "?tab=lod&id=dimm"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 60
+        }
+      }
+    },
+    {
+      "id": "ssd",
+      "title": "SSD · 固态硬盘",
+      "desc": "保存系统和本地数据，断电后仍可保留内容。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "ssd",
+      "cpu": true,
+      "detail": false,
+      "lod": {
+        "profile": "stack",
+        "preview": "?tab=lod&id=ssd"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 26
+        }
+      }
+    },
+    {
+      "id": "fan",
+      "title": "风扇",
+      "desc": "推动空气流过板上器件和散热鳍片。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "fan",
+      "cpu": true,
+      "detail": false,
+      "lod": {
+        "profile": "fan",
+        "preview": "?tab=lod&id=fan"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 516
+        }
+      }
+    },
+    {
+      "id": "cpuSink",
+      "title": "CPU · 散热组件",
+      "desc": "将处理器产生的热量传给冷却液和周围空气。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "cpuSink",
+      "cpu": true,
+      "detail": false,
+      "lod": {
+        "profile": "pad",
+        "preview": "?tab=lod&id=cpuSink"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 26
+        }
+      }
+    },
+    {
+      "id": "duct",
+      "title": "导风罩",
+      "desc": "约束风扇送出的气流，使空气流经需要散热的器件。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "duct",
+      "cpu": true,
+      "detail": false,
+      "lod": {
+        "profile": "shell",
+        "preview": "?tab=lod&id=duct"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 36
+        }
+      }
+    },
+    {
+      "id": "ubCard",
+      "title": "UB 网卡",
+      "desc": "通过 I/O 转换刀片接入灵衢网络。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "ubCard",
+      "cpu": true,
+      "detail": false,
+      "lod": {
+        "profile": "card",
+        "preview": "?tab=lod&id=ubCard"
+      },
+      "glFiles": [
+        "blades.js",
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 36
+        }
+      }
+    },
+    {
+      "id": "riser",
+      "title": "PCIe 转接模组",
+      "desc": "为 CPU 刀片提供扩展卡的安装与连接位置。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "riser",
+      "cpu": true,
+      "detail": false,
+      "lod": {
+        "profile": "card",
+        "preview": "?tab=lod&id=riser"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 24
+        }
+      }
+    },
+    {
+      "id": "ioSwitch",
+      "title": "交换板",
+      "desc": "在 UB 网卡和灵衢互联刀片间转发数据。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "ioSwitch",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "card",
+        "preview": "?tab=lod&id=ioSwitch"
+      },
+      "glFiles": [
+        "blades.js",
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 132
+        }
+      }
+    },
+    {
+      "id": "board",
+      "title": "主板",
+      "desc": "板面铜线用于传输信号和分配电源，过孔连接不同层的铜箔。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": [
+        2,
+        "[data-tip^=\"NPU 主板\"]"
+      ],
+      "kind": "board",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "base",
+        "preview": "?tab=lod&id=board"
+      },
+      "glFiles": [
+        "blades.js",
+        "communication.js",
+        "mechanics.js",
+        "operators.js",
+        "rack.js"
+      ],
+      "svgFile": "blade",
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 12
+        },
+        "base": {
+          "iso": 893,
+          "top": 709
+        },
+        "lean": {
+          "iso": 893,
+          "top": 709
+        }
+      }
+    },
+    {
+      "id": "tray",
+      "title": "刀片托盘",
+      "desc": "承托主板和散热组件，方便整片抽出维护。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "tray",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "base",
+        "preview": "?tab=lod&id=tray"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js",
+        "pcb.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 12
+        }
+      }
+    },
+    {
+      "id": "face",
+      "title": "刀片前面板",
+      "desc": "标明刀片的类型和槽位编号，方便从机柜正面定位。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": [
+        2,
+        "#nose"
+      ],
+      "kind": "face",
+      "cpu": false,
+      "detail": false,
+      "isoOnly": true,
+      "lod": {
+        "profile": "face",
+        "preview": "?tab=lod&id=face"
+      },
+      "glFiles": [
+        "blades.js",
+        "inspection.js",
+        "mechanics.js",
+        "rack.js"
+      ],
+      "svgFile": "blade",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 170
+        },
+        "base": {
+          "iso": 42,
+          "top": null
+        },
+        "lean": {
+          "iso": 25,
+          "top": null
+        }
+      }
+    },
+    {
+      "id": "resistor",
+      "title": "贴片电阻",
+      "desc": "两端焊在板面焊盘上，用于限流或调节信号。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "resistor",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "component",
+        "preview": "?tab=lod&id=resistor"
+      },
+      "glFiles": [
+        "blades.js",
+        "pcb.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 36
+        }
+      }
+    },
+    {
+      "id": "capacitor",
+      "title": "板边电容",
+      "desc": "在供电负载变化时储放电荷，帮助稳定电压。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "capacitor",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "component",
+        "preview": "?tab=lod&id=capacitor"
+      },
+      "glFiles": [
+        "blades.js",
+        "pcb.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 152
+        }
+      }
+    },
+    {
+      "id": "brace",
+      "title": "加强横梁",
+      "desc": "支撑刀片中部，减少托盘弯曲。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": [
+        2,
+        "[data-tip=\"板面支撑横梁\"]"
+      ],
+      "kind": "brace",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "rail",
+        "preview": "?tab=lod&id=brace"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "svgFile": "blade",
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 24
+        },
+        "base": {
+          "iso": 30,
+          "top": 14
+        },
+        "lean": {
+          "iso": 30,
+          "top": 14
+        }
+      }
+    },
+    {
+      "id": "fins",
+      "title": "散热鳍片",
+      "desc": "用密集的金属薄片增加散热面积，让气流带走热量。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": [
+        2,
+        "[data-tip=\"散热鳍片与支撑梁\"]"
+      ],
+      "kind": "fins",
+      "cpu": false,
+      "detail": false,
+      "partial": "含支撑梁",
+      "lod": {
+        "profile": "grille",
+        "preview": "?tab=lod&id=fins"
+      },
+      "glFiles": [
+        "blades.js",
+        "rack.js"
+      ],
+      "svgFile": "blade",
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 180
+        },
+        "base": {
+          "iso": 101,
+          "top": 69
+        },
+        "lean": {
+          "iso": 101,
+          "top": 69
+        }
+      }
+    },
+    {
+      "id": "powerPlug",
+      "title": "刀片电源连接器",
+      "desc": "刀片推入机柜后，通过这里接入供电系统。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": [
+        2,
+        "[data-tip=\"电源连接器\"]"
+      ],
+      "kind": "powerPlug",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "socket",
+        "preview": "?tab=lod&id=powerPlug"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js"
+      ],
+      "svgFile": "blade",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 60
+        },
+        "base": {
+          "iso": 16,
+          "top": 8
+        },
+        "lean": {
+          "iso": 13,
+          "top": 5
+        }
+      }
+    },
+    {
+      "id": "link",
+      "title": "板间互联连接器",
+      "desc": "在刀片后端提供板间数据通路。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": [
+        2,
+        "[data-link]"
+      ],
+      "kind": "link",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "socket",
+        "preview": "?tab=lod&id=link"
+      },
+      "glFiles": [
+        "blades.js",
+        "communication.js",
+        "mechanics.js",
+        "operators.js",
+        "optical.js"
+      ],
+      "svgFile": "blade",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 144
+        },
+        "base": {
+          "iso": 36,
+          "top": 20
+        },
+        "lean": {
+          "iso": 27,
+          "top": 11
+        }
+      }
+    },
+    {
+      "id": "grip",
+      "title": "抽拉把手",
+      "desc": "握住两侧把手，沿导轨抽出或推入模块。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "grip",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "handle",
+        "preview": "?tab=lod&id=grip"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 88
+        }
+      }
+    },
+    {
+      "id": "led",
+      "title": "状态指示灯",
+      "desc": "用于显示设备状态。这里没有接入实时信号。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "led",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "pin",
+        "preview": "?tab=lod&id=led"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js",
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 64
+        }
+      }
+    },
+    {
+      "id": "vent",
+      "title": "通风格栅",
+      "desc": "让空气通过面板，帮助内部器件散热。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "vent",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "grille",
+        "preview": "?tab=lod&id=vent"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 2
+        }
+      }
+    },
+    {
+      "id": "bay",
+      "title": "硬盘托架",
+      "desc": "固定硬盘，便于从前面板抽取和更换。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "bay",
+      "cpu": true,
+      "detail": false,
+      "lod": {
+        "profile": "shell",
+        "preview": "?tab=lod&id=bay"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 38
+        }
+      }
+    },
+    {
+      "id": "bolt",
+      "title": "固定螺钉",
+      "desc": "将部件锁紧在安装面上，防止松动。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "bolt",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "pin",
+        "preview": "?tab=lod&id=bolt"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 128
+        }
+      }
+    },
+    {
+      "id": "rail",
+      "title": "刀片侧轨",
+      "desc": "沿机柜导轨滑动，帮助刀片对准后部接口。",
+      "group": "板卡与器件",
+      "view": "inner",
+      "svg": null,
+      "kind": "rail",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "rail",
+        "preview": "?tab=lod&id=rail"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js",
+        "package.js",
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 96
+        }
+      }
+    },
+    {
+      "id": "dualPlate",
+      "title": "双芯冷板",
+      "desc": "第 3 块双芯冷板，对应 NPU 05、06。",
+      "group": "液冷组件",
+      "view": "inner",
+      "svg": [
+        2,
+        "[data-plate=\"5-6\"]"
+      ],
+      "kind": "dualPlate",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "split",
+        "preview": "?tab=lod&id=dualPlate"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "svgFile": "blade",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 36
+        },
+        "base": {
+          "iso": 74,
+          "top": 34
+        },
+        "lean": {
+          "iso": 74,
+          "top": 34
+        }
+      }
+    },
+    {
+      "id": "plate",
+      "title": "冷板接触面",
+      "desc": "与相邻芯片共用一块双芯冷板。",
+      "group": "液冷组件",
+      "view": "inner",
+      "svg": [
+        2,
+        "[data-tip$=\"接触面 · NPU 05\"]"
+      ],
+      "kind": "plate",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "pad",
+        "preview": "?tab=lod&id=plate"
+      },
+      "glFiles": [
+        "blades.js",
+        "fleet.js",
+        "inspection.js"
+      ],
+      "svgFile": "blade",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 14
+        },
+        "base": {
+          "iso": 14,
+          "top": 6
+        },
+        "lean": {
+          "iso": 14,
+          "top": 6
+        }
+      }
+    },
+    {
+      "id": "supply",
+      "title": "供液管",
+      "desc": "将低温冷却液分送到各个冷板，吸收器件产生的热量。",
+      "group": "液冷组件",
+      "view": "inner",
+      "svg": null,
+      "kind": "supply",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "pipe",
+        "preview": "?tab=lod&id=supply"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 2688
+        }
+      }
+    },
+    {
+      "id": "return",
+      "title": "回液管",
+      "desc": "汇集流出冷板的冷却液，把热量带出设备。",
+      "group": "液冷组件",
+      "view": "inner",
+      "svg": null,
+      "kind": "return",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "pipe",
+        "preview": "?tab=lod&id=return"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 2688
+        }
+      }
+    },
+    {
+      "id": "joint",
+      "title": "液冷管接头",
+      "desc": "连接管段，保持冷却液通路密封。",
+      "group": "液冷组件",
+      "view": "inner",
+      "svg": null,
+      "kind": "joint",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "pin",
+        "preview": "?tab=lod&id=joint"
+      },
+      "glFiles": [
+        "blades.js",
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 64
+        }
+      }
+    },
+    {
+      "id": "inlet",
+      "title": "NPU · 进液接头",
+      "desc": "将供液管中的冷却液引入这颗 NPU 的冷板。",
+      "group": "液冷组件",
+      "view": "inner",
+      "svg": null,
+      "kind": "inlet",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "pin",
+        "preview": "?tab=lod&id=inlet"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 128
+        }
+      }
+    },
+    {
+      "id": "outlet",
+      "title": "NPU · 出液接头",
+      "desc": "将吸热后的冷却液送入回液管。",
+      "group": "液冷组件",
+      "view": "inner",
+      "svg": null,
+      "kind": "outlet",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "pin",
+        "preview": "?tab=lod&id=outlet"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 128
+        }
+      }
+    },
+    {
+      "id": "coupler",
+      "title": "浮动盲插接口",
+      "desc": "刀片推入时与机柜液冷接头对接，允许少量位置偏差。",
+      "group": "液冷组件",
+      "view": "inner",
+      "svg": null,
+      "kind": "coupler",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "pin",
+        "preview": "?tab=lod&id=coupler"
+      },
+      "glFiles": [
+        "blades.js",
+        "mechanics.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 192
+        }
+      }
+    },
+    {
+      "id": "dimmLoop",
+      "title": "内存冷却条",
+      "desc": "沿内存组导出热量，接入液冷回路。",
+      "group": "液冷组件",
+      "view": "inner",
+      "svg": null,
+      "kind": "dimmLoop",
+      "cpu": true,
+      "detail": false,
+      "lod": {
+        "profile": "bar",
+        "preview": "?tab=lod&id=dimmLoop"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 72
+        }
+      }
+    },
+    {
+      "id": "switch",
+      "title": "L1 互联板",
+      "desc": "连接计算刀片和上行端口，转发刀片之间的数据。",
+      "group": "互联与光口",
+      "view": "switch-inner",
+      "svg": [
+        11,
+        "[data-lane]"
+      ],
+      "kind": "switch",
+      "cpu": false,
+      "detail": false,
+      "partial": "背面板",
+      "lod": {
+        "profile": "switch",
+        "preview": "?tab=lod&id=switch"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "svgFile": "lingqu",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 74
+        },
+        "base": {
+          "iso": 154,
+          "top": 154
+        },
+        "lean": {
+          "iso": 154,
+          "top": 154
+        }
+      }
+    },
+    {
+      "id": "socket",
+      "title": "正交对接座",
+      "desc": "与对应的水平计算刀片对接，将数据引入竖直互联板。",
+      "group": "互联与光口",
+      "view": "switch-inner",
+      "svg": [
+        13,
+        "[data-socket]"
+      ],
+      "kind": "socket",
+      "cpu": false,
+      "detail": false,
+      "isoOnly": true,
+      "lod": {
+        "profile": "socket",
+        "preview": "?tab=lod&id=socket"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "svgFile": "lingqu",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 240
+        },
+        "base": {
+          "iso": 14,
+          "top": null
+        },
+        "lean": {
+          "iso": 14,
+          "top": null
+        }
+      }
+    },
+    {
+      "id": "switchModule",
+      "title": "互联板模块",
+      "desc": "位于刀片对接端和后部端口之间，参与板上数据传输。",
+      "group": "互联与光口",
+      "view": "switch-inner",
+      "svg": [
+        13,
+        "[data-module]"
+      ],
+      "kind": "switchModule",
+      "cpu": false,
+      "detail": false,
+      "isoOnly": true,
+      "lod": {
+        "profile": "card",
+        "preview": "?tab=lod&id=switchModule"
+      },
+      "glFiles": [
+        "blades.js"
+      ],
+      "svgFile": "lingqu",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 120
+        },
+        "base": {
+          "iso": 23,
+          "top": null
+        },
+        "lean": {
+          "iso": 23,
+          "top": null
+        }
+      }
+    },
+    {
+      "id": "port",
+      "title": "上行光口",
+      "desc": "连接上一级互联设备，传输跨机柜数据。",
+      "group": "互联与光口",
+      "view": "switch-inner",
+      "svg": [
+        11,
+        "[data-port]"
+      ],
+      "kind": "port",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "port",
+        "preview": "?tab=lod&id=port"
+      },
+      "glFiles": [
+        "blades.js",
+        "fleet.js",
+        "optical.js"
+      ],
+      "svgFile": "lingqu",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 36
+        },
+        "base": {
+          "iso": 4,
+          "top": 4
+        },
+        "lean": {
+          "iso": 4,
+          "top": 4
+        }
+      }
+    },
+    {
+      "id": "transceiver",
+      "title": "800G 光模块",
+      "desc": "将互联刀片的电信号转换为光信号，接入上联光纤。",
+      "group": "互联与光口",
+      "view": "switch-inner",
+      "svg": null,
+      "kind": "transceiver",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "socket",
+        "preview": "?tab=lod&id=transceiver"
+      },
+      "glFiles": [
+        "blades.js",
+        "optical.js",
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 36
+        }
+      }
+    },
+    {
+      "id": "optFrame",
+      "title": "光口面板",
+      "desc": "光口安装面板，端口与光纤单独收录。",
+      "group": "互联与光口",
+      "view": "optical",
+      "svg": null,
+      "kind": "optFrame",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "panel",
+        "preview": "?tab=lod&id=optFrame"
+      },
+      "glFiles": [
+        "optical.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 472
+        }
+      }
+    },
+    {
+      "id": "opticSource",
+      "title": "L1 光口",
+      "desc": "从计算柜接入灵衢互联设备。",
+      "group": "互联与光口",
+      "view": "optical",
+      "svg": [
+        14,
+        "[data-panel=\"0\"][data-jack=\"1\"]"
+      ],
+      "kind": "opticSource",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "port",
+        "preview": "?tab=lod&id=opticSource"
+      },
+      "glFiles": [
+        "optical.js"
+      ],
+      "svgFile": "lingqu",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 14
+        },
+        "base": {
+          "iso": 11,
+          "top": 11
+        },
+        "lean": {
+          "iso": 6,
+          "top": 6
+        }
+      }
+    },
+    {
+      "id": "opticA",
+      "title": "L2 端口 · A",
+      "desc": "接收 PIC 子口 1 和 2 的上联。",
+      "group": "互联与光口",
+      "view": "optical",
+      "svg": [
+        14,
+        "[data-panel=\"1\"][data-jack=\"1\"]"
+      ],
+      "kind": "opticA",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "port",
+        "preview": "?tab=lod&id=opticA"
+      },
+      "glFiles": [
+        "optical.js"
+      ],
+      "svgFile": "lingqu",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 14
+        },
+        "base": {
+          "iso": 11,
+          "top": 11
+        },
+        "lean": {
+          "iso": 6,
+          "top": 6
+        }
+      }
+    },
+    {
+      "id": "opticB",
+      "title": "L2 端口 · B",
+      "desc": "接收 PIC 子口 3 和 4 的上联。",
+      "group": "互联与光口",
+      "view": "optical",
+      "svg": [
+        14,
+        "[data-panel=\"2\"][data-jack=\"1\"]"
+      ],
+      "kind": "opticB",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "port",
+        "preview": "?tab=lod&id=opticB"
+      },
+      "glFiles": [
+        "optical.js"
+      ],
+      "svgFile": "lingqu",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 14
+        },
+        "base": {
+          "iso": 11,
+          "top": 11
+        },
+        "lean": {
+          "iso": 6,
+          "top": 6
+        }
+      }
+    },
+    {
+      "id": "fiber",
+      "title": "上联光纤",
+      "desc": "连接当前 PIC 与对端互联设备。",
+      "group": "互联与光口",
+      "view": "optical",
+      "svg": [
+        14,
+        "#strands"
+      ],
+      "kind": "fiber",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "cable",
+        "preview": "?tab=lod&id=fiber"
+      },
+      "glFiles": [
+        "optical.js"
+      ],
+      "svgFile": "lingqu",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 1280
+        },
+        "base": {
+          "iso": 21,
+          "top": 21
+        },
+        "lean": {
+          "iso": 21,
+          "top": 21
+        }
+      }
+    },
+    {
+      "id": "loom",
+      "title": "上联光纤束",
+      "desc": "展示部分端口的出纤路径。逐口连接关系见光口配对。",
+      "group": "互联与光口",
+      "view": "switch-inner",
+      "svg": null,
+      "kind": "loom",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "cable",
+        "preview": "?tab=lod&id=loom"
+      },
+      "glFiles": [
+        "blades.js",
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 9216
+        }
+      }
+    },
+    {
+      "id": "clip",
+      "title": "理线夹",
+      "desc": "约束光纤束，留出连接器的操作空间。",
+      "group": "互联与光口",
+      "view": "switch-inner",
+      "svg": null,
+      "kind": "clip",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "handle",
+        "preview": "?tab=lod&id=clip"
+      },
+      "glFiles": [
+        "blades.js",
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 36
+        }
+      }
+    },
+    {
+      "id": "passThrough",
+      "title": "穿线口",
+      "desc": "引导光纤穿过柜体，保护线缆弯折处。",
+      "group": "互联与光口",
+      "view": "switch-inner",
+      "svg": null,
+      "kind": "passThrough",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "handle",
+        "preview": "?tab=lod&id=passThrough"
+      },
+      "glFiles": [
+        "blades.js",
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 36
+        }
+      }
+    },
+    {
+      "id": "power",
+      "title": "集中供电单元",
+      "desc": "容纳多组电源模块，通过母排向刀片供电。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": [
+        1,
+        "[data-tip^=\"电源框\"]"
+      ],
+      "kind": "power",
+      "cpu": false,
+      "detail": false,
+      "partial": "前面板",
+      "lod": {
+        "profile": "power",
+        "preview": "?tab=lod&id=power"
+      },
+      "glFiles": [
+        "rack.js",
+        "explosion.js",
+        "inspection.js"
+      ],
+      "svgFile": "rack",
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 36
+        },
+        "base": {
+          "iso": 41,
+          "top": 41
+        },
+        "lean": {
+          "iso": 17,
+          "top": 17
+        }
+      }
+    },
+    {
+      "id": "psu",
+      "title": "PSU · 电源模块",
+      "desc": "将输入电源转换为机柜内部设备所需的电力。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": [
+        1,
+        "[data-psu]"
+      ],
+      "kind": "psu",
+      "cpu": false,
+      "detail": false,
+      "partial": "前面板",
+      "lod": {
+        "profile": "power",
+        "preview": "?tab=lod&id=psu"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "svgFile": "rack",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 62
+        },
+        "base": {
+          "iso": 6,
+          "top": 6
+        },
+        "lean": {
+          "iso": 2,
+          "top": 2
+        }
+      }
+    },
+    {
+      "id": "busbar",
+      "title": "供电母排",
+      "desc": "从集中电源向机柜内各个刀片分配电力。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "busbar",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "bar",
+        "preview": "?tab=lod&id=busbar"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 1020
+        }
+      }
+    },
+    {
+      "id": "patch",
+      "title": "灵衢 I/O 转换刀片",
+      "desc": "在 UB 网卡和柜内互联之间转换数据，前插槽位为 13 和 27 OU。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": [
+        1,
+        "[data-slot=\"IO01\"]"
+      ],
+      "kind": "patch",
+      "cpu": false,
+      "detail": false,
+      "partial": "前面板",
+      "lod": {
+        "profile": "face",
+        "preview": "?tab=lod&id=patch"
+      },
+      "glFiles": [
+        "rack.js",
+        "explosion.js",
+        "inspection.js"
+      ],
+      "svgFile": "rack",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 26
+        },
+        "base": {
+          "iso": 48,
+          "top": 48
+        },
+        "lean": {
+          "iso": 15,
+          "top": 15
+        }
+      }
+    },
+    {
+      "id": "io",
+      "title": "I/O 接口",
+      "desc": "从 I/O 转换刀片前端接入外部网络。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "io",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "port",
+        "preview": "?tab=lod&id=io"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 36
+        }
+      }
+    },
+    {
+      "id": "management",
+      "title": "灵衢管理刀片",
+      "desc": "汇集柜内设备的管理与监测信息。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": [
+        1,
+        "[data-tip^=\"管理模块\"]"
+      ],
+      "kind": "management",
+      "cpu": false,
+      "detail": false,
+      "partial": "前面板",
+      "lod": {
+        "profile": "face",
+        "preview": "?tab=lod&id=management"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "svgFile": "rack",
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 208
+        },
+        "base": {
+          "iso": 22,
+          "top": 22
+        },
+        "lean": {
+          "iso": 22,
+          "top": 22
+        }
+      }
+    },
+    {
+      "id": "rackControl",
+      "title": "机柜管理模块",
+      "desc": "监测电源框与机柜运行状态。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "rackControl",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "face",
+        "preview": "?tab=lod&id=rackControl"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 62
+        }
+      }
+    },
+    {
+      "id": "service",
+      "title": "管理接口",
+      "desc": "提供管理网口和近端串口，供维护人员接入。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "service",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "socket",
+        "preview": "?tab=lod&id=service"
+      },
+      "glFiles": [
+        "rack.js",
+        "mechanics.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 364
+        }
+      }
+    },
+    {
+      "id": "shell",
+      "title": "机柜侧板",
+      "desc": "保护机柜内部的管路和电气部件。可在视图选项中隐藏。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "shell",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "shell",
+        "preview": "?tab=lod&id=shell"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 64
+        }
+      }
+    },
+    {
+      "id": "frame",
+      "title": "机柜框架",
+      "desc": "组合件，包含底座、立柱、横梁、导轨和顶板。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "frame",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "structure",
+        "preview": "?tab=lod&id=frame"
+      },
+      "glFiles": [
+        "rack.js",
+        "inspection.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 23,
+          "triangles": 10790
+        }
+      }
+    },
+    {
+      "id": "nameplate",
+      "title": "机柜铭牌",
+      "desc": "标识设备型号，便于在机房内识别机柜。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "nameplate",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "flat",
+        "preview": "?tab=lod&id=nameplate"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 26
+        }
+      }
+    },
+    {
+      "id": "divider",
+      "title": "槽位隔板",
+      "desc": "分隔上下相邻的刀片，为插拔预留空间。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "divider",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "rail",
+        "preview": "?tab=lod&id=divider"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 12
+        }
+      }
+    },
+    {
+      "id": "rear",
+      "title": "后部安装框",
+      "desc": "支撑机柜后侧模块，留出通风和维护空间。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "rear",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "shell",
+        "preview": "?tab=lod&id=rear"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 5,
+          "triangles": 20
+        }
+      }
+    },
+    {
+      "id": "blank",
+      "title": "通风面板",
+      "desc": "覆盖机柜前部开口，让空气经格栅流通。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "blank",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "grille",
+        "preview": "?tab=lod&id=blank"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 86
+        }
+      }
+    },
+    {
+      "id": "roof",
+      "title": "机柜顶板",
+      "desc": "覆盖机柜上方，保护顶部设备。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "roof",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "flat",
+        "preview": "?tab=lod&id=roof"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 12
+        }
+      }
+    },
+    {
+      "id": "plinth",
+      "title": "机柜底座",
+      "desc": "承托整个机柜，将载荷传递给支脚。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "plinth",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "flat",
+        "preview": "?tab=lod&id=plinth"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 12
+        }
+      }
+    },
+    {
+      "id": "foot",
+      "title": "支脚",
+      "desc": "支撑机柜，保持底座稳定。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "foot",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "pin",
+        "preview": "?tab=lod&id=foot"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 128
+        }
+      }
+    },
+    {
+      "id": "post",
+      "title": "机柜立柱",
+      "desc": "支撑柜体，为导轨和横梁提供安装位置。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "post",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "post",
+        "preview": "?tab=lod&id=post"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 564
+        }
+      }
+    },
+    {
+      "id": "guide",
+      "title": "槽位导轨",
+      "desc": "承托对应槽位的刀片，限定插拔方向。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "guide",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "rail",
+        "preview": "?tab=lod&id=guide"
+      },
+      "glFiles": [
+        "rack.js",
+        "trace.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 48
+        }
+      }
+    },
+    {
+      "id": "beam",
+      "title": "机柜横梁",
+      "desc": "连接左右立柱，增强框架的稳定性。",
+      "group": "机柜与供电",
+      "view": "rack",
+      "svg": null,
+      "kind": "beam",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "rail",
+        "preview": "?tab=lod&id=beam"
+      },
+      "glFiles": [
+        "rack.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 12
+        }
+      }
+    },
+    {
+      "id": "podRack",
+      "title": "计算柜 R",
+      "desc": "查看本柜节点及其接入路径。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": [
+        0,
+        "[data-cabinet=\"R01\"]"
+      ],
+      "kind": "podRack",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "rack",
+        "preview": "?tab=lod&id=podRack",
+        "rack": {
+          "w": 600,
+          "h": 2250,
+          "d": 1400,
+          "shelves": [
+            107,
+            203,
+            299
+          ],
+          "trays": [
+            [
+              "CPU",
+              707
+            ],
+            [
+              "CPU",
+              755
+            ],
+            [
+              "CPU",
+              803
+            ],
+            [
+              "CPU",
+              851
+            ],
+            [
+              "IO",
+              899
+            ],
+            [
+              "NPU",
+              947
+            ],
+            [
+              "NPU",
+              995
+            ],
+            [
+              "NPU",
+              1043
+            ],
+            [
+              "NPU",
+              1091
+            ],
+            [
+              "NPU",
+              1187
+            ],
+            [
+              "NPU",
+              1235
+            ],
+            [
+              "NPU",
+              1283
+            ],
+            [
+              "NPU",
+              1331
+            ],
+            [
+              "CPU",
+              1379
+            ],
+            [
+              "CPU",
+              1427
+            ],
+            [
+              "CPU",
+              1475
+            ],
+            [
+              "CPU",
+              1523
+            ],
+            [
+              "IO",
+              1571
+            ]
+          ]
+        }
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "svgFile": "rack",
+      "metrics": {
+        "gl": {
+          "calls": 18,
+          "triangles": 1102
+        },
+        "base": {
+          "iso": 3,
+          "top": 7
+        },
+        "lean": {
+          "iso": 3,
+          "top": 7
+        }
+      }
+    },
+    {
+      "id": "podSwitch",
+      "title": "互联柜 U",
+      "desc": "查看接入这台互联柜的计算柜。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": [
+        0,
+        "[data-cabinet=\"U01\"]"
+      ],
+      "kind": "podSwitch",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "network",
+        "preview": "?tab=lod&id=podSwitch",
+        "rack": {
+          "w": 600,
+          "h": 2250,
+          "d": 1400,
+          "shelves": [
+            107,
+            203,
+            299
+          ],
+          "trays": [
+            [
+              "CPU",
+              707
+            ],
+            [
+              "CPU",
+              755
+            ],
+            [
+              "CPU",
+              803
+            ],
+            [
+              "CPU",
+              851
+            ],
+            [
+              "IO",
+              899
+            ],
+            [
+              "NPU",
+              947
+            ],
+            [
+              "NPU",
+              995
+            ],
+            [
+              "NPU",
+              1043
+            ],
+            [
+              "NPU",
+              1091
+            ],
+            [
+              "NPU",
+              1187
+            ],
+            [
+              "NPU",
+              1235
+            ],
+            [
+              "NPU",
+              1283
+            ],
+            [
+              "NPU",
+              1331
+            ],
+            [
+              "CPU",
+              1379
+            ],
+            [
+              "CPU",
+              1427
+            ],
+            [
+              "CPU",
+              1475
+            ],
+            [
+              "CPU",
+              1523
+            ],
+            [
+              "IO",
+              1571
+            ]
+          ]
+        }
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "svgFile": "rack",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 542
+        },
+        "base": {
+          "iso": 3,
+          "top": 7
+        },
+        "lean": {
+          "iso": 3,
+          "top": 7
+        }
+      }
+    },
+    {
+      "id": "podCable",
+      "title": "互联链路",
+      "desc": "沿正交路径连接两端。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": null,
+      "kind": "podCable",
+      "cpu": false,
+      "detail": false,
+      "lod": {
+        "profile": "cable",
+        "preview": "?tab=lod&id=podCable"
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 48
+        }
+      }
+    },
+    {
+      "id": "podNode",
+      "title": "计算节点",
+      "desc": "选择节点查看内部器件。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": null,
+      "kind": "podNode",
+      "cpu": false,
+      "detail": true,
+      "lod": {
+        "profile": "blade",
+        "preview": "?tab=lod&id=podNode"
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 4,
+          "triangles": 4466
+        }
+      }
+    },
+    {
+      "id": "podChip",
+      "title": "NPU",
+      "desc": "选择处理器以定位所属节点和关联接口。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": null,
+      "kind": "podChip",
+      "cpu": false,
+      "detail": true,
+      "lod": {
+        "profile": "chip",
+        "preview": "?tab=lod&id=podChip"
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 3,
+          "triangles": 38
+        }
+      }
+    },
+    {
+      "id": "podCpu",
+      "title": "A2 · 主处理器",
+      "desc": "800T A2 集群简图。负责通用计算与调度。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": null,
+      "kind": "podCpu",
+      "cpu": false,
+      "detail": true,
+      "alt": "a2-256",
+      "lod": {
+        "profile": "chip",
+        "preview": "?tab=lod&id=podCpu"
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 108
+        }
+      }
+    },
+    {
+      "id": "podFan",
+      "title": "A2 · 风扇组",
+      "desc": "800T A2 集群简图。从机框后部排出热空气。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": null,
+      "kind": "podFan",
+      "cpu": false,
+      "detail": true,
+      "alt": "a2-256",
+      "lod": {
+        "profile": "fan",
+        "preview": "?tab=lod&id=podFan"
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 1120
+        }
+      }
+    },
+    {
+      "id": "podSlot",
+      "title": "A2 · 内存槽",
+      "desc": "800T A2 集群简图。主处理器的内存接口。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": null,
+      "kind": "podSlot",
+      "cpu": false,
+      "detail": true,
+      "alt": "a2-256",
+      "lod": {
+        "profile": "bar",
+        "preview": "?tab=lod&id=podSlot"
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 384
+        }
+      }
+    },
+    {
+      "id": "podDrive",
+      "title": "A2 · 存储盘位",
+      "desc": "800T A2 集群简图。位于节点前部的存储接口。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": null,
+      "kind": "podDrive",
+      "cpu": false,
+      "detail": true,
+      "alt": "a2-256",
+      "lod": {
+        "profile": "stack",
+        "preview": "?tab=lod&id=podDrive"
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 120
+        }
+      }
+    },
+    {
+      "id": "podPort",
+      "title": "A2 · 网络接口",
+      "desc": "800T A2 集群简图。连接节点和外部网络。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": null,
+      "kind": "podPort",
+      "cpu": false,
+      "detail": true,
+      "alt": "a2-256",
+      "lod": {
+        "profile": "port",
+        "preview": "?tab=lod&id=podPort"
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 24
+        }
+      }
+    },
+    {
+      "id": "podPower",
+      "title": "A2 · 供电模块",
+      "desc": "800T A2 集群简图。为节点供电。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": null,
+      "kind": "podPower",
+      "cpu": false,
+      "detail": true,
+      "alt": "a2-256",
+      "lod": {
+        "profile": "power",
+        "preview": "?tab=lod&id=podPower"
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 1,
+          "triangles": 48
+        }
+      }
+    },
+    {
+      "id": "podCool",
+      "title": "液冷冷板",
+      "desc": "覆盖相邻两颗处理器。",
+      "group": "集群简图",
+      "view": "cluster",
+      "svg": null,
+      "kind": "podCool",
+      "cpu": false,
+      "detail": true,
+      "lod": {
+        "profile": "split",
+        "preview": "?tab=lod&id=podCool"
+      },
+      "glFiles": [
+        "fleet.js"
+      ],
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 140
+        }
+      }
+    },
+    {
+      "id": "module-base",
+      "title": "模组基座",
+      "desc": "NPU 05 的模组基座，与顶盖分别取景。",
+      "group": "封装结构",
+      "view": "inner",
+      "svg": [
+        2,
+        "[data-base=\"5\"]"
+      ],
+      "kind": "npu",
+      "subset": "npu-bases",
+      "lod": {
+        "profile": "chip",
+        "preview": "?tab=lod&id=module-base"
+      },
+      "glFiles": [
+        "blades.js",
+        "communication.js",
+        "inspection.js",
+        "rack.js",
+        "zoom.js"
+      ],
+      "svgFile": "blade",
+      "metrics": {
+        "gl": {
+          "calls": 2,
+          "triangles": 48
+        },
+        "base": {
+          "iso": 33,
+          "top": 9
+        },
+        "lean": {
+          "iso": 33,
+          "top": 9
+        }
+      }
+    },
+    {
+      "id": "mating",
+      "title": "正交触点",
+      "desc": "来自 Anatomy 的独立绘制分组。",
+      "group": "SVG 细节",
+      "view": null,
+      "svg": [
+        12,
+        "[data-mate=\"N05-L1.01\"]"
+      ],
+      "isoOnly": true,
+      "lod": {
+        "profile": "cross",
+        "preview": "?tab=lod&id=mating"
+      },
+      "svgFile": "lingqu",
+      "metrics": {
+        "base": {
+          "iso": 22,
+          "top": null
+        },
+        "lean": {
+          "iso": 22,
+          "top": null
+        }
+      }
+    },
+    {
+      "id": "l2-panel",
+      "title": "L2 端口面板",
+      "desc": "L2 的 128 个端口。两侧分别沿用各自的配线配置。",
+      "group": "互联与光口",
+      "view": "optical",
+      "svg": [
+        14,
+        "[data-device=\"1\"]"
+      ],
+      "kind": "panel-1",
+      "lod": {
+        "profile": "panel",
+        "preview": "?tab=lod&id=l2-panel"
+      },
+      "glFiles": [
+        "optical.js"
+      ],
+      "svgFile": "lingqu",
+      "metrics": {
+        "gl": {
+          "calls": 4,
+          "triangles": 2678
+        },
+        "base": {
+          "iso": 1450,
+          "top": 1442
+        },
+        "lean": {
+          "iso": 787,
+          "top": 779
+        }
+      }
+    },
+    {
+      "id": "fabric-link",
+      "title": "跨柜光纤束",
+      "desc": "来自 Anatomy 的独立绘制分组。",
+      "group": "SVG 细节",
+      "view": null,
+      "svg": [
+        15,
+        "#cables"
+      ],
+      "lod": {
+        "profile": "cable",
+        "preview": "?tab=lod&id=fabric-link"
+      },
+      "svgFile": "lingqu",
+      "metrics": {
+        "base": {
+          "iso": 39,
+          "top": 39
+        },
+        "lean": {
+          "iso": 39,
+          "top": 39
+        }
+      }
+    }
+  ],
+  "lod": {
+    "samples": [
+      1,
+      16,
+      256,
+      4096
+    ],
+    "gl": [
+      "native",
+      "merged",
+      "simplified",
+      "billboard"
+    ],
+    "svg": [
+      "native",
+      "paths",
+      "simplified paths",
+      "symbol"
+    ]
+  },
+  "bindings": {
+    "950dt-package": "旧表中的 Anatomy 下标为 4，现行封装下标为 3。采用当前场景名称与独立对象 ID。",
+    "ai-die": "共用表缺少本项，两端原生支持。",
+    "ai-core": "共用表缺少本项，两端原生支持。"
+  },
+  "sampleKey": "e837a383b4a99f09a78d3515bd20a2eb81600fa9024474d12d04d6e99d1fd9c2",
+  "comparison": {
+    "files": {
+      "gl": {
+        "before": 5715712,
+        "after": 4101782,
+        "originalHash": "a22fb0fe3343abed58c1031aa92e8326d75c539b2b6f2a6a2e2742d24658c475",
+        "leanHash": "3cbc2e2fd2bd7598c10dca2ba4afaaf1e7b9af2a03ce0e38c0a457981cdefb66"
+      },
+      "svg": {
+        "before": 3567340,
+        "after": 2969446,
+        "originalHash": "dfdd5a5a7a4b71713aeea17769673fba6011a6581fb3ca8a39b3f50816f509f6",
+        "leanHash": "ffdfce3b612a14edb1676fd10c25133d189f950c42d4c47c894e4953f26f79bb"
+      }
+    },
+    "viewport": [
+      1440,
+      900
+    ],
+    "browser": "159.0.8154.113",
+    "results": [
+      {
+        "test": "svg/light/iso/compute0",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/light/iso/compute1",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/light/iso/compute2",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/light/iso/compute3",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/light/iso/exploded",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/light/iso/compute4",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/light/iso/compute5",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/light/iso/link1",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/light/iso/link2",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/light/iso/link3",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/light/iso/link4",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/light/iso/link5",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/compute0",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/compute1",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/compute2",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/compute3",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/exploded",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/compute4",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/compute5",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/link1",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/link2",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/link3",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/link4",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "svg/dark/top/link5",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "gl/rack",
+        "diff": 3,
+        "max": 1
+      },
+      {
+        "test": "gl/inner",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "gl/npu-package",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "gl/ai-die",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "gl/ai-core",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "gl/cluster",
+        "diff": 0,
+        "max": 0
+      },
+      {
+        "test": "gl/communication",
+        "diff": 0,
+        "max": 0
+      }
+    ]
+  },
+  "sampleViewport": [
+    496,
+    404
+  ],
+  "duplicates": [
+    [
+      "集群简图与详细模型",
+      "podRack / compute-cabinet",
+      "一个用于机柜群，一个保留内部刀片。"
+    ],
+    [
+      "物理芯片与内部布局",
+      "die / ai-die · coreSite / ai-core",
+      "外观与内部布局共用实体身份，保留不同观察尺度。"
+    ],
+    [
+      "端口与连线",
+      "port / opticSource",
+      "同一类上联端口，分别呈现背面插座与配对面板。"
+    ]
+  ],
+  "gaps": [
+    "MTE1、MTE2、MTE3 和 Fixpipe 没有可从这两个来源单独提取的执行单元。",
+    "DPU、NIC 不能用 UB 网卡或光口代替。",
+    "仅 3D 或仅 SVG 代表本次独立图元覆盖，部分细节仍存在于另一侧的组合件中。"
+  ]
+}

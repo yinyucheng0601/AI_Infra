@@ -56,7 +56,7 @@ def build(mode='standalone', service='http://127.0.0.1:8766/', collection='knowl
     validate(data)
     if collection == 'skills':
         for asset in data['assets']:
-            if asset['id'] == 'wse-atlas-design-system':
+            if asset['type'] == 'method' and asset.get('cover', '').endswith('.png'):
                 # Keep the cover available in standalone previews too.
                 asset['coverData'] = 'data:image/png;base64,' + base64.b64encode((ROOT / asset['cover']).read_bytes()).decode('ascii')
     template = (ROOT / 'web/index.template.html').read_text()
