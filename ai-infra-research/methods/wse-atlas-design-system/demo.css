@@ -1,0 +1,39 @@
+html,body {height:100%;width:100%;margin:0;overflow:auto}
+body#top-chrome,body#workspace-stage{position:relative;display:grid;place-items:center;box-sizing:border-box;padding:6px;background:var(--bg);color:var(--ink);font:var(--ui-label)}
+body>svg:first-of-type{position:absolute}
+#host {position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;max-width:100%;min-width:0}
+#host.fit-panel {position:static;inset:auto;width:auto;height:auto;background:none;backdrop-filter:none;box-shadow:none;padding:0;transform:none;overflow:visible}
+#host .view-dial,#host #hw-inspector,#host #view-layers-popover {position:relative;inset:auto;transform:none;max-width:100%;margin:0}
+#host #hw-inspector{width:min(var(--ui-panel-medium),88vw)}
+#host #view-layers-popover{width:min(var(--ui-panel-compact),88vw)}
+#host.ui-zoom{inset:auto;padding:4px 10px;gap:0}
+#host.login-field,#host>.login-field{width:min(240px,85vw)}
+#host button{cursor:pointer}
+#host output{width:100%;text-align:center}
+#host .ui-icon-button{width:var(--ui-size);height:var(--ui-size)}
+#host dialog{background:var(--panel);border:0;color:var(--ink);padding:16px;border-radius:var(--panel-glass-radius)}
+#host dialog h3{margin:0 0 12px}
+#host dialog::backdrop{background:var(--wash)}
+#host .artifact-dropzone {display:grid;gap:10px;padding:14px;position:static;max-height:130px;overflow:auto}
+body[data-example="Divider"] #host{width:100%;height:100%}
+#host #ws-divider{position:absolute;top:0;height:100%;width:10px;border-radius:var(--ui-pill);background:var(--muted);cursor:ew-resize;touch-action:none}
+body[data-example="OptionList"] #host {display:grid;width:min(240px,90vw)}
+body[data-example="Breadcrumb"] button{padding:6px 10px;border-radius:var(--ui-pill);color:var(--muted)}
+body[data-example="Breadcrumb"] [aria-current]{background:var(--secondary-selected);color:var(--ink)}
+#host .kv-list{width:min(220px,85vw)}
+#host strong{margin-inline-start:10px}
+body[data-example="Legend"] #host i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#host .track{width:min(188px,65vw);background:var(--wash);height:8px;border-radius:var(--ui-pill);overflow:hidden}
+.track span{display:block;height:100%}
+
+#host #hw-inspector:not([hidden]){display:flex}
+#host #hw-inspector[hidden],#host #view-layers-popover[hidden],#host>button[hidden]{display:none}
+
+#host #login-screen {display:contents}
+#host.fit-panel {border:0;outline:0}
+#host.fit-panel::after,#host.fit-panel::before {content:none}
+#host.fit-panel .item-btn {width:100%}
+#host #login-screen .login-field input{width:100%;box-sizing:border-box}
+
+body#top-chrome {inset:auto;pointer-events:auto;transform:none;height:100%;width:100%;margin:0}
+#top-chrome #global-nav {position:relative;inset:auto;transform:none}

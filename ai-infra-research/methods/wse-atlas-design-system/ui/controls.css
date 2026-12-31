@@ -1,0 +1,399 @@
+@import url("design/close-button.css");
+body.is-split {--ui-dial:96px}
+@media (max-width:900px) { body.is-split {--ui-dial:80px} }
+@media (max-width:580px) { body {--ui-dial:80px} }
+
+body button svg.ui-icon {
+  width:var(--ui-icon);height:var(--ui-icon);flex:none;display:block;
+  stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round;
+  pointer-events:none;
+}
+body :is(button[data-ui-action],.pane-mini-actions button,.ui-zoom button:not(.ct-layers-btn),
+       #top-chrome .top-actions>button,#capture-info) {
+  display:inline-grid;place-items:center;flex:none;box-sizing:border-box;
+  min-width:0;width:var(--ui-size);height:var(--ui-size);min-height:var(--ui-size);
+  padding:0;border:0;border-radius:50%;box-shadow:none;line-height:1;cursor:pointer;
+}
+#top-chrome .top-actions>button svg,#more-actions button svg {width:var(--ui-icon);height:var(--ui-icon)}
+#more-actions button {height:var(--ui-size);font:var(--ui-label)}
+#workspace-stage .pane-mini-actions {display:flex;align-items:center;gap:var(--ui-gap)}
+#workspace-stage .pane-mini-actions button:where(:not([data-ui-action=close])),body button[data-ui-action]:where(:not([data-ui-action=close])) {
+  background:var(--tool-fill,var(--wash));color:var(--ink)
+}
+body button[data-ui-action]:disabled {opacity:.4;cursor:default}
+body button[data-ui-action]:where(:not([data-ui-action=close])):enabled:hover,#workspace-stage .pane-mini-actions button:where(:not([data-ui-action=close])):hover {background:var(--over)}
+#workspace-stage .pane-subbar .pane-subbar-right:not(:empty) {
+  padding:0;gap:6px;background:none;box-shadow:none;min-height:var(--ui-dock)
+}
+#workspace-stage .pane-subbar .pane-subbar-left {min-height:var(--ui-dock);padding-block:0}
+#workspace-stage .pane-subbar .crumbs :is(button,select) {height:var(--ui-tab);font:var(--ui-label)}
+#workspace-stage .pane-subbar .crumbs [aria-current=location]{font-weight:600}
+#workspace-stage .pane-subbar .crumbs {align-items:center}
+
+.hw-sibling-nav .sib-readout {
+  display:inline-grid;place-items:center;min-width:46px;height:var(--ui-tab);
+  font:var(--ui-label);font-variant-numeric:tabular-nums;color:var(--ink);user-select:none
+}
+#workspace-stage .sw-bottom-bar {right:var(--ui-inset);bottom:var(--ui-inset);height:var(--ui-dock)}
+#workspace-stage #chip-footer {bottom:var(--ui-inset);padding-inline:var(--ui-inset)}
+#workspace-stage #chip-footer .ui-zoom {margin-left:auto}
+#workspace-stage #pane-graph .canvas-tools {bottom:var(--ui-inset);right:var(--ui-inset)}
+#workspace-stage #pane-graph .view-layers-popover {bottom:calc(var(--ui-inset) + var(--ui-dock) + 8px)}
+
+/* Layout is a separate control below the chip projection, never a camera preset. */
+#chip-svg {--stack-link:#f4ca67}
+:root[data-theme=light] #chip-svg {--stack-link:#a56a09}
+#chip-svg .hw-plane-label {cursor:zoom-in}
+#chip-svg .hw-plane-label:is(:hover,:focus-visible) rect {fill:var(--wash)}
+#projection-dial .chip-layout {pointer-events:auto;margin-top:6px}
+#workspace-stage #projection-dial .chip-layout button {
+  display:grid;place-items:center;width:var(--ui-tab);padding:0;
+  color:var(--muted);background:transparent;cursor:pointer;
+}
+#projection-dial .chip-layout svg {width:var(--ui-icon);height:var(--ui-icon)}
+#workspace-stage #projection-dial .chip-layout button:hover {background:var(--over);color:var(--ink)}
+#workspace-stage #projection-dial .chip-layout button[aria-pressed=true] {background:var(--ui-active);color:var(--ui-on-active)}
+#projection-dial .chip-layout button:focus-visible {outline:2px solid var(--ink);outline-offset:2px}
+
+
+/* Keep a single padded surface per switch. Inner segments remain unframed. */
+#workspace-stage .ui-switch,.ui-switch.ui-choice {
+  display:inline-flex;align-items:center;gap:var(--ui-gap);border-radius:999px;
+  padding:var(--ui-pad);background:var(--tool-fill);border:none;box-shadow:none;font:var(--ui-label)
+}
+#workspace-stage .ui-switch :is(.seg,.hw-mode-seg) {padding:0;background:none;border:0}
+#workspace-stage .ui-switch :is(button:not([data-ui-action],.sw-gap-dropdown *),[data-sib-step]),
+#workspace-stage :is(.comm-options,.fit-panel,.ts-role-switch) .seg button,
+#workspace-stage .ts-role-switch button,.ui-switch.ui-choice button {
+  box-sizing:border-box;min-height:var(--ui-tab);height:var(--ui-tab);
+  padding:0 12px;border-radius:999px;border:none;box-shadow:none;font:var(--ui-label);white-space:nowrap
+}
+#workspace-stage .ui-switch button[data-sib-step] {width:var(--ui-tab);padding:0}
+#workspace-stage .ui-switch button:not(:disabled):hover {background:var(--over);color:var(--ink)}
+#workspace-stage .ui-switch button:is([aria-pressed=true],[aria-selected=true]) {font-weight:600}
+#workspace-stage #graph-bar .graph-mode-seg button[aria-pressed=true] {font-weight:600}
+#workspace-stage .sw-select-pill {height:var(--ui-field);border:none;box-shadow:none}
+#workspace-stage .sw-select-pill .sw-select {height:var(--ui-tab);font:var(--ui-label)}
+#workspace-stage .sw-select-group {flex-wrap:wrap;max-width:100%}
+#workspace-stage .sw-tools-right {flex-wrap:wrap}
+#workspace-stage .ui-switch[hidden],#workspace-stage .ui-switch button[hidden] {display:none}
+@container(max-width:840px) {
+  #workspace-stage .ui-switch button:not([data-ui-action],.sw-gap-dropdown *) {padding-inline:8px}
+}
+@container(max-width:560px) {
+  #workspace-stage #graph-bar .pane-subbar-right {max-width:100%;margin-left:auto}
+  #workspace-stage #graph-bar .graph-mode-seg {flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+  #workspace-stage .graph-mode-seg .mode-link {width:5px;flex:none}
+  #workspace-stage .pane-mini-actions {flex:none}
+}
+
+/* Local actions use the same switch and icon sizes, including dynamically
+   created inspectors. Data marks, table rows and progress stops keep their scale. */
+
+#workspace-stage .sw-select-pill {background-color:var(--tool-fill)}
+#workspace-stage .sw-root .sw-reading {padding:var(--ui-space) 12px;gap:var(--ui-space);align-items:center}
+#workspace-stage .sw-tools-right:not(:has(> :not([hidden]))) {display:none}
+#workspace-stage .sw-reading-left {gap:var(--ui-space) var(--ui-section)}
+#workspace-stage .sw-metric {gap:6px;align-items:center}
+#workspace-stage .sw-metric > span {font:var(--ui-label);color:var(--muted)}
+#workspace-stage .sw-metric strong {font:var(--ui-label);font-weight:600;font-variant-numeric:tabular-nums}
+#workspace-stage .sw-metric [data-sw=m-gap]:not(.is-anomaly){color:var(--muted);font-weight:400}
+#workspace-stage .sw-root #swim-bar {align-self:flex-start;margin-top:2px}
+#workspace-stage .sw-tools-right {max-width:100%}
+#workspace-stage .sw-tools-right .sw-gap-wrap {flex:none}
+#workspace-stage .ui-switch .sw-gap-dropdown button {white-space:normal}
+#workspace-stage .ui-switch.sab-seg button {padding-inline:8px}
+#workspace-stage .data-dock-head {flex-wrap:wrap}
+#workspace-stage :is(.data-dock-head,.panel-section,.vl-group) .ui-switch {background:var(--wash)}
+#workspace-stage :is(.data-dock-head .pill-toggle,.vl-row,.ts-core-nav button,#btn-drill-open-chip),
+body :is(.ask-object,.diag-cta,.diag-ai-btn,.diag-chip,.ai-inline-btn,.sw-l3-ai-btn,.sw-gap-ai-fab,.sw-banner-actions button) {
+  min-height:var(--ui-tab);font:var(--ui-label);border:none;box-shadow:none
+}
+#config-drawer .field :is(select,input),.fit-panel :is(.sw-l3-title-select,.sw-l3-block-select) {
+  height:var(--ui-size);border-radius:10px;padding-inline:10px;font:var(--ui-label)
+}
+:is(.artifact-modal,.help-modal,#config-drawer) button.ui-action {min-height:var(--ui-size)}
+#workspace-stage .ui-zoom button:focus-visible,body button[data-ui-action]:where(:not([data-ui-action=close])):focus-visible,
+#workspace-stage .pane-mini-actions button:where(:not([data-ui-action=close])):focus-visible {
+  background:var(--ui-active);color:var(--ui-on-active);outline:none
+}
+#workspace-stage .sw-metrics {
+  display:flex;align-items:center;gap:4px var(--ui-section);flex-wrap:wrap;min-width:0;
+}
+#workspace-stage .sw-select-pill .sw-select {field-sizing:content;min-width:0;text-overflow:ellipsis}
+#workspace-stage .sw-select-pill {min-width:0;max-width:100%;gap:4px;--pill-end:5px;padding-inline-end:var(--pill-end)}
+#workspace-stage .sw-select-pill .sw-pill-svg {flex:none;width:16px;height:16px}
+#workspace-stage .sw-select-pill:first-child path {stroke:var(--muted)}
+@container(max-width:1120px) {
+  #workspace-stage .sw-root .sw-reading {
+    display:grid;grid-template-columns:minmax(0,1fr) clamp(135px,24cqw,242px) auto;
+    grid-template-rows:auto auto;gap:var(--ui-space)
+  }
+  #workspace-stage .sw-reading-left {display:contents}
+  #workspace-stage .sw-select-group {grid-area:1/1;flex-wrap:nowrap;gap:5px;padding-left:40px}
+  #workspace-stage .sw-reading #capture-info {grid-area:1/1;justify-self:start;z-index:1}
+  #workspace-stage .sw-reading .sw-search {grid-area:1/2;margin:0}
+  #workspace-stage .sw-root #swim-bar {grid-area:1/3;margin:0;align-self:center}
+  #workspace-stage .sw-reading .sw-metrics {grid-area:2/1/3/-1}
+  #workspace-stage .sw-reading:has(.sw-tools-right > :not([hidden])) .sw-metrics {grid-column:1}
+  #workspace-stage .sw-tools-right {grid-area:2/2/3/-1;justify-self:end}
+  #workspace-stage .sw-search .sw-search-results {left:auto;right:0}
+  #workspace-stage .sw-select-pill:first-child {flex:0 1 auto;min-width:74px}
+  #workspace-stage .sw-select-pill:not(:first-child){flex:0 0 auto}
+}
+@container(max-width:740px) {
+  #workspace-stage .sw-select-group {padding-left:36px}
+  #workspace-stage .sw-select-pill {--pill-end:2px;padding-inline:7px var(--pill-end)}
+  #workspace-stage .sw-select-pill .sw-pill-led {display:none}
+  #workspace-stage .sw-metrics {column-gap:12px}
+}
+@container(min-width:620px) and (max-width:739px) {
+  #workspace-stage .sw-root .sw-reading {grid-template-columns:minmax(0,1fr) 132px auto}
+  #workspace-stage .sw-select-group:has([data-sw=core-pill]:not([hidden])) .sw-pill-svg {display:none}
+}
+@container(min-width:620px) and (max-width:944px) {
+  #workspace-stage .sw-reading:has([data-sw=coresub-pill]:not([hidden])) .sw-select-group {
+    grid-column:1/3;flex-wrap:wrap
+  }
+  #workspace-stage .sw-reading:has([data-sw=coresub-pill]:not([hidden])) .sw-search {grid-area:2/1;max-width:230px}
+  #workspace-stage .sw-reading:has([data-sw=coresub-pill]:not([hidden])) .sw-metrics {grid-area:3/1/4/-1}
+  #workspace-stage .sw-reading:has([data-sw=coresub-pill]:not([hidden])) .sw-search-results {left:0;right:auto}
+}
+@container(max-width:619px) {
+  #workspace-stage .sw-root .sw-reading {grid-template-columns:minmax(0,1fr) auto}
+  #workspace-stage .sw-select-group {grid-area:1/1/2/-1;flex-wrap:wrap}
+  #workspace-stage .sw-reading .sw-search {grid-area:2/1;max-width:256px}
+  #workspace-stage .sw-root #swim-bar {grid-area:2/2}
+  #workspace-stage .sw-search .sw-search-results {left:0;right:auto}
+  #workspace-stage .sw-reading .sw-metrics,
+  #workspace-stage .sw-reading:has(.sw-tools-right > :not([hidden])) .sw-metrics {grid-area:3/1/4/-1}
+  #workspace-stage .sw-tools-right {grid-area:4/1/5/-1;justify-self:start}
+}
+
+/* Keep the Front dial clear of the graph, even when SRAM adds a row next door. */
+#pane-graph.architecture-open {--pane-dial-y:var(--graph-dial-y,112px)}
+@container(max-width:760px) {
+  #pane-graph.architecture-open #view-dial {left:8px;right:auto}
+}
+#agent-panel :is(.ag-head-actions .pane-icon-btn,.ag-mini-btn,.ag-send-btn) {
+  display:grid;place-items:center;flex:none;width:var(--ui-size);height:var(--ui-size);padding:0;border-radius:50%
+}
+#agent-panel :is(.ag-quick-pill,.ag-mode-pill,.ag-action-chip),#diag-panel :is(.diag-cta,.diag-ai-btn,.diag-chip),
+#workspace-stage :is(.pane-subbar-right>[data-gmode],.ts-step-pill,#chip-comm-bar button[data-bar-jump]) {
+  height: auto; min-height:var(--ui-tab);padding-block:5px;font:var(--ui-label)
+}
+#workspace-stage .sw-gap-dropdown {box-sizing:border-box;border:0;box-shadow:none}
+#workspace-stage .sw-gap-dropdown .sw-gap-ai-mini {align-self:center;width:var(--ui-size);height:var(--ui-size);padding:0}
+#workspace-stage .sw-gap-dropdown .sw-gap-head button {min-height:var(--ui-tab);padding-inline:10px}
+
+/* Secondary choices keep the current context visible next to primary actions. */
+.ui-switch.ui-choice {background:var(--wash)}
+.ui-choice button,.ui-secondary {
+  border:0;box-shadow:none;border-radius:var(--ui-pill);cursor:pointer;
+  background:transparent;color:var(--muted);font:var(--ui-label);
+  transition:background-color var(--ui-motion), color var(--ui-motion)
+}
+.ui-choice button:enabled:hover,.ui-secondary:enabled:hover {background:var(--over);color:var(--ink)}
+.ui-choice button[aria-pressed=true] {background:var(--secondary-selected);color:var(--on-secondary-selected);font-weight:600}
+.ui-choice button:disabled {opacity:.5;cursor:default}
+.ui-secondary {box-sizing:border-box;height:var(--ui-field);background:var(--wash);color:var(--ink);padding-inline:14px}
+.ui-choice button:focus-visible,.ui-secondary:focus-visible,.ui-search input:focus-visible {
+  outline:2px solid var(--ink);outline-offset:-2px
+}
+.artifact-status-pill.is-conflict {--tag-fill:var(--status-error)}
+.artifact-status-pill.is-warn {--tag-fill:var(--status-warning)}
+.artifact-status-pill.is-default {--tag-fill:var(--status-idle)}
+#artifact-slots .artifact-status-pill {white-space:nowrap}
+#artifact-modal #btn-artifact-clear {
+  min-height:var(--ui-size);padding-inline:12px;border-radius:var(--ui-pill);
+  color:var(--muted);font:var(--ui-label);background:transparent
+}
+#artifact-modal #btn-artifact-clear:hover {background:var(--over);color:var(--ink)}
+#artifact-modal #btn-artifact-cancel {min-height:var(--ui-size);padding-inline:var(--ui-section)}
+#artifact-modal #btn-artifact-apply:disabled {opacity:.38;cursor:default}
+.ui-search {position:relative;z-index:12;min-width:0}
+.ui-search input {
+  box-sizing:border-box;width:100%;height:var(--ui-field);padding:0 14px;
+  background:var(--tool-fill,var(--wash));color:var(--ink);font:var(--ui-label);
+  border:0;border-radius:var(--ui-pill);transition:background-color var(--ui-motion)
+}
+.ui-search > svg {position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.ui-search:has(> svg) input {padding-inline-start:35px}
+.ui-search input::placeholder{color:var(--muted)}
+.ui-search input:focus {background:var(--card)}
+.ui-menu {
+  box-sizing:border-box;background:var(--panel);padding:calc(2 * var(--ui-pad));border-radius:var(--ui-popover);
+  max-height:min(36vh,310px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+.ui-search .ui-menu {position:absolute;right:0;top:calc(100% + var(--ui-space));width:min(320px,90cqw)}
+.ui-menu .ui-menu-item,.ui-menu .ui-empty {
+  display:block;box-sizing:border-box;width:100%;min-height:var(--ui-field);background:none;color:var(--ink);
+  border:none;font:var(--ui-label);text-align:left;padding:10px 12px;border-radius:var(--ui-corner);overflow-wrap:anywhere
+}
+.ui-menu .ui-menu-item {cursor:pointer}
+.ui-menu .ui-menu-item:hover {background:var(--over)}
+.ui-menu .ui-menu-item:focus-visible {background:var(--secondary-selected);color:var(--on-secondary-selected)}
+.ui-menu .ui-empty {color:var(--muted);text-align:center;padding:var(--ui-section) var(--ui-space);font:var(--ui-label)}
+
+/* Native single-select controls. Keep native values, keyboard navigation and form events. */
+:root {
+  --ui-select-inset:10px;
+  --ui-select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath fill='%23eee' d='M0 1.4 1.4 0 5 3.6 8.6 0 10 1.4 5 6Z'/%3E%3C/svg%3E");
+}
+:root[data-theme=light] {
+  --ui-select-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath fill='%23222' d='M0 1.4 1.4 0 5 3.6 8.6 0 10 1.4 5 6Z'/%3E%3C/svg%3E");
+}
+:where(select.ui-select:not([multiple],[size])) {min-height:var(--ui-tab);background-color:var(--ui-surface-control);padding-inline-start:12px;border-radius:var(--ui-pill)}
+/* Include explicit standalone fields and the dynamically mounted workspace controls. */
+:root :is(#tensor-drill-head, #workspace-stage, #config-drawer, .ag-set-field, .am-dialog, .capacitySelect, #core-mem-drawer, #tensor-drill-pane) select:not([multiple],[size]),
+:root #tensor-drill-head #sel-drill-tensor,
+:root select.ui-select:not([multiple],[size]),
+:root select:is(#devFilter,#recvSel,#sel-bailu,#ts-sel-tensor,#sel-drill-tensor,#verification-nav,#scope-member,#task-device,.sw-select,.sw-l3-title-select,.sw-l3-block-select) {
+  appearance:none;
+  box-sizing:border-box;
+  border:0;
+  box-shadow:none;
+  font:var(--ui-label);
+  color:var(--ink);
+  cursor:pointer;
+  text-overflow:ellipsis;white-space:nowrap;overflow:hidden;
+  padding-inline-end:calc(var(--ui-select-inset) + var(--select-reserve,18px));
+  background-image:var(--ui-select-chevron);
+  background-repeat:no-repeat;
+  background-size:10px 6px;
+  background-position:right var(--ui-select-inset) center;
+  &:disabled {cursor:default;opacity:.45}
+  &:focus {outline:none;box-shadow:none}
+  &:focus-visible {text-decoration:underline;text-underline-offset:3px;background-color:var(--over)}
+  &:not(.sw-select):is(:hover,:open):enabled {background-color:var(--over)}
+  @supports (appearance:base-select) and selector(::picker(select)) {
+    &, &::picker(select) {appearance:base-select}
+    & {align-items:center}
+    &::picker-icon {display:none}
+    &::picker(select) {
+      box-sizing:border-box;min-inline-size:min(anchor-size(width),96vw);
+      inline-size:max-content;max-inline-size:min(96vw,420px);
+      max-height:min(45vh,calc(9 * var(--ui-field)));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+      margin-block:var(--ui-space);padding:calc(2 * var(--ui-pad));
+      background:var(--panel);color:var(--ink);font:var(--ui-label);
+      border:0;border-radius:var(--ui-popover);box-shadow:none;
+    }
+    & option {
+      box-sizing:border-box;min-height:var(--ui-field);padding:7px 12px;
+      display:flex;align-items:center;gap:8px;white-space:normal;overflow-wrap:anywhere;
+      background:transparent;color:var(--ink);font:var(--ui-label);text-align:left;
+      border:0;border-radius:var(--ui-corner);outline:none;cursor:pointer;
+    }
+    & option::checkmark {order:1;margin-inline-start:auto;color:inherit}
+    & option:is(:hover,:focus-visible) {background:var(--over)}
+    & option:checked {background:var(--secondary-selected);color:var(--on-secondary-selected)}
+    & option:disabled {opacity:.45;cursor:default}
+  }
+}
+/* Retain intrinsic field heights and content-width controls after removing the system indicator. */
+/* Include the original 4px native text inset. */
+#sel-bailu {min-height:31px;padding-inline-start:12px}
+#ts-sel-tensor {padding-inline-start:8px}
+#config-drawer #sel-layer-family {padding-block:7px 5px;padding-inline-start:14px}
+.ag-set-field select {padding-block-start:2px;padding-inline-start:13px}
+.am-dialog footer select {--select-reserve:17px;min-height:36px;padding-block:8px 6px;padding-inline-start:19px}
+#tensor-drill-pane [data-elements] select {--select-reserve:14px;min-height:33px;padding-inline-start:16px}
+/* The title can use the 10px grid gap for the arrow inset without moving the tabs. */
+#tensor-drill-head #sel-drill-tensor {
+  --select-reserve:14px;
+  padding-inline-start:4px;
+  margin-inline-end:calc(-1 * var(--ui-select-inset));
+  max-width:calc(min(220px, 34vw) + 12px);
+}
+@container(max-width:680px) {
+  #tensor-drill-head #sel-drill-tensor {max-width:calc(46cqw + 12px)}
+}
+/* This trigger is icon-only. Its hit area stays 20px wide. */
+#graph-bar #scope-member {padding-inline-end:0;font-size:0}
+#graph-bar #scope-member:focus-visible {background-color:var(--secondary-selected)}
+#workspace-stage .sw-select-pill:has(select:is(:open,:focus-visible)) {background:var(--over)}
+/* The visible edge is the pill, not the inner select. */
+:root #workspace-stage .sw-select-pill .sw-select {
+  padding-inline-end:calc(24px - var(--pill-end));
+  background-position:right calc(var(--ui-select-inset) - var(--pill-end)) center;
+}
+
+
+/* Default footprint for shared glyphs. Host controls own their material and states. */
+:where(button.ui-icon-button:has(> svg.ui-icon)) {
+  display:inline-grid; place-items:center; flex:none; box-sizing:border-box;
+  width:var(--ui-size); height:var(--ui-size); padding:0; border-radius:50%;
+}
+
+/* Secondary selection. Host containers retain their own position and available
+   width. Global Liquid tabs, zoom and next/previous buttons are independent. */
+.ui-switch[data-segment-variant]:not([hidden]),
+:root :is(#workspace-stage,#diag-panel,#more-actions,.am-dialog,.login-card,.artifact-modal)
+:is(.ui-switch:not(.sw-tools-right,:has([data-sib-step])),.diag-filter-row,.skin-options,.am-tabs,.ts-role-switch):not([hidden]) {
+  display:inline-flex;
+  align-items:center;
+  box-sizing:border-box;
+  gap:var(--ui-gap);
+  padding:var(--ui-pad);
+  background:var(--segment-rail);
+  border:0;
+  border-radius:var(--ui-pill);
+  font:var(--ui-label);
+  max-width:100%;
+
+  &[data-segment-variant="secondary"] {
+    --segment-selected-bg:var(--segment-secondary-bg);
+    --segment-selected-fg:var(--segment-secondary-fg);
+    --segment-selected-shadow:var(--segment-secondary-shadow);
+  }
+  & button:is([aria-pressed],[role=tab]) {
+    box-sizing:border-box;
+    height:var(--ui-tab);
+    min-height:var(--ui-tab);
+    padding:0 var(--segment-inset);
+    font:var(--ui-label);
+    border:0;
+    border-radius:var(--ui-pill);
+    white-space:nowrap;
+    background:transparent;
+    color:var(--ui-text-muted);
+    &:enabled:hover {background:var(--over);color:var(--ui-text-primary)}
+    &:is([aria-pressed=true],[aria-selected=true]) {
+      /* Scope the workspace selection aliases to this pill and its animated fill. */
+      --secondary-selected:var(--segment-selected-bg);
+      --on-secondary-selected:var(--segment-selected-fg);
+      color:var(--segment-selected-fg);
+      background:var(--segment-selected-bg);
+      /* Override the panel reset only for the active segment. */
+      box-shadow:var(--segment-selected-shadow)!important;
+      font-weight:600;
+    }
+  }
+  & button[data-chip-layout] {padding:0}
+  & .mode-link {display:none}
+}
+#workspace-stage :is(#graph-bar,#chip-bar,#chip-comm-bar,#sram-alert-bar,#tensor-drill-pane) :is(.ui-switch,.ts-role-switch):not([hidden],:has([data-sib-step])) {
+  background:var(--segment-rail);
+  padding:var(--ui-pad);
+  gap:var(--ui-gap)
+}
+/* The panel reset clears nested surfaces. Keep one rail on the switch itself. */
+#workspace-stage .fit-panel .ui-switch:is(.seg,.sw-l3-tabs){background:var(--segment-rail)!important}
+#workspace-stage .vl-seg.ui-switch button {flex:1}
+#diag-panel .diag-filter-row {width:fit-content;align-self:flex-start}
+/* The label and both insets belong to the hit area, even on a narrow pane. */
+#workspace-stage #sram-alert-bar .sab-seg button,
+#workspace-stage #chip-bar .hw-sibling-nav button[aria-pressed] {
+  min-width:max-content;
+  padding-inline:var(--segment-inset);
+}
+#workspace-stage #sram-alert-bar .sab-setting {font:var(--ui-label)}
+@container (max-width:840px) {
+  #workspace-stage .ui-switch:not([data-segment-variant=secondary]) {--segment-inset:10px}
+}
+:root[data-theme=light] #top-chrome .top-actions>button:is([aria-expanded=true],:has(+ #more-actions:popover-open)),
+:root[data-theme=light] #agent-panel .ag-send-btn {
+  background:var(--ui-surface-panel);
+  color:var(--ui-text-primary)
+}
+:root[data-theme=light] #agent-panel .ag-send-btn:hover {background:var(--ui-surface-control)}

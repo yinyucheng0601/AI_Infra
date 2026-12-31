@@ -1,0 +1,62 @@
+/* Only the catalogue shell uses this navigation. */
+:root{--catalog-bar:76px;scroll-padding-top:calc(var(--catalog-bar) + 6px)}
+.bar{width:min(96%,1600px);position:sticky;top:0;z-index:20;background:var(--paper);height:var(--catalog-bar);flex-wrap:nowrap}
+.bar .actions{margin-left:auto;flex-wrap:nowrap;white-space:nowrap}
+.catalogLayout{display:grid;grid-template-columns:clamp(182px,15vw,216px) minmax(0,1fr);gap:clamp(16px,1.7vw,28px);width:min(96%,1600px);margin:auto}
+.catalogContent{min-width:0}
+.catalogContent :is(#app,footer){width:100%}
+#library{min-height:calc(100dvh - var(--catalog-bar) - 10px)}
+#catalogNav{
+ position:sticky;top:var(--catalog-bar);align-self:start;overflow:auto;overscroll-behavior:contain;
+ max-height:calc(100dvh - var(--catalog-bar) - 16px);scrollbar-width:thin;
+ padding:12px 10px;background:var(--box);color:var(--ink);border:0;border-radius:15px
+}
+#catalogNav .navGroup + .navGroup{margin-top:17px}
+#catalogNav .navTitle,#catalogNav button,#menuToggle{
+ display:flex;align-items:center;gap:9px;border-radius:8px;
+ min-height:clamp(29px,3.65vh,36px);font-size:13px;text-align:left
+}
+#catalogNav .navTitle{padding:0 10px;font-size:15px;font-weight:650;margin-bottom:3px}
+#catalogNav svg,#menuToggle svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#catalogNav button:where(:not(#menuClose)){padding:4px 13px 4px 37px;background:transparent;color:var(--docs-quiet);width:100%;justify-content:space-between}
+#catalogNav :is(button,a):where(:not(#menuClose)):hover{background:var(--pad);color:var(--ink)}
+#catalogNav [aria-pressed=true]{font-weight:600;color:var(--ink)}
+#catalogNav[data-section=foundations] #filters [aria-pressed=true],
+#catalogNav[data-section=library] #tierFilters [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#catalogNav :is(button,a):where(:not(#menuClose)):focus-visible,#menuToggle:focus-visible{outline:2px solid var(--key);outline-offset:1px}
+#menuToggle,#catalogNav #menuClose{display:none}
+@media(max-width:960px){
+ .catalogLayout{display:block}
+ #menuToggle{display:grid;place-items:center;background:var(--box);width:36px;height:36px;flex:none}
+ #catalogNav{position:fixed;inset:0 auto 0 0;margin:0;max-height:none;height:100dvh;width:min(262px,86vw);border-radius:0 16px 16px 0;padding-block:16px}
+ #catalogNav #menuClose{display:grid;place-content:center;position:absolute;top:16px;right:10px;width:var(--ui-size);min-height:var(--ui-size);padding:0;border-radius:50%}
+ #catalogNav .navGroup:first-of-type .navTitle{margin-right:44px}
+ #catalogNav::backdrop{background:var(--ref-black-a42)}
+ #catalogNav .navTitle,#catalogNav button:where(:not(#menuClose)){min-height:39px}
+ html:has(#catalogNav:popover-open){overflow:hidden}
+}
+@media(max-width:600px){
+ :root{--catalog-bar:94px}
+ .bar{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;padding-block:8px}
+ .bar .actions{grid-column:1/-1}
+ .bar .brand{font-size:clamp(20px,5.4vw,21px)}
+ .bar .brand svg{width:1em}
+}
+@media(max-width:349px){
+ .bar .brand{font-size:18px}
+ #app>section>.heading{gap:5px}
+}
+#guideLink{
+ display:inline-flex;align-items:center;gap:6px;background:var(--pad);color:var(--ink);
+ border-radius:var(--ui-pill);padding:7px 14px;font:var(--ui-label)
+}
+#guideLink svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+#guideLink:hover{background:var(--over)}
+#guideLink:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+@media(max-width:760px){
+ #guideLink{padding:6px 10px}
+}
+@media(min-width:601px) and (max-width:720px){
+ .bar{gap:6px}
+ .bar .brand{font-size:18px}
+}

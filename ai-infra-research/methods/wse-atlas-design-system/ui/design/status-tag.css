@@ -1,0 +1,31 @@
+/* Standard tags use the published semantic fills. Handoff pills keep their own palette. */
+#artifact-slots .artifact-status-pill,
+body :is(.fit-panel,.view-layers-popover,.artifact-modal,#tensor-drill-pane,#diag-panel) .ui-tag{
+  display:inline-flex;align-items:center;gap:4px;max-width:100%;width:fit-content;height:auto;flex:none;
+  box-sizing:border-box;min-height:var(--ui-tag-height);padding:3px var(--ui-tag-inset);
+  border-radius:var(--ui-tag-radius);background:var(--tag-fill,var(--tag-neutral))!important;
+  color:var(--ref-neutral-0)!important;font:var(--ui-caption);font-weight:600;letter-spacing:0;opacity:1;white-space:normal;overflow-wrap:anywhere
+}
+.ui-tag:is(.is-ok,.is-data){--tag-fill:var(--tag-green)}
+.ui-tag:is(.is-warn,.is-core,.is-reuse){--tag-fill:var(--tag-amber)}
+.ui-tag:is(.is-over,.is-miss){--tag-fill:var(--tag-alert)}
+.ui-tag:is(.is-call,.tdag-tag.is-ok){--tag-fill:var(--tag-blue)}
+.ui-tag.is-auto{--tag-fill:var(--tag-purple)}
+
+.td-dev-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 600 10.5px/1.3 var(--font-mono);
+  white-space: nowrap;
+}
+.td-dev-pill.is-error { color: #ef4444; background: rgba(239, 68, 68, 0.18); }
+.td-dev-pill.is-warn { color: #f59e0b; background: rgba(245, 158, 11, 0.18); }
+.td-dev-pill.is-ok { color: #22c55e; background: rgba(34, 197, 94, 0.16); }
+.td-dev-pill.is-stale { color: #a78bfa; background: rgba(167, 139, 250, 0.16); }
+.td-dev-pill.is-exempt {
+  color: #f59e0b;
+  background: repeating-linear-gradient(-45deg, rgba(245,158,11,0.2), rgba(245,158,11,0.2) 4px, transparent 4px, transparent 8px);
+  border: 1px solid rgba(245,158,11,0.45);
+}

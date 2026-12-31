@@ -1,0 +1,39 @@
+/* Controlled panels and native popovers. Content stays with each view. */
+
+.view-layers-popover {
+  position: fixed;
+  right: 24px;
+  bottom: 66px;
+  width: var(--ui-panel-compact);
+  z-index: 28;
+  border-radius: 14px;
+  padding: 12px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: 0 18px 40px var(--ref-black-a38);
+  animation: vlPopIn 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: bottom right;
+}
+@keyframes vlPopIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+:root[data-theme="light"] .view-layers-popover {
+  box-shadow: 0 14px 32px var(--ref-black-a14);
+}
+
+.diff-popover {
+  position: fixed;
+  top: 62px;
+  left: 20px;
+  width: var(--ui-panel-global);
+  z-index: 44;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.diff-popover[hidden] { display: none; }#capture-details {position:fixed;inset:auto;margin:0;padding:15px;border:none;border-radius:16px;background:var(--ref-neutral-800);color:var(--ref-neutral-100);width:min(var(--ui-panel-compact),100vw - 36px);font-size:13px}
+#chip-comm-bar[popover]{position:fixed;inset:auto;margin:0;border:0;box-sizing:border-box;padding:12px;border-radius:18px;background:var(--panel);color:var(--ink);pointer-events:auto;overflow:auto;overscroll-behavior:contain}

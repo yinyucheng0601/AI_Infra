@@ -1,0 +1,18 @@
+/* Text and formatted tips share the surface and preserve their own wrapping. */
+#ui-tooltip,#sw-floating-tip {
+  position:fixed;background:var(--tip-fill);color:var(--tip-text);border:0;box-shadow:none;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-radius:var(--ui-corner);padding:var(--ui-space) 12px;pointer-events:none;
+  font:var(--ui-label);max-width:min(310px,100vw - 16px);
+  overflow-wrap:anywhere;z-index:9999
+}
+#ui-tooltip {width:max-content;text-align:left}
+#sw-floating-tip {white-space:pre-line}
+#sw-floating-tip strong { display: block; font-size: 12px; color: var(--ref-neutral-0); margin-bottom: 2px; }
+#sw-floating-tip .tip-link {display:block;margin-top:4px;padding-top:4px;border:0;color:var(--tip-text);font:var(--ui-label)}
+#ui-tooltip.mode-help {white-space:pre-line;line-height:1.65;padding:10px 14px}
+#ui-tooltip.mode-help::first-line {font-weight:650;font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+  #ui-tooltip.mode-help:not([hidden]) {animation:mode-tip-in .14s ease-out .12s backwards}
+  @keyframes mode-tip-in {from{opacity:0;transform:translateY(-3px)}}
+}

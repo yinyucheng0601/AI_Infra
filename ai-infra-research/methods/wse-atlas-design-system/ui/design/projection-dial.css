@@ -1,0 +1,51 @@
+/* Shared dial. Pane offsets and split breakpoints stay with the workspace. */
+/* Top-Right View Dial (V4.1 isometric camera switcher) */
+.view-dial {
+  position: fixed;
+  top: 72px;
+  right: 24px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.dial-btn {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+.dial-btn:hover { background: var(--surface); transform: scale(1.03); }
+.dial-caption {
+  font: 500 11px/1.2 var(--font-mono);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.dial-btn .dial-ring{fill:none;stroke:var(--line);stroke-width:1}
+.dial-btn .dial-label{fill:var(--muted);font:9px ui-monospace,monospace;text-anchor:middle}
+.dial-btn .dial-marker{fill:var(--ink)}
+.dial-caption{letter-spacing:1.4px;font:11px var(--font-mono)}
+.dial-cube path {stroke-width:1.2}
+.dial-cube path:first-child{fill:var(--ref-gray-53)}
+.dial-cube path:nth-child(2){fill:var(--ref-gray-32)}
+.dial-cube path:last-child{fill:var(--ref-gray-81)}
+:root[data-theme=light] .dial-cube path:first-child{fill:var(--ref-neutral-0)}
+:root[data-theme=light] .dial-cube path:nth-child(2){fill:var(--ref-gray-222)}
+:root[data-theme=light] .dial-cube path:last-child{fill:var(--ref-gray-236)}
+
+#pane-chip #projection-dial .dial-btn{touch-action:none;cursor:ew-resize}
+#pane-chip #projection-dial .dial-btn:active{cursor:grabbing}
+
+/* Projection dials use the same SVG, dimensions and caption in all panes. */
+#workspace-stage .view-dial {position:absolute;gap:2px;pointer-events:none}
+#workspace-stage :is(#view-dial,#projection-dial) {top:var(--pane-dial-y)}
+#workspace-stage .view-dial .dial-btn {
+  width:var(--ui-dial);height:var(--ui-dial);padding:0;pointer-events:auto;background:transparent;
+}
+#workspace-stage .view-dial .dial-btn:hover {background:var(--tool-fill);transform:none}
+#workspace-stage .view-dial .dial-btn svg {display:block;width:100%;height:100%;overflow:visible}
+#workspace-stage .view-dial .dial-caption {font:500 11px/16px var(--font-mono);letter-spacing:1px}
+

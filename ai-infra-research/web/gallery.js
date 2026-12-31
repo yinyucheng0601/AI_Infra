@@ -95,7 +95,9 @@
       <div class="card-visual-link"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div>
       <div class="card-demo-footer card-footer"><span class="card-source">已锁定</span></div></article>`;
     const source=`${a.author} · ${a.sources[0].url?'官网':C.projects[a.sources[0].repository]}`;
-    const href=a.type==='method'&&!/^https?:\/\//i.test(a.sources[0].url||'')?detailHref(a):C.sourceHref(a,config);
+    const htmlMethod=a.type==='method'&&a.content.endsWith('.html');
+    const href=htmlMethod?(config.mode==='pto'?config.serviceBase:'')+C.encodePath(a.content)
+      :a.type==='method'&&!/^https?:\/\//i.test(a.sources[0].url||'')?detailHref(a):C.sourceHref(a,config);
     const entries=a.entries||[];
     const contract=a.type==='pattern'&&a.integrationResources?.usageContract?.[0];
     const contractLink=contract?'<a class="card-entry" href="'+esc((config.mode==='pto'?config.serviceBase:'')+C.encodePath(contract))+'"><span>模板契约</span></a>':'';

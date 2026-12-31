@@ -1,0 +1,20 @@
+/* Zoom is the same four items everywhere. Layer options are a leading slot. */
+#workspace-stage .ui-zoom {
+  display:inline-flex;align-items:center;flex:none;gap:var(--ui-gap);padding:var(--ui-pad);
+  box-sizing:border-box;height:var(--zoom-height);width:max-content;border-radius:var(--ui-pill);
+  color:var(--ink);border:0;box-shadow:none;
+}
+#workspace-stage .ui-zoom button {background:transparent;color:var(--ink);font:var(--ui-label)}
+#workspace-stage .ui-zoom .ct-layers-btn {height:var(--ui-size);padding:0 10px}
+#workspace-stage .ui-zoom .ct-layers-btn svg {width:16px;height:16px}
+#workspace-stage .ui-zoom button:hover {background:var(--over)}
+#workspace-stage .ui-zoom button[aria-expanded=true] {background:var(--ui-active);color:var(--ui-on-active)}
+#workspace-stage .ui-zoom output {
+  display:inline-grid;place-items:center;min-width:var(--zoom-readout-width);height:var(--ui-tab);
+  font:var(--ui-label);font-variant-numeric:tabular-nums;color:var(--ink);user-select:none
+}
+#workspace-stage .ui-zoom output {width:var(--zoom-readout-width)}
+@container(max-width:440px) {
+  #workspace-stage .ui-zoom #view-layers-label {display:none}
+  #workspace-stage .ui-zoom .ct-layers-btn {width:var(--ui-size);padding:0;justify-content:center}
+}

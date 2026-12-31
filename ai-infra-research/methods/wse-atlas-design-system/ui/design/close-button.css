@@ -1,0 +1,26 @@
+/* One close affordance for panel headers, dialogs, split panes and graph frames.
+   Hosts own its position, visibility and dismissal policy. */
+:root body button[data-ui-action="close"] {
+  display:inline-grid; place-items:center; flex:none; box-sizing:border-box;
+  width:var(--ui-size); height:var(--ui-size); min-width:var(--ui-size); min-height:var(--ui-size);
+  padding:0; border:0; border-radius:50%; box-shadow:none; line-height:1;
+  cursor:pointer; color:var(--close-fg); background:transparent;
+  transition:background-color 120ms ease, color 120ms ease;
+}
+@media (prefers-reduced-motion:reduce) {
+  :root body button[data-ui-action="close"] {transition:none}
+}
+:root body button[data-ui-action="close"] > svg.ui-icon {
+  width:var(--ui-icon); height:var(--ui-icon); display:block; flex:none;
+  stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+  fill:none; pointer-events:none;
+}
+:root body button[data-ui-action="close"]:enabled:hover {
+  color:var(--close-hover-fg); background:var(--close-hover-bg);
+}
+:root body button[data-ui-action="close"]:enabled:active {
+  color:var(--close-hover-fg); background:var(--close-pressed-bg);
+}
+:root body button[data-ui-action="close"]:enabled:focus-visible {
+  outline:none; color:var(--ui-on-active); background:var(--ui-active);
+}

@@ -1,0 +1,62 @@
+/* Pane placement and optical effects stay with the workspace. */
+.view-toggles {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 4px;
+  gap: var(--ref-space-3);
+  border-radius: var(--ui-pill);
+}
+.view-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--switcher-min-width);
+  height: var(--switcher-height);
+  min-height: var(--switcher-height);
+  gap: 5px;
+  padding: 0 12px;
+  border-radius: var(--ui-pill);
+  font: var(--ui-label);
+  color: var(--muted);
+  white-space: nowrap;
+  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;
+}
+.view-toggle-btn:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.view-toggle-btn .vt-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  flex: none;
+  transition: background-color 130ms ease, opacity 130ms ease, transform 130ms ease;
+}
+.view-toggles .view-toggle-btn[aria-pressed="true"] {
+  background: var(--switcher-selected-bg);
+  color: var(--switcher-selected-fg);
+  box-shadow: var(--switcher-selected-shadow);
+}
+.view-toggle-btn[aria-pressed="true"] .vt-dot {
+  opacity: 1;
+  background: var(--token-blue);
+}
+.view-toggle-btn[data-view="chip"][aria-pressed="true"] .vt-dot {
+  background: var(--data-green);
+}
+.view-toggle-btn[data-view="swimlane"][aria-pressed="true"] .vt-dot {
+  background: #eab84d;
+}
+.view-toggle-btn .vt-plus {
+  font: 600 11px/1 var(--font-mono);
+  opacity: 0;
+  margin-left: -2px;
+  transition: opacity 120ms ease;
+}
+.view-toggle-btn[aria-pressed="false"]:hover .vt-plus {
+  opacity: 0.8;
+}

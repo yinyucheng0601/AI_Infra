@@ -1,0 +1,269 @@
+@import url("./neutral.css");
+/* 01 · Foundation */
+:root {
+  --ref-size-36: 36px;
+  --ref-size-32: 32px;
+  --ref-radius-pill: 999px;
+  --ref-space-2: 2px;
+  --ref-space-3: 3px;
+  --ref-space-8: 8px;
+  --ref-amber-400: #f5a623;
+  --ref-mint-400: #34d399;
+  --ref-size-44: 44px;
+}
+
+/* 02 · UI surfaces, typography, states and metrics */
+:root {
+  color-scheme: dark;
+  --font-sans: Inter, "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+  --ui-surface-page: var(--ref-neutral-950);
+  --ui-surface-panel: var(--ref-neutral-900);
+  --ui-surface-control: var(--ref-neutral-800);
+  --ui-text-primary: var(--ref-neutral-100);
+  --ui-text-muted: var(--ref-neutral-400);
+  --ui-row-fill: color-mix(in srgb,currentColor 8%,transparent);
+  --ui-row-hover: color-mix(in srgb,currentColor 14%,transparent);
+  --line: var(--ref-neutral-700);
+  --glass: color-mix(in srgb, var(--panel) 84%, transparent);
+  --glass-border: color-mix(in srgb, var(--ink) 14%, transparent);
+  --token-blue: #3187ec;
+  --data-green: #45b885;
+  --focus: #ffd866;
+  --danger: #f0736b;
+  --quiet: color-mix(in srgb,var(--ink) 7%,var(--panel));
+  --hot: #ff897b;
+  --ready: #74d7af;
+  --wash: color-mix(in srgb,var(--ink) 9%,var(--panel));
+  --over: color-mix(in srgb,var(--ink) 15%,var(--panel));
+  --ui-action-selected-bg: var(--ink);
+  --ui-action-selected-fg: var(--bg);
+  --tag-neutral: var(--ref-neutral-650);
+  --tag-blue: #1963b5;
+  --tag-green: #127451;
+  --tag-teal: #00747d;
+  --tag-purple: #7348b6;
+  --tag-alert: #bd382f;
+  --tag-amber: #915600;
+  --panel-glass-fill: color-mix(in srgb, var(--panel) 20%, transparent);
+  --panel-glass-blur: blur(24px);
+  --panel-glass-border: 1px solid var(--ref-white-a20);
+  --panel-glass-radius: 20px;
+  --secondary-selected: var(--ref-neutral-600);
+  --on-secondary-selected: var(--ref-neutral-0);
+  --ai-edge: linear-gradient(125deg,#68e7ff,#4959b7 29%,#419ddb 62%,#9754ff 94%);
+  --ai-glow: -2px 0 9px #23beff24,2px 2px 9px #7141ff30,inset 0 0 9px #558bff24;
+  --ui-control-size: var(--ref-size-36);
+  --ui-segment-height: var(--ref-size-32);
+  --ui-pad: var(--ref-space-3);
+  --ui-gap: var(--ref-space-2);
+  --ui-icon: 18px;
+  --ui-inset: 18px;
+  --ui-panel-wide: 400px;
+  --ui-panel-medium: 320px;
+  --ui-panel-compact: 280px;
+  --ui-panel-global: min(var(--ui-panel-wide), 100vw - 2 * var(--ui-inset));
+  --ui-label: 500 12px/18px var(--font-sans);
+  --ui-dial: 112px;
+  --ui-amount: 600 24px/32px var(--font-sans);
+  --ui-tag-height: 22px;
+  --ui-tag-radius: 6px;
+  --ui-tag-inset: 7px;
+  --ui-caption: 500 11px/16px var(--font-sans);
+  --ui-body: 400 13px/20px var(--font-sans);
+  --ui-heading: 600 14px/20px var(--font-sans);
+  --ui-field: calc(var(--ui-tab) + 2 * var(--ui-pad));
+  --ui-pill: var(--ref-radius-pill);
+  --ui-corner: 12px;
+  --ui-popover: 18px;
+  --ui-space: var(--ref-space-8);
+  --ui-section: calc(2 * var(--ui-space));
+  --ui-motion: 140ms ease;
+  --status-pending: var(--tag-blue);
+  --status-ready: var(--tag-green);
+  --status-warning: var(--tag-amber);
+  --status-error: var(--tag-alert);
+  --status-idle: var(--tag-neutral);
+  --tip-fill: var(--ref-black-a86);
+  --tip-text: var(--ref-neutral-0);
+  --ui-dock: calc(var(--ui-size) + 2 * var(--ui-pad));
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ui-surface-page: var(--ref-neutral-50);
+  --ui-surface-panel: var(--ref-neutral-0);
+  --ui-surface-control: var(--ref-neutral-150);
+  --ui-text-primary: var(--ref-neutral-850);
+  --ui-text-muted: var(--ref-gray-98);
+  --ui-row-fill: var(--ref-gray-244);
+  --ui-row-hover: var(--ref-gray-235);
+  --line: var(--ref-gray-201);
+  --glass: color-mix(in srgb, var(--panel) 88%, transparent);
+  --panel-glass-fill: color-mix(in srgb, var(--panel) 75%, transparent);
+  --glass-border: color-mix(in srgb, var(--ink) 12%, transparent);
+  --data-green: #2b9c6c;
+  --hot: #b53023;
+  --ready: #116b4a;
+  --sheet: var(--ref-neutral-0);
+  --sheet-shadow: 0 3px 8px var(--ref-gray-32-a5),0 12px 32px var(--ref-gray-32-a9);
+  --tool-shadow: 0 2px 4px var(--ref-gray-32-a5),0 5px 16px var(--ref-gray-32-a7);
+  --secondary-selected: var(--ref-neutral-200);
+  --on-secondary-selected: var(--ref-gray-33);
+}
+
+/* 03 · Data marks, hardware, routes and plot labels */
+:root {
+  --wse-ep: #bca0f3;
+  --wse-cube: #7ad7f0;
+  --wse-vector: #9ee05a;
+  --wse-scalar: #eab84d;
+  --wse-local: #539ad6;
+  --wse-shared: #6373cf;
+  --wse-sram: #2a6ec0;
+  --task-host-active: var(--ref-gray-55);
+  --task-surface: var(--ref-gray-80);
+  --trim-edge: var(--ref-neutral-450);
+  --dependency-end: var(--ref-amber-400);
+  --dependency-via: var(--ref-mint-400);
+  --dependency-ink: var(--ref-gray-21);
+  --trim-selected: var(--plot-warning);
+  --path-gold: #f3c969;
+  --viz-dma-send-mark: var(--ref-amber-400);
+  --viz-dma-recv-mark: var(--ref-mint-400);
+  --comm-duplex: #8b5cf6;
+  --comm-compute: #3b82f6;
+  --comm-local: #2dd4bf;
+  --comm-near: #38bdf8;
+  --comm-far: #f43f5e;
+  --comm-near-pulse: #a5eaff;
+  --comm-far-pulse: #fb7185;
+  --plot-axis: var(--ref-gray-173);
+  --plot-code: 500 11px var(--font-mono);
+  --plot-code-strong: 600 11px var(--font-mono);
+  --plot-tool: var(--ref-gray-38);
+  --plot-note: var(--ref-neutral-300);
+  --plot-load: #38bdf8;
+  --plot-band: var(--ref-gray-20);
+  --plot-stripe: var(--ref-gray-29);
+  --plot-hover: var(--ref-neutral-750);
+  --plot-event: #828c99;
+  --plot-selected: #7dbbff;
+  --plot-context: #919aa7;
+  --plot-dim: #808896;
+  --plot-warning: #ffbd47;
+  --plot-danger: #ff7b86;
+  --plot-rail: var(--ref-gray-74);
+  --plot-grid: var(--ref-gray-37);
+  --plot-tick: 500 11px var(--font-sans);
+  --plot-trace: #aeb8c8;
+  --comm-local-text: var(--comm-local);
+  --comm-near-text: var(--comm-near);
+  --comm-far-text: var(--comm-far-pulse);
+  --viz-dma-send-label: var(--comm-send);
+  --viz-dma-recv-label: var(--comm-recv);
+  --plot-pitch: 19px;
+  --plot-marker: var(--ref-space-3);
+  --plot-marker-height: 11px;
+}
+
+:root[data-theme="light"] {
+  --wse-ep: #6634a2;
+  --wse-cube: #2c9ec4;
+  --wse-vector: #5ca62d;
+  --wse-scalar: #d4941a;
+  --wse-local: #3684c8;
+  --wse-shared: #4c5ec2;
+  --wse-sram: #2875d1;
+  --plot-axis: var(--ref-neutral-650);
+  --plot-tool: var(--ref-gray-232);
+  --plot-note: var(--ref-gray-56);
+  --plot-load: #0077ba;
+  --plot-band: var(--ref-gray-242);
+  --plot-stripe: var(--ref-gray-232);
+  --plot-hover: var(--ref-gray-222);
+  --plot-event: #737e8b;
+  --plot-selected: #1963b5;
+  --plot-context: #667487;
+  --plot-dim: #667487;
+  --plot-warning: #915600;
+  --plot-danger: #bd382f;
+  --plot-rail: var(--ref-gray-178);
+  --plot-grid: var(--ref-gray-227);
+  --plot-trace: #536379;
+  --comm-local-text: #0f766e;
+  --comm-near-text: #0369a1;
+  --comm-far-text: #be123c;
+  --viz-dma-send-label: #995400;
+  --viz-dma-recv-label: #057652;
+  --comm-near-pulse: #0077ba;
+  --comm-far-pulse: #c72042;
+}
+
+[data-theme=light] {
+  --task-host-active: var(--ref-gray-226);
+  --task-surface: var(--ref-gray-222);
+  --trim-edge: var(--ref-neutral-550);
+  --trim-selected: var(--plot-warning);
+  --path-gold: #a46705;
+}
+
+/* Compatibility names for existing views. */
+:root {
+  --bg: var(--ui-surface-page);
+  --panel: var(--ui-surface-panel);
+  --surface: var(--ui-surface-control);
+  --ink: var(--ui-text-primary);
+  --muted: var(--ui-text-muted);
+  --ui-active: var(--ui-action-selected-bg);
+  --ui-on-active: var(--ui-action-selected-fg);
+  --ui-size: var(--ui-control-size);
+  --ui-tab: var(--ui-segment-height);
+  --comm-send: var(--viz-dma-send-mark);
+  --comm-recv: var(--viz-dma-recv-mark);
+  --plot-send: var(--viz-dma-send-label);
+  --plot-recv: var(--viz-dma-recv-label);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --ui-control-size: var(--ref-size-44);
+    --ui-segment-height: var(--ref-size-44);
+  }
+}
+
+/* 04 · Component contracts */
+:root {
+  --close-fg: var(--ui-text-muted);
+  --close-hover-fg: var(--ui-text-primary);
+  --close-hover-bg: color-mix(in srgb, var(--ui-text-primary) 12%, transparent);
+  --close-pressed-bg: color-mix(in srgb, var(--ui-text-primary) 20%, transparent);
+  --switcher-height: var(--ui-segment-height);
+  --switcher-min-width: 68px;
+  --switcher-selected-bg: var(--ui-action-selected-bg);
+  --switcher-selected-fg: var(--ui-action-selected-fg);
+  --switcher-selected-shadow: none;
+  --zoom-height: var(--ui-dock);
+  --zoom-readout-width: 46px;
+}
+:root[data-theme="light"] {
+  --switcher-selected-bg: var(--ref-neutral-0);
+  --switcher-selected-fg: var(--ref-neutral-1000);
+  --switcher-selected-shadow: 0 1px 2px var(--ref-black-a5), 0 2px 7px var(--ref-black-a10);
+}
+/* End component contracts. */
+:root {
+  --segment-rail:var(--ui-surface-control);
+  --segment-inset:12px;
+  --segment-secondary-bg:var(--secondary-selected);
+  --segment-secondary-fg:var(--on-secondary-selected);
+  --segment-secondary-shadow:none;
+  --segment-selected-bg:var(--ref-neutral-600);
+  --segment-selected-fg:var(--ref-neutral-0);
+  --segment-selected-shadow:none;
+}
+:root[data-theme="light"] {
+  --segment-selected-bg:var(--ref-neutral-0);
+  --segment-selected-fg:var(--ref-neutral-850);
+  --segment-selected-shadow:0 1px 2px var(--ref-black-a10), 0 2px 5px var(--ref-black-a5);
+}

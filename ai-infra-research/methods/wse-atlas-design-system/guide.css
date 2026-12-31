@@ -1,0 +1,75 @@
+:root{
+ --paper:var(--ref-gray-22);--box:var(--ref-gray-33);--pad:var(--ref-gray-45);
+ --link:var(--ref-neutral-0);--top:68px;scroll-padding-top:calc(var(--top) + 14px);
+}
+:root[data-theme=light]{--paper:var(--ref-gray-241);--box:var(--ref-neutral-0);--pad:var(--ref-gray-235);--link:var(--ui-text-primary)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.75 var(--font-sans);background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
+.wrap{width:min(1060px,94%);margin:auto}
+header{position:sticky;top:0;z-index:1;background:var(--paper)}
+header .wrap,.brand,.demo,.snippet>div,.files{display:flex;align-items:center;gap:8px}
+header .wrap{height:var(--top)}
+a{color:inherit;text-decoration:none}
+.brand{margin-right:auto;font-size:21px;line-height:1.2;letter-spacing:-.025em;gap:5px;white-space:nowrap}
+.brand svg{width:25px;margin-right:4px}
+#theme,#copy,.pill{font:var(--ui-label);color:inherit;background:var(--pad);border:0;border-radius:var(--ui-pill);padding:7px 14px;cursor:pointer;white-space:nowrap}
+#theme:hover,#copy:hover,.pill:hover,nav a:hover{background:var(--over)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:start;padding-bottom:64px}
+nav{display:grid;gap:3px;position:sticky;top:var(--top);border-radius:15px;background:var(--box);padding:10px}
+nav a{border-radius:9px;padding:6px 12px;color:var(--ui-text-muted);font-size:13px}
+nav a[aria-current]{background:var(--ink);color:var(--bg);font-weight:600}
+main{min-width:0}
+section{background:var(--box);border-radius:15px;padding:23px 30px;margin-bottom:10px}
+section>:last-child{margin-bottom:0}
+h1,h2,h3{margin:0 0 10px;line-height:1.4;letter-spacing:-.02em}
+h1{font-size:28px}h2{font-size:21px}h3{font-size:16px;margin-top:18px}
+p{margin:8px 0 13px}.lead{color:var(--ui-text-muted);font-size:15px}
+main a{color:var(--link);font-weight:550;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--ui-text-muted);margin-inline:3px}
+main a:hover{text-decoration-color:currentColor}
+ol{padding-left:1.55em;margin:12px 0}
+li{padding-left:.3em;margin-bottom:6px}
+li::marker{font-family:var(--font-mono);color:var(--ui-text-muted)}
+.demo,.tokens,pre,.snippet,details{background:var(--paper);border-radius:11px;margin-block:14px}
+.demo{justify-content:space-between;padding:14px 20px}
+output{display:block;font:var(--ui-caption);color:var(--ui-text-muted);margin-top:3px}
+.tokens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px}
+.tokens>div{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;line-height:1.5}
+.tokens i{grid-row:span 2;width:26px;height:26px;border-radius:7px}
+.tokens span{font-size:12px;color:var(--ui-text-muted)}
+code{font:12.5px/1.65 var(--font-mono);background:var(--pad);padding:2px 5px;border-radius:5px}
+pre{margin:12px 0;padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+pre code,.tokens code{padding:0;background:transparent}
+dl,.directory{display:grid;gap:9px 18px;margin:14px 0;padding:0}
+dl{grid-template-columns:max-content 1fr}
+dt{font-weight:600}dd{margin:0}
+.directory li{display:grid;grid-template-columns:100px 1fr;gap:8px;margin:0;padding:0}
+.directory a,.files a{margin:0}
+.snippet>div{justify-content:space-between;padding:12px 16px 0}
+.snippet pre{padding-top:0}
+details{padding:10px 17px}
+summary{font-weight:600;cursor:pointer}
+details pre{padding:0}
+.files{gap:12px 24px;flex-wrap:wrap;margin-top:16px;font-size:13px}
+@media(max-width:960px){
+ .layout{display:block}.wrap{width:94%}
+ nav{display:flex;position:static;flex-wrap:wrap;gap:3px;margin-bottom:10px;padding:6px}
+ nav a{padding:5px 10px}
+}
+@media(max-width:720px){
+ :root{--top:58px}
+ .brand{font-size:18px}.brand span{display:none}.brand svg{width:21px}
+ header .wrap{gap:5px}
+ #theme,#copy,.pill{padding:6px 10px}
+ section{padding:18px 16px}
+ h1{font-size:24px}h2{font-size:19px}
+ .demo{padding:12px;flex-wrap:wrap}
+ .tokens{grid-template-columns:1fr;padding:12px}
+ .tokens>div{grid-template-columns:auto minmax(0,1fr) auto}
+ .tokens i{width:20px;height:20px;grid-row:auto}
+ .directory li{grid-template-columns:84px 1fr}
+ dl{gap:10px}
+ .snippet>div{padding:10px 12px 0;font-size:12px}
+ pre{padding:12px}
+}
+@media(max-width:360px){.brand{font-size:16px}.brand svg{display:none}.tokens>div{grid-template-columns:auto 1fr}.tokens i{grid-row:span 2}}

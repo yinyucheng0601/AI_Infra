@@ -1,0 +1,86 @@
+#samples.libraryGrid .assetPicture,#viewer .assetPicture{
+  cursor:default;position:relative;overflow:hidden;padding:0;background:var(--bg)
+}
+#samples.libraryGrid .assetPicture:hover{background:var(--bg)}
+#samples.libraryGrid .assetPicture{min-height:162px}
+#samples.libraryGrid [data-family=Menu] .assetPicture,
+#samples.libraryGrid [data-family=Search] .assetPicture{min-height:184px}
+#samples.libraryGrid [data-family=atlasTransport] .assetPicture{min-height:85px}
+#samples.libraryGrid .recordCard .variantsLine{flex-wrap:wrap;overflow:visible}
+#samples.libraryGrid .assetPicture iframe,#viewer .assetPicture iframe{
+ display:block;position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;transform-origin:left top
+}
+#viewer .workspaceDemo iframe{width:1440px;height:900px;pointer-events:auto}
+#viewer .workspaceDemo iframe:not([data-ready]){opacity:0;pointer-events:none}
+#viewer .workspaceDemo small{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);z-index:1}
+#viewer:has(.workspaceDemo){width:min(96vw,1440px)}
+#viewer .assetPicture:not(.workspaceDemo){min-height:166px}
+#viewer .assetDetail .frames{margin-top:10px}
+#viewer .assetDetail .liveHelp{font-size:12px;color:var(--docs-quiet);margin:6px 0}
+#viewer .assetDetail .archiveLink{padding:10px 0}
+#samples.libraryGrid .recordCard .heading{gap:3px}
+#samples.libraryGrid .recordCard .heading h3{min-width:0}
+#samples.libraryGrid .recordCard .heading button{flex-shrink:0}
+
+
+#logView .proofs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#logView .proofs figure{margin:12px 0;max-width:100%}
+#logView .proofs figcaption{font-size:12px;margin-bottom:6px;color:var(--docs-quiet)}
+#logView .proofs img{max-width:100%;display:block;margin:6px auto}
+
+/* One full-width collection per family, one live control per tile. */
+.symbols{flex-wrap:wrap}
+.symbols .link{font-size:12px}
+#samples.libraryGrid .flatGroup,#samples.libraryGrid #sw-display{grid-column:1/-1;scroll-margin-top:4px}
+#samples.libraryGrid .flatGroup{padding:6px 10px 10px;display:block;container-type:inline-size}
+#samples.libraryGrid .flatGroup .caption{position:absolute;top:8px;right:12px}
+.flatGrid{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:4px}
+.flatTile{min-width:0;background:var(--bg);border-radius:9px;padding:5px 6px 7px;display:flex;flex-direction:column}
+.flatTitle{display:flex;align-items:center;gap:5px;padding-left:5px;font-size:12px;font-weight:500;color:var(--docs-quiet)}
+.flatTitle output{margin-left:auto;font-size:11px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flatTitle button{display:grid;place-items:center;background:transparent;color:inherit;font:12px monospace;border-radius:7px;padding:4px 7px}
+.flatTitle button:is(:hover,[aria-expanded=true]){background:var(--pad);color:var(--ink)}
+.flatPreview{position:relative;min-height:58px;flex:1}
+.flatPreview iframe{position:absolute;inset:0;width:100%;height:100%;border:none;background:transparent;display:block}
+.flatTile[data-scene=容量选项] .flatPreview{min-height:136px}
+#flatCode{
+ position:fixed;inset:auto;margin:0;box-sizing:border-box;width:min(560px,100% - 24px);
+ padding:10px 12px 12px;border:0;border-radius:var(--panel-glass-radius);
+ background:var(--glass);backdrop-filter:var(--panel-glass-blur);color:var(--ink);
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+#flatCode .heading{min-height:32px;padding-left:5px;gap:6px}
+#flatCode .heading b{margin-right:auto;font-size:14px}
+#flatCode .snippet{margin:7px 0 0;background:var(--bg);padding:10px 12px}
+#flatCode .snippet>div{gap:8px}
+#flatCode .snippet span{overflow-wrap:anywhere}
+#flatCode .snippet button{flex:none}
+#flatCode pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+#segmented-control .flatGrid{display:block;position:relative;background:var(--bg);border-radius:9px}
+.segmentConfig{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:10px 52px 0 12px}
+.segmentConfig label{display:flex;align-items:center;gap:8px;color:var(--docs-quiet);font-size:12px}
+.segmentConfig select{font:inherit;color:var(--ink);border:0;border-radius:18px;background-color:var(--pad);padding-block:5px;padding-inline-start:12px;cursor:pointer}
+.segmentStage .flatTitle{position:absolute;right:10px;top:10px}
+.segmentStage .flatTitle span{display:none}
+.segmentStage .flatPreview{min-height:82px}
+.segmentStage .flatTile{background:transparent}
+@container (min-width:945px){
+ .flatTile[data-scene=容量选项]{grid-column:1/-1}
+ .flatTile[data-scene=容量选项] .flatPreview{min-height:58px}
+}
+@media(pointer:coarse){.flatTile[data-scene=容量选项] .flatPreview{min-height:166px}}
+@container (max-width:940px){.flatGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (max-width:790px){.flatGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:545px){.flatTile:is([data-scene=tensor],[data-scene=composerIdle]){grid-column:1/-1}}
+@container (max-width:365px){.flatGrid{grid-template-columns:minmax(0,1fr)}}
+
+#samples.libraryGrid .flatGroup .heading h3{font-size:16px}
+#samples.libraryGrid .flatGroup .heading h3 small{font-size:12px}
+#samples.libraryGrid .flatGroup .flatTitle{font-weight:500}
+#samples.libraryGrid .flatGroup .flatTitle span{white-space:nowrap}
+#samples.libraryGrid .flatGroup .flatTitle button{font-size:13px;min-width:34px;min-height:26px}
+@container (max-width:545px){.flatGroup .heading h3 small{display:none}}
+
+/* Leave space inside the preview viewport for the native top-layer picker. */
+#samples.libraryGrid .assetPicture:has(iframe[data-live=Select]),
+#viewer .assetPicture:has(iframe[data-live=Select]) {min-height:320px}

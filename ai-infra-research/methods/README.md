@@ -1,5 +1,7 @@
 # AI Infra Skills：职责与维护入口
 
+[WSE Atlas Design System](https://yinyucheng0601.github.io/AI_Infra/ai-infra-research/methods/wse-atlas-design-system/) · [组件源码](wse-atlas-design-system/) · [使用指南](https://yinyucheng0601.github.io/AI_Infra/ai-infra-research/methods/wse-atlas-design-system/guide.html)
+
 面向训练与推理开发全流程，领域路由包括模型/计算、算子、编译、部署/通信与运行证据。现有规则覆盖这些任务的组织方式，不意味着已有任意框架的自动适配器。
 
 开发者只需一个入口：**ai-infra-visualization · AI Infra 可视化交付**。它负责按任务调度，不要求用户先理解所有 Skill。机制讲解仍使用 llm-compute-diagrams，普通报错与单项查询不强制生成页面。

@@ -1,0 +1,15 @@
+.panel-head {
+  flex:none;display:flex;align-items:center;justify-content:space-between;
+  gap:var(--ui-space);padding:var(--ui-section) var(--ui-inset) 10px;
+  border-bottom:1px solid var(--glass-border);
+}
+.panel-head h3 {margin:0;font:600 15px/21px var(--font-sans);overflow-wrap:anywhere}
+.panel-head>div {flex:none}
+.panel-head .inspector-actions {display:flex;align-items:center;gap:6px}
+.panel-head button:where(:not([data-ui-action=close])) {width:26px;height:26px;border-radius:50%;color:var(--muted)}
+.panel-head button:where(:not([data-ui-action=close])):hover {background:var(--row-hover);color:var(--ink)}
+.panel-body {
+  flex:1 1 auto;overflow-y:auto;display:flex;flex-direction:column;
+  padding:4px var(--ui-inset) 20px;gap:var(--ui-section);line-height:19px;min-height:0
+}
+.panel-body>* {flex:none;min-width:0;overflow-wrap:anywhere}

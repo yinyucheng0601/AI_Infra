@@ -592,6 +592,66 @@
       "readmePath": "methods/ai-infra-visualization/README.md"
     },
     {
+      "id": "wse-atlas-design-system",
+      "title": "WSE Atlas Design System",
+      "type": "method",
+      "form": "Design System",
+      "author": "Yucheng",
+      "skillRole": "设计变量 · 交互组件 · 接入指南",
+      "summary": "按用途查找设计变量和组件，在深浅主题中操作示例，复制当前变体的接入代码。",
+      "designValue": "为独立页面、嵌入视图和交互画布提供统一的控件选型与实现，区分全局视图、二级页签和相机投影。",
+      "outline": [
+        "设计变量与深浅主题",
+        "基础、复合、布局和数据展示组件",
+        "独立画布接入与验收"
+      ],
+      "domains": [
+        "AI Infra",
+        "Visualization"
+      ],
+      "media": [
+        "web"
+      ],
+      "topics": [
+        "visual",
+        "experience"
+      ],
+      "status": "reviewed",
+      "visibility": "public",
+      "publicationReview": "按用户发布授权收录通用控件、使用指南和独立示例，排除私有工作台、业务数据和内部验收记录。",
+      "content": "methods/wse-atlas-design-system/index.html",
+      "cover": "methods/wse-atlas-design-system/cover.png",
+      "entries": [
+        {
+          "label": "组件目录",
+          "description": "浏览 Token 和交互组件",
+          "content": "methods/wse-atlas-design-system/index.html"
+        },
+        {
+          "label": "使用指南",
+          "description": "查看选型与接入步骤",
+          "content": "methods/wse-atlas-design-system/guide.html"
+        }
+      ],
+      "sources": [
+        {
+          "repository": "ai-infra",
+          "url": null,
+          "path": "ai-infra-research/methods/wse-atlas-design-system/index.html",
+          "revision": null,
+          "sha256": "68ca1eddd55d674eb21675a655439dbb8624713208824ade5716d92582580616"
+        }
+      ],
+      "related": [
+        "ai-infra-visualization",
+        "spatial-systems-ui-style-guide"
+      ],
+      "validation": [
+        "核对 24 组共享组件与使用指南，使用独立示例展示主题和交互。"
+      ],
+      "reviewedAt": "2026-12-31"
+    },
+    {
       "id": "operator-mapping-investigation",
       "title": "算子映射调查",
       "type": "method",

@@ -1,0 +1,14 @@
+/* Liquid glass v2; host owns layout, radius, positioning and interaction. */
+[data-liquid-glass]{--glass-ink:var(--ref-neutral-100);--glass-fill:var(--liquid-control-fill);color:var(--glass-ink);border:0}
+[data-theme=light] [data-liquid-glass]{--glass-ink:var(--ref-gray-37)}
+[data-theme=light] [data-liquid-glass=icon]{--glass-fill:transparent}
+[data-liquid-glass=control],[data-liquid-glass=icon]{background:var(--glass-fill);box-shadow:0 7px 20px var(--ref-black-a8);isolation:isolate}
+.liquid-b-shine{position:absolute!important;inset:0;display:block;pointer-events:none;border-radius:inherit;z-index:-1}
+[data-liquid-glass=control] :is(button:not([aria-pressed=true]),select,[data-liquid-readout]){color:var(--glass-ink);text-shadow:none}
+[data-liquid-glass=panel]{background:var(--ref-gray-44-a86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 16px 48px var(--ref-black-a18),0 3px 10px var(--ref-black-a8)}
+[data-theme=light] [data-liquid-glass=panel]{background:var(--ref-white-a74);box-shadow:0 16px 48px var(--ref-black-a10),0 3px 10px var(--ref-black-a5)}
+[data-liquid-glass=panel] :is(p,legend,[data-liquid-muted]){color:var(--glass-ink);opacity:.7}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ [data-liquid-glass]{background:var(--ref-gray-36)}
+ [data-theme=light] [data-liquid-glass]{background:var(--ref-gray-243)}
+}

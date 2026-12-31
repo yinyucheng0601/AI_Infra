@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使用指南 · WSE Atlas Design System</title>
+<script>
+ const initialTheme=new URLSearchParams(location.search).get('theme');
+ if(initialTheme==='light'||(!initialTheme&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.dataset.theme='light';
+</script>
+<link rel="stylesheet" data-component-css href="ui/design/tokens.css">
+<link rel="stylesheet" data-component-css href="ui/controls.css">
+<link rel="stylesheet" href="guide.css">
+<script src="ui/design/segmented-control.js"></script>
+<script src="ui/design/fields.js"></script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 21 16 29 31 21V25L16 33 1 25" fill="#5d83ed"/><path d="M1 14 16 22 31 14V18L16 26 1 18" fill="#69c1ff"/><path d="M1 8 16 0 31 8 16 16" fill="currentColor"/></svg><b>WSE Atlas</b><span>Design System</span></a>
+  <button id="theme" type="button" aria-label="切换指南深浅主题">切换主题</button>
+  <a class="pill" href="index.html#library">组件目录 ↗</a>
+ </div>
+</header>
+<div class="wrap layout">
+ <nav aria-label="使用指南目录">
+  <a href="#start">快速上手</a>
+  <a href="#tokens">使用 Token</a>
+  <a href="#choose">选择组件</a>
+  <a href="#canvas">独立画布</a>
+  <a href="#code">接入代码</a>
+  <a href="#review">协作与验收</a>
+ </nav>
+ <main>
+  <section id="start">
+   <h1>使用指南</h1>
+   <p class="lead">以「权重精度」为例，从查找控件到接入产品，走一遍实际流程。</p>
+   <div class="demo">
+    <div><b>权重精度</b><output id="selection" aria-live="polite">已选择 FP8</output></div>
+    <div id="precision"></div>
+   </div>
+   <script id="example">
+{
+  const host = document.querySelector('#precision');
+  const result = document.querySelector('#selection');
+  host.innerHTML = AtlasUI.renderSegmentedControl({
+    label: '权重精度',
+    variant: 'secondary',
+    options: [['fp8', 'FP8'], ['bf16', 'BF16']],
+    value: 'fp8'
+  });
+  const control = AtlasUI.mountSegmentedControl(host.firstElementChild, {
+    onChange(value) {
+      control.update(value);
+      result.textContent = '已选择 ' + value.toUpperCase();
+    }
+  });
+}
+   </script>
+   <ol>
+    <li>点击上方的 <b>BF16</b>，观察选中态和读数。这里调用产品组件，只更新本页示例。</li>
+    <li>打开<a href="index.html#case/容量选项">分段控件 · 容量选项</a>，切换「标准」和「次要」。浅色下，标准选中项有白底和轻投影，容量设置沿用次要灰底。</li>
+    <li>点卡片右上角的 <b>‹/›</b> 查看模板和实际调用。点「完整场景」检查组件在产品中的位置和联动。</li>
+   </ol>
+   <a href="#code">查看上方示例的完整代码 ↓</a>
+  </section>
+  <section id="tokens">
+   <h2>使用 Token</h2>
+   <p>在<a href="index.html#tokens/all">设计变量</a>中搜索变量名或当前主题的值。<b>点变量名</b>复制 CSS 引用，<b>点左侧色块或样本</b>复制当前值。写样式时用引用，核对颜色时用当前值。</p>
+   <div class="tokens">
+    <div><i style="background:var(--ui-text-primary)"></i><code>--ui-text-primary</code><span>正文颜色</span></div>
+    <div><i style="background:var(--ui-surface-control)"></i><code>--ui-surface-control</code><span>控件底色</span></div>
+    <div><i style="background:var(--segment-secondary-bg)"></i><code>--segment-secondary-bg</code><span>次要选中态</span></div>
+   </div>
+   <pre><code>.precision-label {
+  color: var(--ui-text-primary);
+  font: var(--ui-label);
+  padding-inline: var(--ui-space);
+}</code></pre>
+   <p>优先使用与用途相符的变量。调整分段控件时查 <code>--segment-*</code>，调整全局 Liquid 页签时查 <code>--switcher-*</code>。告警、异常和图表沿用各自的语义色。</p>
+  </section>
+  <section id="choose">
+   <h2>选择组件</h2>
+   <p>在组件目录搜索中文名、英文名或源码文件名。窄屏先点左上角菜单。选好模板后，按需要切换卡片上的选项。</p>
+   <dl>
+    <dt>变体</dt><dd>同一组件的不同形式。例如<a href="index.html#components/button">按钮</a>的主操作、次操作和助手入口。</dd>
+    <dt>状态</dt><dd>同一实例在操作中的变化。例如<a href="index.html#case/禁用按钮">开始分析</a>从禁用变为可用。悬停、按下和键盘聚焦可直接试。</dd>
+    <dt>用例与场景</dt><dd>组件出现的位置和数据上下文。例如登录与验收下钻都用主操作按钮。只改文案、数据或回调时，沿用原模板。</dd>
+   </dl>
+   <h3>按任务找入口</h3>
+   <ul class="directory">
+    <li><a href="index.html#library/0">基础组件 ↗</a>按钮、图标按钮、分段控件、输入框、下拉选择、状态标签、悬停提示</li>
+    <li><a href="index.html#library/1">复合组件 ↗</a>全局页签、搜索、菜单、可选列表、文件导入、浮层、弹窗、详情面板</li>
+    <li><a href="index.html#library/2">布局组件 ↗</a>路径导航、分隔条、缩放、视角旋钮、播放控制条</li>
+    <li><a href="index.html#library/3">数据展示 ↗</a>键值列表、指标、图例、占比与用量</li>
+   </ul>
+   <p>单选或筛选用 <code>choice</code>。二级页签用 <code>tabs</code>，传入有唯一 ID 的内容面板。切换计算图、芯片和泳道或控制分屏时，使用独立的<a href="index.html#components/switcher">全局 Liquid 页签</a>。</p>
+  </section>
+  <section id="canvas">
+   <h2>独立画布</h2>
+   <h3><a href="index.html#case/下拉选择">下拉选择 ↗</a></h3>
+   <p>选项较多时用单选下拉框。加载 tokens.css、controls.css 和 design/fields.js，给原生 select 添加 ui-select 类。支持 base-select 的浏览器使用主题浮层和中性选中色，其他浏览器保留系统菜单。多选和列表框不适用。</p>
+   <div class="demo"><label for="layerDemo">模型层</label><select class="ui-select" id="layerDemo"><option>第 1 层</option><option>第 2 层</option><option>第 3 层</option><option selected>第 4 层</option></select><output id="layerResult" aria-live="polite">已选择 第 4 层</output></div>
+   <script>AtlasUI.mountSelect(document.querySelector('#layerDemo'), value => {
+     document.querySelector('#layerResult').textContent = '已选择 ' + value;
+   });</script>
+   <pre><code>&lt;select class="ui-select" id="layer"&gt;&lt;option&gt;L20&lt;/option&gt;&lt;option&gt;L25&lt;/option&gt;&lt;/select&gt;
+&lt;script&gt;AtlasUI.mountSelect(document.querySelector('#layer'), updateLayer);&lt;/script&gt;</code></pre>
+   <h3>视角与播放</h3>
+   <p>按用户要控制的对象选择组件。画布只需接入用得到的控件。</p>
+   <dl>
+    <dt><a href="index.html#components/dial">切换视角 ↗</a></dt><dd>从不同角度观察同一场景，用 ProjectionDial 旋钮。切换 2.5D 与俯视图时，用 <code>mountProjectionSwitch</code> 加载旋钮，通过 <code>onChange</code> 更新相机。相机由外部改变时，调用 <code>update(value)</code> 同步指针。</dd>
+    <dt><a href="index.html#components/switcher">切换视图 ↗</a></dt><dd>切换整个画布的内容或控制分屏，用 ViewSwitcher 全局 Liquid 页签。仅允许单选时传 <code>exclusive: true</code>。局部筛选和二级页签用 SegmentedControl。</dd>
+    <dt><a href="index.html#case/播放控制条">控制播放 ↗</a></dt><dd>用 <code>atlasTransport</code> 控制播放、暂停、复位、进度和倍速。页面负责计时和进度换算。需要按步骤跳转时，配合 <code>mountOptionList</code> 展示步骤列表。</dd>
+   </dl>
+   <h3>运行示例</h3>
+   <p>下载 <a href="canvas-controls.css" download>canvas-controls.css</a> 和 <a href="canvas-controls.js" download>canvas-controls.js</a>。打开<a href="index.html#case/视角切换">视角旋钮</a>、<a href="index.html#case/播放路径">全局页签</a>或<a href="index.html#case/拆解播放">播放控制条</a>的独立示例，点「代码」，将完整 HTML 保存到这两个文件所在的目录即可运行。</p>
+   <p>保留 <code>#workspace-stage</code>，在根节点用 <code>data-theme</code> 切换深浅色。单文件构建可将这两个文件内联到页面。已有 WSE 依赖的页面沿用组件目录，避免重复加载。</p>
+  </section>
+  <section id="code">
+   <h2>接入代码</h2>
+   <p><a href="index.html">组件目录</a>已加载 <code>AtlasUI</code>。在现有产品里，将下面的容器放进页面，在容器创建后运行脚本。每个实例使用唯一的 ID。</p>
+   <div class="snippet">
+    <div><b>权重精度 · HTML + JavaScript</b><button type="button" id="copy">复制示例</button></div>
+    <pre><code id="source"></code></pre>
+   </div>
+   <p><code>renderSegmentedControl</code> 生成选项，<code>mountSegmentedControl</code> 绑定交互。产品接入时，在 <code>onChange</code> 中更新业务数据。若页面会重新渲染，请将最新值传给 <code>value</code>，并在新节点上重新绑定。</p>
+   <details>
+    <summary>在独立 HTML 页面里试用</summary>
+    <p>如果页面与本指南位于同一目录，在示例前引入以下三个文件。放在其他位置时，按实际目录调整路径。在 <code>&lt;html&gt;</code> 上设置 <code>data-theme="light"</code> 或 <code>data-theme="dark"</code>。</p>
+    <pre><code>&lt;link rel="stylesheet" href="ui/design/tokens.css"&gt;
+&lt;link rel="stylesheet" href="ui/controls.css"&gt;
+&lt;script src="ui/design/segmented-control.js"&gt;&lt;/script&gt;</code></pre>
+   </details>
+   <p>其他组件可从卡片的代码面板复制模板。把示例中的 DOM 节点、数据和回调换成项目里的实际对象。图标按钮还依赖产品页面中的 SVG 符号。点文件名和行号可追溯实际调用。</p>
+  </section>
+  <section id="review">
+   <h2>协作与验收</h2>
+   <ol>
+    <li><b>设计交付</b>　提供组件链接、变体、关键状态和 Token 名称。涉及浮层或玻璃效果时，打开「画布背景」查看实际对比度。</li>
+    <li><b>开发接入</b>　「已封装」可直接复用共享接口。「部分封装」先看调用边界，例如浮层复用定位和显隐，业务数据由所在页面管理。</li>
+    <li><b>扩展模板</b>　先查<a href="index.html#library">组件目录</a>。新增共用能力时修改产品源文件，同步目录示例和调用位置。生成的清单与示例通过脚本更新。</li>
+    <li><b>回归检查</b>　在相同窗口尺寸下对照深浅色，复测点击、键盘、禁用和关闭。共享控件还要回到产品实际使用页复测，涉及分屏时检查单屏和双屏。</li>
+   </ol>
+   <div class="files"><a href="ui/design/tokens.css">Token 源码</a><a href="ui/design/segmented-control.js">分段控件源码</a><a href="index.html#library">返回组件目录 ↗</a></div>
+  </section>
+ </main>
+</div>
+<script>
+ const root=document.documentElement,theme=document.getElementById('theme');
+ function label(){theme.textContent=root.dataset.theme==='light'?'☀ 浅色':'☾ 深色'}
+ label();
+ theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';label()};
+ const source=document.getElementById('source'),copy=document.getElementById('copy');
+ source.textContent='<div id="precision"></div>\n<output id="selection">已选择 FP8</output>\n<script>\n'+document.getElementById('example').textContent.trim()+'\n<\/script>';
+ let timer;
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(source.textContent);copy.textContent='已复制'}
+  catch{window.getSelection().selectAllChildren(source);copy.textContent='已选中，请复制'}
+  clearTimeout(timer);timer=setTimeout(()=>copy.textContent='复制示例',2000);
+ };
+ const links=[...document.querySelectorAll('nav a')];
+ function highlight(){
+  const current=links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<=110).pop()||links[0];
+  const end=innerHeight+scrollY>=document.documentElement.scrollHeight-1;
+  for(const a of links)if(a===(end?links.at(-1):current))a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+ }
+ addEventListener('scroll',highlight,{passive:true});addEventListener('resize',highlight);highlight();
+</script>
+</body>
+</html>
