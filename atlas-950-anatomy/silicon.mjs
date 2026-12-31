@@ -85,7 +85,7 @@ function block(name,x,y,w,d,h,site=false,z=1){
   const pads=seq(n,i=>rect(8-w/2+14.3*i,-14.5*z,4.5,8*z,'var(--fastener)'));
   return slab(x,y,0,w+2.7,d+2.7,6.4*z,'seat',4)+slab(x,y,6.4*z,w,d,(h-12.4)*z,'alloy',4)+
     plane(x,y+d/2,0,pads,'left')+
-    slab(x,y,(h-6)*z,w,d,6*z,name==='CUBE'?'subject':'alloy',4)+
+    slab(x,y,(h-6)*z,w,d,6*z,(name==='CUBE'?'subject':'alloy')+' silicon-face',4)+
     plane(x,y,h*z,layoutMark(name,w,d,site));
 }
 export function dieArt(){

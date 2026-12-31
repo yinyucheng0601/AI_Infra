@@ -31,4 +31,4 @@ export function drawing(projection){
   return {at,plane,inset,translate,use,slab,bounds};
 }
 export const {at,plane,inset,translate,use,slab,bounds}=drawing(P);
-export const shade=(x,y,w,d)=>plane(x,y,0,rect(-w/2,-d/2,w,d,'#161821',28),'top');
+export const shade=(x,y,w,d)=>plane(x,y,0,rect(-w/2,-d/2,w,d,'var(--floor-color,#161821)',28),'top');

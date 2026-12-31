@@ -11,12 +11,13 @@ body.iso[data-theme]{
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;
 }
 body.iso[data-theme=dark]{
-  --cell:#42444c;--bank:#666973;--unit-ink:#fafafa;--selected-site:#777b89;
-  --guide:#505159;
-  --anatomy-top:#50525b;--anatomy-shade-0:#23252b;--anatomy-shade-1:#2b2d34;
-  --anatomy-shade-2:#34363e;--anatomy-shade-3:#3e4049;--anatomy-hi:#777a85;--anatomy-mid:#60626d;
-  --anatomy-lo:#50525b;--anatomy-faint:#656771;--anatomy-dot:#bcbec7;
-  --slot:#17191f;--case:#292b32;--seam:#3e4049;--trace:#626570;--fastener:#90939e;--print:#e0e1e6;
+  --focus:#ededed;accent-color:#aaa;--floor-color:#181818;
+  --cell:#444444;--bank:#696969;--unit-ink:#fafafa;--selected-site:#7b7b7b;
+  --guide:#515151;
+  --anatomy-top:#525252;--anatomy-shade-0:#252525;--anatomy-shade-1:#2d2d2d;
+  --anatomy-shade-2:#363636;--anatomy-shade-3:#404040;--anatomy-hi:#7a7a7a;--anatomy-mid:#626262;
+  --anatomy-lo:#525252;--anatomy-faint:#676767;--anatomy-dot:#bebebe;
+  --slot:#191919;--case:#2b2b2b;--seam:#404040;--trace:#656565;--fastener:#939393;--print:#e1e1e1;
 }
 header{position:relative;z-index:2;background:transparent;pointer-events:none;padding:22px 3.25vw 0;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .steps span,.sub{font:10px var(--anatomy-mono);color:var(--soft)}
@@ -36,36 +37,53 @@ header button,.player{pointer-events:auto}
 body.iso[data-theme=dark] #world{
   --anatomy-weight:.42px;
   & :is(.iso-edge,.rim-wall,.rim-top){stroke-width:.48px;stroke-opacity:.66}
-  & .overview-interior{--anatomy-lo:#35373e;--seam:#1b1d23}
-  & :is(.steel,.subject){--anatomy-top:#62646f;--anatomy-shade-3:#474a54}
-  & :is(.graphite,.pcb,.seat){--anatomy-top:#2d3038;--anatomy-shade-3:#262830;--anatomy-shade-0:#191b21}
-  & .iron{--anatomy-top:#454852;--anatomy-shade-3:#33363f}
-  & .stack{--anatomy-top:#393b43;--anatomy-shade-3:#32343d}
+  & .overview-interior{--anatomy-lo:#373737;--seam:#1d1d1d}
+  & :is(.steel,.subject){--anatomy-top:#646464;--anatomy-shade-3:#4a4a4a}
+  & :is(.graphite,.pcb,.seat){--anatomy-top:#303030;--anatomy-shade-3:#282828;--anatomy-shade-0:#1b1b1b}
+  & .iron{--anatomy-top:#484848;--anatomy-shade-3:#363636}
+  & .stack{--anatomy-top:#3b3b3b;--anatomy-shade-3:#343434}
   & :is(.steel,.subject)>.iso-top,& .plan-slab:is(.steel,.subject){fill:url(#brushed-face)}
   /* Keep the tray matte so the eight chip positions stand out. */
   & :is(#nose,[data-group="0"],[data-group="1"],[data-plate]){
-    --fastener:#60636e;--handle-glint:#ffffff19;
-    & .steel>.iso-top,& .plan-slab.steel{fill:#494c56}
+    --fastener:#636363;--handle-glint:#ffffff19;
+    & .steel>.iso-top,& .plan-slab.steel{fill:#4c4c4c}
   }
   & :is([data-plate],[data-lid]){
-    --print:#212630;--fastener:#454b57;--anatomy-faint:#767e89;
+    --print:#262626;--fastener:#4b4b4b;--anatomy-faint:#7d7d7d;
     & .alloy>.iso-top,& .plan-slab.alloy{fill:url(#silver-contact)}
   }
   & [data-die]{
-    --unit-ink:#212630;
+    --unit-ink:#262626;
     & :is(.alloy,.subject)>.iso-top,& .plan-slab:is(.alloy,.subject){fill:url(#silver-contact)}
     & rect[fill="url(#reticle)"]{opacity:.22}
   }
-  & .selected-site .iso-top{fill:var(--selected-site)}
+  /* Use the same metal on the orthographic and isometric top faces. */
+  & :where(#die-map,#core-map){
+    --silicon-fill:url(#silicon-graphite);
+    & .silicon-face>.iso-top,& .plan-slab.silicon-face{fill:var(--silicon-fill)}
+    & .banks{opacity:.42}
+  }
+  & :is([data-core-site],[data-unit="CUBE"],[data-unit^="VECTOR"],[data-unit^="SCALAR"]){
+    --silicon-fill:url(#silicon-silver);--unit-ink:#111;--print:#171717;
+    & .banks{opacity:.22}
+  }
+  & :is([data-unit="CUBE"],[data-unit^="VECTOR"]){
+    --silicon-fill:url(#silver-contact);
+  }
+  & [data-core-site].selected-site{
+    --silicon-fill:url(#silver-contact);
+    & .banks{opacity:.10}
+  }
   & :is(#die-map,#core-substrate)>.alloy,
-  & :is(#die-map,#core-substrate)>g>.plan-slab.alloy{--anatomy-top:#25272e}
-  & :is([data-core-site],[data-unit]){--anatomy-top:#5a5d68}
-  & .overview-interior .tray{--anatomy-shade-3:#484a53;--anatomy-shade-0:#1e2026}
-  & .banks{opacity:.92}
-  & .selected-site .banks{opacity:.17}
+  & :is(#die-map,#core-substrate)>g>.plan-slab.alloy{--anatomy-top:#272727}
+  & :is([data-core-site],[data-unit]){--anatomy-top:#5d5d5d}
+  & .overview-interior .tray{--anatomy-shade-3:#4a4a4a;--anatomy-shade-0:#202020}
   & .footprint{opacity:.35}
+  & [data-badge]:not(.picked) rect{fill:var(--case)}
+  & [data-badge]:not(.picked) text{fill:var(--print)}
+  & #panels.grouped .related{--link-text:var(--paper)}
 }
-body.iso[data-theme=dark] #annotations circle{fill:#90939e}
+body.iso[data-theme=dark] #annotations circle{fill:#939393}
 .tray .iso-edge{stroke:var(--anatomy-lo);stroke-width:.5px}
 #world .routing{fill:none;stroke:var(--trace);stroke-width:.85;opacity:.65;vector-effect:none}
 #world .stack .iso-edge,#world .seat .iso-edge{stroke:var(--anatomy-lo);stroke-width:.42px}
@@ -123,7 +141,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-
 }
 @media(max-width:380px){h1{font-size:11px}#facts{font-size:10px}}
 body.iso[data-theme]{--fiber:#4857bc;--mate:#cdd5fd;--cable:#a3a6b1}
-body.iso[data-theme=dark]{--fiber:#a6b5ff;--mate:#556394;--cable:#737583}
+body.iso[data-theme=dark]{--fiber:#f2f2f2;--mate:#808080;--cable:#777}
 #route-tools:not([hidden]){position:absolute;bottom:1%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:var(--panel);padding:5px 12px 5px 5px;border-radius:32px;white-space:nowrap}
 #route-tools select.ui-select{cursor:pointer;border:0;font:var(--ui-label);background-color:var(--ui-surface-control);color:var(--ui-text-primary);border-radius:var(--ui-pill);height:var(--ui-size);padding-inline-start:var(--segment-inset);outline-offset:3px}
 #receiver{font:12px var(--anatomy-mono);padding:0 5px;color:var(--fiber)}

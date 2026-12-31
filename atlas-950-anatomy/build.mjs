@@ -35,12 +35,21 @@ const data={network,silicon,steps,stops,dieOrigin,coreOrigin,unitScale,coreLabel
   slotZ:origin[2],rackOrigin:at([rack.x,rack.y,0])};
 const textures=`
 <linearGradient id="silver-contact" x1="0" y1=".2" x2="1" y2=".8">
-  <stop stop-color="#a1a8b4"/><stop offset=".34" stop-color="#dbe0e6"/>
-  <stop offset=".57" stop-color="#c4cad3"/><stop offset=".87" stop-color="#9da5b1"/>
-  <stop offset="1" stop-color="#afb5bf"/>
+  <stop stop-color="#a7a7a7"/><stop offset=".34" stop-color="#dfdfdf"/>
+  <stop offset=".57" stop-color="#c9c9c9"/><stop offset=".87" stop-color="#a4a4a4"/>
+  <stop offset="1" stop-color="#b4b4b4"/>
+</linearGradient>
+<linearGradient id="silicon-silver" x1="0" y1=".2" x2="1" y2=".8">
+  <stop stop-color="#909090"/><stop offset=".35" stop-color="#c5c5c5"/>
+  <stop offset=".6" stop-color="#ababab"/><stop offset=".88" stop-color="#909090"/>
+  <stop offset="1" stop-color="#a0a0a0"/>
+</linearGradient>
+<linearGradient id="silicon-graphite" x1="0" y1=".2" x2="1" y2=".8">
+  <stop stop-color="#484848"/><stop offset=".36" stop-color="#737373"/>
+  <stop offset=".88" stop-color="#454545"/><stop offset="1" stop-color="#555"/>
 </linearGradient>
 <linearGradient id="brushed-face" x1="0" y1="0" x2="0.85" y2="1">
-  <stop stop-color="#676a75"/><stop offset="1" stop-color="#535661"/>
+  <stop stop-color="#6a6a6a"/><stop offset="1" stop-color="#565656"/>
 </linearGradient>
 <pattern id="reticle" width="17" height="17" patternUnits="userSpaceOnUse">
   <rect width="15.5" height="15.5" rx=".8" fill="var(--cell)"/>

@@ -155,7 +155,7 @@ function networkHeading(index){
   const route='R16 → U'+two(e.cabinet);
   $('h1').textContent=index===3?'R16 · '+laneName()+' 互联刀片':index===4?route+' · 光口配对':index===5?route+' · 跨柜互联':title;
   $('#facts').textContent=index===4?(grouped?'PIC '+two(e.pic)+' · 4 路光纤 · 选中子口 '+e.sub:'L1 上行光口 → L2 接收光口 · '+network.portRate+'G')+' · 参考配线':
-    index===5?'蓝线包含 '+laneName()+' 的 P'+two(port)+' 等 32 路上联 · 参考配线':facts;
+    index===5?'高亮连线包含 '+laneName()+' 的 P'+two(port)+' 等 32 路上联 · 参考配线':facts;
   if(topView&&index>0&&index<5)$('#facts').textContent=[
     '', '机柜背面 · 4 片 L1 · 每片 32 个上行光口','N05 与 4 片 L1 的对接位置','L1 俯视 · 32 个光口平铺','光口面板平铺 · '+$('#facts').textContent
   ][index];
